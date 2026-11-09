@@ -321,10 +321,10 @@ public class ModulesReloadTest extends ModuleMpsTest {
       myManager.reloadModule(l2);
       Assert.assertTrue(classIsLoadableFromModule(l1));
     });
-    getModelAccess().runReadAction(() -> Assert.assertEquals(Collections.emptyList(), myManager.getClassLoadingProblems(l1)));
+    getModelAccess().runReadAction(() -> Assert.assertEquals(Collections.emptyList(), CLDebugHelper.explainClassLoadingProblems(myManager, l1)));
     getModelAccess().runWriteAction(() -> removeModule(l3));
     getModelAccess().runReadAction(() -> {
-      List<String> problems = myManager.getClassLoadingProblems(l1);
+      List<String> problems = CLDebugHelper.explainClassLoadingProblems(myManager, l1);
       Assert.assertEquals(problems.toString(), 1, problems.size());
       String chain = l1.getModuleName() + " -> " + l2.getModuleName() + " -> " + l3.getModuleName() + ": ";
       Assert.assertTrue(problems.get(0), problems.get(0).startsWith(chain));

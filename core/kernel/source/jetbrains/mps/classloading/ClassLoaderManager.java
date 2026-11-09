@@ -554,26 +554,6 @@ public class ClassLoaderManager implements CoreComponent {
   }
 
   /**
-   * Explains why {@link #getClassLoader(SModule)} gives the module no class loader of its own.
-   * Each message names a chain of dependencies from the module to a module that can't take part in class loading,
-   * and the reason, e.g. {@code "a.module -> b.module -> c.module: module is not in the repository"}.
-   * <p>
-   * Requires model read access.
-   *
-   * @return empty list if the module has its own class loader
-   */
-  @NotNull
-  public List<String> getClassLoadingProblems(@NotNull SModule module) {
-    checkReadAccess();
-    SModuleReference mRef = module.getModuleReference();
-    List<String> problems = myModulesWatcher.explainInvalidStatus(mRef);
-    if (problems.isEmpty() && myClassLoadersHolder.getClassLoader(mRef) == null) {
-      return Collections.singletonList(String.format("%s: module is valid for class loading, but has no class loader yet", mRef.getModuleName()));
-    }
-    return problems;
-  }
-
-  /**
    * requires exclusive/write access to CL repository
    */
   /*package*/ void processModuleChanges(List<SRepositoryEvent> events, @NotNull ProgressMonitor monitor) {

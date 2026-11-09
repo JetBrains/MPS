@@ -14,6 +14,10 @@
     <use id="f3061a53-9226-4cc5-a443-f952ceaf5816" name="jetbrains.mps.baseLanguage" version="12" />
     <use id="18bc6592-03a6-4e29-a83a-7ff23bde13ba" name="jetbrains.mps.lang.editor" version="15" />
     <use id="f2801650-65d5-424e-bb1b-463a8781b786" name="jetbrains.mps.baseLanguage.javadoc" version="3" />
+    <use id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior" version="2" />
+    <use id="c7fb639f-be78-4307-89b0-b5959c3fa8c8" name="jetbrains.mps.lang.text" version="0" />
+    <use id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core" version="2" />
+    <use id="446c26eb-2b7b-4bf0-9b35-f83fa582753e" name="jetbrains.mps.lang.modelapi" version="0" />
   </languages>
   <imports>
     <import index="eynw" ref="r:359b1d2b-77c4-46df-9bf2-b25cbea32254(jetbrains.mps.console.base.structure)" />
@@ -8454,7 +8458,7 @@
         <property role="TrG5h" value="model" />
         <property role="3TUv4t" value="true" />
         <node concept="3uibUv" id="2kM1p3kOfTD" role="1tU5fm">
-          <ref role="3uigEE" to="mhbf:~SModel" resolve="org.jetbrains.mps.openapi.model.SModel" />
+          <ref role="3uigEE" to="mhbf:~SModel" resolve="SModel" />
         </node>
       </node>
       <node concept="37vLTG" id="2kM1p3kOfTE" role="3clF46">
@@ -8527,7 +8531,7 @@
             <property role="3TUv4t" value="true" />
             <property role="TrG5h" value="problems" />
             <node concept="3uibUv" id="2kM1p3kOfTZ" role="1tU5fm">
-              <ref role="3uigEE" to="33ny:~List" resolve="java.util.List" />
+              <ref role="3uigEE" to="33ny:~List" resolve="List" />
               <node concept="3uibUv" id="2kM1p3kOfU0" role="11_B2D">
                 <ref role="3uigEE" to="wyt6:~String" resolve="String" />
               </node>
@@ -8597,13 +8601,23 @@
                               </node>
                               <node concept="liA8E" id="2kM1p3kOgDR" role="2OqNvi">
                                 <ref role="37wK5l" to="33ny:~List.addAll(java.util.Collection)" resolve="addAll" />
-                                <node concept="2OqwBi" id="2kM1p3kOgH0" role="37wK5m">
-                                  <node concept="37vLTw" id="2kM1p3kOgDT" role="2Oq$k0">
-                                    <ref role="3cqZAo" node="2kM1p3kOfTJ" resolve="clm" />
+                                <node concept="2OqwBi" id="zEENS8xd9y" role="37wK5m">
+                                  <node concept="2ShNRf" id="zEENS8xd98" role="2Oq$k0">
+                                    <node concept="1pGfFk" id="zEENS8xd9l" role="2ShVmc">
+                                      <ref role="37wK5l" to="3qmy:~CLDebugHelper.&lt;init&gt;(jetbrains.mps.project.Project)" resolve="CLDebugHelper" />
+                                      <node concept="2OqwBi" id="zEENS8xda6" role="37wK5m">
+                                        <node concept="37vLTw" id="zEENS8xd9N" role="2Oq$k0">
+                                          <ref role="3cqZAo" node="2kM1p3kOfT$" resolve="context" />
+                                        </node>
+                                        <node concept="liA8E" id="zEENS8xda7" role="2OqNvi">
+                                          <ref role="37wK5l" node="3MPHfSuPT3Y" resolve="getProject" />
+                                        </node>
+                                      </node>
+                                    </node>
                                   </node>
-                                  <node concept="liA8E" id="2kM1p3kOgH1" role="2OqNvi">
-                                    <ref role="37wK5l" to="3qmy:~ClassLoaderManager.getClassLoadingProblems(org.jetbrains.mps.openapi.module.SModule)" resolve="getClassLoadingProblems" />
-                                    <node concept="37vLTw" id="2kM1p3kOgH2" role="37wK5m">
+                                  <node concept="liA8E" id="zEENS8xd9z" role="2OqNvi">
+                                    <ref role="37wK5l" to="3qmy:~CLDebugHelper.explainClassLoadingProblems(org.jetbrains.mps.openapi.module.SModule)" resolve="explainClassLoadingProblems" />
+                                    <node concept="37vLTw" id="zEENS8xd9$" role="37wK5m">
                                       <ref role="3cqZAo" node="2kM1p3kOgDJ" resolve="module" />
                                     </node>
                                   </node>
@@ -9139,7 +9153,7 @@
       <node concept="37vLTG" id="2kM1p3kOfXj" role="3clF46">
         <property role="TrG5h" value="details" />
         <node concept="3uibUv" id="2kM1p3kOfXk" role="1tU5fm">
-          <ref role="3uigEE" to="33ny:~List" resolve="java.util.List" />
+          <ref role="3uigEE" to="33ny:~List" resolve="List" />
           <node concept="3uibUv" id="2kM1p3kOfXl" role="11_B2D">
             <ref role="3uigEE" to="wyt6:~String" resolve="String" />
           </node>

@@ -331,64 +331,17 @@ public class ModulesWatcher {
   }
 
   /**
-   * Explains why the module is not valid for class loading.
-   * Each message starts with the chain of dependencies from the module to a module that is broken by itself
-   * (not only through its dependencies), and ends with the reason that module is broken,
-   * e.g. {@code "a.module -> b.module -> c.module: module is not in the repository"}.
-   * <p>
    * pre: repo read access
    *
-   * @return empty list if the module is valid for class loading
+   * @return why the module can't take part in class loading by itself, not counting its dependencies;
+   * null if the module is not tracked for class loading or has no problem of its own
    */
-  @NotNull
-  /*package*/ List<String> explainInvalidStatus(@NotNull SModuleReference mRef) {
+  @Nullable
+  /*package*/ String getModuleProblem(@NotNull SModuleReference mRef) {
     synchronized (myDepGraphLock) {
-      final CModule start = myDepGraph.get(mRef);
-      if (start == null) {
-        return Collections.singletonList(String.format("%s: module is not tracked for class loading (does not provide classes, missing Java facet?)", mRef.getModuleName()));
-      }
-      if (start.getStatus().isValid()) {
-        return Collections.emptyList();
-      }
-      final List<String> rv = new ArrayList<>();
-      // for each visited module, the module that depends on it on the shortest path from the start
-      final Map<SModuleReference, SModuleReference> dependent = new HashMap<>();
-      final ArrayDeque<CModule> queue = new ArrayDeque<>();
-      dependent.put(mRef, null);
-      queue.add(start);
-      while (!queue.isEmpty()) {
-        final CModule cm = queue.removeFirst();
-        final List<CModule> brokenDeps = myDepGraph.forOutgoingShallow(cm.getModuleReference()).filter(d -> !d.getStatus().isValid()).collect(Collectors.toList());
-        if (cm.getStatus() == INVALID_DEPENDENCIES && !brokenDeps.isEmpty()) {
-          for (CModule d : brokenDeps) {
-            if (!dependent.containsKey(d.getModuleReference())) {
-              dependent.put(d.getModuleReference(), cm.getModuleReference());
-              queue.addLast(d);
-            }
-          }
-          continue;
-        }
-        String problem = getModuleProblemMessage(cm);
-        if (problem == null) {
-          problem = String.format("%s: class loading status is %s", cm.getModuleReference().getModuleName(), cm.getStatus());
-        }
-        rv.add(dependencyChainPrefix(dependent, cm.getModuleReference()) + problem);
-      }
-      return rv;
+      final CModule cm = myDepGraph.get(mRef);
+      return cm == null ? null : getModuleProblemMessage(cm);
     }
-  }
-
-  /**
-   * @return names of the modules on the path from the start module to {@code mRef} (excluding {@code mRef}), each followed by {@code " -> "}
-   */
-  private static String dependencyChainPrefix(Map<SModuleReference, SModuleReference> dependent, SModuleReference mRef) {
-    final ArrayDeque<String> chain = new ArrayDeque<>();
-    for (SModuleReference m = dependent.get(mRef); m != null; m = dependent.get(m)) {
-      chain.addFirst(m.getModuleName());
-    }
-    final StringBuilder sb = new StringBuilder();
-    chain.forEach(name -> sb.append(name).append(" -> "));
-    return sb.toString();
   }
 
   /*package*/ void visitDependencies(@NotNull SModuleReference mref, @NotNull Consumer<CModule> visitor, boolean deep) {

@@ -31,6 +31,7 @@ import jetbrains.mps.classloading.ClassLoaderManager;
 import java.util.List;
 import java.util.function.Supplier;
 import org.jetbrains.mps.openapi.module.SModule;
+import jetbrains.mps.classloading.CLDebugHelper;
 import java.lang.reflect.Method;
 import java.lang.reflect.InvocationTargetException;
 import jetbrains.mps.baseLanguage.closures.runtime._FunctionTypes;
@@ -102,7 +103,7 @@ public class ConsoleUtil {
     Class<?> aClass = context.getProject().getModelAccess().computeReadAction(new Supplier<Class<?>>() {
       public Class<?> get() {
         SModule module = model.getModule();
-        problems.addAll(clm.getClassLoadingProblems(module));
+        problems.addAll(new CLDebugHelper(context.getProject()).explainClassLoadingProblems(module));
         if (!(problems.isEmpty())) {
           return null;
         }
