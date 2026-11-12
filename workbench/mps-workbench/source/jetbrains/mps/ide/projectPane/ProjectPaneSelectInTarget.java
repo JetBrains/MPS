@@ -143,7 +143,12 @@ public final class ProjectPaneSelectInTarget extends AbstractProjectViewSelectIn
       if (!(editor instanceof MPSFileNodeEditor)) {
         return null;
       }
-      jetbrains.mps.openapi.editor.EditorComponent editorComponent = ((MPSFileNodeEditor) editor).getNodeEditor().getCurrentEditorComponent();
+      jetbrains.mps.openapi.editor.Editor nodeEditor = ((MPSFileNodeEditor) editor).getNodeEditor();
+      if (nodeEditor == null) {
+        // editor not built yet, see MPSFileNodeEditor
+        return ((MPSNodeVirtualFile) virtualFile).getSNodePointer();
+      }
+      jetbrains.mps.openapi.editor.EditorComponent editorComponent = nodeEditor.getCurrentEditorComponent();
       if (editorComponent == null) {
         return null;
       }

@@ -355,8 +355,9 @@ final class RepositoryVirtualFiles {
         }
       });
     } else if (notifier != myNotifier.getReference()) {
-      // fallback, just in case there's untracked notifier, run it anyway not to loose any notification
-      myRepository.getModelAccess().runReadInEDT(notifier);
+      // fallback, just in case there's untracked notifier, run it anyway not to loose any notification.
+      // Notifier asserts write access, hence write.
+      myRepository.getModelAccess().runWriteInEDT(notifier);
     }
   }
 

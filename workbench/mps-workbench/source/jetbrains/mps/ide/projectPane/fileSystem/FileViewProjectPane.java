@@ -399,6 +399,9 @@ public class FileViewProjectPane extends AbstractProjectViewPane implements Data
 
         final MPSNodeVirtualFile nodeVirtualFile = (MPSNodeVirtualFile) virtualFile;
         SModelReference modelReference = nodeVirtualFile.getSNodePointer().getModelReference();
+        if (modelReference == null) {
+          return false;
+        }
 
         SRepository projectRepo = ProjectHelper.getProjectRepository(myProject);
         if (projectRepo == null) {

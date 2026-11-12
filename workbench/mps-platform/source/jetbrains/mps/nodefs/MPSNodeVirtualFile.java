@@ -112,7 +112,7 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
           }
         }
         myPath = NODE_PREFIX + myRepoFiles.getPathFacility().serializeNode(node);
-        myTimeStamp = model.getSource().getTimestamp();
+        myTimeStamp = model == null ? -1 : model.getSource().getTimestamp();
         myForTransientNode = model == null || TemporaryModels.isTemporary(model) || model instanceof TransientSModel || model.getModule() instanceof TransientSModule;
       }
     });
