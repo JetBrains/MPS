@@ -43,10 +43,15 @@
       <node id="2593114247422580873" at="93,0,94,0" concept="3" trace="delegate" />
       <node id="2593114247422582383" at="94,44,95,31" concept="2" />
       <node id="2593114247422581211" at="98,40,99,43" concept="7" />
-      <node id="7841036633976680549" at="103,50,104,44" concept="2" />
-      <node id="2593114247422601002" at="105,14,106,159" concept="2" />
+      <node id="1687224397330289210" at="103,50,104,44" concept="2" />
+      <node id="1687224397330289249" at="106,50,107,104" concept="8" />
+      <node id="459997745132195967" at="107,104,108,77" concept="6" />
+      <node id="2972318374484572165" at="109,140,110,254" concept="9" />
+      <node id="459997745132195995" at="111,16,112,45" concept="2" />
+      <node id="1687224397330289267" at="115,54,116,104" concept="8" />
+      <node id="1687224397330289236" at="116,104,117,159" concept="2" />
       <node id="4003657351907890379" at="29,0,31,0" concept="3" trace="mpsHome" />
-      <node id="7841036633976680556" at="105,12,107,7" concept="0" />
+      <node id="459997745132195993" at="111,14,113,9" concept="0" />
       <node id="4003657351907890406" at="43,0,46,0" concept="5" trace="setMpsHome#(Ljava/io/File;)V" />
       <node id="4003657351907890416" at="47,0,50,0" concept="5" trace="getMpsHome#()Ljava/io/File;" />
       <node id="1768088633165739462" at="51,0,54,0" concept="5" trace="setStripImplementation#(Z)V" />
@@ -54,14 +59,17 @@
       <node id="9215777152718542344" at="68,103,71,5" concept="4" />
       <node id="2593114247422582375" at="94,0,97,0" concept="1" trace="FileUtilsEx#(Lorg/apache/tools/ant/util/FileUtils;)V" />
       <node id="2593114247422581039" at="97,0,101,0" concept="5" trace="getDefaultEncoding#()Ljava/lang/String;" />
+      <node id="1687224397330289228" at="114,12,118,7" concept="4" />
       <node id="9215777152718391400" at="59,0,64,0" concept="5" trace="addFileset#(Lorg/apache/tools/ant/types/FileSet;)V" />
       <node id="2262695785653972558" at="76,0,81,0" concept="5" trace="instantiateInProcessWorker#(Ljava/lang/Class;)Ljava/lang/Object;" />
-      <node id="7841036633976680541" at="102,269,107,7" concept="4" />
+      <node id="459997745132195974" at="108,77,113,9" concept="4" />
       <node id="2262695785652891631" at="73,11,81,10" concept="6" />
-      <node id="2593114247422585801" at="101,0,109,0" concept="5" trace="copyFile#(Ljava/io/File;Ljava/io/File;Lorg/apache/tools/ant/types/FilterSetCollection;Ljava/util/Vector;ZZZLjava/lang/String;Ljava/lang/String;Lorg/apache/tools/ant/Project;Z)V" />
       <node id="2593114247422285181" at="32,0,42,0" concept="1" trace="ConvertToBinaryTask#()V" />
+      <node id="1687224397330289214" at="105,12,118,7" concept="4" />
+      <node id="1687224397330289204" at="102,269,118,7" concept="4" />
       <node id="2262695785654634635" at="72,33,89,7" concept="10" />
       <node id="7841036633973632952" at="71,5,90,5" concept="4" />
+      <node id="2593114247422585801" at="101,0,120,0" concept="5" trace="copyFile#(Ljava/io/File;Ljava/io/File;Lorg/apache/tools/ant/types/FilterSetCollection;Ljava/util/Vector;ZZZLjava/lang/String;Ljava/lang/String;Lorg/apache/tools/ant/Project;Z)V" />
       <node id="7841036633973629228" at="65,0,92,0" concept="5" trace="execute#()V" />
       <scope id="4003657351907890411" at="43,40,44,27" />
       <scope id="4003657351907890419" at="47,28,48,19" />
@@ -70,13 +78,15 @@
       <scope id="9215777152718542347" at="69,26,70,23" />
       <scope id="2593114247422582379" at="94,44,95,31" />
       <scope id="2593114247422581043" at="98,40,99,43" />
-      <scope id="7841036633976680548" at="103,50,104,44" />
-      <scope id="7841036633976680557" at="105,14,106,159" />
+      <scope id="1687224397330289209" at="103,50,104,44" />
+      <scope id="459997745132195989" at="109,140,110,254" />
+      <scope id="459997745132195994" at="111,16,112,45" />
       <scope id="9215777152718391406" at="60,39,62,26" />
       <scope id="2262695785653972670" at="77,103,79,70">
         <var name="cons" id="2262695785653991377" />
       </scope>
       <scope id="7841036633976430673" at="86,35,88,17" />
+      <scope id="1687224397330289235" at="115,54,117,159" />
       <scope id="4003657351907890406" at="43,0,46,0">
         <var name="mpsHome" id="4003657351907890409" />
       </scope>
@@ -98,12 +108,20 @@
       <scope id="2262695785653972558" at="76,0,81,0">
         <var name="workerClass" id="2262695785653972654" />
       </scope>
-      <scope id="2593114247422585828" at="102,269,107,7" />
+      <scope id="1687224397330289219" at="106,50,113,9">
+        <var name="mpbFile" id="459997745132195966" />
+      </scope>
       <scope id="2593114247422285185" at="32,32,40,43">
         <var name="first" id="2593114247422295383" />
         <var name="mapper" id="7841036633973612410" />
       </scope>
-      <scope id="2593114247422585801" at="101,0,109,0">
+      <scope id="2593114247422285181" at="32,0,42,0" />
+      <scope id="7841036633976430643" at="73,11,85,32">
+        <var name="mpsWorkerTask" id="2262695785652891632" />
+      </scope>
+      <scope id="2593114247422585828" at="102,269,118,7" />
+      <scope id="7841036633973632954" at="72,33,89,7" />
+      <scope id="2593114247422585801" at="101,0,120,0">
         <var name="append" id="2593114247422585817" />
         <var name="destFile" id="2593114247422585807" />
         <var name="filterChains" id="2593114247422585811" />
@@ -116,16 +134,11 @@
         <var name="project" id="2593114247422585823" />
         <var name="sourceFile" id="2593114247422585805" />
       </scope>
-      <scope id="2593114247422285181" at="32,0,42,0" />
-      <scope id="7841036633976430643" at="73,11,85,32">
-        <var name="mpsWorkerTask" id="2262695785652891632" />
-      </scope>
-      <scope id="7841036633973632954" at="72,33,89,7" />
       <scope id="7841036633973629233" at="66,47,90,5" />
       <scope id="7841036633973629228" at="65,0,92,0" />
       <unit id="2262695785653867865" at="74,40,81,9" name="jetbrains.mps.build.ant.converter.ConvertToBinaryTask$1" />
-      <unit id="2593114247422577195" at="92,0,110,0" name="jetbrains.mps.build.ant.converter.ConvertToBinaryTask$FileUtilsEx" />
-      <unit id="288299486413331049" at="25,0,111,0" name="jetbrains.mps.build.ant.converter.ConvertToBinaryTask" />
+      <unit id="2593114247422577195" at="92,0,121,0" name="jetbrains.mps.build.ant.converter.ConvertToBinaryTask$FileUtilsEx" />
+      <unit id="288299486413331049" at="25,0,122,0" name="jetbrains.mps.build.ant.converter.ConvertToBinaryTask" />
     </file>
   </root>
 </debug-info>
