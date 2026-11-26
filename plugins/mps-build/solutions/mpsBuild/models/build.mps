@@ -15949,10 +15949,10 @@
         </node>
       </node>
       <node concept="1E1JtD" id="7Kfy9QB6KZA" role="2G$12L">
-        <property role="BnDLt" value="true" />
         <property role="TrG5h" value="jetbrains.mps.baseLanguage.classifiers" />
         <property role="3LESm3" value="443f4c36-fcf5-4eb6-9500-8d06ed259e3e" />
         <property role="ZpmtF" value="true" />
+        <property role="BnDLt" value="true" />
         <node concept="3rtmxn" id="EpEP7iihLM" role="3bR31x">
           <node concept="3LXTmp" id="EpEP7iihLN" role="3rtmxm">
             <node concept="3qWCbU" id="EpEP7iihLO" role="3LXTna">
@@ -16026,6 +16026,11 @@
         <node concept="1SiIV0" id="2a9bszgrv2w" role="3bR37C">
           <node concept="3bR9La" id="2a9bszgrv2v" role="1SiIV1">
             <ref role="3bR37D" node="7Kfy9QB6KYK" resolve="jetbrains.mps.baseLanguage.util" />
+          </node>
+        </node>
+        <node concept="1SiIV0" id="68TGuk5Lxq5" role="3bR37C">
+          <node concept="3bR9La" id="68TGuk5L$rp" role="1SiIV1">
+            <ref role="3bR37D" node="7Kfy9QB6L1S" resolve="jetbrains.mps.baseLanguage.javadoc" />
           </node>
         </node>
         <node concept="1SiIV0" id="2a9bszgrv2Y" role="3bR37C">

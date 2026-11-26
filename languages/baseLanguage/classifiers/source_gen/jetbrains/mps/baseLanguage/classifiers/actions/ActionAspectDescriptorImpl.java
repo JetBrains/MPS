@@ -20,6 +20,6 @@ public class ActionAspectDescriptorImpl extends BaseActionAspectDescriptor imple
 
   @Override
   public Collection<PasteWrapper> getPasteWrappers() {
-    return Arrays.asList(new PasteWrapper[]{new adapt_toBL_PasteWrapper_0(), new MethodToClassifierMethod_PasteWrapper_0()});
+    return Arrays.asList(new PasteWrapper[]{new adapt_toBL_PasteWrapper_0(), new adapt_toBL_PasteWrapper_1(), new MethodToClassifierMethod_PasteWrapper_0()});
   }
 }
