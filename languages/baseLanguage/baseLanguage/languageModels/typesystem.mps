@@ -4890,6 +4890,40 @@
       <property role="TrG5h" value="check" />
       <node concept="3cqZAl" id="hB4up1z" role="3clF45" />
       <node concept="3clFbS" id="hB4up1y" role="3clF47">
+        <node concept="3SKdUt" id="68TGuk7$2fl" role="3cqZAp">
+          <node concept="1PaTwC" id="68TGuk7$2fm" role="1aUNEU">
+            <node concept="3oM_SD" id="68TGuk7$2fn" role="1PaTwD">
+              <property role="3oM_SC" value="FIXME" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$78e" role="1PaTwD">
+              <property role="3oM_SC" value="how" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$79J" role="1PaTwD">
+              <property role="3oM_SC" value="this" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$7bf" role="1PaTwD">
+              <property role="3oM_SC" value="is" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$7bg" role="1PaTwD">
+              <property role="3oM_SC" value="different" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$7cK" role="1PaTwD">
+              <property role="3oM_SC" value="from" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$7cL" role="1PaTwD">
+              <property role="3oM_SC" value="the" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$7e1" role="1PaTwD">
+              <property role="3oM_SC" value="logic" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$7fh" role="1PaTwD">
+              <property role="3oM_SC" value="of" />
+            </node>
+            <node concept="3oM_SD" id="68TGuk7$8Tu" role="1PaTwD">
+              <property role="3oM_SC" value="check_CaughtWasThrown?" />
+            </node>
+          </node>
+        </node>
         <node concept="3cpWs8" id="3RCcGQqNS8E" role="3cqZAp">
           <node concept="3cpWsn" id="3RCcGQqNS8F" role="3cpWs9">
             <property role="TrG5h" value="throwTypes" />

@@ -173,8 +173,9 @@ __switch__:
   }
   @CheckingMethod
   public static void check(final TypeCheckingContext typeCheckingContext, Set<SNode> throwables, SNode mainNode, String message) {
+    // FIXME how this is different from the logic of check_CaughtWasThrown?
     List<SNode> throwTypes = ListSequence.fromListWithValues(new ArrayList<SNode>(), throwables);
-    ListSequence.fromList(throwTypes).removeWhere((tt) -> TypecheckingFacade.getFromContext().isSubtype(tt, _quotation_createNode_5ahx9e_b0a0a0a0a1a4_0()) || TypecheckingFacade.getFromContext().isSubtype(tt, _quotation_createNode_5ahx9e_b0a0a0a0a1a4()));
+    ListSequence.fromList(throwTypes).removeWhere((tt) -> TypecheckingFacade.getFromContext().isSubtype(tt, _quotation_createNode_5ahx9e_b0a0a0a0a2a4_0()) || TypecheckingFacade.getFromContext().isSubtype(tt, _quotation_createNode_5ahx9e_b0a0a0a0a2a4()));
     if (ListSequence.fromList(throwTypes).isEmpty()) {
       return;
     }
@@ -186,46 +187,46 @@ __switch__:
         return;
       }
       {
-        final SNode matchedNode_5ahx9e_b0g0e = anc;
+        final SNode matchedNode_5ahx9e_b0h0e = anc;
         {
-          boolean matches_5ahx9e_a1a6a4 = false;
+          boolean matches_5ahx9e_a1a7a4 = false;
           {
-            SNode matchingNode_5ahx9e_a1a6a4 = anc;
-            if (matchingNode_5ahx9e_a1a6a4 != null) {
-              matches_5ahx9e_a1a6a4 = matchingNode_5ahx9e_a1a6a4.getConcept().isSubConceptOf(CONCEPTS.TryUniversalStatement$$M);
+            SNode matchingNode_5ahx9e_a1a7a4 = anc;
+            if (matchingNode_5ahx9e_a1a7a4 != null) {
+              matches_5ahx9e_a1a7a4 = matchingNode_5ahx9e_a1a7a4.getConcept().isSubConceptOf(CONCEPTS.TryUniversalStatement$$M);
             }
           }
-          if (matches_5ahx9e_a1a6a4) {
-            if (ListSequence.fromList(ancSLs).contains(SLinkOperations.getTarget(matchedNode_5ahx9e_b0g0e, LINKS.body$KFk)) || ListSequence.fromList(SNodeOperations.getNodeAncestors(mainNode, CONCEPTS.ResourceVariable$jq, true)).any((it) -> SNodeOperations.getParent(it) == matchedNode_5ahx9e_b0g0e)) {
-              for (final SNode caughtType : ListSequence.fromList(SLinkOperations.getChildren(matchedNode_5ahx9e_b0g0e, LINKS.catchClause$Q4F)).translate((it) -> (List<SNode>) AbstractCatchClause__BehaviorDescriptor.getCaughtTypes_id2FJPm3OMxhX.invoke(it))) {
+          if (matches_5ahx9e_a1a7a4) {
+            if (ListSequence.fromList(ancSLs).contains(SLinkOperations.getTarget(matchedNode_5ahx9e_b0h0e, LINKS.body$KFk)) || ListSequence.fromList(SNodeOperations.getNodeAncestors(mainNode, CONCEPTS.ResourceVariable$jq, true)).any((it) -> SNodeOperations.getParent(it) == matchedNode_5ahx9e_b0h0e)) {
+              for (final SNode caughtType : ListSequence.fromList(SLinkOperations.getChildren(matchedNode_5ahx9e_b0h0e, LINKS.catchClause$Q4F)).translate((it) -> (List<SNode>) AbstractCatchClause__BehaviorDescriptor.getCaughtTypes_id2FJPm3OMxhX.invoke(it))) {
                 ListSequence.fromList(throwTypes).removeWhere((tt) -> TypecheckingFacade.getFromContext().isSubtype(tt, caughtType));
               }
             }
           } else {
-            boolean matches_5ahx9e_b1a6a4 = false;
+            boolean matches_5ahx9e_b1a7a4 = false;
             {
-              SNode matchingNode_5ahx9e_b1a6a4 = anc;
-              if (matchingNode_5ahx9e_b1a6a4 != null) {
-                matches_5ahx9e_b1a6a4 = matchingNode_5ahx9e_b1a6a4.getConcept().isSubConceptOf(CONCEPTS.TryFinallyStatement$oi);
+              SNode matchingNode_5ahx9e_b1a7a4 = anc;
+              if (matchingNode_5ahx9e_b1a7a4 != null) {
+                matches_5ahx9e_b1a7a4 = matchingNode_5ahx9e_b1a7a4.getConcept().isSubConceptOf(CONCEPTS.TryFinallyStatement$oi);
               }
             }
-            if (matches_5ahx9e_b1a6a4) {
-              if (ListSequence.fromList(ancSLs).contains(SLinkOperations.getTarget(matchedNode_5ahx9e_b0g0e, LINKS.body$Gg33))) {
-                for (final SNode caughtType : ListSequence.fromList(SLinkOperations.getChildren(matchedNode_5ahx9e_b0g0e, LINKS.catchClause$l$PD)).translate((it) -> (List<SNode>) AbstractCatchClause__BehaviorDescriptor.getCaughtTypes_id2FJPm3OMxhX.invoke(it))) {
+            if (matches_5ahx9e_b1a7a4) {
+              if (ListSequence.fromList(ancSLs).contains(SLinkOperations.getTarget(matchedNode_5ahx9e_b0h0e, LINKS.body$Gg33))) {
+                for (final SNode caughtType : ListSequence.fromList(SLinkOperations.getChildren(matchedNode_5ahx9e_b0h0e, LINKS.catchClause$l$PD)).translate((it) -> (List<SNode>) AbstractCatchClause__BehaviorDescriptor.getCaughtTypes_id2FJPm3OMxhX.invoke(it))) {
                   ListSequence.fromList(throwTypes).removeWhere((tt) -> TypecheckingFacade.getFromContext().isSubtype(tt, caughtType));
                 }
               }
             } else {
-              boolean matches_5ahx9e_c1a6a4 = false;
+              boolean matches_5ahx9e_c1a7a4 = false;
               {
-                SNode matchingNode_5ahx9e_c1a6a4 = anc;
-                if (matchingNode_5ahx9e_c1a6a4 != null) {
-                  matches_5ahx9e_c1a6a4 = matchingNode_5ahx9e_c1a6a4.getConcept().isSubConceptOf(CONCEPTS.TryCatchStatement$XR);
+                SNode matchingNode_5ahx9e_c1a7a4 = anc;
+                if (matchingNode_5ahx9e_c1a7a4 != null) {
+                  matches_5ahx9e_c1a7a4 = matchingNode_5ahx9e_c1a7a4.getConcept().isSubConceptOf(CONCEPTS.TryCatchStatement$XR);
                 }
               }
-              if (matches_5ahx9e_c1a6a4) {
-                if (ListSequence.fromList(ancSLs).contains(SLinkOperations.getTarget(matchedNode_5ahx9e_b0g0e, LINKS.body$pDF2))) {
-                  for (final SNode caughtType : ListSequence.fromList(SLinkOperations.getChildren(matchedNode_5ahx9e_b0g0e, LINKS.catchClause$dMnP)).translate((it) -> (List<SNode>) AbstractCatchClause__BehaviorDescriptor.getCaughtTypes_id2FJPm3OMxhX.invoke(it))) {
+              if (matches_5ahx9e_c1a7a4) {
+                if (ListSequence.fromList(ancSLs).contains(SLinkOperations.getTarget(matchedNode_5ahx9e_b0h0e, LINKS.body$pDF2))) {
+                  for (final SNode caughtType : ListSequence.fromList(SLinkOperations.getChildren(matchedNode_5ahx9e_b0h0e, LINKS.catchClause$dMnP)).translate((it) -> (List<SNode>) AbstractCatchClause__BehaviorDescriptor.getCaughtTypes_id2FJPm3OMxhX.invoke(it))) {
                     ListSequence.fromList(throwTypes).removeWhere((tt) -> TypecheckingFacade.getFromContext().isSubtype(tt, caughtType));
                   }
                 }
@@ -421,14 +422,14 @@ __switch__:
     }
     return preciseTypes;
   }
-  private static SNode _quotation_createNode_5ahx9e_b0a0a0a0a1a4() {
+  private static SNode _quotation_createNode_5ahx9e_b0a0a0a0a2a4() {
     SNode quotedNode_1 = null;
     SNodeBuilder nb = new SNodeBuilder(null, null).init(MetaAdapterFactory.getConcept(MetaAdapterFactory.getLanguage(0xf3061a5392264cc5L, 0xa443f952ceaf5816L, "jetbrains.mps.baseLanguage"), 0x101de48bf9eL, "ClassifierType"));
     quotedNode_1 = nb.getResult();
     nb.setReference(MetaAdapterFactory.getReferenceLink(0xf3061a5392264cc5L, 0xa443f952ceaf5816L, 0x101de48bf9eL, 0x101de490babL, "classifier"), "6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)/~Error");
     return quotedNode_1;
   }
-  private static SNode _quotation_createNode_5ahx9e_b0a0a0a0a1a4_0() {
+  private static SNode _quotation_createNode_5ahx9e_b0a0a0a0a2a4_0() {
     SNode quotedNode_1 = null;
     SNodeBuilder nb = new SNodeBuilder(null, null).init(MetaAdapterFactory.getConcept(MetaAdapterFactory.getLanguage(0xf3061a5392264cc5L, 0xa443f952ceaf5816L, "jetbrains.mps.baseLanguage"), 0x101de48bf9eL, "ClassifierType"));
     quotedNode_1 = nb.getResult();

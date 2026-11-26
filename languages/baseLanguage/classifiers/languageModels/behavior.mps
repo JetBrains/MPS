@@ -188,7 +188,7 @@
         <reference id="2644386474300074837" name="conceptDeclaration" index="35c_gD" />
       </concept>
       <concept id="6677504323281689838" name="jetbrains.mps.lang.smodel.structure.SConceptType" flags="in" index="3bZ5Sz">
-        <reference id="6677504323281689839" name="conceptDeclaraton" index="3bZ5Sy" />
+        <reference id="6677504323281689839" name="conceptDeclaration" index="3bZ5Sy" />
       </concept>
       <concept id="1139621453865" name="jetbrains.mps.lang.smodel.structure.Node_IsInstanceOfOperation" flags="nn" index="1mIQ4w">
         <child id="1177027386292" name="conceptArgument" index="cj9EA" />
@@ -1655,6 +1655,36 @@
             <property role="3clFbU" value="true" />
           </node>
         </node>
+      </node>
+    </node>
+  </node>
+  <node concept="13h7C7" id="68TGuk7z4fT">
+    <property role="3GE5qa" value="Methods" />
+    <ref role="13h7C2" to="tp4f:hyXshSD" resolve="DefaultClassifierMethodCallOperation" />
+    <node concept="13hLZK" id="68TGuk7z4fU" role="13h7CW">
+      <node concept="3clFbS" id="68TGuk7z4fV" role="2VODD2" />
+    </node>
+    <node concept="13i0hz" id="68TGuk7z5An" role="13h7CS">
+      <property role="TrG5h" value="getThrownExceptions" />
+      <ref role="13i0hy" to="tpek:6sjyiRHavr0" resolve="getThrownExceptions" />
+      <node concept="3Tm1VV" id="68TGuk7z5Ao" role="1B3o_S" />
+      <node concept="3clFbS" id="68TGuk7z5At" role="3clF47">
+        <node concept="3clFbF" id="68TGuk7zduF" role="3cqZAp">
+          <node concept="2OqwBi" id="68TGuk7zetV" role="3clFbG">
+            <node concept="2OqwBi" id="68TGuk7zdGC" role="2Oq$k0">
+              <node concept="13iPFW" id="68TGuk7zduE" role="2Oq$k0" />
+              <node concept="3TrEf2" id="68TGuk7zdX7" role="2OqNvi">
+                <ref role="3Tt5mk" to="tp4f:hyXtfQh" resolve="method" />
+              </node>
+            </node>
+            <node concept="3Tsc0h" id="68TGuk7zfc_" role="2OqNvi">
+              <ref role="3TtcxE" to="tpee:gWSfm_9" resolve="throwsItem" />
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="2I9FWS" id="68TGuk7z5Au" role="3clF45">
+        <ref role="2I9WkF" to="tpee:fz3vP1H" resolve="Type" />
       </node>
     </node>
   </node>

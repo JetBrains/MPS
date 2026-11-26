@@ -156,6 +156,9 @@
     <node concept="PrWs8" id="hyXsld6" role="PzmwI">
       <ref role="PrY4T" node="hyWEnem" resolve="IMemberOperation" />
     </node>
+    <node concept="PrWs8" id="68TGuk7z4bW" role="PzmwI">
+      <ref role="PrY4T" to="tpee:6sjyiRHauQ$" resolve="IThrowCheckedExceptions" />
+    </node>
   </node>
   <node concept="1TIwiD" id="hEBZ0aj">
     <property role="TrG5h" value="DefaultClassifierFieldDeclaration" />

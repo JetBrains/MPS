@@ -131,6 +131,7 @@ public class StructureAspectDescriptor extends BaseStructureAspectDescriptor {
     ConceptDescriptorBuilder2 b = new ConceptDescriptorBuilder2("jetbrains.mps.baseLanguage.classifiers", "DefaultClassifierMethodCallOperation", 0x443f4c36fcf54eb6L, 0x95008d06ed259e3eL, 0x118bd711e29L);
     b.class_(false, false, false);
     b.parent(0x443f4c36fcf54eb6L, 0x95008d06ed259e3eL, 0x118bca97396L);
+    b.parent(0xf3061a5392264cc5L, 0xa443f952ceaf5816L, 0x6713892ded29eda4L);
     b.origin("r:00000000-0000-4000-0000-011c89590373(jetbrains.mps.baseLanguage.classifiers.structure)/1205769149993");
     b.version(3);
     b.associate("method", 0x118bd74fd91L).target(0x443f4c36fcf54eb6L, 0x95008d06ed259e3eL, 0x118bd6ee3c3L).optional(false).origin("1205769403793").specialize(0x118bca97396L, 0x118bcb657ecL).done();

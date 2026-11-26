@@ -14,7 +14,7 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1164991038168:jetbrains.mps.baseLanguage.structure.ThrowStatement" />
   <root>
     <file name="BehaviorAspectDescriptor.java">
-      <unit at="14,0,62,0" name="jetbrains.mps.baseLanguage.classifiers.behavior.BehaviorAspectDescriptor" />
+      <unit at="14,0,65,0" name="jetbrains.mps.baseLanguage.classifiers.behavior.BehaviorAspectDescriptor" />
     </file>
   </root>
   <root nodeRef="r:00000000-0000-4000-0000-011c8959036d(jetbrains.mps.baseLanguage.classifiers.behavior)/1213877255427">
@@ -977,6 +977,68 @@
         <var name="parameters" id="1262430001741642949" />
       </scope>
       <unit id="1262430001741642949" at="18,0,72,0" name="jetbrains.mps.baseLanguage.classifiers.behavior.DefaultClassifierFieldAccessOperation__BehaviorDescriptor" />
+    </file>
+  </root>
+  <root nodeRef="r:00000000-0000-4000-0000-011c8959036d(jetbrains.mps.baseLanguage.classifiers.behavior)/7077883886621705209">
+    <file name="DefaultClassifierMethodCallOperation__BehaviorDescriptor.java">
+      <node id="7077883886621705209" at="22,0,23,0" concept="8" trace="CONCEPT" />
+      <node id="7077883886621705209" at="24,0,25,0" concept="8" trace="getThrownExceptions_id6sjyiRHavr0" />
+      <node id="7077883886621705209" at="26,0,27,0" concept="2" trace="BH_METHODS" />
+      <node id="7077883886621743019" at="29,97,30,122" concept="7" />
+      <node id="7077883886621705209" at="38,114,39,49" concept="6" />
+      <node id="7077883886621705209" at="40,26,41,56" concept="11" />
+      <node id="7077883886621705209" at="44,13,45,75" concept="7" />
+      <node id="7077883886621705209" at="46,14,47,58" concept="11" />
+      <node id="7077883886621705209" at="52,128,53,49" concept="6" />
+      <node id="7077883886621705209" at="54,26,55,56" concept="11" />
+      <node id="7077883886621705209" at="58,14,59,58" concept="11" />
+      <node id="7077883886621705209" at="65,48,66,22" concept="7" />
+      <node id="7077883886621705209" at="71,40,72,19" concept="7" />
+      <node id="7077883886621705209" at="76,0,77,0" concept="8" trace="member$oLt6" />
+      <node id="7077883886621705209" at="77,0,78,0" concept="8" trace="throwsItem$CdW$" />
+      <node id="7077883886621705209" at="33,0,35,0" concept="0" trace="DefaultClassifierMethodCallOperation__BehaviorDescriptor#()V" />
+      <node id="7077883886621705209" at="29,0,32,0" concept="9" trace="getThrownExceptions_id6sjyiRHavr0#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/util/List;" />
+      <node id="7077883886621705209" at="39,49,42,5" concept="4" />
+      <node id="7077883886621705209" at="53,49,56,5" concept="4" />
+      <node id="7077883886621705209" at="56,5,60,5" concept="10" />
+      <node id="7077883886621705209" at="63,0,68,0" concept="5" trace="getDeclaredMethods#()Ljava/util/List;" />
+      <node id="7077883886621705209" at="69,0,74,0" concept="5" trace="getConcept#()Lorg/jetbrains/mps/openapi/language/SAbstractConcept;" />
+      <node id="7077883886621705209" at="42,5,48,5" concept="10" />
+      <node id="7077883886621705209" at="51,0,62,0" concept="5" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
+      <node id="7077883886621705209" at="37,0,50,0" concept="5" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
+      <scope id="7077883886621705209" at="33,74,33,74" />
+      <scope id="7077883886621710749" at="29,97,30,122" />
+      <scope id="7077883886621705209" at="40,26,41,56" />
+      <scope id="7077883886621705209" at="44,13,45,75" />
+      <scope id="7077883886621705209" at="46,14,47,58" />
+      <scope id="7077883886621705209" at="54,26,55,56" />
+      <scope id="7077883886621705209" at="58,14,59,58" />
+      <scope id="7077883886621705209" at="65,48,66,22" />
+      <scope id="7077883886621705209" at="71,40,72,19" />
+      <scope id="7077883886621705209" at="33,0,35,0" />
+      <scope id="7077883886621705209" at="29,0,32,0">
+        <var name="__thisNode__" id="7077883886621705209" />
+      </scope>
+      <scope id="7077883886621705209" at="63,0,68,0" />
+      <scope id="7077883886621705209" at="69,0,74,0" />
+      <scope id="7077883886621705209" at="52,128,60,5">
+        <var name="methodIndex" id="7077883886621705209" />
+      </scope>
+      <scope id="7077883886621705209" at="38,114,48,5">
+        <var name="methodIndex" id="7077883886621705209" />
+      </scope>
+      <scope id="7077883886621705209" at="51,0,62,0">
+        <var name="concept" id="7077883886621705209" />
+        <var name="method" id="7077883886621705209" />
+        <var name="parameters" id="7077883886621705209" />
+      </scope>
+      <scope id="7077883886621705209" at="37,0,50,0">
+        <var name="method" id="7077883886621705209" />
+        <var name="node" id="7077883886621705209" />
+        <var name="parameters" id="7077883886621705209" />
+      </scope>
+      <unit id="7077883886621705209" at="75,0,79,0" name="jetbrains.mps.baseLanguage.classifiers.behavior.DefaultClassifierMethodCallOperation__BehaviorDescriptor$LINKS" />
+      <unit id="7077883886621705209" at="21,0,80,0" name="jetbrains.mps.baseLanguage.classifiers.behavior.DefaultClassifierMethodCallOperation__BehaviorDescriptor" />
     </file>
   </root>
 </debug-info>
