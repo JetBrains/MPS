@@ -12,6 +12,9 @@ import jetbrains.mps.execution.api.commands.CommandPart;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.execution.ExecutionException;
 import jetbrains.mps.execution.api.commands.ListCommandPart;
+import com.intellij.util.SystemProperties;
+import com.intellij.openapi.util.SystemInfo;
+import com.intellij.openapi.util.io.FileUtil;
 import jetbrains.mps.execution.api.commands.ProcessHandlerBuilder;
 import jetbrains.mps.execution.api.commands.KeyValueCommandPart;
 import java.io.IOException;
@@ -36,8 +39,6 @@ import java.util.Objects;
 import java.util.Set;
 import jetbrains.mps.project.facets.JavaModuleOperations;
 import org.jetbrains.annotations.Nullable;
-import com.intellij.openapi.util.SystemInfo;
-import com.intellij.util.SystemProperties;
 import java.util.LinkedList;
 import jetbrains.mps.debug.api.run.IDebuggerConfiguration;
 import jetbrains.mps.debug.api.IDebuggerSettings;
@@ -129,6 +130,9 @@ public class Java_Command {
       throw new ExecutionException("Classname is empty");
     }
     File java = Java_Command.getJavaCommand(myJrePath_String);
+    File bootJava = new File(Java_Command.getJavaCommandPath(SystemProperties.getJavaHome()));
+    // MPS-40515: Apply the launcher workaround only to child processes using the same JBR as MPS.
+    String bootRuntimeOption = (SystemInfo.isJetBrainsJvm && FileUtil.filesEqual(java, bootJava) ? "-XX:-UseBASE64Intrinsics" : null);
     new JDKVersionChecker(myProject_Project).checkAndNotifyOldJDK(myJrePath_String);
     // In fact, this is a workaround for MPS-35210. In 2022.3, IDEA demands use of PathClassLoader for system CL
     // and it doesn't work with CP specified in MANIFEST.MF. I want to keep this code as it's handy to have long CP
@@ -138,13 +142,13 @@ public class Java_Command {
       try {
         JarManifestBuilder jmb = new JarManifestBuilder();
         File jar = jmb.withMainClass(className).withFilesClassPath(classPath).toTempFile();
-        return new ProcessHandlerBuilder().cmdline(java, myVirtualMachineParameter_ProcessBuilderCommandPart, myDebuggerSettings_String, new KeyValueCommandPart("-" + "jar", jar.getAbsolutePath()), programParameter).build(myWorkingDirectory_File);
+        return new ProcessHandlerBuilder().cmdline(java, bootRuntimeOption, myVirtualMachineParameter_ProcessBuilderCommandPart, myDebuggerSettings_String, new KeyValueCommandPart("-" + "jar", jar.getAbsolutePath()), programParameter).build(myWorkingDirectory_File);
       } catch (IOException e) {
         throw new ExecutionException("Could not create temporary file for program parameters and class path.", e);
       }
     } else {
       CommandPart classPathPart = new KeyValueCommandPart("-" + "classpath", new ListCommandPart(classPath, File.pathSeparator));
-      return new ProcessHandlerBuilder().cmdline(java, myVirtualMachineParameter_ProcessBuilderCommandPart, myDebuggerSettings_String, classPathPart, className, programParameter).build(myWorkingDirectory_File);
+      return new ProcessHandlerBuilder().cmdline(java, bootRuntimeOption, myVirtualMachineParameter_ProcessBuilderCommandPart, myDebuggerSettings_String, classPathPart, className, programParameter).build(myWorkingDirectory_File);
     }
   }
   public ProcessHandler createProcess(final SNodeReference nodePointer, final SRepository repository) throws ExecutionException {
