@@ -1,0 +1,96 @@
+Index: .idea/libraries/zip_signer.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/community/.idea/libraries/zip_signer.xml b/community/.idea/libraries/zip_signer.xml
+--- a/community/.idea/libraries/zip_signer.xml	(revision 0a872f9f3053900f210a8e90630e761422537ca0)
++++ b/community/.idea/libraries/zip_signer.xml	(date 1796043567728)
+@@ -1,17 +1,17 @@
+ <component name="libraryTable">
+   <library name="zip-signer" type="repository">
+-    <properties include-transitive-deps="false" maven-id="org.jetbrains:marketplace-zip-signer:0.1.43">
++    <properties include-transitive-deps="false" maven-id="org.jetbrains:marketplace-zip-signer:0.1.45">
+       <verification>
+-        <artifact url="file://$MAVEN_REPOSITORY$/org/jetbrains/marketplace-zip-signer/0.1.43/marketplace-zip-signer-0.1.43.jar">
+-          <sha256sum>7db707d839949384760b0f3e58eff49bfedea05f822e4f3361c4b540aa5dcc16</sha256sum>
++        <artifact url="file://$MAVEN_REPOSITORY$/org/jetbrains/marketplace-zip-signer/0.1.45/marketplace-zip-signer-0.1.45.jar">
++          <sha256sum>715ddf235c8a422fe09a3b374ad0ed2d0a7c6ae96b03299ef43738ce6c197065</sha256sum>
+         </artifact>
+       </verification>
+     </properties>
+     <CLASSES>
+-      <root url="jar://$MAVEN_REPOSITORY$/org/jetbrains/marketplace-zip-signer/0.1.43/marketplace-zip-signer-0.1.43.jar!/" />
++      <root url="jar://$MAVEN_REPOSITORY$/org/jetbrains/marketplace-zip-signer/0.1.45/marketplace-zip-signer-0.1.45.jar!/" />
+     </CLASSES>
+     <JAVADOC />
+     <SOURCES>
+-      <root url="jar://$MAVEN_REPOSITORY$/org/jetbrains/marketplace-zip-signer/0.1.43/marketplace-zip-signer-0.1.43-sources.jar!/" />
++      <root url="jar://$MAVEN_REPOSITORY$/org/jetbrains/marketplace-zip-signer/0.1.45/marketplace-zip-signer-0.1.45-sources.jar!/" />
+     </SOURCES>
+   </library>
+Index: lib/MODULE.bazel
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/community/lib/MODULE.bazel b/community/lib/MODULE.bazel
+--- a/community/lib/MODULE.bazel	(revision 0a872f9f3053900f210a8e90630e761422537ca0)
++++ b/community/lib/MODULE.bazel	(date 1796051533229)
+@@ -16289,17 +16289,17 @@
+ )
+ 
+ http_file(
+-  name = "org_jetbrains-marketplace-zip-signer-0_1_43_http",
+-  url = "https://cache-redirector.jetbrains.com/repo1.maven.org/maven2/org/jetbrains/marketplace-zip-signer/0.1.43/marketplace-zip-signer-0.1.43.jar",
+-  sha256 = "7db707d839949384760b0f3e58eff49bfedea05f822e4f3361c4b540aa5dcc16",
+-  downloaded_file_path = "marketplace-zip-signer-0.1.43.jar"
++  name = "org_jetbrains-marketplace-zip-signer-0_1_45_http",
++  url = "https://cache-redirector.jetbrains.com/repo1.maven.org/maven2/org/jetbrains/marketplace-zip-signer/0.1.45/marketplace-zip-signer-0.1.45.jar",
++  sha256 = "715ddf235c8a422fe09a3b374ad0ed2d0a7c6ae96b03299ef43738ce6c197065",
++  downloaded_file_path = "marketplace-zip-signer-0.1.45.jar"
+ )
+ 
+ http_file(
+-  name = "org_jetbrains-marketplace-zip-signer-0_1_43-sources_http",
+-  url = "https://cache-redirector.jetbrains.com/repo1.maven.org/maven2/org/jetbrains/marketplace-zip-signer/0.1.43/marketplace-zip-signer-0.1.43-sources.jar",
+-  sha256 = "50233062bc38ac3d6405d7de0505440260588da59ebf8589ac7edabe7a499ead",
+-  downloaded_file_path = "marketplace-zip-signer-0.1.43-sources.jar"
++  name = "org_jetbrains-marketplace-zip-signer-0_1_45-sources_http",
++  url = "https://cache-redirector.jetbrains.com/repo1.maven.org/maven2/org/jetbrains/marketplace-zip-signer/0.1.45/marketplace-zip-signer-0.1.45-sources.jar",
++  sha256 = "dd89a0c82097dedb3f1537fcb97b9b5c33863b7ea3004315f27ac7edffc27c99",
++  downloaded_file_path = "marketplace-zip-signer-0.1.45-sources.jar"
+ )
+ 
+ http_file(
+Index: lib/BUILD.bazel
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/community/lib/BUILD.bazel b/community/lib/BUILD.bazel
+--- a/community/lib/BUILD.bazel	(revision 0a872f9f3053900f210a8e90630e761422537ca0)
++++ b/community/lib/BUILD.bazel	(date 1796051456017)
+@@ -20452,17 +20452,17 @@
+ )
+ 
+ copy_file(
+-  name = "org.jetbrains/marketplace-zip-signer-0.1.43.jar_copy",
+-  src = "@org_jetbrains-marketplace-zip-signer-0_1_43_http//file",
+-  out = "org.jetbrains/marketplace-zip-signer-0.1.43.jar",
++  name = "org.jetbrains/marketplace-zip-signer-0.1.45.jar_copy",
++  src = "@org_jetbrains-marketplace-zip-signer-0_1_45_http//file",
++  out = "org.jetbrains/marketplace-zip-signer-0.1.45.jar",
+   allow_symlink = True,
+   visibility = ["//visibility:public"]
+ )
+ 
+ jvm_import(
+   name = "zip-signer",
+-  jar = "@org_jetbrains-marketplace-zip-signer-0_1_43_http//file",
+-  source_jar = "@org_jetbrains-marketplace-zip-signer-0_1_43-sources_http//file",
++  jar = "@org_jetbrains-marketplace-zip-signer-0_1_45_http//file",
++  source_jar = "@org_jetbrains-marketplace-zip-signer-0_1_45-sources_http//file",
+   visibility = ["//visibility:public"]
+ )
+ 
