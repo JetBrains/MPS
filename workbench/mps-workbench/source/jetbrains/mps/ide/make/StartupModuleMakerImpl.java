@@ -19,6 +19,9 @@ import com.intellij.notification.Notification;
 import com.intellij.notification.NotificationGroup;
 import com.intellij.notification.NotificationType;
 import com.intellij.notification.Notifications;
+import com.intellij.openapi.actionSystem.ActionUpdateThread;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileTypes.FileTypeManager;
 import com.intellij.openapi.progress.ProgressIndicator;
@@ -27,13 +30,19 @@ import com.intellij.openapi.project.DumbService;
 import jetbrains.mps.classloading.ClassLoaderManager;
 import jetbrains.mps.compiler.JavaCompilerOptionsComponent;
 import jetbrains.mps.icons.MPSIcons;
+import jetbrains.mps.ide.actions.MPSCommonDataKeys;
+import jetbrains.mps.ide.messages.MessageListOptions;
+import jetbrains.mps.ide.messages.MessagesViewTool;
 import jetbrains.mps.ide.platform.watching.ReloadManager;
 import jetbrains.mps.logging.Logger;
 import jetbrains.mps.make.MPSCompilationResult;
 import jetbrains.mps.make.ModuleMaker;
 import jetbrains.mps.make.kotlin.KotlinCompilerOptions;
 import jetbrains.mps.make.kotlin.cache.JvmKotlinCompileCacheHandler;
+import jetbrains.mps.messages.IMessage;
 import jetbrains.mps.messages.IMessageHandler;
+import jetbrains.mps.messages.MessageCollector;
+import jetbrains.mps.messages.MessageKind;
 import jetbrains.mps.progress.ProgressMonitorAdapter;
 import jetbrains.mps.project.MPSProject;
 import jetbrains.mps.project.ProjectLifecycleListener;
@@ -47,6 +56,7 @@ import org.jetbrains.mps.openapi.util.SubProgressKind;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 
 /**
  * Compiles all project modules at startup
@@ -100,7 +110,8 @@ public final class StartupModuleMakerImpl implements StartupModuleMaker, Project
 
   private void doBuild(ProgressMonitor monitor) {
     LOG.info("Building modules on startup");
-    final ModuleMaker maker = new ModuleMaker();
+    final MessageCollector delayedErrorsReport = new MessageCollector();
+    final ModuleMaker maker = new ModuleMaker(delayedErrorsReport.restrict(MessageKind.ERROR));
     maker.ignoreFiles(file -> FileTypeManager.getInstance().isFileIgnored(file.getName()));
 
     // Create temporary client file
@@ -129,11 +140,13 @@ public final class StartupModuleMakerImpl implements StartupModuleMaker, Project
         n.setIcon(MPSIcons.Small.Error);
         n.setSubtitle(String.format("%d errors, %d warnings", cr.getErrorsCount(), cr.getWarningsCount()));
         n.setImportant(true);
+        n.addAction(new RevealErrors(delayedErrorsReport.result()));
         Notifications.Bus.notify(n, myMPSProject.getProject());
         LOG.info(n.getTitle());
       }
 
       // Delete client file after exit
+      //noinspection ResultOfMethodCallIgnored
       clientFile.delete();
       return null;
     });
@@ -145,6 +158,37 @@ public final class StartupModuleMakerImpl implements StartupModuleMaker, Project
       myMPSProject.getRepository().getModules().forEach(modules::add);
     } else {
       modules.addAll(myMPSProject.getProjectModulesWithGenerators());
+    }
+  }
+
+  private static class RevealErrors extends AnAction {
+    private final Collection<IMessage> myErrors;
+    private final String myListName;
+
+    RevealErrors(@NotNull Collection<IMessage> errors) {
+      super("Open Errors");
+      myErrors = errors;
+      myListName = "Startup %1$tb %1$te, %1$tR".formatted(new Date());
+    }
+
+    @NotNull
+    @Override
+    public ActionUpdateThread getActionUpdateThread() {
+      return ActionUpdateThread.BGT;
+    }
+
+    @Override
+    public void update(@NotNull AnActionEvent e) {
+      e.getPresentation().setEnabled(!myErrors.isEmpty() && e.getData(MPSCommonDataKeys.MPS_PROJECT) != null);
+    }
+
+    @Override
+    public void actionPerformed(@NotNull AnActionEvent e) {
+      // expect user to request the same list more than once
+      var ml = MessagesViewTool.getInstance(e.getData(MPSCommonDataKeys.MPS_PROJECT)).getMessageList(myListName, MessageListOptions.ReuseExisting, MessageListOptions.DeafOnMessage);
+      ml.clear();
+      myErrors.forEach(ml::add);
+      ml.wake();
     }
   }
 }

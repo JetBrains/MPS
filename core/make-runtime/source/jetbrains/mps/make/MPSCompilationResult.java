@@ -1,5 +1,5 @@
 /*
- * Copyright 2003-2021 JetBrains s.r.o.
+ * Copyright 2003-2026 JetBrains s.r.o.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.mps.annotations.Immutable;
 import org.jetbrains.mps.openapi.module.SModuleReference;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
@@ -31,6 +32,7 @@ import java.util.Set;
  */
 @Immutable
 public final class MPSCompilationResult implements Serializable, CompilationResult {
+  @Serial
   private static final long serialVersionUID = -4445402451448540384L;
 
   private final static String COMPILATION_FINISHED = "Compilation finished: %d errors, %d warnings.";
