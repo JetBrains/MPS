@@ -15,7 +15,6 @@ import java.util.Set;
 import jetbrains.mps.baseLanguage.util.StubClassDiscovery;
 import jetbrains.mps.scope.Scope;
 import java.util.List;
-import jetbrains.mps.baseLanguage.scopes.MembersPopulatingContext;
 import jetbrains.mps.baseLanguage.scopes.ClassifierHierarchyVisitor;
 import java.util.Arrays;
 import org.jetbrains.annotations.NotNull;
@@ -57,7 +56,6 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
   public static final SMethod<String> getUnitName_id4pl5GY7LKmR = new SMethodBuilder<>(String.class).name("getUnitName").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(5067982036267369911L).languageId(0xbfd948636cfe8bc3L, 0x9ded098bad6a4657L).build2();
   public static final SMethod<Scope> getScope_id52_Geb4QDV$ = new SMethodBuilder<>(Scope.class).name("getScope").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(5811245382203252452L).languageId(0x9b92103b95ca8c0cL, 0xceab519525ea4f22L).build2(SMethodBuilder.createJavaParameter(SAbstractConcept.class, "kind"), SMethodBuilder.createJavaParameter(SNode.class, "child"));
   public static final SMethod<List<SNode>> getExtendedClassifierTypes_id1UeCwxlWKny = new SMethodBuilder<>((Class<List<SNode>>) ((Class) Object.class)).name("getExtendedClassifierTypes").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(2201875424516179426L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
-  public static final SMethod<Void> populateMembers_id6r77ob2USUV = new SMethodBuilder<>(Void.TYPE).name("populateMembers").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7405920559687241403L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(MembersPopulatingContext.class, "context"), SMethodBuilder.createJavaParameter(SNode.class, "classifierType"));
   public static final SMethod<Void> enumerateMembers_id65_8Gi2s6iV = new SMethodBuilder<>(Void.TYPE).name("enumerateMembers").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7018053821724124347L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(ClassifierHierarchyVisitor.class, "visitor"));
   public static final SMethod<Void> enumerateSupertypes_id65_8Gi1dKDs = new SMethodBuilder<>(Void.TYPE).name("enumerateSupertypes").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7018053821703588444L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(ClassifierHierarchyVisitor.class, "visitor"));
   public static final SMethod<Void> enumerateObjectMembers_id9QjKR8ksDs = new SMethodBuilder<>(Void.TYPE).name("enumerateObjectMembers").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(177416155941685852L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(ClassifierHierarchyVisitor.class, "visitor"));
@@ -66,7 +64,7 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
   public static final SMethod<Void> unmarkDeprecated_id6Va_BJex$aE = new SMethodBuilder<>(Void.TYPE).name("unmarkDeprecated").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7983358747957674666L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
   public static final SMethod<Void> markLoadedNodeAsDeprecated_id5H8W9_EDv7w = new SMethodBuilder<>(Void.TYPE).name("markLoadedNodeAsDeprecated").modifiers(1, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(6577771797484532192L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(SNode.class, "node"));
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(findAncestor_id3HluQRcXTJl, isDescendant_checkLoops_id6dL7A1DpKoA, checkLoops_id3sXyOQUqKq5, getUnitName_id4pl5GY7LKmR, getScope_id52_Geb4QDV$, getExtendedClassifierTypes_id1UeCwxlWKny, populateMembers_id6r77ob2USUV, enumerateMembers_id65_8Gi2s6iV, enumerateSupertypes_id65_8Gi1dKDs, enumerateObjectMembers_id9QjKR8ksDs, canBeStatic_id2L7NFMC7$9I, markDeprecated_id6Va_BJexupi, unmarkDeprecated_id6Va_BJex$aE, markLoadedNodeAsDeprecated_id5H8W9_EDv7w);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(findAncestor_id3HluQRcXTJl, isDescendant_checkLoops_id6dL7A1DpKoA, checkLoops_id3sXyOQUqKq5, getUnitName_id4pl5GY7LKmR, getScope_id52_Geb4QDV$, getExtendedClassifierTypes_id1UeCwxlWKny, enumerateMembers_id65_8Gi2s6iV, enumerateSupertypes_id65_8Gi1dKDs, enumerateObjectMembers_id9QjKR8ksDs, canBeStatic_id2L7NFMC7$9I, markDeprecated_id6Va_BJexupi, unmarkDeprecated_id6Va_BJex$aE, markLoadedNodeAsDeprecated_id5H8W9_EDv7w);
 
 
   /*package*/ static SNode findAncestor_id3HluQRcXTJl(@NotNull SNode __thisNode__, final SNodeReference target, final Set<SNode> visited) {
@@ -135,12 +133,6 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
       return ListSequence.fromListWithValues(new ArrayList<SNode>(), extendedClassifiers);
     }
   }
-  /*package*/ static void populateMembers_id6r77ob2USUV(@NotNull SNode __thisNode__, MembersPopulatingContext context, SNode classifierType) {
-    // perhaps these two calls can be replaced with super.populateMembers()?
-    IClassifier__BehaviorDescriptor.enumerateMembers_id65_8Gi2s6iV.invoke(__thisNode__, context);
-    IClassifier__BehaviorDescriptor.enumerateSupertypes_id65_8Gi1dKDs.invoke(__thisNode__, context);
-    IClassifier__BehaviorDescriptor.enumerateObjectMembers_id9QjKR8ksDs.invoke(__thisNode__, context);
-  }
   /*package*/ static void enumerateMembers_id65_8Gi2s6iV(@NotNull SNode __thisNode__, ClassifierHierarchyVisitor visitor) {
     for (SNode member : SNodeOperations.getChildren(__thisNode__)) {
       if (SNodeOperations.isInstanceOf(member, CONCEPTS.IClassifierMember$Na)) {
@@ -160,7 +152,7 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
       // although it seems odd to add Object methods into any Interface, guess, the reason
       // is that the members query goes through ClassifierType. Given Iface i = new IfaceImpl(); 
       // one needs to see Object methods for i anyway.        
-      IClassifierType__BehaviorDescriptor.enumerateMembers_id65_8Gi2shR6.invoke(createClassifierType_8wwxv0_a0d0c0j(), visitor);
+      IClassifierType__BehaviorDescriptor.enumerateMembers_id65_8Gi2shR6.invoke(createClassifierType_8wwxv0_a0d0c0i(), visitor);
     }
   }
   /*package*/ static boolean canBeStatic_id2L7NFMC7$9I(@NotNull SNode __thisNode__) {
@@ -209,23 +201,20 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
       case 5:
         return (T) ((List<SNode>) getExtendedClassifierTypes_id1UeCwxlWKny(node));
       case 6:
-        populateMembers_id6r77ob2USUV(node, (MembersPopulatingContext) parameters[0], (SNode) parameters[1]);
-        return null;
-      case 7:
         enumerateMembers_id65_8Gi2s6iV(node, (ClassifierHierarchyVisitor) parameters[0]);
         return null;
-      case 8:
+      case 7:
         enumerateSupertypes_id65_8Gi1dKDs(node, (ClassifierHierarchyVisitor) parameters[0]);
         return null;
-      case 9:
+      case 8:
         enumerateObjectMembers_id9QjKR8ksDs(node, (ClassifierHierarchyVisitor) parameters[0]);
         return null;
-      case 10:
+      case 9:
         return (T) ((Boolean) canBeStatic_id2L7NFMC7$9I(node));
-      case 11:
+      case 10:
         markDeprecated_id6Va_BJexupi(node);
         return null;
-      case 12:
+      case 11:
         unmarkDeprecated_id6Va_BJex$aE(node);
         return null;
       default:
@@ -240,7 +229,7 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
       throw new BHMethodNotFoundException(this, method);
     }
     switch (methodIndex) {
-      case 13:
+      case 12:
         markLoadedNodeAsDeprecated_id5H8W9_EDv7w(concept, (SNode) parameters[0]);
         return null;
       default:
@@ -265,7 +254,7 @@ public final class Interface__BehaviorDescriptor extends BaseBHDescriptor {
     n0.setReference(LINKS.classifier$cxMr, new SNodePointer(facade.createModelReference("6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)"), facade.createNodeId("~Object")));
     return n0.getResult();
   }
-  private static SNode createClassifierType_8wwxv0_a0d0c0j() {
+  private static SNode createClassifierType_8wwxv0_a0d0c0i() {
     PersistenceFacade facade = PersistenceFacade.getInstance();
     SNodeBuilder n0 = new SNodeBuilder().init(CONCEPTS.ClassifierType$bL);
     n0.setReference(LINKS.classifier$cxMr, new SNodePointer(facade.createModelReference("6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)"), facade.createNodeId("~Object")));

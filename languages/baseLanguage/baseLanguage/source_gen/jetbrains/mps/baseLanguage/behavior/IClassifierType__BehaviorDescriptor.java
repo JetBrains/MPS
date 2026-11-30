@@ -9,11 +9,11 @@ import jetbrains.mps.core.aspects.behaviour.api.SMethod;
 import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.core.aspects.behaviour.SMethodBuilder;
 import jetbrains.mps.core.aspects.behaviour.AccessPrivileges;
-import jetbrains.mps.baseLanguage.scopes.MembersPopulatingContext;
 import jetbrains.mps.baseLanguage.scopes.ClassifierHierarchyVisitor;
 import java.util.List;
 import java.util.Arrays;
 import org.jetbrains.annotations.NotNull;
+import jetbrains.mps.baseLanguage.scopes.MembersPopulatingContext;
 import jetbrains.mps.internal.collections.runtime.Sequence;
 import org.jetbrains.annotations.Nullable;
 import jetbrains.mps.core.aspects.behaviour.api.BHMethodNotFoundException;
@@ -25,12 +25,11 @@ public final class IClassifierType__BehaviorDescriptor extends BaseBHDescriptor 
   public static final SMethod<Iterable<SNode>> getTypeParameters_id6r77ob2URYe = new SMethodBuilder<>((Class<Iterable<SNode>>) ((Class) Object.class)).name("getTypeParameters").modifiers(12, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7405920559687237518L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
   public static final SMethod<Iterable<SNode>> getMembers_id6r77ob2V1Fr = new SMethodBuilder<>((Class<Iterable<SNode>>) ((Class) Object.class)).name("getMembers").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7405920559687277275L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
   public static final SMethod<Iterable<SNode>> getVisibleMembers_id5laDzmpBPtZ = new SMethodBuilder<>((Class<Iterable<SNode>>) ((Class) Object.class)).name("getVisibleMembers").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(6145907390641297279L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(SNode.class, "contextNode"));
-  public static final SMethod<Void> populateMembers_id6r77ob2USS_ = new SMethodBuilder<>(Void.TYPE).name("populateMembers").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7405920559687241253L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(MembersPopulatingContext.class, "context"), SMethodBuilder.createJavaParameter(SNode.class, "classifier"));
   public static final SMethod<Void> enumerateTypesHierarchy_id65_8Gi1edLu = new SMethodBuilder<>(Void.TYPE).name("enumerateTypesHierarchy").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7018053821703707742L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(ClassifierHierarchyVisitor.class, "visitor"));
   public static final SMethod<Void> enumerateMembers_id65_8Gi2shR6 = new SMethodBuilder<>(Void.TYPE).name("enumerateMembers").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(7018053821724171718L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(ClassifierHierarchyVisitor.class, "visitor"));
   public static final SMethod<Void> enumerateObjectMembers_id9QjKR8mfZm = new SMethodBuilder<>(Void.TYPE).name("enumerateObjectMembers").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(177416155942158294L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2(SMethodBuilder.createJavaParameter(ClassifierHierarchyVisitor.class, "visitor"));
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(getClassifier_id6r77ob2URY9, getTypeParameters_id6r77ob2URYe, getMembers_id6r77ob2V1Fr, getVisibleMembers_id5laDzmpBPtZ, populateMembers_id6r77ob2USS_, enumerateTypesHierarchy_id65_8Gi1edLu, enumerateMembers_id65_8Gi2shR6, enumerateObjectMembers_id9QjKR8mfZm);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(getClassifier_id6r77ob2URY9, getTypeParameters_id6r77ob2URYe, getMembers_id6r77ob2V1Fr, getVisibleMembers_id5laDzmpBPtZ, enumerateTypesHierarchy_id65_8Gi1edLu, enumerateMembers_id65_8Gi2shR6, enumerateObjectMembers_id9QjKR8mfZm);
 
 
   /*package*/ static Iterable<SNode> getMembers_id6r77ob2V1Fr(@NotNull SNode __thisNode__) {
@@ -42,20 +41,6 @@ public final class IClassifierType__BehaviorDescriptor extends BaseBHDescriptor 
     // note, code that does ofConcept<> filtering of returned value might be more effective if does filtering first
     // as isVisible() operation might be quite expensive
     return Sequence.fromIterable(IClassifierType__BehaviorDescriptor.getMembers_id6r77ob2V1Fr.invoke(__thisNode__)).where((it) -> (boolean) IClassifierMember__BehaviorDescriptor.isVisible_id5laDzmpBPv8.invoke(it, __thisNode__, contextNode));
-  }
-  @Deprecated
-  /*package*/ static void populateMembers_id6r77ob2USS_(@NotNull SNode __thisNode__, MembersPopulatingContext context, SNode classifier) {
-    SNode thisClassifier = IClassifierType__BehaviorDescriptor.getClassifier_id6r77ob2URY9.invoke(__thisNode__);
-
-    if ((thisClassifier != null)) {
-      if (context.enterClassifierInternal(__thisNode__)) {
-        try {
-          IClassifier__BehaviorDescriptor.populateMembers_id6r77ob2USUV.invoke(thisClassifier, context, classifier);
-        } finally {
-          context.exitClassifierInternal(__thisNode__);
-        }
-      }
-    }
   }
   /*package*/ static void enumerateTypesHierarchy_id65_8Gi1edLu(@NotNull SNode __thisNode__, ClassifierHierarchyVisitor visitor) {
     SNode thisClassifier = IClassifierType__BehaviorDescriptor.getClassifier_id6r77ob2URY9.invoke(__thisNode__);
@@ -98,15 +83,12 @@ public final class IClassifierType__BehaviorDescriptor extends BaseBHDescriptor 
       case 3:
         return (T) ((Iterable<SNode>) getVisibleMembers_id5laDzmpBPtZ(node, (SNode) parameters[0]));
       case 4:
-        populateMembers_id6r77ob2USS_(node, (MembersPopulatingContext) parameters[0], (SNode) parameters[1]);
-        return null;
-      case 5:
         enumerateTypesHierarchy_id65_8Gi1edLu(node, (ClassifierHierarchyVisitor) parameters[0]);
         return null;
-      case 6:
+      case 5:
         enumerateMembers_id65_8Gi2shR6(node, (ClassifierHierarchyVisitor) parameters[0]);
         return null;
-      case 7:
+      case 6:
         enumerateObjectMembers_id9QjKR8mfZm(node, (ClassifierHierarchyVisitor) parameters[0]);
         return null;
       default:
