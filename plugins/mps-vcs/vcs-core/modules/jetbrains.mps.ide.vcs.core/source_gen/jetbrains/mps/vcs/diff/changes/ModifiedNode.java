@@ -10,7 +10,7 @@ import java.util.Collection;
 import jetbrains.mps.internal.collections.runtime.CollectionSequence;
 import java.util.ArrayList;
 import org.jetbrains.mps.openapi.language.SContainmentLink;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
+import jetbrains.mps.vcs.diff.DiffUtil;
 import java.util.Set;
 import jetbrains.mps.internal.collections.runtime.SetSequence;
 import java.util.HashSet;
@@ -35,7 +35,7 @@ public final class ModifiedNode {
     myNodeId = nodeId;
     myType = type;
     myIsNewModel = isNew;
-    myLink = SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(getNode());
+    myLink = DiffUtil.getCollectionRole(getNode());
   }
 
   public boolean isMove() {

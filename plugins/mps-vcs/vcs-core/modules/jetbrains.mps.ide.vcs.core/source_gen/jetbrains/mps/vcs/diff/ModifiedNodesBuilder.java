@@ -149,7 +149,7 @@ import jetbrains.mps.baseLanguage.closures.runtime.YieldingIterator;
   }
 
   private static SContainmentLink getLink(SNode node) {
-    return SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(node);
+    return DiffUtil.getCollectionRole(node);
   }
 
   private static boolean isRoot(SNode node) {

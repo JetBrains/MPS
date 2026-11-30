@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<product version="3" modelHash="-1v9gdfoekx95hkpu1yp7c8xo6ddwpvs">
+<product version="3" modelHash="-59ctxnz78is1dwsytwox8dip8x01ee0">
   <files names="ChangeConflictsBuilder.java:HierarchicalChangesApplier.java:MergeConflictsBuilder.java:MergeSession.java:MergeSessionState.java:MergeTemporaryModel.java:ModelLot.java:MovesAwareMergeConflictsBuilder.java:PostMergeSorting.java" />
 </product>
 

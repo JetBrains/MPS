@@ -24,21 +24,18 @@ import jetbrains.mps.vcs.diff.changes.NodeChange;
 import jetbrains.mps.vcs.diff.changes.NodeIdChange;
 import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
-import jetbrains.mps.RuntimeFlags;
-import jetbrains.mps.internal.collections.runtime.Sequence;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.AttributeOperations;
+import jetbrains.mps.vcs.diff.DiffUtil;
 import jetbrains.mps.util.EqualUtil;
 import jetbrains.mps.vcs.diff.changes.SetPropertyChange;
 import jetbrains.mps.vcs.diff.changes.SetReferenceChange;
 import jetbrains.mps.vcs.diff.changes.SetConceptChange;
 import jetbrains.mps.vcs.diff.changes.AddRootChange;
-import jetbrains.mps.vcs.diff.DiffUtil;
-import jetbrains.mps.util.IterableUtil;
 import jetbrains.mps.vcs.diff.changes.ImportedModelChange;
 import jetbrains.mps.vcs.diff.changes.ModuleDependencyChange;
 import org.jetbrains.mps.openapi.module.SModuleReference;
 import org.jetbrains.mps.openapi.language.SLanguage;
 import jetbrains.mps.vcs.diff.changes.UsedLanguageChange;
+import jetbrains.mps.internal.collections.runtime.Sequence;
 import jetbrains.mps.vcs.diff.changes.ChangeType;
 import java.util.ArrayList;
 
@@ -158,12 +155,9 @@ public class MergeConflictsBuilder implements ChangeConflictsBuilder {
             addPossibleConflict(change, conflicting);
           }
         } else {
-          // FIXME In fact, shall use some configuration value instead of direct RT flag query. Perhaps, ChangeSet shall keep
-          //      the knowledge how it was constructed (with respect to ChildAttribute or not, e.g. based on 
-          //      ChangeSetBuilder.myRespectCommentedOutNodes
-          final SContainmentLink containingLink = (RuntimeFlags.isMergeDriverMode() ? SNodeOperations.getContainingLink(node) : SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(node));
+          final SContainmentLink containingLink = DiffUtil.getCollectionRole(node);
           Tuples._2<SNodeId, SContainmentLink> nodeRole = MultiTuple.<SNodeId,SContainmentLink>from(parent.getNodeId(), containingLink);
-          final int index = (RuntimeFlags.isMergeDriverMode() ? ListSequence.fromList(SNodeOperations.getChildren(parent, containingLink)).indexOf(node) : Sequence.fromIterable(AttributeOperations.getChildNodesAndAttributes(parent, containingLink)).indexOf(node));
+          final int index = DiffUtil.getChildrenInRole(parent, containingLink).indexOf(node);
           NodeGroupChange conflicting = ListSequence.fromList(MapSequence.fromMap(arrangedChanges).get(nodeRole)).findFirst((ch) -> ch.getBegin() <= index && index < ch.getEnd());
           if (conflicting != null) {
             addPossibleConflict(change, conflicting);
@@ -253,8 +247,8 @@ public class MergeConflictsBuilder implements ChangeConflictsBuilder {
   private boolean nodeGroupChangesSymmetric(NodeGroupChange mine, NodeGroupChange repository) {
     if (mine.getBegin() == repository.getBegin() && mine.getEnd() == repository.getEnd()) {
       if (mine.getResultEnd() - mine.getResultBegin() == repository.getResultEnd() - repository.getResultBegin()) {
-        List<? extends SNode> myChildren = IterableUtil.asList(AttributeOperations.getChildNodesAndAttributes(((SNode) myMyModel.getNode(mine.getNewParentNodeId())), mine.getRoleLink()));
-        List<? extends SNode> repositoryChildren = IterableUtil.asList(AttributeOperations.getChildNodesAndAttributes(((SNode) myRepositoryModel.getNode(repository.getNewParentNodeId())), repository.getRoleLink()));
+        List<? extends SNode> myChildren = mine.getChangedCollection(true);
+        List<? extends SNode> repositoryChildren = repository.getChangedCollection(true);
         for (int o = 0; o < mine.getResultEnd() - mine.getResultBegin(); o++) {
           if (!(DiffUtil.nodeEquals(myChildren.get(mine.getResultBegin() + o), repositoryChildren.get(repository.getResultBegin() + o)))) {
             return false;

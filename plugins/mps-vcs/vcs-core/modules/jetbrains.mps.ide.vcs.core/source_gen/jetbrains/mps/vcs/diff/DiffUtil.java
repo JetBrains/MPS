@@ -26,6 +26,7 @@ import org.jetbrains.mps.openapi.model.SModelReference;
 import jetbrains.mps.vcs.diff.changes.SetReferenceChange;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SLinkOperations;
 import org.jetbrains.mps.openapi.language.SContainmentLink;
+import java.util.ArrayList;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.AttributeOperations;
 import org.jetbrains.mps.openapi.language.SConcept;
 import jetbrains.mps.vcs.diff.changes.SetConceptChange;
@@ -41,6 +42,8 @@ import jetbrains.mps.extapi.model.SModelBase;
 import jetbrains.mps.extapi.model.SModelData;
 import jetbrains.mps.smodel.DefaultSModel;
 import org.jetbrains.annotations.Nullable;
+import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
+import jetbrains.mps.smodel.adapter.ids.SContainmentLinkId;
 
 @GeneratedClass(nodeId = "520259247110483854", model = "r:5744ed46-c83f-47cd-94ce-f24d1f92d6a1(jetbrains.mps.vcs.diff)")
 public final class DiffUtil {
@@ -156,7 +159,18 @@ public final class DiffUtil {
   }
 
   public static List<SNode> getChildrenInRole(SNode parent, SContainmentLink link) {
-    return check_z8xa03_a0a32(AttributeOperations.getChildNodesAndAttributes(parent, link));
+    if (parent == null) {
+      return null;
+    }
+    List<SNode> result = new ArrayList<>();
+    boolean driverMode = RuntimeFlags.isMergeDriverMode();
+    Iterable<? extends SNode> children = (driverMode ? parent.getChildren() : AttributeOperations.getChildNodesAndAttributes(parent, link));
+    for (SNode child : children) {
+      if (!(driverMode) || Objects.equals(link, getCollectionRole(child))) {
+        result.add(child);
+      }
+    }
+    return result;
   }
 
   /*package*/ static Iterable<NodeChange> collectConceptChanges(ChangeSet changeSet, @NotNull SNode oldNode, @NotNull SNode newNode) {
@@ -181,7 +195,6 @@ public final class DiffUtil {
     if (Sequence.fromIterable(aDoNotCompareIds).contains(a.getNodeId()) || Sequence.fromIterable(bDoNotCompareIds).contains(b.getNodeId())) {
       return true;
     }
-    // Seems that AggregationToChildMap(x, false) could be a nice replacement here
     Set<SContainmentLink> roles = SetSequence.fromSetWithValues(new HashSet<SContainmentLink>(), jetbrains.mps.util.SNodeOperations.getChildRoles(a, true));
     SetSequence.fromSet(roles).addSequence(SetSequence.fromSet(jetbrains.mps.util.SNodeOperations.getChildRoles(b, true)));
     for (SContainmentLink r : SetSequence.fromSet(roles)) {
@@ -247,6 +260,30 @@ public final class DiffUtil {
   public static boolean nodeEquals(SNode a, SNode b) {
     return nodeEquals(a, b, Sequence.fromIterable(Collections.<SNodeId>emptyList()), Sequence.fromIterable(Collections.<SNodeId>emptyList()));
   }
+  public static SContainmentLink getChildAttributeLink(SNode child) {
+    if (!(SNodeOperations.isAttribute(child))) {
+      return null;
+    }
+    // Read persisted properties directly: the standalone merge driver has no language descriptors.
+    // linkId defines role identity; role_DebugInfo supplies only a diagnostic name.
+    String linkId = child.getProperty(PROPS.linkId$eRkA);
+    if (linkId == null) {
+      return null;
+    }
+    String roleName = child.getProperty(PROPS.role_DebugInfo$eLVf);
+    try {
+      return MetaAdapterFactory.getContainmentLink(SContainmentLinkId.deserialize(linkId), (roleName == null ? "" : roleName));
+    } catch (RuntimeException invalidLinkId) {
+      return null;
+    }
+  }
+  public static SContainmentLink getCollectionRole(SNode child) {
+    if (!(RuntimeFlags.isMergeDriverMode())) {
+      return SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(child);
+    }
+    SContainmentLink link = getChildAttributeLink(child);
+    return (link == null ? child.getContainmentLink() : link);
+  }
   private static SNodeId check_z8xa03_a0a7a51(SReference checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getTargetNodeId();
@@ -289,10 +326,9 @@ public final class DiffUtil {
     }
     return null;
   }
-  private static List<SNode> check_z8xa03_a0a32(Iterable<SNode> checkedDotOperand) {
-    if (null != checkedDotOperand) {
-      return Sequence.fromIterable(checkedDotOperand).toList();
-    }
-    return null;
+
+  private static final class PROPS {
+    /*package*/ static final SProperty linkId$eRkA = MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x9d98713f247885aL, 0x9d98713f249b587L, "linkId");
+    /*package*/ static final SProperty role_DebugInfo$eLVf = MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x9d98713f247885aL, 0x9d98713f249b585L, "role_DebugInfo");
   }
 }

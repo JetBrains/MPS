@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.Collections;
 import org.junit.Assert;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
+import jetbrains.mps.vcs.diff.DiffUtil;
 
 /**
  * 
@@ -416,6 +417,22 @@ import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
     ordinary.setProperty(LINK_ID, MetaIdHelper.getAggregation(MEMBER).serialize());
     Assert.assertEquals(MEMBER, SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(ordinary));
     Assert.assertEquals(2, SNodeOperations.getIndexInChildrenAndChildAttributesCollection(ordinary));
+    boolean previousMode = RuntimeFlags.isMergeDriverMode();
+    try {
+      for (SNode child : parent.getChildren()) {
+        RuntimeFlags.setMergeDriverMode(false);
+        SContainmentLink expectedRole = DiffUtil.getCollectionRole(child);
+        List<SNode> expectedMembers = DiffUtil.getChildrenInRole(parent, MEMBER);
+        List<SNode> expectedAnnotations = DiffUtil.getChildrenInRole(parent, ANNOTATIONS);
+        RuntimeFlags.setMergeDriverMode(true);
+        Assert.assertEquals(expectedRole, DiffUtil.getCollectionRole(child));
+        Assert.assertEquals(expectedMembers.indexOf(child), DiffUtil.getChildrenInRole(parent, MEMBER).indexOf(child));
+        Assert.assertEquals(expectedMembers, DiffUtil.getChildrenInRole(parent, MEMBER));
+        Assert.assertEquals(expectedAnnotations, DiffUtil.getChildrenInRole(parent, ANNOTATIONS));
+      }
+    } finally {
+      RuntimeFlags.setMergeDriverMode(previousMode);
+    }
   }
 
   private static final class LINKS {

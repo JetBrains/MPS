@@ -329,7 +329,7 @@ public class MovesAwareMergeConflictsBuilder implements ChangeConflictsBuilder {
   /*package*/ static Map<SContainmentLink, List<SNodeId>> getRoleToChildCollectionMap(SNode node) {
     final Map<SContainmentLink, List<SNodeId>> roleToChildCollection = new HashMap<SContainmentLink, List<SNodeId>>();
     ListSequence.fromList(SNodeOperations.getChildren(node)).visitAll((child) -> {
-      SContainmentLink link = SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(child);
+      SContainmentLink link = DiffUtil.getCollectionRole(child);
       roleToChildCollection.computeIfAbsent(link, new Function<SContainmentLink, List<SNodeId>>() {
         public IListSequence<SNodeId> apply(SContainmentLink link) {
           return ListSequence.fromList(new ArrayList<SNodeId>());

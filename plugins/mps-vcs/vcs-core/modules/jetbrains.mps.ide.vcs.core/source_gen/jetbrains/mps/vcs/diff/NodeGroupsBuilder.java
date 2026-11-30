@@ -45,11 +45,9 @@ import jetbrains.mps.vcs.diff.changes.WrappingNodesGroup;
   private final Collection<ModifiedNodesGroup> myNewGroups = CollectionSequence.fromCollection(new HashSet<ModifiedNodesGroup>());
   private final Collection<NodeIdChange> myNodeIdChanges = CollectionSequence.fromCollection(new ArrayList<NodeIdChange>());
   private final Queue<ParentsLink> myLinks = QueueSequence.fromQueue(new LinkedList<ParentsLink>());
-  private final boolean myRespectCommentedOutNodes;
 
 
-  /*package*/ NodeGroupsBuilder(@NotNull ModifiedNodesBuilder nodesBuilder, SNode oldRootNode, SNode newRootNode, boolean respectCommentedOutNodes) {
-    myRespectCommentedOutNodes = respectCommentedOutNodes;
+  /*package*/ NodeGroupsBuilder(@NotNull ModifiedNodesBuilder nodesBuilder, SNode oldRootNode, SNode newRootNode) {
     myNodesBuilder = nodesBuilder;
     collectGroups();
     setOppositeMoves();
@@ -249,8 +247,8 @@ __switch__:
     SNode oldNode = getModel(false).getNode(oldGroup.getId());
     SNode newNode = getModel(true).getNode(newGroup.getId());
 
-    final AggregationToChildMap oldChildren = new AggregationToChildMap(oldNode, myRespectCommentedOutNodes);
-    final AggregationToChildMap newChildren = new AggregationToChildMap(newNode, myRespectCommentedOutNodes);
+    final AggregationToChildMap oldChildren = new AggregationToChildMap(oldNode);
+    final AggregationToChildMap newChildren = new AggregationToChildMap(newNode);
 
 
     Sequence.fromIterable(oldChildren.roles()).concat(Sequence.fromIterable(newChildren.roles())).distinct().visitAll((childLink) -> {
@@ -287,8 +285,8 @@ __switch__:
   }
 
   private void removeGroup(ModifiedNodesGroup group) {
-    check_ceu2he_a0a64(group.getPrevGroup(), group);
-    check_ceu2he_a1a64(group.getPrevGroup(), group);
+    check_ceu2he_a0a54(group.getPrevGroup(), group);
+    check_ceu2he_a1a54(group.getPrevGroup(), group);
     CollectionSequence.fromCollection(getGroups(group.isNew())).removeElement(group);
   }
 
@@ -472,8 +470,8 @@ __switch__:
     if (notMoveGroup.getWrappingGroup() != null && notMoveGroup.getNextNodeId() == null) {
       // this is the last wrapped group since it does not have next group.
       // we should take last unwrapped group as an opposite group.
-      ModifiedNodesGroup lastUnwrappedGroup = check_ceu2he_a0c0d0uc(notMoveGroup.getWrappingGroup());
-      return check_ceu2he_a3a3a27(lastUnwrappedGroup);
+      ModifiedNodesGroup lastUnwrappedGroup = check_ceu2he_a0c0d0tc(notMoveGroup.getWrappingGroup());
+      return check_ceu2he_a3a3a17(lastUnwrappedGroup);
     }
     return getRenamedNodeId(notMoveGroup.getNextNodeId(), notMoveGroup.isNew());
   }
@@ -510,25 +508,25 @@ __switch__:
     }
     return id;
   }
-  private static void check_ceu2he_a0a64(ModifiedNodesGroup checkedDotOperand, ModifiedNodesGroup group) {
+  private static void check_ceu2he_a0a54(ModifiedNodesGroup checkedDotOperand, ModifiedNodesGroup group) {
     if (null != checkedDotOperand) {
       checkedDotOperand.setNextGroup(group.getNextGroup());
     }
 
   }
-  private static void check_ceu2he_a1a64(ModifiedNodesGroup checkedDotOperand, ModifiedNodesGroup group) {
+  private static void check_ceu2he_a1a54(ModifiedNodesGroup checkedDotOperand, ModifiedNodesGroup group) {
     if (null != checkedDotOperand) {
       checkedDotOperand.setNextNodeId(group.getNextNodeId());
     }
 
   }
-  private static ModifiedNodesGroup check_ceu2he_a0c0d0uc(WrappingNodesGroup checkedDotOperand) {
+  private static ModifiedNodesGroup check_ceu2he_a0c0d0tc(WrappingNodesGroup checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getLastUnwrappedGroup();
     }
     return null;
   }
-  private static SNodeId check_ceu2he_a3a3a27(ModifiedNodesGroup checkedDotOperand) {
+  private static SNodeId check_ceu2he_a3a3a17(ModifiedNodesGroup checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getActualNextNodeId();
     }

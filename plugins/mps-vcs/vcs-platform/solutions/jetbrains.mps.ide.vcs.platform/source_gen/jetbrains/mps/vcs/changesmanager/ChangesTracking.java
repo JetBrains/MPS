@@ -413,8 +413,7 @@ public final class ChangesTracking {
 
   private void buildAndAddChanges(_FunctionTypes._void_P1_E0<? super BasicNodeChangesBuilder> buildAction) {
     ChangeSet cs = myDifference.getChangeSet();
-    // we are in UI, hence true to respect commented-out nodes; use change builder unaware of node moves as ChangeSetBuilder.createBuilder(ChangeSet) didn that
-    BasicNodeChangesBuilder builder = new BasicNodeChangesBuilder(cs, true);
+    BasicNodeChangesBuilder builder = new BasicNodeChangesBuilder(cs);
     buildAction.invoke(builder);
     ListSequence.fromList(builder.buildChanges()).visitAll((ch) -> addChange(ch));
   }

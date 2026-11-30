@@ -25,14 +25,12 @@ import org.jetbrains.mps.openapi.language.SContainmentLink;
 import jetbrains.mps.internal.collections.runtime.MapSequence;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import jetbrains.mps.vcs.diff.DiffUtil;
 import java.util.Objects;
 import jetbrains.mps.baseLanguage.tuples.runtime.Tuples;
 import java.util.HashMap;
 import jetbrains.mps.baseLanguage.tuples.runtime.MultiTuple;
 import jetbrains.mps.internal.collections.runtime.Sequence;
-import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
-import jetbrains.mps.smodel.adapter.ids.SContainmentLinkId;
-import org.jetbrains.mps.openapi.language.SProperty;
 
 /**
  * 
@@ -118,7 +116,7 @@ public final class PostMergeSorting {
       SetSequence.fromSet(resultIds).addElement(id);
       SContainmentLink role = SNodeOperations.getContainingLink(child);
       ListSequence.fromList(resultByRole.computeIfAbsent(role, (k) -> ListSequence.fromList(new ArrayList<SNodeId>()))).addElement(id);
-      SContainmentLink childAttributeRole = getChildAttributeLink(child);
+      SContainmentLink childAttributeRole = DiffUtil.getChildAttributeLink(child);
       // A comment on smodelAttribute (e.g. a commented-out annotation) already belongs to this sequence.
       // Adding it again would make the node its own predecessor and loop in placeWithPredecessors.
       if (childAttributeRole != null && !(childAttributeRole.equals(role))) {
@@ -316,27 +314,5 @@ public final class PostMergeSorting {
         ListSequence.fromList(order).addElement(next);
       }
     }
-  }
-  private static SContainmentLink getChildAttributeLink(SNode child) {
-    if (!(SNodeOperations.isAttribute(child))) {
-      return null;
-    }
-    // Read persisted properties directly: the standalone merge driver has no language descriptors.
-    // linkId defines role identity; role_DebugInfo supplies only a diagnostic name.
-    String linkId = child.getProperty(PROPS.linkId$eRkA);
-    if (linkId == null) {
-      return null;
-    }
-    String roleName = child.getProperty(PROPS.role_DebugInfo$eLVf);
-    try {
-      return MetaAdapterFactory.getContainmentLink(SContainmentLinkId.deserialize(linkId), (roleName == null ? "" : roleName));
-    } catch (RuntimeException invalidLinkId) {
-      return null;
-    }
-  }
-
-  private static final class PROPS {
-    /*package*/ static final SProperty linkId$eRkA = MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x9d98713f247885aL, 0x9d98713f249b587L, "linkId");
-    /*package*/ static final SProperty role_DebugInfo$eLVf = MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x9d98713f247885aL, 0x9d98713f249b585L, "role_DebugInfo");
   }
 }

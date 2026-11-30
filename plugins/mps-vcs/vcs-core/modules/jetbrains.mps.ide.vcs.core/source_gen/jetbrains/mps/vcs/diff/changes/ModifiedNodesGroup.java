@@ -16,8 +16,7 @@ import jetbrains.mps.internal.collections.runtime.ListSequence;
 import java.util.Collections;
 import org.jetbrains.mps.openapi.model.SNode;
 import java.util.LinkedList;
-import jetbrains.mps.internal.collections.runtime.Sequence;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.AttributeOperations;
+import jetbrains.mps.vcs.diff.DiffUtil;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SModelOperations;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
 import jetbrains.mps.internal.collections.runtime.NotNullWhereFilter;
@@ -193,7 +192,7 @@ public class ModifiedNodesGroup {
     if (parent == null) {
       return ListSequence.fromList(new LinkedList<SNodeId>());
     }
-    return Sequence.fromIterable(AttributeOperations.getChildNodesAndAttributes(parent, myLink)).select((it) -> it.getNodeId()).toList();
+    return ListSequence.fromList(DiffUtil.getChildrenInRole(parent, myLink)).select((it) -> it.getNodeId()).toList();
   }
 
   public int getEnd() {

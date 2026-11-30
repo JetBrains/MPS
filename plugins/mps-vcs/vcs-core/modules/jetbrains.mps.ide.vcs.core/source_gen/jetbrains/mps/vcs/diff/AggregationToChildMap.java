@@ -10,11 +10,8 @@ import org.jetbrains.mps.openapi.model.SNode;
 import java.util.HashMap;
 import org.jetbrains.mps.openapi.model.SNodeId;
 import org.jetbrains.annotations.NotNull;
-import jetbrains.mps.internal.collections.runtime.ListSequence;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
 import java.util.ArrayList;
-import java.util.function.Function;
-import jetbrains.mps.internal.collections.runtime.IListSequence;
+import jetbrains.mps.internal.collections.runtime.ListSequence;
 
 /**
  * Groups children of a node per aggregation link (with respect to commented-out nodes) and provides few convenience methods
@@ -24,23 +21,11 @@ import jetbrains.mps.internal.collections.runtime.IListSequence;
   private final Map<SContainmentLink, List<SNode>> myRole2Child = new HashMap<>();
   private final SNodeId myParentId;
 
-  /*package*/ AggregationToChildMap(@NotNull SNode node, boolean respectCommentedOutNodes) {
+  /*package*/ AggregationToChildMap(@NotNull SNode node) {
     myParentId = node.getNodeId();
-    // respectCommentedOutNodes is to synchronise knowledge about whether to stick to single role or look 
-    // into combination with respective ChildAttributes under smodelAttributes role throughout few classes,
-    // where this assumption is now scattered around and is not apparent.
-    if (!(respectCommentedOutNodes)) {
-      // see MPS-35421, SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection() case
-      ListSequence.fromList(SNodeOperations.getChildren(node)).visitAll((child) -> myRole2Child.computeIfAbsent(child.getContainmentLink(), (SContainmentLink link) -> ListSequence.fromList(new ArrayList<SNode>())).add(child));
-    } else {
-      ListSequence.fromList(SNodeOperations.getChildren(node)).visitAll((child) -> {
-        SContainmentLink link = SNodeOperations.getContainingLinkInChildrenAndChildAttributesCollection(child);
-        myRole2Child.computeIfAbsent(link, new Function<SContainmentLink, List<SNode>>() {
-          public IListSequence<SNode> apply(SContainmentLink link) {
-            return ListSequence.fromList(new ArrayList<SNode>());
-          }
-        }).add(child);
-      });
+    for (SNode child : node.getChildren()) {
+      SContainmentLink link = DiffUtil.getCollectionRole(child);
+      myRole2Child.computeIfAbsent(link, (k) -> new ArrayList<SNode>()).add(child);
     }
   }
 

@@ -15,6 +15,7 @@ import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.vcs.util.MergeStrategy;
 import jetbrains.mps.vcs.mergehints.runtime.VCSAspectUtil;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
+import jetbrains.mps.vcs.diff.DiffUtil;
 import jetbrains.mps.internal.collections.runtime.ListSequence;
 import jetbrains.mps.internal.collections.runtime.Sequence;
 import java.util.ArrayList;
@@ -25,11 +26,9 @@ import jetbrains.mps.errors.messageTargets.MessageTarget;
 import java.util.LinkedList;
 import jetbrains.mps.baseLanguage.tuples.runtime.MultiTuple;
 import jetbrains.mps.errors.messageTargets.DeletedNodeMessageTarget;
-import jetbrains.mps.util.IterableUtil;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.AttributeOperations;
 import jetbrains.mps.errors.messageTargets.NodeMessageTarget;
+import jetbrains.mps.lang.smodel.generator.smodelAdapter.AttributeOperations;
 import java.util.Objects;
-import jetbrains.mps.vcs.diff.DiffUtil;
 
 @GeneratedClass(nodeId = "4972886494893223485", model = "r:9b4a89e1-ec38-42c4-b1bd-96ab47ffcb3f(jetbrains.mps.vcs.diff.changes)")
 public class NodeGroupChange extends StructureChange {
@@ -45,7 +44,6 @@ public class NodeGroupChange extends StructureChange {
   private final String myDescription;
   private final String myShortDescription;
   private final String myInternalDescription;
-  private final boolean myRespectCommentedOutNodes;
 
 
   public NodeGroupChange(@NotNull ChangeSet changeSet, @NotNull SNodeId oldParentNodeId, @NotNull SNodeId newParentNodeId, @NotNull SContainmentLink role, int begin, int end, int resultBegin, int resultEnd) {
@@ -57,13 +55,7 @@ public class NodeGroupChange extends StructureChange {
     myEnd = end;
     myResultBegin = resultBegin;
     myResultEnd = resultEnd;
-    // see ChangeSetBuilder constructor for comments
-    // I don't want to refactor the rest of NGC uses to pass this value, hence this hard-coded value
-    myRespectCommentedOutNodes = !(RuntimeFlags.isMergeDriverMode());
-    if (!(myRespectCommentedOutNodes)) {
-      // see MPS-35421, AttributeOperations.isChildAttribute() case
-      // although with myRespectCommentedOutNodes in getChangedCollection(), this is no longer essential.
-      // Still, seems reasonable not to overcomplicate command-line scenario.
+    if (RuntimeFlags.isMergeDriverMode()) {
       myDescription = myShortDescription = myInternalDescription = createInternalDescription();
     } else {
       // FIXME irrespective of metamodel access inside createDescription(), it's generally not very good approach
@@ -142,11 +134,7 @@ public class NodeGroupChange extends StructureChange {
   }
 
   public final List<SNode> getChangedCollection(boolean isNewModel) {
-    if (myRespectCommentedOutNodes) {
-      return check_yjf6x2_a0a0a14(check_yjf6x2_a0a0a0pb(getParent(isNewModel), myRole, this), this);
-    } else {
-      return check_yjf6x2_a0a0a0pb_0(getParent(isNewModel), myRole, this);
-    }
+    return DiffUtil.getChildrenInRole(getParent(isNewModel), myRole);
   }
 
 
@@ -173,7 +161,7 @@ public class NodeGroupChange extends StructureChange {
   }
 
   private void deleteOldNodes(@NotNull final SModel model) {
-    ListSequence.fromList(myPreparedIdsToDelete).visitAll((id) -> check_yjf6x2_a0a0a0a0wb(model.getNode(id)));
+    ListSequence.fromList(myPreparedIdsToDelete).visitAll((id) -> check_yjf6x2_a0a0a0a0vb(model.getNode(id)));
     myPreparedIdsToDelete = null;
   }
 
@@ -333,7 +321,7 @@ public class NodeGroupChange extends StructureChange {
       return ListSequence.fromListAndArray(new LinkedList<Tuples._2<SNodeId, MessageTarget>>(), MultiTuple.<SNodeId,MessageTarget>from(getParentNodeId(isNewModel), ((MessageTarget) new DeletedNodeMessageTarget(myRole, changeBegin))));
     }
 
-    List<? extends SNode> editedChildren = IterableUtil.asList(AttributeOperations.getChildNodesAndAttributes(getParent(isNewModel), myRole));
+    List<? extends SNode> editedChildren = getChangedCollection(isNewModel);
 
     final List<Tuples._2<SNodeId, MessageTarget>> result = ListSequence.fromList(new ArrayList<Tuples._2<SNodeId, MessageTarget>>());
     for (int i = changeBegin; i < changeEnd; i++) {
@@ -354,7 +342,7 @@ public class NodeGroupChange extends StructureChange {
       return false;
     }
     SNode node = getChangeSet().getOldModel().getNode(nodeId);
-    SNode parent = check_yjf6x2_a0e0fd(node);
+    SNode parent = check_yjf6x2_a0e0ed(node);
     while (parent != null) {
       if (Sequence.fromIterable(deletedNodeIds).contains(node.getNodeId())) {
         return true;
@@ -382,24 +370,24 @@ public class NodeGroupChange extends StructureChange {
     }
 
     if (otherChange instanceof NodeGroupChange) {
-      return conflictsWithNodeGroupChange(as_yjf6x2_a0a0a3a78(otherChange, NodeGroupChange.class));
+      return conflictsWithNodeGroupChange(as_yjf6x2_a0a0a3a68(otherChange, NodeGroupChange.class));
     }
     if (otherChange instanceof NodeChange) {
-      return this.containsDeletedNode((as_yjf6x2_a0a0a0a0e0jd(otherChange, NodeChange.class)).getAffectedNodeId(false));
+      return this.containsDeletedNode((as_yjf6x2_a0a0a0a0e0id(otherChange, NodeChange.class)).getAffectedNodeId(false));
     }
     return false;
   }
 
   @Override
   public boolean isSymmetricWith(ModelChange otherChange) {
-    return otherChange instanceof NodeGroupChange && isSymmetricWithNodeGroupChange(as_yjf6x2_a0a0a0ld(otherChange, NodeGroupChange.class));
+    return otherChange instanceof NodeGroupChange && isSymmetricWithNodeGroupChange(as_yjf6x2_a0a0a0kd(otherChange, NodeGroupChange.class));
   }
 
   private boolean isSymmetricWithNodeGroupChange(NodeGroupChange other) {
     if (this.getBegin() == other.getBegin() && this.getEnd() == other.getEnd()) {
       if (this.getResultEnd() - this.getResultBegin() == other.getResultEnd() - other.getResultBegin()) {
-        List<? extends SNode> myChildren = IterableUtil.asList(AttributeOperations.getChildNodesAndAttributes(((SNode) this.getChangeSet().getNewModel().getNode(this.getNewParentNodeId())), this.getRoleLink()));
-        List<? extends SNode> repositoryChildren = IterableUtil.asList(AttributeOperations.getChildNodesAndAttributes(((SNode) other.getChangeSet().getNewModel().getNode(other.getNewParentNodeId())), other.getRoleLink()));
+        List<? extends SNode> myChildren = this.getChangedCollection(true);
+        List<? extends SNode> repositoryChildren = other.getChangedCollection(true);
         for (int o = 0; o < this.getResultEnd() - this.getResultBegin(); o++) {
           if (!(DiffUtil.nodeEquals(myChildren.get(this.getResultBegin() + o), repositoryChildren.get(other.getResultBegin() + o)))) {
             return false;
@@ -410,43 +398,25 @@ public class NodeGroupChange extends StructureChange {
     }
     return false;
   }
-  private static List<SNode> check_yjf6x2_a0a0a14(Iterable<SNode> checkedDotOperand, NodeGroupChange checkedDotThisExpression) {
-    if (null != checkedDotOperand) {
-      return Sequence.fromIterable(checkedDotOperand).toList();
-    }
-    return null;
-  }
-  private static Iterable<SNode> check_yjf6x2_a0a0a0pb(SNode checkedDotOperand, SContainmentLink myRole, NodeGroupChange checkedDotThisExpression) {
-    if (null != checkedDotOperand) {
-      return AttributeOperations.getChildNodesAndAttributes(checkedDotOperand, myRole);
-    }
-    return null;
-  }
-  private static List<SNode> check_yjf6x2_a0a0a0pb_0(SNode checkedDotOperand, SContainmentLink myRole, NodeGroupChange checkedDotThisExpression) {
-    if (null != checkedDotOperand) {
-      return SNodeOperations.getChildren(checkedDotOperand, myRole);
-    }
-    return null;
-  }
-  private static void check_yjf6x2_a0a0a0a0wb(SNode checkedDotOperand) {
+  private static void check_yjf6x2_a0a0a0a0vb(SNode checkedDotOperand) {
     if (null != checkedDotOperand) {
       checkedDotOperand.delete();
     }
 
   }
-  private static SNode check_yjf6x2_a0e0fd(SNode checkedDotOperand) {
+  private static SNode check_yjf6x2_a0e0ed(SNode checkedDotOperand) {
     if (null != checkedDotOperand) {
       return SNodeOperations.getParent(checkedDotOperand);
     }
     return null;
   }
-  private static <T> T as_yjf6x2_a0a0a3a78(Object o, Class<T> type) {
+  private static <T> T as_yjf6x2_a0a0a3a68(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
-  private static <T> T as_yjf6x2_a0a0a0a0e0jd(Object o, Class<T> type) {
+  private static <T> T as_yjf6x2_a0a0a0a0e0id(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
-  private static <T> T as_yjf6x2_a0a0a0ld(Object o, Class<T> type) {
+  private static <T> T as_yjf6x2_a0a0a0kd(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
 }

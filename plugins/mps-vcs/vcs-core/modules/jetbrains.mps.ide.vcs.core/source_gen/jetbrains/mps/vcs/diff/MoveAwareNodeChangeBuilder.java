@@ -17,11 +17,9 @@ import jetbrains.mps.vcs.diff.changes.HierarchicalNodeGroupChange;
  */
 @GeneratedClass(nodeId = "8137292817906104459", model = "r:5744ed46-c83f-47cd-94ce-f24d1f92d6a1(jetbrains.mps.vcs.diff)")
 /*package*/ final class MoveAwareNodeChangeBuilder extends NodeChangesBuilder {
-  private final boolean myRespectCommentedOutNodes;
 
-  /*package*/ MoveAwareNodeChangeBuilder(@NotNull ChangeSet changeSet, boolean respectCommentedOutNodes) {
+  /*package*/ MoveAwareNodeChangeBuilder(@NotNull ChangeSet changeSet) {
     super(changeSet);
-    myRespectCommentedOutNodes = respectCommentedOutNodes;
   }
 
   @Override
@@ -35,7 +33,7 @@ import jetbrains.mps.vcs.diff.changes.HierarchicalNodeGroupChange;
     }
 
     // combine modified nodes into groups 
-    NodeGroupsBuilder groupsBuilder = new NodeGroupsBuilder(nodesBuilder, oldNode, newNode, myRespectCommentedOutNodes);
+    NodeGroupsBuilder groupsBuilder = new NodeGroupsBuilder(nodesBuilder, oldNode, newNode);
 
     // create the changes from the groups
     HierarchicalChangesBuilder changesBuilder = new HierarchicalChangesBuilder(groupsBuilder);

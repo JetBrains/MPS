@@ -9,7 +9,6 @@ import java.util.List;
 import jetbrains.mps.vcs.diff.changes.ModelChange;
 import jetbrains.mps.internal.collections.runtime.ListSequence;
 import java.util.ArrayList;
-import jetbrains.mps.RuntimeFlags;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
@@ -51,7 +50,6 @@ public final class ChangeSetBuilder {
   @NotNull
   private final List<ModelChange> myNewChanges = ListSequence.fromList(new ArrayList<ModelChange>());
   private final boolean myTrackMovedNodes;
-  private final boolean myRespectCommentedOutNodes;
 
 
   private ChangeSetBuilder(@NotNull SModel oldModel, @NotNull SModel newModel, boolean trackMovedNodes) {
@@ -59,12 +57,6 @@ public final class ChangeSetBuilder {
     myOldModel = oldModel;
     myNewModel = newModel;
     myTrackMovedNodes = trackMovedNodes;
-    // FIXME this is to deal with MPS-35421 in a limited yet controlled/documented way.
-    //      instead of the flag, we shall use different builders to collect changes in different operation modes.
-    //      This applies to trackMovedNodes flag (and MovesAwareChangeSetBuilder) as well.
-    //      Now I just record this value here, eventually shall pass it down to NodeGroupChange, where for now I just
-    //      duplicate this logic.
-    myRespectCommentedOutNodes = !(RuntimeFlags.isMergeDriverMode());
   }
 
   private ChangeSetBuilder(@NotNull ChangeSetImpl changeSet, boolean trackMovedNodes) {
@@ -72,7 +64,6 @@ public final class ChangeSetBuilder {
     myOldModel = changeSet.getOldModel();
     myNewModel = changeSet.getNewModel();
     myTrackMovedNodes = trackMovedNodes;
-    myRespectCommentedOutNodes = !(RuntimeFlags.isMergeDriverMode());
   }
 
   private void buildForRoot(@Nullable SNode oldNode, @Nullable SNode newNode) {
@@ -91,9 +82,9 @@ public final class ChangeSetBuilder {
   private void buildChangeSetForNode(@Nullable SNode oldNode, @Nullable SNode newNode) {
     NodeChangesBuilder builder;
     if (myTrackMovedNodes) {
-      builder = new MoveAwareNodeChangeBuilder(myChangeSet, myRespectCommentedOutNodes);
+      builder = new MoveAwareNodeChangeBuilder(myChangeSet);
     } else {
-      builder = new BasicNodeChangesBuilder(myChangeSet, myRespectCommentedOutNodes);
+      builder = new BasicNodeChangesBuilder(myChangeSet);
     }
     builder.buildForRoot(oldNode, newNode);
     ListSequence.fromList(myNewChanges).addSequence(ListSequence.fromList(builder.buildChanges()));
@@ -103,9 +94,9 @@ public final class ChangeSetBuilder {
     Iterable<D> added;
     Iterable<D> deleted;
     {
-      Tuples._2<Iterable<D>, Iterable<D>> _tmp_nbyrtw_c0r = getAddedAndDeleted(referencesExtractor);
-      added = _tmp_nbyrtw_c0r._0();
-      deleted = _tmp_nbyrtw_c0r._1();
+      Tuples._2<Iterable<D>, Iterable<D>> _tmp_nbyrtw_c0q = getAddedAndDeleted(referencesExtractor);
+      added = _tmp_nbyrtw_c0q._0();
+      deleted = _tmp_nbyrtw_c0q._1();
     }
     ListSequence.fromList(myNewChanges).addSequence(Sequence.fromIterable(added).select((r) -> changeCreator.invoke(r, false)));
     ListSequence.fromList(myNewChanges).addSequence(Sequence.fromIterable(deleted).select((r) -> changeCreator.invoke(r, true)));
@@ -208,7 +199,7 @@ public final class ChangeSetBuilder {
   }
 
   private <D> Tuples._2<Iterable<D>, Iterable<D>> getAddedAndDeleted(_FunctionTypes._return_P1_E0<? extends Iterable<D>, ? super SModelBase> itemsExtractor) {
-    return getAddedAndDeleted(itemsExtractor.invoke(as_nbyrtw_a0a0a0lb(myOldModel, SModelBase.class)), itemsExtractor.invoke(as_nbyrtw_a0b0a0lb(myNewModel, SModelBase.class)));
+    return getAddedAndDeleted(itemsExtractor.invoke(as_nbyrtw_a0a0a0kb(myOldModel, SModelBase.class)), itemsExtractor.invoke(as_nbyrtw_a0b0a0kb(myNewModel, SModelBase.class)));
   }
 
   @NotNull
@@ -259,10 +250,10 @@ public final class ChangeSetBuilder {
   public static void rebuildChangeSet(ChangeSet changeSet) {
     rebuildChangeSet(changeSet, false);
   }
-  private static <T> T as_nbyrtw_a0a0a0lb(Object o, Class<T> type) {
+  private static <T> T as_nbyrtw_a0a0a0kb(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
-  private static <T> T as_nbyrtw_a0b0a0lb(Object o, Class<T> type) {
+  private static <T> T as_nbyrtw_a0b0a0kb(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
 }

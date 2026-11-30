@@ -28,11 +28,9 @@ import jetbrains.mps.internal.collections.runtime.IMapping;
 
 @GeneratedClass(nodeId = "8126009215929526068", model = "r:5744ed46-c83f-47cd-94ce-f24d1f92d6a1(jetbrains.mps.vcs.diff)")
 public class BasicNodeChangesBuilder extends NodeChangesBuilder {
-  private final boolean myRespectCommentedOutNodes;
 
-  public BasicNodeChangesBuilder(@NotNull ChangeSet changeSet, boolean respectCommentedOutNodes) {
+  public BasicNodeChangesBuilder(@NotNull ChangeSet changeSet) {
     super(changeSet);
-    myRespectCommentedOutNodes = respectCommentedOutNodes;
   }
 
   public void buildForProperty(@NotNull SNode oldNode, @NotNull SNode newNode, @NotNull SProperty property) {
@@ -70,8 +68,8 @@ public class BasicNodeChangesBuilder extends NodeChangesBuilder {
       }
     });
 
-    final AggregationToChildMap roleToOldChildren = new AggregationToChildMap(oldNode, myRespectCommentedOutNodes);
-    final AggregationToChildMap roleToNewChildren = new AggregationToChildMap(newNode, myRespectCommentedOutNodes);
+    final AggregationToChildMap roleToOldChildren = new AggregationToChildMap(oldNode);
+    final AggregationToChildMap roleToNewChildren = new AggregationToChildMap(newNode);
 
     Sequence.fromIterable(roleToOldChildren.roles()).concat(Sequence.fromIterable(roleToNewChildren.roles())).distinct().visitAll((role) -> buildForNodeRole(roleToOldChildren, roleToNewChildren, role));
   }
@@ -129,7 +127,7 @@ public class BasicNodeChangesBuilder extends NodeChangesBuilder {
         if (newStart1 < ListSequence.fromList(newIds2).count()) {
           final Wrappers._T<SNodeId> newNodeId = new Wrappers._T<SNodeId>(ListSequence.fromList(newIds2).getElement(newStart1));
           if (MapSequence.fromMap(newToOldMap).containsValue(newNodeId.value)) {
-            newNodeId.value = check_ijdyz8_a0a0b0h0i0h0r(MapSequence.fromMap(newToOldMap).findFirst((it) -> Objects.equals(it.value(), newNodeId.value)));
+            newNodeId.value = check_ijdyz8_a0a0b0h0i0h0q(MapSequence.fromMap(newToOldMap).findFirst((it) -> Objects.equals(it.value(), newNodeId.value)));
           }
           newStart = ListSequence.fromList(newChildrenIds).indexOf(newNodeId.value);
         } else {
@@ -139,7 +137,7 @@ public class BasicNodeChangesBuilder extends NodeChangesBuilder {
         if (newEnd1 < ListSequence.fromList(newIds2).count()) {
           final Wrappers._T<SNodeId> newNodeId = new Wrappers._T<SNodeId>(ListSequence.fromList(newIds2).getElement(newEnd1));
           if (MapSequence.fromMap(newToOldMap).containsValue(newNodeId.value)) {
-            newNodeId.value = check_ijdyz8_a0a0b0j0i0h0r(MapSequence.fromMap(newToOldMap).findFirst((it) -> Objects.equals(it.value(), newNodeId.value)));
+            newNodeId.value = check_ijdyz8_a0a0b0j0i0h0q(MapSequence.fromMap(newToOldMap).findFirst((it) -> Objects.equals(it.value(), newNodeId.value)));
           }
           newEnd = ListSequence.fromList(newChildrenIds).indexOf(newNodeId.value);
         } else {
@@ -149,7 +147,7 @@ public class BasicNodeChangesBuilder extends NodeChangesBuilder {
       }
       // Finding changes for children
       ListSequence.fromList(commonIndices1).select((in) -> ListSequence.fromList(oldIds1).getElement((int) in._0())).visitAll((final SNodeId oldNodeId) -> {
-        SNodeId newNodeId = check_ijdyz8_a0a0a0a01a7a71(MapSequence.fromMap(newToOldMap).findFirst((it) -> Objects.equals(it.value(), oldNodeId)));
+        SNodeId newNodeId = check_ijdyz8_a0a0a0a01a7a61(MapSequence.fromMap(newToOldMap).findFirst((it) -> Objects.equals(it.value(), oldNodeId)));
         assert newNodeId != null;
         assert ListSequence.fromList(oldChildrenIds).contains(oldNodeId) && ListSequence.fromList(newChildrenIds).contains(newNodeId);
         recordChange(new NodeIdChange(changeSet(), oldParentId, newParentId, role, oldNodeId, newNodeId));
@@ -157,19 +155,19 @@ public class BasicNodeChangesBuilder extends NodeChangesBuilder {
       });
     }
   }
-  private static SNodeId check_ijdyz8_a0a0b0h0i0h0r(IMapping<SNodeId, SNodeId> checkedDotOperand) {
+  private static SNodeId check_ijdyz8_a0a0b0h0i0h0q(IMapping<SNodeId, SNodeId> checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.key();
     }
     return null;
   }
-  private static SNodeId check_ijdyz8_a0a0b0j0i0h0r(IMapping<SNodeId, SNodeId> checkedDotOperand) {
+  private static SNodeId check_ijdyz8_a0a0b0j0i0h0q(IMapping<SNodeId, SNodeId> checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.key();
     }
     return null;
   }
-  private static SNodeId check_ijdyz8_a0a0a0a01a7a71(IMapping<SNodeId, SNodeId> checkedDotOperand) {
+  private static SNodeId check_ijdyz8_a0a0a0a01a7a61(IMapping<SNodeId, SNodeId> checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.key();
     }

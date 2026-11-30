@@ -26,6 +26,8 @@ import jetbrains.mps.smodel.SModelId;
 import org.jetbrains.mps.openapi.model.SModelName;
 import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.smodel.adapter.ids.MetaIdHelper;
+import jetbrains.mps.vcs.diff.changes.ModelChange;
+import jetbrains.mps.vcs.diff.DiffUtil;
 
 @GeneratedClass(nodeId = "4085016223682448682", model = "r:fac4829e-d8f7-4645-a4eb-bd44dc4ed435(jetbrains.mps.vcs.diff.merge@tests)")
 public class MergeDriverChildOrderTest {
@@ -144,5 +146,91 @@ public class MergeDriverChildOrderTest {
   }
   private static SNodeId id(long value) {
     return new jetbrains.mps.smodel.SNodeId.Regular(value);
+  }
+  @Test
+  public void insertedCommentKeepsItsPosition() {
+    assertMergedOrder(fixture("13", COMMENT), fixture("123", COMMENT), Arrays.asList(id(1), id(2), id(3)));
+  }
+  @Test
+  public void insertedNodeStaysBeforeComment() {
+    SModel base = fixture("123", COMMENT);
+    SModel mine = MergeTemporaryModel.writableCloneOf(base);
+    mine.getNode(id(100)).insertChildBefore(FIRST, new jetbrains.mps.smodel.SNode(CHILD, id(11)), mine.getNode(id(2)));
+    assertMergedOrder(base, mine, Arrays.asList(id(1), id(11), id(2), id(3)));
+  }
+  @Test
+  public void commentAndNodeInsertedAtSamePositionConflict() {
+    for (boolean reverse : new boolean[]{false, true}) {
+      SModel base = fixture("13", COMMENT);
+      SModel mine = fixture("123", COMMENT);
+      SModel theirs = MergeTemporaryModel.writableCloneOf(base);
+      theirs.getNode(id(100)).insertChildBefore(FIRST, new jetbrains.mps.smodel.SNode(CHILD, id(11)), theirs.getNode(id(3)));
+      MergeSession session = MergeSession.createMergeSession(base, (reverse ? theirs : mine), (reverse ? mine : theirs));
+      Assert.assertTrue("A comment and a node inserted at the same position must conflict", hasConflicts(session));
+    }
+  }
+  private static boolean hasConflicts(MergeSession session) {
+    for (ModelChange change : session.getAllChanges()) {
+      Iterable<ModelChange> conflicts = session.getConflictedWith(change);
+      if (conflicts != null && conflicts.iterator().hasNext()) {
+        return true;
+      }
+    }
+    return false;
+  }
+  private static void assertMergedOrder(SModel base, SModel changed, List<SNodeId> expected) {
+    for (boolean reverse : new boolean[]{false, true}) {
+      SModel other = MergeTemporaryModel.writableCloneOf(base);
+      other.getNode(id(100)).setProperty(OTHER_LINK, "unrelated change");
+      MergeSession session = MergeSession.createMergeSession(base, (reverse ? other : changed), (reverse ? changed : other));
+      Assert.assertFalse(hasConflicts(session));
+      session.applyChanges(session.getAllChanges());
+      Assert.assertEquals(expected, ids(session.getResultModelToSave(), null));
+    }
+  }
+  @Test
+  public void identicalCommentInsertionsAreSymmetric() {
+    SModel base = fixture("13", COMMENT);
+    MergeSession session = MergeSession.createMergeSession(base, fixture("123", COMMENT), fixture("123", COMMENT));
+    Assert.assertFalse(hasConflicts(session));
+    session.applyChanges(session.getAllChanges());
+    Assert.assertEquals(Arrays.asList(id(1), id(2), id(3)), ids(session.getResultModelToSave(), null));
+  }
+  @Test
+  public void deletingCommentConflictsWithEditingIt() {
+    SModel base = fixture("123", COMMENT);
+    SModel theirs = MergeTemporaryModel.writableCloneOf(base);
+    theirs.getNode(id(2)).setProperty(OTHER_LINK, "edited");
+    assertConflicts(base, fixture("13", COMMENT), theirs);
+  }
+  @Test
+  public void mps40306InsertionBeforeTrailingCommentsConflicts() {
+    SModel base = fixture("1327", COMMENTED_NODE);
+    SModel mine = MergeTemporaryModel.writableCloneOf(base);
+    mine.getNode(id(100)).insertChildBefore(FIRST, new jetbrains.mps.smodel.SNode(CHILD, id(11)), mine.getNode(id(3)));
+    SModel theirs = MergeTemporaryModel.writableCloneOf(base);
+    SNode comment = new jetbrains.mps.smodel.SNode(COMMENTED_NODE, id(12));
+    comment.setProperty(CHILD_LINK, MetaIdHelper.getAggregation(FIRST).serialize());
+    theirs.getNode(id(100)).insertChildBefore(SNodeUtil.link_BaseConcept_smodelAttribute, comment, theirs.getNode(id(3)));
+    assertConflicts(base, mine, theirs);
+  }
+  @Test
+  public void unresolvedAttributesStayInPhysicalCollection() {
+    SModel model = fixture("12380", COMMENT);
+    SNode parent = model.getNode(id(100));
+    Assert.assertEquals(Arrays.asList(model.getNode(id(1)), model.getNode(id(2)), model.getNode(id(3))), DiffUtil.getChildrenInRole(parent, FIRST));
+    Assert.assertEquals(Arrays.asList(model.getNode(id(8)), model.getNode(id(0))), DiffUtil.getChildrenInRole(parent, SNodeUtil.link_BaseConcept_smodelAttribute));
+    model.getNode(id(2)).setProperty(CHILD_LINK, "invalid");
+    Assert.assertEquals(SNodeUtil.link_BaseConcept_smodelAttribute, DiffUtil.getCollectionRole(model.getNode(id(2))));
+    parent.removeChild(model.getNode(id(3)));
+    SNode ordinary = new jetbrains.mps.smodel.SNode(COMMENT, id(13));
+    ordinary.setProperty(CHILD_LINK, MetaIdHelper.getAggregation(SECOND).serialize());
+    parent.addChild(FIRST, ordinary);
+    Assert.assertEquals(FIRST, DiffUtil.getCollectionRole(ordinary));
+  }
+  private static void assertConflicts(SModel base, SModel mine, SModel theirs) {
+    for (boolean reverse : new boolean[]{false, true}) {
+      Assert.assertTrue(hasConflicts(MergeSession.createMergeSession(base, (reverse ? theirs : mine), (reverse ? mine : theirs))));
+    }
   }
 }

@@ -12,7 +12,6 @@ import org.jetbrains.mps.openapi.model.SNodeId;
 import jetbrains.mps.internal.collections.runtime.MapSequence;
 import java.util.HashMap;
 import org.jetbrains.mps.openapi.model.SNode;
-import jetbrains.mps.RuntimeFlags;
 import org.jetbrains.mps.openapi.language.SProperty;
 import jetbrains.mps.internal.collections.runtime.Sequence;
 import jetbrains.mps.vcs.diff.changes.SetPropertyStructChange;
@@ -42,15 +41,12 @@ public class StructChangeSetBuilder {
   private StructChangeSetImpl myChangeSet;
   private List<ModelChange> myNewChanges = ListSequence.fromList(new ArrayList<ModelChange>());
   private Map<SNodeId, SNodeId> myOldToNewMap = MapSequence.fromMap(new HashMap<SNodeId, SNodeId>());
-  private final boolean myRespectCommentedOutNodes;
 
   private StructChangeSetBuilder(SNode oldNode, SNode newNode) {
     this(new StructChangeSetImpl(oldNode, newNode));
   }
   private StructChangeSetBuilder(StructChangeSetImpl changeSet) {
     myChangeSet = changeSet;
-    // see ChangeSetBuilder(MPS-35421) for explanation
-    myRespectCommentedOutNodes = !(RuntimeFlags.isMergeDriverMode());
   }
 
   private void buildForProperties(SNode oldNode, SNode newNode) {
@@ -76,8 +72,8 @@ public class StructChangeSetBuilder {
     SReference oldReference = oldNode.getReference(role);
     SReference newReference = newNode.getReference(role);
     if (!(equalsReference(oldReference, newReference, oldToNewMap, false))) {
-      SModelReference targetModel = check_okvhpb_a0a0c0l(newReference);
-      SNodeId targetId = (newReference instanceof DynamicReference ? null : check_okvhpb_a0a1a2a11(newReference));
+      SModelReference targetModel = check_okvhpb_a0a0c0k(newReference);
+      SNodeId targetId = (newReference instanceof DynamicReference ? null : check_okvhpb_a0a1a2a01(newReference));
       ListSequence.fromList(myNewChanges).addElement(new SetReferenceStructChange(myChangeSet, oldNode.getNodeId(), newNode.getNodeId(), role, targetModel, targetId, SLinkOperations.getResolveInfo(newReference)));
     }
   }
@@ -91,8 +87,8 @@ public class StructChangeSetBuilder {
     buildForProperties(oldNode, newNode);
     buildForReferences(oldToNewMap, oldNode, newNode);
 
-    final AggregationToChildMap roleToOldChildren = new AggregationToChildMap(oldNode, myRespectCommentedOutNodes);
-    final AggregationToChildMap roleToNewChildren = new AggregationToChildMap(newNode, myRespectCommentedOutNodes);
+    final AggregationToChildMap roleToOldChildren = new AggregationToChildMap(oldNode);
+    final AggregationToChildMap roleToNewChildren = new AggregationToChildMap(newNode);
 
     Sequence.fromIterable(roleToOldChildren.roles()).concat(Sequence.fromIterable(roleToNewChildren.roles())).distinct().visitAll((role) -> buildForNodeRole(oldToNewMap, roleToOldChildren, roleToNewChildren, role));
 
@@ -149,8 +145,8 @@ outer:
   private void addMatchedNodes(Map<SNode, SNode> oldToNewNodes, SNode oldNode, SNode newNode) {
     MapSequence.fromMap(oldToNewNodes).put(oldNode, newNode);
 
-    AggregationToChildMap roleToOldChildren = new AggregationToChildMap(oldNode, myRespectCommentedOutNodes);
-    AggregationToChildMap roleToNewChildren = new AggregationToChildMap(newNode, myRespectCommentedOutNodes);
+    AggregationToChildMap roleToOldChildren = new AggregationToChildMap(oldNode);
+    AggregationToChildMap roleToNewChildren = new AggregationToChildMap(newNode);
 
     for (SContainmentLink role : Sequence.fromIterable(roleToOldChildren.roles()).concat(Sequence.fromIterable(roleToNewChildren.roles())).distinct()) {
       List<SNode> ch1List = roleToOldChildren.get(role);
@@ -269,11 +265,9 @@ outer:
       }
     }
 
-    // FIXME shall get configured from outside, see ChangeSetBuilder
-    final boolean respectCommentedOutNodes = !(RuntimeFlags.isMergeDriverMode());
 
-    AggregationToChildMap roleToOldChildren = new AggregationToChildMap(n1, respectCommentedOutNodes);
-    AggregationToChildMap roleToNewChildren = new AggregationToChildMap(n2, respectCommentedOutNodes);
+    AggregationToChildMap roleToOldChildren = new AggregationToChildMap(n1);
+    AggregationToChildMap roleToNewChildren = new AggregationToChildMap(n2);
 
     for (SContainmentLink role : Sequence.fromIterable(roleToOldChildren.roles()).concat(Sequence.fromIterable(roleToNewChildren.roles())).distinct()) {
       List<SNode> ch1List = roleToOldChildren.get(role);
@@ -298,13 +292,13 @@ outer:
     MapSequence.fromMap(oldToNewMap).putAll(tempMap);
     return true;
   }
-  private static SModelReference check_okvhpb_a0a0c0l(SReference checkedDotOperand) {
+  private static SModelReference check_okvhpb_a0a0c0k(SReference checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getTargetSModelReference();
     }
     return null;
   }
-  private static SNodeId check_okvhpb_a0a1a2a11(SReference checkedDotOperand) {
+  private static SNodeId check_okvhpb_a0a1a2a01(SReference checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getTargetNodeId();
     }
