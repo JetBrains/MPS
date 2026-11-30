@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<product version="3" modelHash="5eohov5igg7pk8x3m0h5o263giu6abz">
-  <files names="CheckTestStateListener.java:JUnitBTestCaseTest_Test.java:JavaCommand_Test.java:SplitCommandInParts_Test.java" />
+<product version="3" modelHash="52ja3i1b5w56gmcplyzbvqh86fofghj">
+  <files names="CheckTestStateListener.java:ExecuteCommandPartCheckedException_Test.java:JUnitBTestCaseTest_Test.java:JavaCommand_Test.java:SplitCommandInParts_Test.java" />
 </product>
 
