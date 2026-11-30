@@ -51,11 +51,12 @@
     <import index="jtsr" ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34/java:org.jetbrains.mps.openapi.project(MPS.OpenAPI/)" />
     <import index="w0gx" ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea/java:jetbrains.mps.project.structure.modules(MPS.Core/)" />
     <import index="82uw" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util.function(JDK/)" />
-    <import index="jlff" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.vfs(MPS.IDEA/)" />
     <import index="dxuu" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:javax.swing(JDK/)" />
+    <import index="jlff" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.vfs(MPS.IDEA/)" />
     <import index="jkm4" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.ui(MPS.IDEA/)" />
     <import index="eydd" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util.zip(JDK/)" />
     <import index="f2k0" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.util.lang(MPS.IDEA/)" />
+    <import index="snbe" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.util.io(MPS.IDEA/)" />
   </imports>
   <registry>
     <language id="a247e09e-2435-45ba-b8d2-07e93feba96a" name="jetbrains.mps.baseLanguage.tuples">
@@ -931,6 +932,108 @@
               </node>
             </node>
           </node>
+          <node concept="3cpWs8" id="ik2pl_4e9z" role="3cqZAp">
+            <node concept="3cpWsn" id="ik2pl_4e9y" role="3cpWs9">
+              <property role="TrG5h" value="bootJava" />
+              <node concept="3uibUv" id="ik2pl_4e9$" role="1tU5fm">
+                <ref role="3uigEE" to="guwi:~File" resolve="File" />
+              </node>
+              <node concept="2ShNRf" id="ik2pl_4eEb" role="33vP2m">
+                <node concept="1pGfFk" id="ik2pl_4eKZ" role="2ShVmc">
+                  <ref role="37wK5l" to="guwi:~File.&lt;init&gt;(java.lang.String)" resolve="File" />
+                  <node concept="2OqwBi" id="ik2pl_4oH4" role="37wK5m">
+                    <node concept="2WthIp" id="ik2pl_4oH5" role="2Oq$k0" />
+                    <node concept="2XshWL" id="ik2pl_4oH6" role="2OqNvi">
+                      <ref role="2WH_rO" node="14R2qyOBxjM" resolve="getJavaCommandPath" />
+                      <node concept="2YIFZM" id="ik2pl_4oYO" role="2XxRq1">
+                        <ref role="1Pybhc" to="9w4s:~SystemProperties" resolve="SystemProperties" />
+                        <ref role="37wK5l" to="9w4s:~SystemProperties.getJavaHome()" resolve="getJavaHome" />
+                      </node>
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3SKdUt" id="ik2pl_4ea7" role="3cqZAp">
+            <node concept="1PaTwC" id="ik2pl_4ea8" role="1aUNEU">
+              <node concept="3oM_SD" id="ik2pl_4eaa" role="1PaTwD">
+                <property role="3oM_SC" value="MPS-40515:" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eab" role="1PaTwD">
+                <property role="3oM_SC" value="Apply" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eac" role="1PaTwD">
+                <property role="3oM_SC" value="the" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4ead" role="1PaTwD">
+                <property role="3oM_SC" value="launcher" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eae" role="1PaTwD">
+                <property role="3oM_SC" value="workaround" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eaf" role="1PaTwD">
+                <property role="3oM_SC" value="only" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eag" role="1PaTwD">
+                <property role="3oM_SC" value="to" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eah" role="1PaTwD">
+                <property role="3oM_SC" value="child" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eai" role="1PaTwD">
+                <property role="3oM_SC" value="processes" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eaj" role="1PaTwD">
+                <property role="3oM_SC" value="using" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eak" role="1PaTwD">
+                <property role="3oM_SC" value="the" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eal" role="1PaTwD">
+                <property role="3oM_SC" value="same" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eam" role="1PaTwD">
+                <property role="3oM_SC" value="JBR" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4ean" role="1PaTwD">
+                <property role="3oM_SC" value="as" />
+              </node>
+              <node concept="3oM_SD" id="ik2pl_4eao" role="1PaTwD">
+                <property role="3oM_SC" value="MPS." />
+              </node>
+            </node>
+          </node>
+          <node concept="3cpWs8" id="ik2pl_4e9J" role="3cqZAp">
+            <node concept="3cpWsn" id="ik2pl_4e9I" role="3cpWs9">
+              <property role="TrG5h" value="bootRuntimeOption" />
+              <node concept="3uibUv" id="ik2pl_4e9K" role="1tU5fm">
+                <ref role="3uigEE" to="wyt6:~String" resolve="String" />
+              </node>
+              <node concept="3K4zz7" id="ik2pl_4e9S" role="33vP2m">
+                <node concept="1Wc70l" id="ik2pl_4e9L" role="3K4Cdx">
+                  <node concept="10M0yZ" id="ik2pl_4eLh" role="3uHU7B">
+                    <ref role="1PxDUh" to="zn9m:~SystemInfo" resolve="SystemInfo" />
+                    <ref role="3cqZAo" to="zn9m:~SystemInfo.isJetBrainsJvm" resolve="isJetBrainsJvm" />
+                  </node>
+                  <node concept="2YIFZM" id="ik2pl_4eLa" role="3uHU7w">
+                    <ref role="1Pybhc" to="snbe:~FileUtil" resolve="FileUtil" />
+                    <ref role="37wK5l" to="snbe:~FileUtil.filesEqual(java.io.File,java.io.File)" resolve="filesEqual" />
+                    <node concept="37vLTw" id="ik2pl_4eLb" role="37wK5m">
+                      <ref role="3cqZAo" node="14R2qyOBxcf" resolve="java" />
+                    </node>
+                    <node concept="37vLTw" id="ik2pl_4eLc" role="37wK5m">
+                      <ref role="3cqZAo" node="ik2pl_4e9y" resolve="bootJava" />
+                    </node>
+                  </node>
+                </node>
+                <node concept="Xl_RD" id="ik2pl_4e9Q" role="3K4E3e">
+                  <property role="Xl_RC" value="-XX:-UseBASE64Intrinsics" />
+                </node>
+                <node concept="10Nm6u" id="ik2pl_4e9R" role="3K4GZi" />
+              </node>
+            </node>
+          </node>
           <node concept="3clFbF" id="3KU19GSuObJ" role="3cqZAp">
             <node concept="2OqwBi" id="3KU19GSuZDv" role="3clFbG">
               <node concept="2ShNRf" id="3KU19GSuObF" role="2Oq$k0">
@@ -1237,6 +1340,9 @@
                       <node concept="37vLTw" id="3GM_nagTt5c" role="3CLvVg">
                         <ref role="3cqZAo" node="14R2qyOBxcf" resolve="java" />
                       </node>
+                      <node concept="37vLTw" id="ik2pl_B1$0" role="3CLvVg">
+                        <ref role="3cqZAo" node="ik2pl_4e9I" resolve="bootRuntimeOption" />
+                      </node>
                       <node concept="2LYoG9" id="14R2qyOBxdg" role="3CLvVg">
                         <ref role="2LYoGb" node="14R2qyOBxc2" resolve="virtualMachineParameter" />
                       </node>
@@ -1337,6 +1443,9 @@
                   <node concept="3CLvVn" id="14R2qyOBxdO" role="3cqZAk">
                     <node concept="37vLTw" id="3GM_nagTBDz" role="3CLvVg">
                       <ref role="3cqZAo" node="14R2qyOBxcf" resolve="java" />
+                    </node>
+                    <node concept="37vLTw" id="ik2pl_B1D_" role="3CLvVg">
+                      <ref role="3cqZAo" node="ik2pl_4e9I" resolve="bootRuntimeOption" />
                     </node>
                     <node concept="2LYoG9" id="14R2qyOBxdQ" role="3CLvVg">
                       <ref role="2LYoGb" node="14R2qyOBxc2" resolve="virtualMachineParameter" />
@@ -1582,6 +1691,9 @@
                       <node concept="3CLvVn" id="6QjbmLJoOua" role="3cqZAk">
                         <node concept="37vLTw" id="6QjbmLJoOub" role="3CLvVg">
                           <ref role="3cqZAo" node="14R2qyOBxcf" resolve="java" />
+                        </node>
+                        <node concept="37vLTw" id="71nnXa1oKBa" role="3CLvVg">
+                          <ref role="3cqZAo" node="ik2pl_4e9I" resolve="bootRuntimeOption" />
                         </node>
                         <node concept="2LYoG9" id="6QjbmLJoOuc" role="3CLvVg">
                           <ref role="2LYoGb" node="14R2qyOBxc2" resolve="virtualMachineParameter" />

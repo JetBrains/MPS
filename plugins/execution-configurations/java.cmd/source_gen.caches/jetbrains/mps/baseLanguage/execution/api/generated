@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<product version="3" modelHash="8ovc8uk18gh1ovthiuqzosul884460q">
+<product version="3" modelHash="-96joxxi5c7uu0f3e6hs1oajlfh53jth">
   <files names="ArgumentFileBuilder.java:JDKVersionChecker.java:JarManifestBuilder.java:JavaConfigurationEditorComponent.java:JavaRunParameters.java:JavaRunParameters_Configuration.java:JavaRunParameters_Configuration_Editor.java:Java_Command.java:JvmArgs.java" />
 </product>
 
