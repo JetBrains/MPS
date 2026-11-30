@@ -781,7 +781,8 @@ skill whose **Run** column is not S1 or S3.
 ### No scenario
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
-an eval ([`runbook.md`](runbook.md), "Adding a scenario").
+an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
+[`defects.md`](defects.md) "Coverage gaps" (G1–G27).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
 - `mps-aspect-textgen`
