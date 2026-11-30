@@ -38,8 +38,9 @@ public final class ExecuteCommandPart__BehaviorDescriptor extends BaseBHDescript
   public static final SMethod<SNode> getBody_idi2fhZ_m = new SMethodBuilder<>(SNode.class).name("getBody").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(1239354440022L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
   public static final SMethod<SNode> getExpectedRetType_idi2fhBNC = new SMethodBuilder<>(SNode.class).name("getExpectedRetType").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(1239354342632L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
   public static final SMethod<String> getSuffix_id3gpm$NHlLhJ = new SMethodBuilder<>(String.class).name("getSuffix").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(3754131050835940463L).languageId(0x8ac91574f25c986fL, 0xf3347d8a0e794f35L).build2();
+  public static final SMethod<SNode> getStatementList_id28aPEVv_31A = new SMethodBuilder<>(SNode.class).name("getStatementList").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(2453008993620340838L).languageId(0xa443f952ceaf5816L, 0xf3061a5392264cc5L).build2();
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(getParameters_id5keEkmeCqHW, getRequiredParameters_id5keEkmeCqJD, getCommandDeclaration_id5keEkmeCqIg, getThrowableTypes_id5op8ooRkkc7, getBody_idi2fhZ_m, getExpectedRetType_idi2fhBNC, getSuffix_id3gpm$NHlLhJ);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(getParameters_id5keEkmeCqHW, getRequiredParameters_id5keEkmeCqJD, getCommandDeclaration_id5keEkmeCqIg, getThrowableTypes_id5op8ooRkkc7, getBody_idi2fhZ_m, getExpectedRetType_idi2fhBNC, getSuffix_id3gpm$NHlLhJ, getStatementList_id28aPEVv_31A);
 
 
   /*package*/ static List<SNode> getParameters_id5keEkmeCqHW(@NotNull SNode __thisNode__) {
@@ -65,6 +66,10 @@ public final class ExecuteCommandPart__BehaviorDescriptor extends BaseBHDescript
   }
   /*package*/ static String getSuffix_id3gpm$NHlLhJ(@NotNull SNode __thisNode__) {
     return "_" + IGeneratedToClass__BehaviorDescriptor.getValidClassName_id3gpm$NHlLi1.invoke(SNodeOperations.asSConcept(CONCEPTS.IGeneratedToClass$Cg), __thisNode__.getNodeId().toString());
+  }
+  /*package*/ static SNode getStatementList_id28aPEVv_31A(@NotNull SNode __thisNode__) {
+    // the only reason I added IStatementListContainer to ExecuteCommandPart is to get inside of RulesFunctions_BaseLangauge.check() loop
+    return SLinkOperations.getTarget(SLinkOperations.getTarget(__thisNode__, LINKS.execute$lrgd), LINKS.statements$q65M);
   }
 
   /*package*/ ExecuteCommandPart__BehaviorDescriptor() {
@@ -92,6 +97,8 @@ public final class ExecuteCommandPart__BehaviorDescriptor extends BaseBHDescript
         return (T) ((SNode) getExpectedRetType_idi2fhBNC(node));
       case 6:
         return (T) ((String) getSuffix_id3gpm$NHlLhJ(node));
+      case 7:
+        return (T) ((SNode) getStatementList_id28aPEVv_31A(node));
       default:
         throw new BHMethodNotFoundException(this, method);
     }

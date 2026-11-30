@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<product version="3" modelHash="-88cq4wlfstlr6hvry9tmlr8n6ur2zf0">
+<product version="3" modelHash="cfmpa0za7kgcelw6crdafh0rrdf6854">
   <files names="TypesystemDescriptor.java:check_StringSwitchCase_NonTypesystemRule.java:check_StringSwitchStatement_NonTypesystemRule.java" />
 </product>
 
