@@ -80,7 +80,7 @@ public class CheckedExceptionInStatementListContainer_Test extends BaseTransform
     public void test_testQuickFixesAcrossBoundaries() throws Exception {
       initTestNodes();
       runWithinCommand(() -> {
-        final SRepository repo = myProject.getRepository();
+        SRepository repo = myProject.getRepository();
         List<EditorQuickFix> initFixes = ListSequence.fromList(new ArrayList<EditorQuickFix>());
         for (NodeReportItem r1 : CollectionSequence.fromCollection(NodeCheckerUtil.checkForNodeMessages(getAnnotatedNode("initThrow"), myProject.getPlatform()))) {
           ListSequence.fromList(initFixes).addSequence(CollectionSequence.fromCollection(QuickFixReportItem.FLAVOUR_EDITOR_QUICKFIX.getCollection(r1)));
@@ -104,9 +104,15 @@ public class CheckedExceptionInStatementListContainer_Test extends BaseTransform
           ListSequence.fromList(getterFixes).addSequence(CollectionSequence.fromCollection(QuickFixReportItem.FLAVOUR_EDITOR_QUICKFIX.getCollection(r3)));
         }
         Assert.assertEquals(Integer.valueOf(2), Integer.valueOf(ListSequence.fromList(getterFixes).count()));
-        EditorQuickFix catchFix = ListSequence.fromList(getterFixes).findFirst((it) -> "Add Catch Clause(s)".equals(it.getDescription(repo)));
+        EditorQuickFix catchFix = null;
+        for (EditorQuickFix fix : getterFixes) {
+          if ("Add Catch Clause(s)".equals(fix.getDescription(repo))) {
+            catchFix = fix;
+            fix.execute(repo);
+            break;
+          }
+        }
         Assert.assertNotNull(catchFix);
-        catchFix.execute(repo);
         Assert.assertEquals(Integer.valueOf(2), Integer.valueOf(ListSequence.fromList(SLinkOperations.getChildren(getAnnotatedNode("getterTry"), LINKS.catchClause$Q4F)).count()));
         Assert.assertTrue(CollectionSequence.fromCollection(NodeCheckerUtil.checkForNodeMessages(getAnnotatedNode("getterTry"), myProject.getPlatform())).isEmpty());
       });

@@ -86,6 +86,9 @@
       <concept id="1068390468198" name="jetbrains.mps.baseLanguage.structure.ClassConcept" flags="ig" index="312cEu">
         <child id="1165602531693" name="superclass" index="1zkMxy" />
       </concept>
+      <concept id="8353134822275456723" name="jetbrains.mps.baseLanguage.structure.HexLongLiteral" flags="ng" index="11gdke">
+        <property id="8353134822275456796" name="hexValue" index="11gdj1" />
+      </concept>
       <concept id="1068431474542" name="jetbrains.mps.baseLanguage.structure.VariableDeclaration" flags="ng" index="33uBYm">
         <property id="1176718929932" name="isFinal" index="3TUv4t" />
         <child id="1068431790190" name="initializer" index="33vP2m" />
@@ -1214,8 +1217,8 @@
             </node>
           </node>
           <node concept="3cpWs8" id="7KVUDZaHtCg" role="3cqZAp">
-            <node concept="15s5l7" id="UG7NftQDsM" role="lGtFl">
-              <property role="1eyWvh" value="FLAVOUR_ISSUE_KIND=&quot;typesystem (typesystem)&quot;;FLAVOUR_MESSAGE=&quot;Error: uncaught exceptions: @FunctionParamMapper.T extends Throwable&quot;;FLAVOUR_RULE_ID=&quot;[r:00000000-0000-4000-0000-011c895902c5(jetbrains.mps.baseLanguage.typesystem)/4460871289557914789]&quot;;" />
+            <node concept="15s5l7" id="1GbZgDgw85$" role="lGtFl">
+              <property role="1eyWvh" value="FLAVOUR_ISSUE_KIND=&quot;typesystem (typesystem)&quot;;FLAVOUR_MESSAGE=&quot;Error: uncaught exceptions: @FunctionParamMapper.T extends Throwable&quot;;FLAVOUR_RULE_ID=&quot;[r:00000000-0000-4000-0000-011c895902c5(jetbrains.mps.baseLanguage.typesystem)/1096110429991777976]&quot;;" />
               <property role="huDt6" value="Error: uncaught exceptions: @FunctionParamMapper.T extends Throwable" />
             </node>
             <node concept="3cpWsn" id="7KVUDZaHtCi" role="3cpWs9">
@@ -1330,8 +1333,8 @@
           </node>
           <node concept="3clFbH" id="UG7NftQ7vQ" role="3cqZAp" />
           <node concept="3cpWs8" id="UG7NftQ4dy" role="3cqZAp">
-            <node concept="15s5l7" id="UG7NftQ9PI" role="lGtFl">
-              <property role="1eyWvh" value="FLAVOUR_ISSUE_KIND=&quot;typesystem (typesystem)&quot;;FLAVOUR_MESSAGE=&quot;Error: uncaught exceptions: @FunctionParamMapper.T extends Throwable&quot;;FLAVOUR_RULE_ID=&quot;[r:00000000-0000-4000-0000-011c895902c5(jetbrains.mps.baseLanguage.typesystem)/4460871289557914789]&quot;;" />
+            <node concept="15s5l7" id="1GbZgDgw4nW" role="lGtFl">
+              <property role="1eyWvh" value="FLAVOUR_ISSUE_KIND=&quot;typesystem (typesystem)&quot;;FLAVOUR_MESSAGE=&quot;Error: uncaught exceptions: @FunctionParamMapper.T extends Throwable&quot;;FLAVOUR_RULE_ID=&quot;[r:00000000-0000-4000-0000-011c895902c5(jetbrains.mps.baseLanguage.typesystem)/1096110429991777976]&quot;;" />
               <property role="huDt6" value="Error: uncaught exceptions: @FunctionParamMapper.T extends Throwable" />
             </node>
             <node concept="3cpWsn" id="UG7NftQ4dz" role="3cpWs9">
@@ -1695,8 +1698,8 @@
                 <node concept="3zqWPK" id="70OdufORg1q" role="2OqNvi">
                   <ref role="37wK5l" to="tpek:5W9RYt5baxk" resolve="getInferrableTypeVars" />
                 </node>
-                <node concept="37vLTw" id="5W9RYt5_Yfv" role="2Oq$k0">
-                  <ref role="3cqZAo" node="5ZbU$b1FuN8" resolve="fDecl" />
+                <node concept="11gdke" id="1GbZgDgvo_L" role="2Oq$k0">
+                  <property role="11gdj1" value="fDecl" />
                 </node>
               </node>
               <node concept="2GrKxI" id="5ZbU$b1FuNp" role="2Gsz3X">
@@ -1779,8 +1782,8 @@
           <node concept="2YIFZM" id="5OpED9xyKZs" role="3clFbG">
             <ref role="1Pybhc" to="tpeh:5bMTuDbOcMt" resolve="TypeVariableMatchUtil" />
             <ref role="37wK5l" to="tpeh:5bMTuDbOeOh" resolve="checkTypeParametersMatchingTypeArguments" />
-            <node concept="37vLTw" id="5OpED9xyKZt" role="37wK5m">
-              <ref role="3cqZAo" node="5ZbU$b1FuN8" resolve="fDecl" />
+            <node concept="11gdke" id="1GbZgDgvo_P" role="37wK5m">
+              <property role="11gdj1" value="fDecl" />
             </node>
             <node concept="1YBJjd" id="5OpED9xyNsX" role="37wK5m">
               <ref role="1YBMHb" node="UG7NftMpCK" resolve="fCall" />
