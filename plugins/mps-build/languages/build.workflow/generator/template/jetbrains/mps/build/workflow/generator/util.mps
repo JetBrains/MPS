@@ -6,6 +6,7 @@
     <use id="f3061a53-9226-4cc5-a443-f952ceaf5816" name="jetbrains.mps.baseLanguage" version="12" />
     <use id="7866978e-a0f0-4cc7-81bc-4d213d9375e1" name="jetbrains.mps.lang.smodel" version="19" />
     <use id="83888646-71ce-4f1c-9c53-c54016f6ad4f" name="jetbrains.mps.baseLanguage.collections" version="2" />
+    <use id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior" version="2" />
     <devkit ref="fbc25dd2-5da4-483a-8b19-70928e1b62d7(jetbrains.mps.devkit.general-purpose)" />
   </languages>
   <imports>
@@ -18,9 +19,11 @@
     <import index="mhbf" ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34/java:org.jetbrains.mps.openapi.model(MPS.OpenAPI/)" />
     <import index="unno" ref="r:61e3d524-8c49-4491-b5e3-f6d6e9364527(jetbrains.mps.util)" />
     <import index="tpck" ref="r:00000000-0000-4000-0000-011c89590288(jetbrains.mps.lang.core.structure)" />
-    <import index="iuxj" ref="r:64db3a92-5968-4a73-b456-34504a2d97a6(jetbrains.mps.core.xml.structure)" implicit="true" />
-    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" implicit="true" />
-    <import index="nq57" ref="r:6da6c71a-0aac-4fb2-b0ad-1b3a207cc189(jetbrains.mps.build.workflow.behavior)" implicit="true" />
+    <import index="nq57" ref="r:6da6c71a-0aac-4fb2-b0ad-1b3a207cc189(jetbrains.mps.build.workflow.behavior)" />
+    <import index="iuxj" ref="r:64db3a92-5968-4a73-b456-34504a2d97a6(jetbrains.mps.core.xml.structure)" />
+    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
+    <import index="i51s" ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea/java:jetbrains.mps.lang.smodel.generator.smodelAdapter(MPS.Core/)" />
+    <import index="c17a" ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34/java:org.jetbrains.mps.openapi.language(MPS.OpenAPI/)" />
   </imports>
   <registry>
     <language id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior">
@@ -4242,6 +4245,65 @@
                             </node>
                           </node>
                         </node>
+                      </node>
+                    </node>
+                  </node>
+                  <node concept="3eNFk2" id="4YRYapICJgN" role="3eNLev">
+                    <node concept="3clFbS" id="4YRYapICJgO" role="3eOfB_">
+                      <node concept="3clFbF" id="4YRYapICJgP" role="3cqZAp">
+                        <node concept="2OqwBi" id="4YRYapICJgQ" role="3clFbG">
+                          <node concept="37vLTw" id="4YRYapICJgR" role="2Oq$k0">
+                            <ref role="3cqZAo" node="Y2EImGHLVb" resolve="genContext" />
+                          </node>
+                          <node concept="2k5nB$" id="4YRYapICJgS" role="2OqNvi">
+                            <node concept="37vLTw" id="4YRYapICJh0" role="2k6f33">
+                              <ref role="3cqZAo" node="Y2EImGHLU$" resolve="n" />
+                            </node>
+                            <node concept="3cpWs3" id="4YRYapICJdu" role="2k5Stb">
+                              <node concept="3cpWs3" id="4YRYapICJdv" role="3uHU7B">
+                                <node concept="3cpWs3" id="4YRYapICJdw" role="3uHU7B">
+                                  <node concept="3cpWs3" id="4YRYapICJdx" role="3uHU7B">
+                                    <node concept="Xl_RD" id="4YRYapICJdy" role="3uHU7B">
+                                      <property role="Xl_RC" value="unresolved reference `" />
+                                    </node>
+                                    <node concept="2OqwBi" id="4YRYapICJgh" role="3uHU7w">
+                                      <node concept="2OqwBi" id="4YRYapICJfY" role="2Oq$k0">
+                                        <node concept="37vLTw" id="4YRYapICJdN" role="2Oq$k0">
+                                          <ref role="3cqZAo" node="Y2EImGHLU5" resolve="ref" />
+                                        </node>
+                                        <node concept="liA8E" id="4YRYapICJfZ" role="2OqNvi">
+                                          <ref role="37wK5l" to="mhbf:~SReference.getLink()" resolve="getLink" />
+                                        </node>
+                                      </node>
+                                      <node concept="liA8E" id="4YRYapICJgi" role="2OqNvi">
+                                        <ref role="37wK5l" to="c17a:~SNamedElement.getName()" resolve="getName" />
+                                      </node>
+                                    </node>
+                                  </node>
+                                  <node concept="Xl_RD" id="4YRYapICJd_" role="3uHU7w">
+                                    <property role="Xl_RC" value="' to `" />
+                                  </node>
+                                </node>
+                                <node concept="2YIFZM" id="4YRYapICJfF" role="3uHU7w">
+                                  <ref role="1Pybhc" to="i51s:~SLinkOperations" resolve="SLinkOperations" />
+                                  <ref role="37wK5l" to="i51s:~SLinkOperations.getResolveInfo(org.jetbrains.mps.openapi.model.SReference)" resolve="getResolveInfo" />
+                                  <node concept="37vLTw" id="4YRYapICJfG" role="37wK5m">
+                                    <ref role="3cqZAo" node="Y2EImGHLU5" resolve="ref" />
+                                  </node>
+                                </node>
+                              </node>
+                              <node concept="Xl_RD" id="4YRYapICJdC" role="3uHU7w">
+                                <property role="Xl_RC" value="'" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="3clFbC" id="4YRYapICJh8" role="3eO9$A">
+                      <node concept="10Nm6u" id="4YRYapICJh9" role="3uHU7w" />
+                      <node concept="37vLTw" id="4YRYapICJha" role="3uHU7B">
+                        <ref role="3cqZAo" node="Y2EImGHLUd" resolve="targetNode" />
                       </node>
                     </node>
                   </node>
