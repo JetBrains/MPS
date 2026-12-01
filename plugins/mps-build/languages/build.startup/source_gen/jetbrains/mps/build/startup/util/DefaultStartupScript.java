@@ -4,9 +4,127 @@ package jetbrains.mps.build.startup.util;
 
 import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
+import org.jetbrains.mps.openapi.language.SProperty;
+import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
+import org.jetbrains.mps.openapi.language.SConcept;
+import jetbrains.mps.smodel.SNodeMatcher;
+import java.util.List;
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.Map;
+import java.util.function.BiPredicate;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.ArrayList;
+import org.jetbrains.mps.openapi.language.SContainmentLink;
+import jetbrains.mps.util.IterableUtil;
+import java.util.HashMap;
 
 public class DefaultStartupScript {
   public static SNode getDefaultStartupScript() {
     return SNodeOperations.getNode("r:6782bec3-b6b2-41c7-b127-59558bac4a8c(jetbrains.mps.build.startup.defaults)", "716066598061903713");
+  }
+  private static final SProperty OPTIONS = MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b343774cL, 0x35ebd6e5b343774dL, "options");
+  private static final SProperty COMMENTED = MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b343774cL, 0x5115dda8df7dfca2L, "commented");
+  private static final SConcept SIMPLE_VM_OPTION = MetaAdapterFactory.getConcept(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b343774cL, "jetbrains.mps.build.startup.structure.SimpleVmOptions");
+  private static String getVmOptionKey(String option) {
+    if (option == null || !(option.matches("\\S+"))) {
+      return null;
+    }
+    String[] parts = option.split("=", 3);
+    String key = parts[0];
+    if (key.matches("-D.+") || parts.length > 1 && key.matches("-XX:[A-Za-z][A-Za-z0-9_]*|--(enable-native-access|illegal-native-access|add-modules|limit-modules|module-path|upgrade-module-path|class-path)|-agentlib:[A-Za-z0-9_]+")) {
+      return key;
+    }
+    if (option.matches("-XX:[+-][A-Za-z][A-Za-z0-9_]*")) {
+      return "-XX:" + option.substring(5);
+    }
+    if (option.matches("-X(mx|ms|ss|mn)[0-9]+[kKmMgGtT]?")) {
+      return option.substring(0, 4);
+    }
+    if (parts.length == 3 && !(parts[1].isEmpty()) && key.matches("--(add-opens|add-exports|add-reads|patch-module)")) {
+      return key + "=" + parts[1];
+    }
+    return null;
+  }
+  private static SNodeMatcher matchingExcept(SProperty... ignoredProperties) {
+    final List<SProperty> ignored = Arrays.asList(ignoredProperties);
+    SNodeMatcher.PropertyMatchStrategy properties = (left, right, property) -> ignored.contains(property) || Objects.equals(left.getProperty(property), right.getProperty(property));
+    return new SNodeMatcher().with(properties);
+  }
+  private static boolean sameVmOptionKey(SNode left, SNode right) {
+    if (!(left.getConcept().equals(SIMPLE_VM_OPTION)) || !(right.getConcept().equals(SIMPLE_VM_OPTION))) {
+      return false;
+    }
+    String key = getVmOptionKey(left.getProperty(OPTIONS));
+    return key != null && key.equals(getVmOptionKey(right.getProperty(OPTIONS)));
+  }
+  private static void matchUnmatched(List<SNode> current, List<SNode> expected, final Map<SNode, SNode> matches, final BiPredicate<SNode, SNode> equivalent, boolean requireUniqueMatch) {
+    Set<SNode> matchedNodes = new HashSet<>(matches.values());
+    for (SNode template : expected) {
+      if (matches.containsKey(template)) {
+        continue;
+      }
+      List<SNode> candidates = new ArrayList<SNode>();
+      for (SNode node : current) {
+        if (!(matchedNodes.contains(node)) && equivalent.test(node, template)) {
+          candidates.add(node);
+        }
+      }
+      if (candidates.isEmpty()) {
+        continue;
+      }
+      final SNode candidate = candidates.get(0);
+      if (requireUniqueMatch) {
+        // The key must occur exactly once among unmatched nodes on each side.
+        long defaultMatches = expected.stream().filter((node) -> !(matches.containsKey(node)) && equivalent.test(candidate, node)).count();
+        if (candidates.size() != 1 || defaultMatches != 1) {
+          continue;
+        }
+      }
+      matches.put(template, candidate);
+      matchedNodes.add(candidate);
+    }
+  }
+  private static void resetChildren(SNode script, SNode defaults, SContainmentLink role) {
+    List<SNode> current = IterableUtil.copyToList(script.getChildren(role));
+    List<SNode> expected = IterableUtil.copyToList(defaults.getChildren(role));
+    Map<SNode, SNode> matches = new HashMap<>();
+    matchUnmatched(current, expected, matches, new SNodeMatcher(), false);
+    matchUnmatched(current, expected, matches, matchingExcept(COMMENTED), false);
+    final SNodeMatcher sameOption = matchingExcept(OPTIONS, COMMENTED);
+    matchUnmatched(current, expected, matches, (left, right) -> sameVmOptionKey(left, right) && sameOption.match(left, right), true);
+    List<SNode> result = new ArrayList<>();
+    for (SNode template : expected) {
+      SNode child = matches.get(template);
+      if (child == null) {
+        child = SNodeOperations.copyNode(template);
+      } else if (child.getConcept().equals(SIMPLE_VM_OPTION)) {
+        child.setProperty(OPTIONS, template.getProperty(OPTIONS));
+        child.setProperty(COMMENTED, template.getProperty(COMMENTED));
+      }
+      result.add(child);
+    }
+    if (!(current.equals(result))) {
+      for (SNode child : current) {
+        script.removeChild(child);
+      }
+      for (SNode child : result) {
+        script.addChild(role, child);
+      }
+    }
+  }
+  public static void reset(SNode script, SNode defaults) {
+    resetChildren(script, defaults, LINKS.bootClasspath$_ysz);
+    resetChildren(script, defaults, LINKS.extBootClasspath$1tL0);
+    resetChildren(script, defaults, LINKS.vmOptions64$zvnw);
+    resetChildren(script, defaults, LINKS.additionalJvmOptions$uDnf);
+  }
+
+  private static final class LINKS {
+    /*package*/ static final SContainmentLink bootClasspath$_ysz = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x35ebd6e5b3437728L, "bootClasspath");
+    /*package*/ static final SContainmentLink extBootClasspath$1tL0 = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x75b5b19ab96b3f01L, "extBootClasspath");
+    /*package*/ static final SContainmentLink vmOptions64$zvnw = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x2560aecfb4da3f5bL, "vmOptions64");
+    /*package*/ static final SContainmentLink additionalJvmOptions$uDnf = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x75b5b19ab99e10c2L, "additionalJvmOptions");
   }
 }

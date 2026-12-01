@@ -284,6 +284,7 @@
       <modulePath path="$PROJECT_DIR$/plugins/mps-build/solutions/mpsBuild/jetbrains.mps.ide.build.msd" folder="plugins.build" />
       <modulePath path="$PROJECT_DIR$/plugins/mps-build/solutions/workflow.preset/jetbrains.mps.build.workflow.preset.msd" folder="plugins.build" />
       <modulePath path="$PROJECT_DIR$/plugins/mps-build/test/jetbrains.mps.build.mps.runner.test/jetbrains.mps.build.mps.runner.test.msd" folder="plugins.build.runner.test" />
+      <modulePath path="$PROJECT_DIR$/plugins/mps-build/test/jetbrains.mps.build.startup.tests/jetbrains.mps.build.startup.tests.msd" folder="plugins.build" />
       <modulePath path="$PROJECT_DIR$/plugins/mps-build/test/jetbrains.mps.build.tests/jetbrains.mps.build.tests.msd" folder="plugins.build" />
       <modulePath path="$PROJECT_DIR$/plugins/mps-console/actions/jetbrains.mps.console.actions.msd" folder="plugins.console" />
       <modulePath path="$PROJECT_DIR$/plugins/mps-console/jetbrains.mps.console.msd" folder="plugins.console" />

@@ -12,15 +12,15 @@ import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.openapi.editor.EditorContext;
 import java.util.Collections;
 import jetbrains.mps.intentions.AbstractIntentionExecutable;
-import jetbrains.mps.internal.collections.runtime.ListSequence;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.SLinkOperations;
 import jetbrains.mps.build.startup.util.DefaultStartupScript;
-import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
 import java.util.Set;
 import jetbrains.mps.internal.collections.runtime.SetSequence;
 import java.util.LinkedHashSet;
+import jetbrains.mps.internal.collections.runtime.ListSequence;
+import jetbrains.mps.lang.smodel.generator.smodelAdapter.SLinkOperations;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SPropertyOperations;
 import jetbrains.mps.internal.collections.runtime.Sequence;
+import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
 import jetbrains.mps.openapi.intentions.IntentionDescriptor;
 import org.jetbrains.mps.openapi.language.SContainmentLink;
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
@@ -61,14 +61,7 @@ public final class ResetStartupScript_Intention extends AbstractIntentionDescrip
 
     @Override
     public void execute(final SNode node, final EditorContext editorContext) {
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.bootClasspath$_ysz)).clear();
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.bootClasspath$_ysz)).addSequence(ListSequence.fromList(SLinkOperations.getChildren(DefaultStartupScript.getDefaultStartupScript(), LINKS.bootClasspath$_ysz)).select((it) -> SNodeOperations.copyNode(it)));
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.extBootClasspath$1tL0)).clear();
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.extBootClasspath$1tL0)).addSequence(ListSequence.fromList(SLinkOperations.getChildren(DefaultStartupScript.getDefaultStartupScript(), LINKS.extBootClasspath$1tL0)).select((it) -> SNodeOperations.copyNode(it)));
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.vmOptions64$zvnw)).clear();
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.vmOptions64$zvnw)).addSequence(ListSequence.fromList(SLinkOperations.getChildren(DefaultStartupScript.getDefaultStartupScript(), LINKS.vmOptions64$zvnw)).select((it) -> SNodeOperations.copyNode(it)));
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.additionalJvmOptions$uDnf)).clear();
-      ListSequence.fromList(SLinkOperations.getChildren(node, LINKS.additionalJvmOptions$uDnf)).addSequence(ListSequence.fromList(SLinkOperations.getChildren(DefaultStartupScript.getDefaultStartupScript(), LINKS.additionalJvmOptions$uDnf)).select((it) -> SNodeOperations.copyNode(it)));
+      DefaultStartupScript.reset(node, DefaultStartupScript.getDefaultStartupScript());
     }
 
     @Override
@@ -129,8 +122,8 @@ public final class ResetStartupScript_Intention extends AbstractIntentionDescrip
 
   private static final class LINKS {
     /*package*/ static final SContainmentLink bootClasspath$_ysz = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x35ebd6e5b3437728L, "bootClasspath");
-    /*package*/ static final SContainmentLink extBootClasspath$1tL0 = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x75b5b19ab96b3f01L, "extBootClasspath");
     /*package*/ static final SContainmentLink vmOptions64$zvnw = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x2560aecfb4da3f5bL, "vmOptions64");
+    /*package*/ static final SContainmentLink extBootClasspath$1tL0 = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x75b5b19ab96b3f01L, "extBootClasspath");
     /*package*/ static final SContainmentLink additionalJvmOptions$uDnf = MetaAdapterFactory.getContainmentLink(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x35ebd6e5b3437508L, 0x75b5b19ab99e10c2L, "additionalJvmOptions");
   }
 
