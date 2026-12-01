@@ -90,7 +90,13 @@ public class LibraryManagerPreferences {
   }
 
   private void remove() {
-    myManager.remove(myListModel.get(myLibrariesList.getSelectedIndex()));
+    List<Library> selected = myLibrariesList.getSelectedValuesList();
+    if (selected.isEmpty()) {
+      return;
+    }
+    for (Library l : selected) {
+      myManager.remove(l);
+    }
     updateModel(true);
     myChanged = true;
   }
