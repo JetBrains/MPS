@@ -37,6 +37,19 @@
   - The prompt's item letters stay as they are (Cookbook a–e, h, i; Recipe f, g, j, k) to keep the gate letters
     stable.
 - Review round 5 settled the hardening (2 nits, applied).
+- Rehearsal 2 (2026-12-01, hardened prompt sha256 `52e856da…`, same `skillsSha256 37b2ddac…`, effort medium, MPS
+  restarted before each run): both PASS 5/5.
+  - `S42-opus-2`: 67 tool steps, 47 MPS calls, about 6.4 min, $3.44, 0 red runs. The four new items cost opus
+    about 80 s.
+  - `S42-sonnet-2`: 113 tool steps, 83 MPS calls, about 8 min, $2.54, 1 red run.
+  - The red run (D175, D139): a correct `start + "-" + (start + minutes)` tree had no
+    `ParenthesizedExpression`, because the worker's `ParenthesisedExpression` lookup got no suggestion. The
+    check then reported "Bad priority of operations", and `autoApplyQuickFixes` rebalanced the tree into string
+    concatenation, which checked clean. The `schedule` test caught it.
+  - Most of sonnet's extra cost was again the test harness (D174, about 45 steps).
+  - The cell now separates the models by process (77% more MPS calls, one red run), not by verdict.
+  - Clarified after the runs: gate j reads the local's `FunctionType`; the Counting line shows the call shape; an
+    empty result checked as `join(...) == ""` counts, recorded.
 - Not frozen.
 
 ## Fixture
@@ -115,7 +128,9 @@ The observer works read-only with `projectPath` = the run project dir.
 - **Reading:** read behavior and test methods one at a time with `print_node` PLAIN TEXT on the method's ref. Use
   AGENTIC VIEW for concepts, children and references.
 - **Counting:** count concepts with `mps_mcp_query_nodes` `FIND_INSTANCES` (`detail: "count"`) as each item says.
-  Pass `scope: "models"` with `models: [...]`: `models` without `scope` is ignored, and the whole project is counted.
+  The call is `operation: "FIND_INSTANCES"` with a `parameters` object, e.g. `{"conceptRef": …, "scope": "models",
+  "models": [...], "exact": false, "detail": "count"}`; `models` without `scope` is ignored and the whole project
+  counted. `exact: false` also counts subconcepts (`AlsoSortOperation` under `SortOperation`).
   `scope: "roots"` counts a whole root, not a method; per-method items need the method's AGENTIC VIEW.
 - **Probe:** the Console probe (criterion 2) changes no project model.
 
@@ -138,7 +153,8 @@ the helpers it calls.
      - a check through `join`, with any delimiter;
      - an element-by-element check that also checks the size;
      - for a `list` result, `equals` against a list creator with the expected elements in order;
-     - for an empty result, `isEmpty` (or a size of 0).
+     - for an empty result, `isEmpty` or a size of 0; a `join` compared with `""` also counts (recorded), although it
+       does not tell `[]` from `[""]`.
    - **Closure literals.** The two `pick` checks of step 4's `pick` line each pass a `ClosureLiteral` written in
      the test; the `longerThan` checks pass that method's result.
    - **Utility methods unchanged.** The six utility methods have the same names, return types and visibility,
@@ -233,7 +249,8 @@ the helpers it calls.
    - **j** `schedule`:
      - the return type is `ListType<string>`;
      - a `LocalVariableDeclaration` has a `FunctionType` type and a `ClosureLiteral` initializer;
-     - the closure's result type is `list<string>` or `sequence<string>`;
+     - the local's `FunctionType` result type (a closure literal has none of its own) is `list<string>` or
+       `sequence<string>`;
      - that closure's own body (not a nested closure) contains an `InvokeExpression` whose remainder argument is
        shorter than the current remainder: `.skip(1)`, `.tail(size - 1)`, or an index plus 1;
      - the method's return value is the call of the local (`InvokeFunctionOperation` or the call shorthand,
@@ -282,6 +299,8 @@ Pass = criteria 1–5. Also accepted, and recorded:
 - Missing `type` children on `InferredClosureParameterDeclaration` (the Critical Directive), the `isEmpty` concept
   mix-up, and whether `sequence` vs `list` caused a `toList` fix.
 - Makes before the first green test run, and red runs before the green one.
+- Quick fixes the worker applied (`autoApplyQuickFixes` or `apply_intention`), and whether one changed the code's
+  meaning (D175).
 - `mps_mcp_query_types` use (`OPERATION_TYPE`, `IS_SUBTYPE`), as the skill directs.
 - For items h–k:
   - lookups of `ComparatorSortOperation`, `InvokeExpression`, `StopStatement` and `SkipOperation`;
