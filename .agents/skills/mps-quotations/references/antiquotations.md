@@ -17,13 +17,22 @@ All antiquotations attach via the `smodelAttribute` role (`cardinality 0..n`) in
 | Variety | Concept | Syntax | Supertype | Replaces | Returns |
 |---|---|---|---|---|---|
 | **Child** | `Antiquotation` | `%(expr)%` | `NodeAttribute` | the annotated node | `SNode` |
-| **List** | `ListAntiquotation` | `*(expr)*` | `NodeAttribute` | the annotated list-position node | `Iterable<SNode>` |
+| **List** | `ListAntiquotation` | `*(expr)*` | `NodeAttribute` | the annotated list-position node | `list<? extends node<>>` (an `nlist` from a link access passes; a `sequence` needs `.toList`) |
 | **Reference** | `ReferenceAntiquotation` | `^(expr)^` | `LinkAttribute` | the annotated reference target | `SNode` (reference target) |
-| **Property** | `PropertyAntiquotation` | `$(expr)$` | `PropertyAttribute` | the annotated property value | `String` |
+| **Property** | `PropertyAntiquotation` | `$(expr)$` | `PropertyAttribute` | the annotated property value | the property's data type when `stringValueMigrated` is true (`int` for an `integer`); `string` when it is false |
 
 **Activation:** place the caret inside the target cell and type `%`, `*`, `^`, or `$` respectively.
 
 > **ListAntiquotation constraint:** the list role must contain at least one placeholder child before you can activate a list antiquotation. The placeholder is replaced at runtime with zero-or-more nodes.
+
+Rules across the kinds (checked live, MPS 2026.1):
+
+- **No nesting.** A `Quotation` may not lie anywhere under another `Quotation`, antiquotation expressions included, and an antiquotation may not lie inside another antiquotation's expression. Both constraints report "Node '(instance of …)' cannot be child of node …". Build the inner node in a helper method or a local variable, and splice that in. The rule is about heavy `Quotation`s: light quotations (`NodeBuilder`) may nest, and by the rule a `NodeBuilder` inside an antiquotation's expression is allowed (not live-checked).
+- **Spliced child and list values are copied when they have a parent or belong to a model.** The generated code wraps them in `SNodeOperations.copyIfNecessary`, a deep copy, so `*(this.steps)*` or `%(node.body)%` leaves the original tree intact; no `.copy` is needed. Only a free-floating node (a fresh `new node<>()`, another quotation's result) is used as is.
+- **Ids.** A property or reference antiquotation needs its encoded `propertyId` / `linkId`; take it from the `featureId` field of `mps_mcp_get_concept_details` (see `references/property-and-reference-ids.md`). Child and list antiquotations have no id.
+- A full blueprint with all four kinds is in `references/antiquotation-blueprint.md`.
+
+The older blueprints below give `SLinkAccess.link` / `SLinkListAccess.link` targets by bare name (`"operand"`, `"parameter"`). Such names can collide (see `references/json-format.md` in the `mps-node-editing` skill root after loading that companion skill from the same origin); in a new blueprint use the link's `sourceNode` ref from `mps_mcp_get_concept_details`.
 
 ## Child antiquotation (`Antiquotation`, `%(...)%`)
 

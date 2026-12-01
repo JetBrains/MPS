@@ -15,6 +15,9 @@
 | `NodeBuilderInitLink` | `jetbrains.mps.lang.quotation.structure.NodeBuilderInitLink` | — |
 | `NodeBuilderInitProperty` | `jetbrains.mps.lang.quotation.structure.NodeBuilderInitProperty` | — |
 | `NodeBuilderExpression` | `jetbrains.mps.lang.quotation.structure.NodeBuilderExpression` | `#` |
+| `NodeBuilderList` | `jetbrains.mps.lang.quotation.structure.NodeBuilderList` | `[list]` (the editor shows `[ … ]`; values for a multiple role) |
+| `NodeBuilderRef` | `jetbrains.mps.lang.quotation.structure.NodeBuilderRef` | — (a fixed reference target; not live-checked) |
+| `NodeBuilderPropertyExpression` | `jetbrains.mps.lang.quotation.structure.NodeBuilderPropertyExpression` | — (not live-checked) |
 | `ModelNodeInitializer` | `jetbrains.mps.lang.quotation.structure.ModelNodeInitializer` | `[model=` |
 
 ## Key role names
@@ -35,3 +38,7 @@
 | `property` | `NodeBuilderInitProperty` | 1 | reference → PropertyDeclaration |
 | `initValue` | `NodeBuilderInitProperty` | 1 | child → Expression |
 | `expression` | `NodeBuilderExpression` | 1 | child → Expression |
+| `nodes` | `NodeBuilderList` | 0..n | child → NodeBuilderInitLinkValue (`NodeBuilderNode` or `NodeBuilderExpression`) |
+| `target` | `NodeBuilderRef` | 1 | reference → INamedConcept |
+
+Expression types: a list antiquotation's `expression` is a `list<? extends node<>>`, and a property antiquotation's is the property's type when `stringValueMigrated` is true (`references/antiquotations.md`). Light-quotation value forms are in `references/light-quotation-values.md`.

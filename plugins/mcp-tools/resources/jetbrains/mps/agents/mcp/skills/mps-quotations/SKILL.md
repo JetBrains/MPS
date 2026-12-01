@@ -21,9 +21,13 @@ A **quotation** is a node literal — a concise expression that evaluates to an 
 - Use the **concept identifier inside a quotation, not an alias.** Write `<IntegerType>`, not `<int>`.
 - All four anti-quotation kinds attach via the inherited `smodelAttribute` role on any `BaseConcept`. The anti-quotation node is a *sibling attribute* of the host node, **not** a replacement child. The runtime substitution happens during materialisation. See `references/antiquotations.md`.
 - **`ListAntiquotation` constraint:** the list role must contain at least one placeholder child before you can activate a list antiquotation. The placeholder is replaced at runtime with zero-or-more nodes.
-- `PropertyAntiquotation.propertyId` and `ReferenceAntiquotation.linkId` are filled in **automatically by MPS** when you type `$` / `^` in a property/reference cell. Do not construct these encoded ids manually unless you have already verified the exact `language-uuid/concept-id/property-or-link-id` form against the running MPS. See `references/property-and-reference-ids.md`.
-- Prefer **heavy quotation** (`<...>`) for readability; switch to **light quotation** (`NodeBuilder`) only for bootstrapping (the target language can't be a `used language`), for generators-of-generators, or when nesting depth makes embedded syntax unreadable. See `references/heavy-vs-light.md`.
-- The deprecated `NodeBuilderInitLink.expression` (cardinality 0..1) was removed in 2019.2. Use `initValue` with a `NodeBuilderExpression` instead.
+- **A list antiquotation's expression must be a `list<? extends node<>>`.** An `nlist` from a link access passes; a `sequence` (`.where`, `.select`, `.concat`) is a type error until you append `.toList`.
+- **A property antiquotation's expression has the property's type** (`int` for an `integer`) when `stringValueMigrated` is `true`; set that flag in every blueprint. With the flag false the expression must be a `string`.
+- **No nesting of heavy quotations.** A `Quotation` may not lie anywhere under another `Quotation`, and an antiquotation may not lie inside another antiquotation's expression ("cannot be child"). Build the inner node in a helper method or a local and splice that in. Light quotations (`NodeBuilder`) may nest.
+- **Spliced nodes are copied** when they have a parent or belong to a model (both forms use `copyIfNecessary`), so `*(this.steps)*` or `# this.steps` leaves the original intact; no `.copy` is needed.
+- `PropertyAntiquotation.propertyId` and `ReferenceAntiquotation.linkId` are filled by the editor when you type `$` / `^`. **Headless (MCP), copy the feature's `featureId` from `mps_mcp_get_concept_details`**; the property/reference antiquotation intentions need an editor cell and are not offered. `mps_mcp_check_root_node_problems` names a missing id. See `references/property-and-reference-ids.md`.
+- Prefer **heavy quotation** (`<...>`) for readability; switch to **light quotation** (`NodeBuilder`) for bootstrapping (the target language can't be a `used language`), for generators-of-generators, or when nesting depth makes embedded syntax unreadable. In the IDE a language's own behavior model can heavy-quote its own concepts (checked live). See `references/heavy-vs-light.md`.
+- `NodeBuilderInitLink.expression` (cardinality 0..1) is deprecated since 2019.2; it is still in the structure, but do not use it. Use `initValue` with a `NodeBuilderExpression` instead.
 - Edit quotation-bearing models through MPS MCP tools (`mps_mcp_insert_root_node_from_json`, `mps_mcp_update_node`). Do not hand-edit `.mps` files.
 - Validate with `mps_mcp_check_root_node_problems`; quotations frequently expose missing used-languages on the host model (the quoted concept's language must be a *used language*, not just a dependency).
 
@@ -36,8 +40,10 @@ A **quotation** is a node literal — a concise expression that evaluates to an 
    - `*` — list antiquotation (replaces a list-position node; requires a placeholder child first)
    - `^` — reference antiquotation (replaces a reference target)
    - `$` — property antiquotation (replaces a property value)
-4. For bootstrapping or deep nesting, use the *Convert Quotation to NodeBuilder* intention (or insert `NodeBuilder` directly).
+4. For bootstrapping or deep nesting, use the *Convert to Light Quotation* intention (`ConvertToNodeBuilder`; apply it through `mps_mcp_apply_intention` with the `Quotation` node itself as `nodeReference`), or insert a `NodeBuilder` directly. The conversion is one-way.
 5. Validate with `mps_mcp_check_root_node_problems`; rebuild the host language if needed.
+
+Through MCP, insert the whole quotation as a JSON blueprint: `references/antiquotation-blueprint.md` (heavy, all four kinds) and `references/light-quotation-values.md` (light, multiple roles and references) hold checked shapes.
 
 ## When To Use Which Form
 
@@ -64,11 +70,13 @@ A **quotation** is a node literal — a concise expression that evaluates to an 
 
 - Open `references/heavy-vs-light.md` when deciding between `Quotation` and `NodeBuilder` — the surface trade-offs, the bootstrapping rationale, and the recommendation table for typical situations.
 - Open `references/heavy-quotation.md` when authoring a basic `Quotation` (`<...>`) — concept structure, the `quotedNode`/`smodelAttribute`/`modelToCreate` roles, JSON blueprint, and the verbatim `MoneyType` example from the baseLanguage.money generator.
-- Open `references/antiquotations.md` for the full antiquotation catalog — the four kinds at a glance, attachment mechanism via `smodelAttribute`, syntax (`%`/`*`/`^`/`$`), the `AbstractAntiquotation` interface, the `Antiquotation` (child) shape, and the closures-intention worked example combining child + list antiquotations.
-- Open `references/antiquotation-list.md` when working with `ListAntiquotation` (`*(...)*`) — placeholder requirement, expression type (`nlist<..>` / `Iterable`), and how it cooperates with multi-cardinality list roles.
-- Open `references/antiquotation-property.md` when writing or debugging a `PropertyAntiquotation` (`$(...)$`) — concept structure, `propertyId` / `name_DebugInfo` / `stringValueMigrated` properties, and the full JSON printout from the quotation editor test.
+- Open `references/antiquotations.md` for the full antiquotation catalog — the four kinds at a glance, attachment mechanism via `smodelAttribute`, syntax (`%`/`*`/`^`/`$`), the `AbstractAntiquotation` interface, the `Antiquotation` (child) shape, the rules across the kinds (no nesting, copies, ids), and the closures-intention worked example combining child + list antiquotations.
+- Open `references/antiquotation-blueprint.md` for a checked JSON blueprint of a heavy quotation with all four antiquotation kinds (placeholders, ids, fixed siblings).
+- Open `references/antiquotation-list.md` when working with `ListAntiquotation` (`*(...)*`) — placeholder requirement, expression type (`list<? extends node<>>`; `.toList` for a sequence), copies, and how it cooperates with fixed siblings in multi-cardinality roles.
+- Open `references/antiquotation-property.md` when writing or debugging a `PropertyAntiquotation` (`$(...)$`) — the expression typing rule (`stringValueMigrated`), concept structure, `propertyId` / `name_DebugInfo` properties, and the full JSON printout from the quotation editor test.
 - Open `references/antiquotation-reference.md` when a runtime reference target must be spliced — `ReferenceAntiquotation` (`^(...)^`) shape, `linkId` / `role_DebugInfo` properties, and the migration-script example creating a `NewComponentRef` whose target is computed at runtime.
-- Open `references/property-and-reference-ids.md` for the encoded id formats used by `PropertyAntiquotation.propertyId` and `ReferenceAntiquotation.linkId` — `language-uuid/concept-id/property-or-link-id` — and the rule "let MPS fill these in" when editing in the IDE.
+- Open `references/property-and-reference-ids.md` for the encoded id formats used by `PropertyAntiquotation.propertyId` and `ReferenceAntiquotation.linkId` — `language-uuid/concept-id/property-or-link-id` — where the id comes from (the editor, or `featureId` from `mps_mcp_get_concept_details` headless), and how `mps_mcp_check_root_node_problems` reports a wrong id.
+- Open `references/light-quotation-values.md` for light-quotation values: a `NodeBuilderList` or one `# expr` for a multiple role, a reference link, typed property values, required links, and a checked blueprint.
 - Open `references/light-quotation.md` when using `NodeBuilder` — the constructor-style notation, `NodeBuilderNode` / `NodeBuilderInitLink` / `NodeBuilderInitProperty` / `NodeBuilderExpression` (`#`) concept structure, deprecation note on `NodeBuilderInitLink.expression`, JSON blueprint, and the verbatim nested-NodeBuilder example from `jetbrains.mps.kotlin.smodel.behavior`.
 - Open `references/model-and-node-id.md` when the quotation needs to land in a specific model or with a specific node id — `ModelNodeInitializer` shape and JSON blueprint.
 - Open `references/concept-catalog.md` for the quick lookup table — FQNs and aliases of every `jetbrains.mps.lang.quotation.structure.*` concept, plus the key role names and cardinalities used in JSON blueprints.

@@ -19,8 +19,8 @@
   (W1–W7).
 - Review round 1 (subagent) found 6 majors, 9 minors and 8 nits. Round 2 found no major, and 3 minors and 6 nits;
   it settled the draft. All findings of both rounds are folded in.
-- **Before rehearsal (decision pending):** file W1–W6 as defects and correct `mps-quotations`, as S42 did with D171
-  and D172. Or rehearse on the uncorrected skill first, to measure the baseline cost of W1–W6, and correct after.
+- **Before rehearsal (decided):** W1–W8 were filed as D176–D182, and `mps-quotations` was corrected, as S42 did with D171
+  and D172. Rehearsal 1 therefore measures the corrected skill.
 
 ## Fixture
 

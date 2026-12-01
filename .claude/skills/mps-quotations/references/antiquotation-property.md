@@ -1,19 +1,28 @@
 # Property Antiquotation (`PropertyAntiquotation`, `$(...)$`)
 
-Replaces a property value with a `String` produced by the expression. Attaches as a `PropertyAttribute`.
+Replaces a property value with the value of the expression. Attaches as a `PropertyAttribute`.
+
+The expression's type depends on `stringValueMigrated` (`typeof_PropertyAntiquotation`):
+
+- `true` (what the editor creates, and what to write in a blueprint): the property's data type — `string`, or `int` for an `integer` (both checked live); by the same rule `boolean` or the enumeration type. `$(this.count)$` on an `integer` property type-checks as is.
+- `false` or unset: always `string`. An `int` expression then fails with "type int is not a subtype of string"; set the flag instead of converting the value.
+
+Why a blueprint needs the flag: the behavior constructor of `StringToTypedValueMigrationInfo` sets it, so the editor and `new node<>()` create it as `true`; a node built from a blueprint may not have it. The quotation generator also branches on the flag, so it decides the generated setter as well. Data types other than string, integer, boolean and enumerations (for example constrained strings) fall through to `string` in `datatypeBLType`.
+
+A missing `propertyId` is reported by `mps_mcp_check_root_node_problems` ("propertyId is not set … see the `featureId` field").
 
 ## Key internal properties
 
-- `propertyId` — encodes the target property using the persistent form `language-uuid/concept-id/property-id`. MPS fills this automatically when you create the antiquotation via the editor by typing `$` in a property cell. Do not construct this manually.
-- `name_DebugInfo` — human-readable property name used for reporting only.
-- `stringValueMigrated` — migration flag, typically `true` for modern models.
+- `propertyId` — encodes the target property using the persistent form `language-uuid/concept-id/property-id`. The editor fills it when you type `$` in a property cell. Through MCP, copy the property's `featureId` from `mps_mcp_get_concept_details`; do not assemble the triple by hand.
+- `name_DebugInfo` — the property's name, for messages. Set it to the property's name; a wrong value is not reported (by the code; not run).
+- `stringValueMigrated` — set it to `true`; it decides the expression type (above).
 
 ## Concept structure
 
 ```
 PropertyAntiquotation  (extends PropertyAttribute, implements AbstractAntiquotation)
-  ├── expression [cardinality 1]  Expression → String
-  ├── propertyId [property]       "lang-uuid/concept-id/prop-id" — set by MPS
+  ├── expression [cardinality 1]  Expression → the property's type (string if stringValueMigrated is false)
+  ├── propertyId [property]       "lang-uuid/concept-id/prop-id" — set by the editor, or the featureId from mps_mcp_get_concept_details
   ├── name_DebugInfo [property]   human-readable name for debugging
   └── label [property]            optional
   attaches via: smodelAttribute role on any BaseConcept node
