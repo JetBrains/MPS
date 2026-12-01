@@ -86,6 +86,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S41 | Greenfield gateway DSL with TextGen only, no generator: one nginx-style `.conf` file per site, matched byte for byte (filename and extension functions, nested indentation, a separator list, upstream blocks written by the proxy route's text gen into an earlier, non-active layout area, with the pool number from a per-file context object read through a base-component operation, shared escaping, a sub-concept printed by its superconcept's rule). Drafted 2026-11-30 for G1; frozen 2026-11-30 after two rehearsals (opus 62/62, sonnet 71/59 tool calls; all PASS; `../reports/assessments/textgen.md`). |
 | S42 | Recipes kitchen planner: eleven behavior methods written only with collections operations and closures, no loops (`selectMany`, `distinct`, `sortBy` + `alsoSortBy`, `take`, a comparator `sort`, `where` with a function-typed parameter, a method returning a closure, a map filled from closures, `findFirst`, `foldLeft`, a `selectMany` that yields and skips, one that stops, a recursive local closure through `invoke`), and eleven node tests through fixture `node-ptr` utilities (closure literals included), checked by a hidden Console probe on the stored samples. Drafted 2026-12-01 for G3; hardened after rehearsal 1; rehearsal 2: opus 47, sonnet 83 MPS calls, both PASS; frozen 2026-12-01 as a cost and regression cell. |
 | S43 | Recipes kitchen builders: seven behavior methods that build new nodes only with quotations — light (`prepStep`, `twin`, `note`) and heavy with all four antiquotation kinds (`prepped`, `Cookbook.plus`, `Ingredient.like` with an enum-typed property antiquotation, `javaTotal` with BaseLanguage statements and a reference inside the quotation) — plus a `Step` constructor that the light `note` must not rely on; node tests through `node-ptr` utilities and a hidden Console probe on the stored samples. Drafted 2026-12-01 for G2; hardened after rehearsal 1; rehearsal 2 on the rebuilt catalog: opus 45 MPS calls PASS, sonnet 47 FAIL (test coverage only); frozen 2026-12-01. |
+| S44 | Entity mappings: a greenfield entity DSL whose generator writes one Hibernate `*.hbm.xml` per entity through `jetbrains.mps.core.xml` — an `XmlFile` root template whose `name` macro is the output file name, a prolog with the declaration, a public DOCTYPE and a computed comment on their own lines (empty `XmlWhitespace`), `$COPY_SRCL$` over members with one reduction rule per member concept (`TemplateFragment`), `$IF$` on optional attributes and an element, a reference read in a macro, short empty elements, a CDATA query, and the text gen's own escaping; checked by a hidden parsed-XML comparison (`compare_xml.py`). Drafted 2026-12-01 for G5; the walk's 13 findings were fixed in the skills first (D186–D198); rehearsal 1: opus and sonnet both PASS with 24 MPS calls; frozen 2026-12-01 as a regression cell. |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -755,6 +756,24 @@ PASS (45 MPS calls, $3.23), sonnet FAIL on criterion 1 only (a size assert missi
 D176–D185 were found and fixed (D183, a `parse_java_and_insert` server bug, is open). **Frozen 2026-12-01** (prompt
 sha256 `594a361c…`).
 
+**S44 — entity mappings, core.xml generator.** Drafted 2026-12-01 for coverage gap G5 from a live walk (reference
+solution, two discrimination runs, a direct-authoring probe of the XML text gen, two review rounds). Fixture:
+`empty-project` (synthesized). Mutates the project: language `mcp.study.orm` with its generator, solution
+`mcp.study.shop`, model `mcp.study.shop.entities`. Forces an `XmlFile` root template behind a `Root_MappingRule` with a
+`$PROPERTY$` on `name` (the output file name), a prolog with line breaks, macros on XML nodes, reduction rules per member
+concept with `TemplateFragment`s and the members' order kept, `shortEmptyNotation` and CDATA. Criterion 2 is the hidden
+`compare_xml.py` against the answer key (`../fixtures/inputs/s44/`, `Customer.hbm.xml` shown, `Order.hbm.xml` hidden).
+Criterion 3 needs a *generating* make after the last language or generator write ("Nothing to make" does not count,
+D195), and a language MAKE covers its generators. Run to verify: `mps-lang-core-xml` (`SKILL.md`,
+`references/generator-templates.md`, `text-output.md`). Also seen: `mps-aspect-generator` (root and reduction rules,
+macros, the consumer `rebuild: true` rule), `mps-node-editing` (`blueprint.py`). Size: 24 MPS calls in rehearsal 1.
+Isolation: greenfield, no overlap. The walk's W1–W13 were filed as D186–D198 and fixed before the rehearsal, so no
+cell measured the uncorrected skill (the walk's discrimination runs show the W1 trap). Rehearsal 1 (corrected catalog,
+effort medium): opus PASS (40 tool calls, $1.76), sonnet PASS under the corrected criterion 3 (40 tool calls, $0.96).
+The cell does not separate the models except by cost. **Frozen 2026-12-01** (prompt sha256 `350745b8…`). Does not cover direct
+`XmlFile` authoring, entity and character references, processing instructions, `XmlSingleLineText`, multi-part
+attribute values, or custom `XmlBaseElement` subconcepts.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -783,6 +802,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-aspect-migrations` | S4 (a required child filled by a migration), S25–S29 (`language-evolution.md`: classification, published vs local, deprecation, declarative moves, conversion with `check()`, Console route, unknown status) | | apply half needs the D48 `MigrationTrigger` change; see S4 above |
 | `mps-aspect-accessories` | S19 (DevKit exports and the DevKit's plan through `module-level-deps.md`; a used devkit on a model), S38b (a used language added to the sandbox model) | | accessory models, runtime solutions, extended languages — no cell |
 | `mps-aspect-generator` | S6 (authoring a root mapping rule and macros), S15 (debugging a misgeneration, `references/debugging-misgeneration.md`), S20–S24 (rules of every kind, switches incl. override, labels in every form, weaving, scripts, `$MAP_SRC$`/`$VAR$`/`$INSERT$`/`$CALL$`, editing and maintenance; frozen after rounds 46–47; S23/S24 run on `flows-gen`), S36 (Critical Directive 1: a `GeneratorTest` from an informal description, red before the fix) | S18 (the *Testing a generator* pointer; routing only) | compiled-generator tracing (integration test only); `MapSrcListMacro`, `$WEAVE$`, `$TRACE$` |
+| `mps-lang-core-xml` | S44 (frozen 2026-12-01): `XmlFile` root templates with the name macro, prolog line breaks, macros on XML nodes, reduction templates producing `XmlElement`s, `shortEmptyNotation`, CDATA | | direct `XmlFile` authoring, entity and character references, processing instructions, `XmlSingleLineText`, multi-part attribute values (no cell) |
 | `mps-aspect-generation-plan` | S19 (author, attach through a DevKit and a Solution, verify, maintain), S18 (a one-step plan for a generator test), S22 draft (two generators in one `Transform` step, a generator-only language) | S15 (reads a DEFAULT plan's steps and prefixes; no plan authoring) | cross-model checkpoints with label lookups, `PlanContribution`, `InitModelAttributes` — no cell |
 | `mps-node-editing` | S1 and S6 (hand-written blueprints), S3 (bulk + aggregate root), S5 (surgical repair, identity-preserving moves), S2 and S4 and S7 (writes) | S18 (the `GeneratorTest` blueprint) | S8 and S9 must not write |
 | `mps_mcp_alter_nodes` MOVE_NODE_TO_PARENT | S5 (forced: same-model reparent into a middle index) | | cross-model moves, promotion to root, console-node moves (no cell) |
@@ -824,12 +844,11 @@ skill whose **Run** column is not S1 or S3.
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
 an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
-[`defects.md`](defects.md) "Coverage gaps" (G4–G27; G1 was closed by S41, G2 by S43, G3 by S42).
+[`defects.md`](defects.md) "Coverage gaps" (G4, G6–G27; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
 - `mps-language-inheritance` (S6 and S7 sometimes walk superconcepts because `shape` omits them; that is not a cell for this skill)
 - `mps-ide-plugin`
-- `mps-lang-core-xml`
 - `mps-distribution-build`
 - non-MPS skills (`bugfix-workflow`, `actions`, `commits`, …)
 

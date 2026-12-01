@@ -389,3 +389,11 @@
     writes (S41 criterion 3). Read MAKE `details`, not only `success`. A replay belongs on a fresh copy (lesson 54).
     Also export `RUNS` on the same line as every `run_worker.sh` launch: without it, `S41-sonnet-1` wrote to the default
     `runs/` and found no call log there (`serverLines 0`), and its slice had to be rebuilt by hand.
+56. **A make-order criterion must follow what MPS builds, not the module names in the call.** S44 draft 3 asked for a
+    MAKE "covering the module that owns the last write", so a template write needed a MAKE naming
+    `mcp.study.orm.generator`. `S44-sonnet-1` did what the prompt said ("make the language"): its MAKE of
+    `mcp.study.orm` alone regenerated and recompiled the generator (`QueriesGenerated.java` in that make's window).
+    The draft criterion therefore failed a correct run. Also, after a generator change, an incremental consumer make
+    answers "Nothing to make" (D195): only a make that ran counts as fresh output. → Define coverage by what a make
+    actually builds (a language make covers its owned generators), check it against the files' mtimes, and state
+    in the prompt any make the criterion needs.

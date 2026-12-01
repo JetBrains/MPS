@@ -1,6 +1,27 @@
 # S44 done criteria — Entity mappings: an XML-emitting generator through `jetbrains.mps.core.xml`
 
-**Status: draft 3, 2026-12-01; W1–W13 filed as D186–D198 and the skills corrected the same day (two subagent review rounds on the fixes, settled)**, for coverage gap G5 (`../../instructions/defects.md`). Not rehearsed, not frozen.
+**Status: draft 3, 2026-12-01; W1–W13 filed as D186–D198 and the skills corrected the same day (two subagent review rounds on the fixes, settled). Rehearsal 1 done. **Frozen 2026-12-01** as a regression cell (user decision; prompt sha256 `350745b83ea2cd6dc4296258b3350c7dce78be505d80fedecc7cd4aed7058437`).**
+- **Rehearsal 1** (2026-12-01, `~/MPSProjects/mcp-study/runs-s44`, effort medium, corrected catalog
+  `skillsSha256 0142ea0b…`, prompt unchanged since draft 3, MPS restarted before each run). Both runs passed with the
+  same design as the walk's reference:
+  - `S44-opus-1`: PASS 5/5. 40 tool calls, 24 MPS calls, 42 turns, 2.6 min, $1.76. Both makes used `rebuild: true`
+    and were green the first time; it parsed the files with minidom.
+  - `S44-sonnet-1`: PASS. 40 tool calls, 24 MPS calls (one `INVALID_REQUEST`), 42 turns, 2.3 min, $0.96.
+    - One fix loop: `check_root_node_problems` found an `int` returned from the `length` text macro, and it was
+      fixed with `"" + node.length`. The language MAKE before the fix had answered `success:true`; a property-macro
+      query returns `Object` in the generated Java, so that is expected, not a defect.
+    - It looked at the files only with `cat`.
+    - Draft 3's criterion 3 failed this run on its letter: it made `mcp.study.orm` without naming the generator.
+      The criterion is now corrected (a language MAKE covers its generators); PASS under the corrected criterion,
+      with an observerNote in the meta.
+  - Both read `mps-lang-core-xml` `SKILL.md`, `references/generator-templates.md` and `references/text-output.md`
+    in full, built the templates with `blueprint.py` programs, and read no MPS sources.
+  - D186, D188, D189, D190 (no hand escaping), D195 (`rebuild: true` from the start, no "Nothing to make"), D197 (no
+    generation target) and D198: each fix was followed the first time, and none of the walk's traps occurred.
+    D187, D191–D194 and D196 were not exercised.
+  - **Reading:** on the corrected catalog the cell measures recipe-following, not discovery. It does not separate
+    the models by verdict or by size (both 24 MPS calls), only by cost. No run measured the uncorrected skill, so the
+    fix's effect is shown by the walk's discrimination runs, not by a baseline cell., for coverage gap G5 (`../../instructions/defects.md`). Not rehearsed, not frozen.
 - Review round 2 (subagent) on draft 2 found no major, 4 minors and 6 nits, and **settled** the draft. All are folded
   into draft 3:
   - criterion 3: a write that changes nothing, and `L` per owning module;
@@ -191,7 +212,10 @@ values that must be exact. PLAIN TEXT shows editor layout that is not in the mod
      `mcp.study.orm.generator`.
      - `L` is the **first** successful MAKE after `W` that covers the module owning `W`'s model (`mcp.study.orm` for
        the language's aspect models, `mcp.study.orm.generator` for the template model). A make naming both modules,
-       or a `wholeProject` make, counts. When writes went to both modules, each needs its own covering MAKE after
+       or a `wholeProject` make, counts. **A MAKE naming the language `mcp.study.orm` also covers its generator.**
+       In `S44-sonnet-1`, a make of `mcp.study.orm` alone regenerated and recompiled the generator:
+       `QueriesGenerated.java` held the fixed template body and fell in that make's window. Prompt step 4 says
+       "make the language", so the worker need not name the generator. When writes went to both modules, each needs its own covering MAKE after
        its last write, and `L` is the later of the two. `L` must exist.
      - If `L` answered `Nothing to make`, the write `W` changed nothing (a real change always makes the language
        MAKE do work). Take the write before it as `W`, and repeat.
