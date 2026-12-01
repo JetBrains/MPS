@@ -50,7 +50,7 @@
 - `mps_mcp_get_console_history`: lists executed console commands, optionally with their responses, each with a one-line `preview` and `previewComplete` (true: the exact printed text). A sequence of nodes, references, models, or modules prints only as a count; see the `mps-console` skill for reading output.
 - `mps_mcp_recall_console_command`: copies a command from console history back into the input editor without executing it.
 - `mps_mcp_model_dependency` / `mps_mcp_model_used_language` with `modelReference: "console"`: unsaved imports of the console model, so console Java from `mps_mcp_parse_java_and_insert` resolves MPS classes.
-- `mps_mcp_run_console_command`: runs the current Console input, with its side effects; it returns only that it started, so read results from the history.
+- `mps_mcp_run_console_command`: runs the current Console input, with its side effects. It waits until the command has run, or reports why it did not, but does not return the output; read that from the history.
 - `mps_mcp_clear_console`: the Console toolbar's Clear; deletes the console history and keeps the input unless `clearInput`. `dryRun` reports the counts.
 
 ## Language Definition

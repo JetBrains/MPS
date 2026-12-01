@@ -3,19 +3,32 @@ package jetbrains.mps.agents.mcp.tools.integration
 
 import jetbrains.mps.agents.mcp.tools.*
 import jetbrains.mps.agents.mcp.tools.common.*
+import jetbrains.mps.agents.mcp.tools.migration.HeadlessMigrations
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import jetbrains.mps.make.IMakeService
+import jetbrains.mps.make.MakeNotification
 import jetbrains.mps.project.modules.LanguageProducer
+import jetbrains.mps.smodel.DynamicReference
 import jetbrains.mps.smodel.SModelInternal
 import jetbrains.mps.smodel.language.LanguageRegistry
 import org.jetbrains.mps.openapi.language.SAbstractConcept
+import org.jetbrains.mps.openapi.language.SConcept
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.reflect.Proxy
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.logging.Level
+import java.util.logging.LogRecord
+import java.util.logging.Logger
+import kotlinx.coroutines.runBlocking
 
 /**
  * End-to-end integration tests for [MPSConsoleMcpToolset].
@@ -385,5 +398,335 @@ class MPSConsoleMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             (scratchModel as SModelInternal).importedLanguageIds().map { it.qualifiedName }.toSet()
         }
         assertEquals("failed console blueprint must undo all auto-imported languages", beforeLangs, afterLangs)
+    }
+
+    // ── W3: run_console_command reports what the console did, not only that it was triggered ──────────
+
+    private val makeServiceStub: IMakeService =
+        Proxy.newProxyInstance(IMakeService::class.java.classLoader, arrayOf(IMakeService::class.java)) { _, _, _ -> null } as IMakeService
+
+    private fun notify(watch: MPSConsoleMcpToolset.ConsoleRunWatch, kind: MakeNotification.Kind, project: jetbrains.mps.project.Project = myProject) =
+        watch.handleNotification(MakeNotification(project, makeServiceStub, kind))
+
+    private fun awaitRun(toolset: MPSConsoleMcpToolset, watch: MPSConsoleMcpToolset.ConsoleRunWatch, edtCame: Boolean = true) = runBlocking {
+        toolset.awaitConsoleRun(watch, waitMs = 600, graceMs = 50, pollMs = 10) { edtCame }
+    }
+
+    private fun scratchWatch(
+        suffix: String,
+        onRelease: (MPSConsoleMcpToolset.ConsoleRunWatch) -> Unit = {},
+        isHistoryEntry: (org.jetbrains.mps.openapi.model.SNode) -> Boolean,
+    ): MPSConsoleMcpToolset.ConsoleRunWatch {
+        val solution = createSolution()
+        val model = createModel(solution, "${solution.moduleName}.$suffix")
+        return MPSConsoleMcpToolset.ConsoleRunWatch(myProject, model, null, isHistoryEntry, onRelease = onRelease)
+    }
+
+    /** Adds a root, then a child under it: a history-entry predicate sees only the child. */
+    private fun addRootThenChild(watch: MPSConsoleMcpToolset.ConsoleRunWatch) {
+        val classConcept = baseLanguageConcept("ClassConcept") as SConcept
+        val member = classConcept.containmentLinks.single { it.name == "member" }
+        executeCommand {
+            val root = watch.consoleModel.createNode(classConcept)
+            watch.consoleModel.addRootNode(root)
+            root.addChild(member, watch.consoleModel.createNode(baseLanguageConcept("FieldDeclaration") as SConcept))
+        }
+    }
+
+    private fun waitFor(timeoutMs: Long = 5_000, condition: () -> Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return true
+            Thread.sleep(10)
+        }
+        return condition()
+    }
+
+    @Test
+    fun `the reaper releases a run once its command reached the history, and onRelease runs once`() {
+        val releases = AtomicInteger()
+        val watch = scratchWatch("reaphistory", onRelease = { releases.incrementAndGet() }) { true }
+        watch.attach()
+        try {
+            watch.startReaper(graceMs = 50, maxMs = 60_000, periodMs = 10)
+            addRootThenChild(watch)
+            assertTrue("a history entry must release the run", waitFor { watch.isReleased })
+            watch.release()
+            assertEquals("onRelease must run exactly once", 1, releases.get())
+        } finally {
+            watch.release()
+        }
+    }
+
+    @Test
+    fun `the reaper releases a run after the make it saw has finished and the grace passed`() {
+        val watch = scratchWatch("reapmake") { false }
+        watch.attach()
+        try {
+            watch.startReaper(graceMs = 50, maxMs = 60_000, periodMs = 10)
+            notify(watch, MakeNotification.Kind.SESSION_OPENED)
+            notify(watch, MakeNotification.Kind.SCRIPT_ABOUT_TO_START)
+            notify(watch, MakeNotification.Kind.SESSION_CLOSED)
+            Thread.sleep(200)
+            assertFalse("a make whose script has not finished keeps the run", watch.isReleased)
+            notify(watch, MakeNotification.Kind.SCRIPT_FINISHED)
+            assertTrue("a finished make without a history entry must release the run", waitFor { watch.isReleased })
+        } finally {
+            watch.release()
+        }
+    }
+
+    @Test
+    fun `the reaper releases a run after maxMs, but not while the make that opened with it is open`() {
+        val idle = scratchWatch("reapidle") { false }
+        idle.attach()
+        val making = scratchWatch("reapopen") { false }
+        making.attach()
+        try {
+            idle.startReaper(graceMs = 50, maxMs = 300, periodMs = 10)
+            // A larger grace, so the session opened just after the start counts as the run's own.
+            making.startReaper(graceMs = 500, maxMs = 300, periodMs = 10)
+            notify(making, MakeNotification.Kind.SESSION_OPENED)
+            assertTrue("a run with nothing happening must be released after maxMs", waitFor { idle.isReleased })
+            Thread.sleep(400)
+            assertFalse("the make that opened with the run keeps it past maxMs", making.isReleased)
+            notify(making, MakeNotification.Kind.SESSION_CLOSED)
+            assertTrue(waitFor { making.isReleased })
+        } finally {
+            idle.release()
+            making.release()
+        }
+    }
+
+    @Test
+    fun `the registry refuses while a run is in flight and frees it once the entry is in the history`() {
+        val registry = MPSConsoleMcpToolset.ConsoleRunRegistry()
+        val first = scratchWatch("registryfirst", onRelease = registry::remove) { true }
+        val second = scratchWatch("registrysecond", onRelease = registry::remove) { true }
+        try {
+            first.attach()
+            registry.register(first)
+            assertSame(first, registry.inFlight(myProject))
+            second.attach()
+            registry.register(second)
+            assertTrue("a newer run replaces and releases the older one", first.isReleased)
+            assertSame(second, registry.inFlight(myProject))
+            addRootThenChild(second)
+            assertNull("a run whose command reached the history no longer blocks", registry.inFlight(myProject))
+            assertTrue(second.isReleased)
+        } finally {
+            first.release()
+            second.release()
+        }
+    }
+
+    @Test
+    fun `awaitConsoleRun reports a failed make only for a session it saw open and finish`() {
+        val toolset = MPSConsoleMcpToolset()
+        val watch = scratchWatch("consolerun") { false }
+        watch.attach()
+        try {
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.PENDING, awaitRun(toolset, watch))
+
+            // A close of a session the watch did not see open (opened before the run) proves nothing.
+            notify(watch, MakeNotification.Kind.SESSION_CLOSED)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.PENDING, awaitRun(toolset, watch))
+
+            // Seen open, closed, but its script has not finished: the make is not over.
+            notify(watch, MakeNotification.Kind.SESSION_OPENED)
+            notify(watch, MakeNotification.Kind.SCRIPT_ABOUT_TO_START)
+            notify(watch, MakeNotification.Kind.SESSION_CLOSED)
+            assertEquals(null, watch.makeSettledAt)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.PENDING, awaitRun(toolset, watch))
+
+            // Script finished too, the EDT came, no history entry: the console dropped the command.
+            notify(watch, MakeNotification.Kind.SCRIPT_FINISHED)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.MAKE_FAILED, awaitRun(toolset, watch))
+            // ... unless the EDT never came, which leaves the outcome open.
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.PENDING, awaitRun(toolset, watch, edtCame = false))
+
+            // A new session opening resets the finished one.
+            notify(watch, MakeNotification.Kind.SESSION_OPENED)
+            assertEquals(null, watch.makeSettledAt)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.PENDING, awaitRun(toolset, watch))
+        } finally {
+            watch.release()
+        }
+    }
+
+    @Test
+    fun `awaitConsoleRun counts dumb mode only before the first make session`() {
+        val toolset = MPSConsoleMcpToolset()
+        val solution = createSolution()
+        val dumbAtStart = MPSConsoleMcpToolset.ConsoleRunWatch(
+            myProject, createModel(solution, "${solution.moduleName}.consoledumb"), null, { false }, isDumb = { true })
+        val dumbAfterMake = MPSConsoleMcpToolset.ConsoleRunWatch(
+            myProject, createModel(solution, "${solution.moduleName}.consolereindex"), null, { false }, isDumb = { true })
+        dumbAtStart.attach()
+        dumbAfterMake.attach()
+        try {
+            // Indexing when the run starts: the session seen may be another caller's, so no hard failure.
+            dumbAtStart.sampleDumbMode()
+            notify(dumbAtStart, MakeNotification.Kind.SESSION_OPENED)
+            notify(dumbAtStart, MakeNotification.Kind.SESSION_CLOSED)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.PENDING, awaitRun(toolset, dumbAtStart))
+            assertTrue(dumbAtStart.dumbSeen)
+
+            // Re-indexing after the console's own make does not hide its failure.
+            notify(dumbAfterMake, MakeNotification.Kind.SESSION_OPENED)
+            notify(dumbAfterMake, MakeNotification.Kind.SESSION_CLOSED)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.MAKE_FAILED, awaitRun(toolset, dumbAfterMake))
+            assertFalse(dumbAfterMake.dumbSeen)
+        } finally {
+            dumbAtStart.release()
+            dumbAfterMake.release()
+        }
+    }
+
+    @Test
+    fun `ConsoleRunWatch ignores another project's make sessions`() {
+        val other = mcpEnvironment.createEmptyProject() as jetbrains.mps.project.MPSProject
+        val watch = scratchWatch("consoleother") { false }
+        watch.attach()
+        try {
+            notify(watch, MakeNotification.Kind.SESSION_OPENED, project = other)
+            notify(watch, MakeNotification.Kind.SESSION_CLOSED, project = other)
+            assertFalse("another project's session must not count", watch.makeSessionSeen)
+            assertEquals(null, watch.makeSettledAt)
+            notify(watch, MakeNotification.Kind.SESSION_OPENED)
+            notify(watch, MakeNotification.Kind.SESSION_CLOSED)
+            assertTrue(watch.makeSessionSeen)
+            assertTrue(watch.makeSettledAt != null)
+        } finally {
+            watch.release()
+            mcpEnvironment.closeProject(other)
+        }
+    }
+
+    @Test
+    fun `ConsoleRunWatch sees a history entry child but not a root, and stops at release`() {
+        val toolset = MPSConsoleMcpToolset()
+        val classConcept = baseLanguageConcept("ClassConcept") as SConcept
+        val member = classConcept.containmentLinks.single { it.name == "member" }
+        val watch = scratchWatch("consolehistory") { true }
+        watch.attach()
+        try {
+            executeCommand { watch.consoleModel.addRootNode(watch.consoleModel.createNode(classConcept)) }
+            assertFalse("a root must not count as a history entry", watch.historyEntryAdded)
+            executeCommand {
+                watch.consoleModel.rootNodes.single()
+                    .addChild(member, watch.consoleModel.createNode(baseLanguageConcept("FieldDeclaration") as SConcept))
+            }
+            assertTrue("the model listener must see the history entry", watch.historyEntryAdded)
+            assertEquals(MPSConsoleMcpToolset.ConsoleRunOutcome.IN_HISTORY, awaitRun(toolset, watch, edtCame = false))
+        } finally {
+            watch.release()
+        }
+        assertTrue(watch.isReleased)
+    }
+
+    @Test
+    fun `ConsoleRunWatch collects ModuleMaker records only while a session it saw open is open`() {
+        val logger = Logger.getLogger("jetbrains.mps.make.ModuleMaker")
+        val savedLevel = logger.level
+        logger.level = Level.ALL
+        val watch = scratchWatch("consolelog") { false }
+        try {
+            watch.attach()
+            logger.log(LogRecord(Level.WARNING, "before the session"))
+            notify(watch, MakeNotification.Kind.SESSION_OPENED)
+            logger.log(LogRecord(Level.INFO, "Compiling Java"))
+            logger.log(LogRecord(Level.WARNING, "illegal start of expression (Main.java:12)"))
+            notify(watch, MakeNotification.Kind.SESSION_CLOSED)
+            logger.log(LogRecord(Level.WARNING, "after the session"))
+            assertEquals(listOf("WARNING: illegal start of expression (Main.java:12)"), watch.compilerMessages)
+            assertFalse("a WARNING is no compile error", watch.compilerErrorSeen)
+            watch.release()
+            assertFalse("release must remove the log handler", logger.handlers.any { it.javaClass.enclosingClass == MPSConsoleMcpToolset.ConsoleRunWatch::class.java })
+        } finally {
+            watch.release()
+            logger.level = savedLevel
+        }
+    }
+
+    @Test
+    fun `makeBusyReason names an MCP make or a migration APPLY`() {
+        val toolset = MPSConsoleMcpToolset()
+        assertEquals(null, toolset.makeBusyReason(null))
+        try {
+            HeadlessMigrations.mcpMakeRunning.set(true)
+            assertEquals("Another make session is already active", toolset.makeBusyReason(null))
+            HeadlessMigrations.mcpMakeRunning.set(false)
+            HeadlessMigrations.applyRunning.set(true)
+            assertEquals("a run_migrations APPLY is running", toolset.makeBusyReason(null))
+        } finally {
+            HeadlessMigrations.mcpMakeRunning.set(false)
+            HeadlessMigrations.applyRunning.set(false)
+        }
+    }
+
+    /**
+     * The insert tool's reference step on a console-shaped command (statements wrapped as for a `{ … }` block;
+     * the headless fixture has no Console, so `ClassConcept` stands in for the command and a scratch model for
+     * the console model). Not covered: the Console's own `insertCommand` / `addNodeImports` and the envelope.
+     */
+    private class InsertedCommand(
+        val info: JsonObject,
+        val warning: String?,
+        val resolvedTargetName: String?,
+        val dynamicBefore: Boolean,
+        val dynamicAfter: Boolean,
+    )
+
+    private fun insertedLocalVariableCommand(targetName: String): InsertedCommand {
+        val consoleToolset = MPSConsoleMcpToolset()
+        val solution = createSolution()
+        val scratchModel = createModel(solution, "${solution.moduleName}.consolerefs")
+        val statements = listOf(
+            JsonParser.parseString(
+                """{"concept":"jetbrains.mps.baseLanguage.structure.LocalVariableDeclarationStatement","children":[{"role":"localVariableDeclaration","nodes":[{"concept":"jetbrains.mps.baseLanguage.structure.LocalVariableDeclaration","properties":[{"name":"name","value":"answer"}],"children":[{"role":"type","nodes":[{"concept":"jetbrains.mps.baseLanguage.structure.IntegerType"}]}]}]}]}"""
+            ).asJsonObject,
+            JsonParser.parseString(
+                """{"concept":"jetbrains.mps.baseLanguage.structure.ExpressionStatement","children":[{"role":"expression","nodes":[{"concept":"jetbrains.mps.baseLanguage.structure.VariableReference","references":[{"role":"variableDeclaration","target":"$targetName"}]}]}]}"""
+            ).asJsonObject,
+        )
+        var result: InsertedCommand? = null
+        executeCommand {
+            val res = consoleToolset.instantiateConsoleCommand(
+                statements, scratchModel, myProject, dryRun = false, warnings = mutableListOf(),
+                commandConcept = baseLanguageConcept("Classifier"),
+                wrapStatements = ::wrapStatementsInClassInitializer,
+            )
+            assertTrue("instantiation failed: ${(res as? MPSConsoleMcpToolset.ConsoleCommandInstantiation.Err)?.errJson}", res is MPSConsoleMcpToolset.ConsoleCommandInstantiation.Ok)
+            val command = (res as MPSConsoleMcpToolset.ConsoleCommandInstantiation.Ok).command
+            scratchModel.addRootNode(command)
+            val variableReference = org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(command).toList()
+                .single { it.concept.name == "VariableReference" }
+            val dynamicBefore = variableReference.references.single() is DynamicReference
+            val (info, warning) = consoleToolset.insertedConsoleCommandInfo(myProject, command)
+            val reference = variableReference.references.single()
+            result = InsertedCommand(info, warning, reference.targetNode?.name, dynamicBefore, reference is DynamicReference)
+        }
+        return result!!
+    }
+
+    @Test
+    fun `an inserted console command resolves a by-name reference in its role's scope`() {
+        // A by-name target is stored as a dynamic reference. Its scope already finds "answer", so it counts as
+        // resolved before the fix pass and `fixed` stays 0; the fix pass makes it a static reference to the target.
+        val inserted = insertedLocalVariableCommand("answer")
+        assertEquals(inserted.info.toString(), 0, inserted.info.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+        assertEquals("answer", inserted.resolvedTargetName)
+        assertTrue("precondition: the by-name target starts as a dynamic reference", inserted.dynamicBefore)
+        assertFalse("the fix pass must make the reference static", inserted.dynamicAfter)
+        assertEquals(null, inserted.warning)
+    }
+
+    @Test
+    fun `an inserted console command reports a by-name reference that resolves nowhere`() {
+        val inserted = insertedLocalVariableCommand("noSuchVariable")
+        assertEquals(inserted.info.toString(), 1, inserted.info.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+        assertEquals(null, inserted.resolvedTargetName)
+        assertTrue("expected the unresolved-reference warning: ${inserted.warning}", inserted.warning?.contains("do not resolve") == true)
     }
 }

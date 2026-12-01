@@ -117,6 +117,8 @@ The strict variant adds an `errorRef` child to the same operation:
     "references": [{ "role": "declaration", "target": "<constraint-function-node-ref>" }] }] }
 ```
 
+A test method calls a `NodesTestCase` utility method as `this.m()`, and a `SimpleNodeTest` has no `visibility`: see `references/utility-methods.md`.
+
 ## Labelled-node assertions in test methods
 
 When inline annotations are not enough (e.g. comparing the output of a generator-like operation against an expected tree), label nodes in the snippet and write a BaseLanguage assertion:

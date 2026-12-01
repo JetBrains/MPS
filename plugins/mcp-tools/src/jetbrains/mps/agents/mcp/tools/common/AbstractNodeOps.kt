@@ -2689,6 +2689,14 @@ abstract class AbstractNodeOps : AbstractOps() {
             0xde1ad86d6e504a02uL.toLong(), 0xb306d4d17f64c375uL.toLong(),
             0x9992dadc6de20a7L, 0x9992dadc6de20d6L, "modifiedCommand"
         )
+
+        // jetbrains.mps.console.base.structure.GeneratedCommand: the console generates and compiles such a
+        // command (BLExpression, a `{ … }` block, a query) in a make session of its own before it runs it,
+        // and drops it silently when that make fails or cannot open its session.
+        private val CONSOLE_GENERATED_COMMAND_CONCEPT: SConcept = MetaAdapterFactory.getConcept(
+            0xde1ad86d6e504a02uL.toLong(), 0xb306d4d17f64c375uL.toLong(),
+            0x188f8efcef689c71L, "jetbrains.mps.console.base.structure.GeneratedCommand"
+        )
     }
 
     /** Resolved handle to the console's current editable tab and its backing temporary model. */
@@ -2995,6 +3003,10 @@ abstract class AbstractNodeOps : AbstractOps() {
     /** True when [node] is a console `CommandHolder` (an executed-command history entry, incl. `ModifiedCommandHistoryItem`). */
     protected fun isConsoleCommandHolder(node: SNode): Boolean =
         node.concept.isSubConceptOf(CONSOLE_COMMAND_HOLDER_CONCEPT)
+
+    /** True when [concept] is a console `GeneratedCommand`, which the console makes before it runs it. */
+    protected fun isConsoleGeneratedCommand(concept: SAbstractConcept): Boolean =
+        concept.isSubConceptOf(CONSOLE_GENERATED_COMMAND_CONCEPT)
 
     /** True when [node] is a `CommandHolder` sitting in the console history (`History.item`), not the current input slot. */
     protected fun isConsoleHistoryEntry(node: SNode): Boolean =
