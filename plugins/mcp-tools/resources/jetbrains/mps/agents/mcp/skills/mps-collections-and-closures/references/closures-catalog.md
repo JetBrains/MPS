@@ -121,18 +121,18 @@ Generated code using closures depends on `jetbrains.mps.baseLanguage.closures.ru
 
     These all clear with a single `type: UndefinedType` child on the parameter.
 
-- **A closure passed as an argument of a method call gets no inferred parameter type.** Inside a collection operation the operation supplies the type. As an actual argument of a behavior-method call (`Node_ConceptMethodCall`) whose parameter is a `FunctionType`, such as `cookbook.pick({r => r.servings >= 4})` for `pick({node<Recipe> => boolean} accept)`, the `InferredClosureParameterDeclaration` stays untyped. The check reports "argument of WHEN CONCRETE block is never concrete" (rule `typeof_IMethodCall`), and every access on the parameter fails with "out of search scope" or "operation is not applicable to <type variable>". Declare the parameter's type with a `ParameterDeclaration` instead:
+- **A closure passed to a behavior method gets no inferred parameter type.** Inside a collection operation the operation supplies the type. A behavior-method call (`Node_ConceptMethodCall`, `node.m(...)`) is typed by `typeof_IMethodCall`, which checks an argument against a `FunctionType` parameter only once the argument's type is fully concrete. A closure with an inferred parameter carries that parameter's type variable, so the check never runs and the parameter stays untyped. Example: a behavior method `matching({node<ConceptDeclaration> => boolean} accept)` called as `node.matching({c => c.name.startsWith("a")})`. The check reports "argument of WHEN CONCRETE block is never concrete" (rule `typeof_IMethodCall`), and every access on the parameter fails with "out of search scope" or "operation is not applicable to <type variable>". Declare the parameter's type with a `ParameterDeclaration` instead:
 
   ```json
   { "role": "parameter", "nodes": [{
     "concept": "jetbrains.mps.baseLanguage.structure.ParameterDeclaration",
-    "properties": [{ "name": "name", "value": "r" }],
+    "properties": [{ "name": "name", "value": "c" }, { "name": "resolveInfo", "value": "c" }],
     "children": [{ "role": "type", "nodes": [{
       "concept": "jetbrains.mps.lang.smodel.structure.SNodeType",
-      "references": [{ "role": "concept", "target": "<concept-declaration-noderef>" }] }] }] }] }
+      "references": [{ "role": "concept", "target": "<the concept's sourceNode from mps_mcp_get_concept_details>" }] }] }] }] }
   ```
 
-  The surface form is `{node<Recipe> r => r.servings >= 4; }`. References to it are `VariableReference`s, as for an inferred parameter.
+  The surface form is `{node<ConceptDeclaration> c => c.name.startsWith("a"); }`. References to it are `VariableReference`s, as for an inferred parameter. Java instance-method calls (`InstanceMethodCallOperation`) infer a closure's type from the parameter type and are not affected; this has not been live-checked.
 
 - For multi-parameter closures (`{a, b => ...}`), repeat `parameter` children — the role has cardinality `0..n`.
 

@@ -1,4 +1,4 @@
-# Sequence Operation Blueprints: `where`, `any`, `translate`, `list.add`
+# Sequence Operation Blueprints: `where`, `any`, `translate`, `sortBy` / `alsoSortBy`, `list.add`
 
 A collection operation is a `DotExpression` whose `operation` is a collections `*Operation` concept (`jetbrains.mps.baseLanguage.collections.structure`) with a single `ClosureLiteral` in the `closure` role (not `parameter`); the receiver sits in `operand`. The receiver is any sequence-typed expression — for node sequences (`node.children`, `.descendants<C>`) see `references/dot-expression-basics.md` in the `mps-model-manipulation` skill root after loading that companion skill from the same origin. The full operation list is in `references/collections-catalog/sequence-operations.md`; the closure rules are in `references/closures-catalog.md`.
 
@@ -100,7 +100,7 @@ sequence<node<ReturnStatement>> collected =
 
 ## `sequence.sortBy({it => key1}, asc).alsoSortBy({it => key2}, desc)` — sort with a tie-breaker
 
-`SortOperation` (alias `sortBy`) takes the key closure in `closure` and the direction in `ascending`. `AlsoSortOperation` (alias `alsoSortBy`) has the same two children and orders the elements that the operation before it left tied; its operand is the `sortBy` expression. The direction is a `SortDirection` (`true` = `asc`, `false` = `desc`). There is no `SortByOperation`.
+`SortOperation` (alias `sortBy`) takes the key closure in `closure` and the direction in `ascending`. `AlsoSortOperation` (alias `alsoSortBy`), a subconcept of `SortOperation`, has the same two children and orders the elements that the sort before it left tied. Put it directly on a `sortBy` or `sort` result (or on another `alsoSortBy`): on any other operand, such as `.sortBy(..).where(..).alsoSortBy(..)`, it is a plain primary sort, and nothing reports it. The direction is a `SortDirection` (`true` = `asc`, `false` = `desc`). There is no `SortByOperation`.
 
 ```json
 {
