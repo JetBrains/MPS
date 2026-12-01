@@ -201,6 +201,7 @@ abstract class AbstractOps : McpToolset {
         protected const val MAX_PROBLEM_NODES_PER_MESSAGE: Int = 5
         protected const val MAX_INFO_QUICK_FIX_IDS: Int = 3
         protected const val MAX_PROBLEM_MESSAGE_CHARS: Int = 300
+        protected const val MAX_INTERNAL_ERROR_DETAIL_CHARS: Int = 500
 
         /**
          * Timeout for model operations; acts as a safety net for unexpected blocking (e.g. a
@@ -595,8 +596,64 @@ abstract class AbstractOps : McpToolset {
             is ToolInputJsonException -> invalidJson(e.message)
             else -> {
                 logger.warn("Unexpected failure in MCP tool: $activity", e)
-                errJson("Internal error while $activity", McpErrorCode.INTERNAL_ERROR)
+                errJson(
+                    internalErrorMessage(activity, e),
+                    McpErrorCode.INTERNAL_ERROR,
+                    internalErrorDetails(e),
+                )
             }
+        }
+    }
+
+    /**
+     * Client-visible text for an unexpected failure: the exception's simple class name plus its
+     * message folded onto one line and capped at [MAX_INTERNAL_ERROR_DETAIL_CHARS]. A wrapper with
+     * no message of its own (e.g. `InvocationTargetException`) names its root cause instead, so the
+     * client still learns what failed. The raw message goes to the MCP client and may carry node ids
+     * or file paths; the full stack trace is only logged.
+     */
+    private fun internalErrorMessage(activity: String, e: Throwable): String {
+        val type = exceptionTypeName(e)
+        val own = normalizedExceptionMessage(e)
+        if (own != null) {
+            return "Internal error while $activity ($type: ${truncateProblemMessage(own, MAX_INTERNAL_ERROR_DETAIL_CHARS)})"
+        }
+        val cause = rootCause(e) ?: return "Internal error while $activity ($type)"
+        val causeType = exceptionTypeName(cause)
+        val causeMessage = normalizedExceptionMessage(cause)
+            ?: return "Internal error while $activity ($type, caused by $causeType)"
+        val detail = truncateProblemMessage(causeMessage, MAX_INTERNAL_ERROR_DETAIL_CHARS)
+        return "Internal error while $activity ($type, caused by $causeType: $detail)"
+    }
+
+    /** `details` for an INTERNAL_ERROR: the exception's FQN and, when it has one, its root cause's FQN. */
+    private fun internalErrorDetails(e: Throwable): Map<String, Any?> {
+        val cause = rootCause(e) ?: return mapOf("exception" to e.javaClass.name)
+        return mapOf("exception" to e.javaClass.name, "rootCause" to cause.javaClass.name)
+    }
+
+    private fun exceptionTypeName(e: Throwable): String = e.javaClass.simpleName.ifBlank { e.javaClass.name }
+
+    private fun normalizedExceptionMessage(e: Throwable): String? = e.message
+        ?.lineSequence()
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.joinToString(" ")
+        ?.takeIf { it.isNotEmpty() }
+
+    /**
+     * The deepest distinct cause of [e], or null when it has none. Stops on a cause cycle as a cheap
+     * guard; the platform logger called first in [toolFailure] does not, so a cycle is not testable here.
+     */
+    private fun rootCause(e: Throwable): Throwable? {
+        val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Throwable, Boolean>())
+        seen.add(e)
+        var current = e.cause ?: return null
+        if (!seen.add(current)) return null
+        while (true) {
+            val next = current.cause ?: return current
+            if (!seen.add(next)) return current
+            current = next
         }
     }
 

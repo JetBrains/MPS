@@ -481,7 +481,10 @@ internal class JavaParseResolver {
                 val unknownsBefore = countUnknowns(inserted)
                 val dynamicBefore = countDynamicRefs(inserted)
 
-                conv.tryResolveRefs(inserted, featureKind, EmptyProgressMonitor())
+                // Recomputed every pass: resync() may swap a detached entry of `inserted` for its
+                // replacement, which can be a different concept.
+                val resolveLevel = effectiveResolveLevel(inserted, featureKind)
+                conv.tryResolveRefs(inserted, resolveLevel, EmptyProgressMonitor())
                 resync()
 
                 // Fix method references and overloads (including AnonymousClass classifier)
@@ -567,6 +570,33 @@ internal class JavaParseResolver {
             )
         }
         return warnings
+    }
+
+    /**
+     * `JavaToMpsConverter.tryResolveRefs` casts every node in `nodes` to `Classifier` for
+     * `FeatureKind.CLASS` and to `ClassifierMember` for `FeatureKind.CLASS`/`CLASS_CONTENT`.
+     * Converted targets such as `ConceptBehavior`'s `ConceptMethodDeclaration` do not implement
+     * `ClassifierMember`, so demote the level to one the actual nodes satisfy while keeping all
+     * general resolution passes intact.
+     *
+     * The level applies to the whole batch: if only some nodes are `ClassifierMember`s, all of them
+     * drop to `STATEMENTS`, and the members lose the field/method type pass. No caller produces such
+     * a mix today, because a `CLASS_CONTENT` insert into a `ConceptBehavior` rejects fields and
+     * constructors before resolution.
+     */
+    internal fun effectiveResolveLevel(nodes: Iterable<SNode>, featureKind: FeatureKind): FeatureKind = when (featureKind) {
+        FeatureKind.CLASS -> when {
+            nodes.all { SNodeOperations.isInstanceOf(it, BaseLanguageMeta.classifierConcept) } -> FeatureKind.CLASS
+            nodes.all { SNodeOperations.isInstanceOf(it, BaseLanguageMeta.classifierMemberConcept) } -> FeatureKind.CLASS_CONTENT
+            else -> FeatureKind.STATEMENTS
+        }
+        FeatureKind.CLASS_CONTENT ->
+            if (nodes.all { SNodeOperations.isInstanceOf(it, BaseLanguageMeta.classifierMemberConcept) }) {
+                FeatureKind.CLASS_CONTENT
+            } else {
+                FeatureKind.STATEMENTS
+            }
+        else -> featureKind
     }
 
 }

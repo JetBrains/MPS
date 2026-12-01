@@ -1,10 +1,13 @@
 package jetbrains.mps.agents.mcp.tools.integration
 
 import jetbrains.mps.agents.mcp.tools.*
+import jetbrains.mps.agents.mcp.tools.java.JavaParseResolver
 import jetbrains.mps.agents.mcp.tools.languages.*
 
+import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import jetbrains.mps.java.core.newparser.FeatureKind
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.IAttributeDescriptor
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations
 import jetbrains.mps.project.AbstractModule
@@ -1927,6 +1930,300 @@ class MPSJavaMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             "error should name the offending context concept: ${obj.get("error").asString}",
             obj.get("error").asString.contains("ConceptDeclaration")
         )
+    }
+
+    @Test
+    fun `CLASS_CONTENT on a ConceptBehavior inserts multiple method stubs without NodeCastException`() {
+        val behaviorRef = createConceptBehaviorRoot()
+
+        val code = """
+            public SNode prepStep(SNode extra, int minutes) { return null; }
+            public int countSteps(int limit) { return limit; }
+            public String summary() { return "ok"; }
+        """.trimIndent()
+
+        val response = runTool(MPSJavaMcpToolset()) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": ${Gson().toJson(code)},
+                  "featureKind": "CLASS_CONTENT",
+                  "contextNodeRef": "$behaviorRef",
+                  "insert": { "mode": "child", "parentRef": "$behaviorRef", "role": "method" }
+                }
+                """.trimIndent()
+            )
+        }
+
+        val data = assertOkData(response)
+        val inserted = data.getAsJsonArray("inserted")
+        assertEquals("expected three inserted methods: $response", 3, inserted.size())
+        assertEquals(
+            listOf("prepStep", "countSteps", "summary"),
+            inserted.map { it.asJsonObject.get("name").asString }
+        )
+        assertTrue(
+            "every inserted member must be converted to ConceptMethodDeclaration: $response",
+            inserted.all { it.asJsonObject.get("concept").asString == "ConceptMethodDeclaration" }
+        )
+
+        readOnRepo {
+            val behavior = resolveNodeRef(behaviorRef)
+            val methods = behavior.children.filter { it.containmentLink?.name == "method" }
+            assertEquals(listOf("prepStep", "countSteps", "summary"), methods.map { it.name })
+        }
+    }
+
+    @Test
+    fun `CLASS_CONTENT with a single method on a ConceptBehavior works with explicit and inferred contextNodeRef`() {
+        val behaviorRef = createConceptBehaviorRoot()
+        val toolset = MPSJavaMcpToolset()
+
+        val explicitResponse = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": "void explicitMethod() { }",
+                  "featureKind": "CLASS_CONTENT",
+                  "contextNodeRef": "$behaviorRef",
+                  "insert": { "mode": "child", "parentRef": "$behaviorRef", "role": "method" }
+                }
+                """.trimIndent()
+            )
+        }
+        val explicitData = assertOkData(explicitResponse)
+        assertNoErrorProblems(explicitData, explicitResponse)
+        assertEquals(
+            listOf("explicitMethod"),
+            explicitData.getAsJsonArray("inserted").map { it.asJsonObject.get("name").asString }
+        )
+
+        val inferredResponse = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": "String inferredMethod() { return \"ok\"; }",
+                  "featureKind": "CLASS_CONTENT",
+                  "insert": { "mode": "child", "parentRef": "$behaviorRef", "role": "method" }
+                }
+                """.trimIndent()
+            )
+        }
+        val inferredEnvelope = JsonParser.parseString(inferredResponse).asJsonObject
+        val inferredData = assertOkData(inferredResponse)
+        assertNoErrorProblems(inferredData, inferredResponse)
+        assertEquals(
+            listOf("contextNodeRef"),
+            inferredEnvelope.getAsJsonObject("details").getAsJsonArray("inferredParameters").map { it.asString }
+        )
+        assertEquals(
+            listOf("inferredMethod"),
+            inferredData.getAsJsonArray("inserted").map { it.asJsonObject.get("name").asString }
+        )
+
+        readOnRepo {
+            val behavior = resolveNodeRef(behaviorRef)
+            val methods = behavior.children.filter { it.containmentLink?.name == "method" }
+            assertEquals(listOf("explicitMethod", "inferredMethod"), methods.map { it.name })
+        }
+    }
+
+    @Test
+    fun `CLASS_CONTENT on a ConceptBehavior rewrites this property access and resolves external signature types`() {
+        val behaviorRef = createConceptBehaviorRoot(implements = "jetbrains.mps.lang.core.structure.INamedConcept")
+
+        val code = """
+            public String label() { return this.name; }
+            public java.util.List<String> firstOnly(java.util.List<String> xs) { return xs.subList(0, 1); }
+        """.trimIndent()
+
+        val response = runTool(MPSJavaMcpToolset()) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": ${Gson().toJson(code)},
+                  "featureKind": "CLASS_CONTENT",
+                  "contextNodeRef": "$behaviorRef",
+                  "insert": { "mode": "child", "parentRef": "$behaviorRef", "role": "method" }
+                }
+                """.trimIndent()
+            )
+        }
+
+        val data = assertOkData(response)
+        assertNoErrorProblems(data, response)
+
+        readOnRepo {
+            val behavior = resolveNodeRef(behaviorRef)
+            val methodsByName = behavior.children
+                .filter { it.containmentLink?.name == "method" }
+                .associateBy { it.name }
+            assertEquals(setOf("label", "firstOnly"), methodsByName.keys)
+
+            val labelConcepts = SNodeOperations.getNodeDescendants(methodsByName.getValue("label"), null, true, emptyArray())
+                .map { it.concept.name }
+            assertTrue("expected ThisNodeExpression in label(): $labelConcepts", labelConcepts.contains("ThisNodeExpression"))
+            assertTrue("expected SPropertyAccess in label(): $labelConcepts", labelConcepts.contains("SPropertyAccess"))
+            assertFalse("no FieldReferenceOperation should remain in label(): $labelConcepts", labelConcepts.contains("FieldReferenceOperation"))
+
+            val firstOnlyMethod = methodsByName.getValue("firstOnly")
+            val unresolvedClassifiers = SNodeOperations.getNodeDescendants(firstOnlyMethod, null, true, emptyArray())
+                .filter { it.concept.name == "ClassifierType" }
+                .filter { ct -> ct.references.none { it.link.name == "classifier" && it.targetNode != null } }
+            assertTrue("all ClassifierTypes in firstOnly() must resolve", unresolvedClassifiers.isEmpty())
+            val firstOnlyConcepts = SNodeOperations.getNodeDescendants(firstOnlyMethod, null, true, emptyArray())
+                .map { it.concept.name }
+            assertTrue(
+                "xs.subList(0, 1) must resolve to an InstanceMethodCallOperation: $firstOnlyConcepts",
+                firstOnlyConcepts.contains("InstanceMethodCallOperation")
+            )
+        }
+    }
+
+    @Test
+    fun `CLASS_CONTENT in replace mode replaces an existing ConceptMethodDeclaration on a ConceptBehavior`() {
+        val behaviorRef = createConceptBehaviorRoot()
+        val toolset = MPSJavaMcpToolset()
+
+        val seedResponse = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": "int compute() { return 1; }",
+                  "featureKind": "METHOD",
+                  "contextNodeRef": "$behaviorRef",
+                  "insert": { "mode": "child", "parentRef": "$behaviorRef", "role": "method" }
+                }
+                """.trimIndent()
+            )
+        }
+        val oldMethodRef = assertOkData(seedResponse).getAsJsonArray("inserted").first().asJsonObject.get("reference").asString
+
+        val replaceResponse = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": "int computeUpdated(int x) { return x + 1; }",
+                  "featureKind": "CLASS_CONTENT",
+                  "contextNodeRef": "$behaviorRef",
+                  "insert": { "mode": "replace", "targetRef": "$oldMethodRef" }
+                }
+                """.trimIndent()
+            )
+        }
+        val replaceData = assertOkData(replaceResponse)
+        assertNoErrorProblems(replaceData, replaceResponse)
+        assertEquals(
+            listOf("computeUpdated"),
+            replaceData.getAsJsonArray("inserted").map { it.asJsonObject.get("name").asString }
+        )
+
+        readOnRepo {
+            val behavior = resolveNodeRef(behaviorRef)
+            val methods = behavior.children.filter { it.containmentLink?.name == "method" }
+            assertEquals(listOf("computeUpdated"), methods.map { it.name })
+        }
+    }
+
+    @Test
+    fun `CLASS_CONTENT on a ConceptBehavior rejects fields and constructors without modifying the behavior`() {
+        val behaviorRef = createConceptBehaviorRoot()
+        val toolset = MPSJavaMcpToolset()
+
+        for (snippet in listOf("int x; void m() {}", "Foo() {} void m() {}")) {
+            val response = runTool(toolset) {
+                it.mps_mcp_parse_java_and_insert(
+                    """
+                    {
+                      "code": ${Gson().toJson(snippet)},
+                      "featureKind": "CLASS_CONTENT",
+                      "contextNodeRef": "$behaviorRef",
+                      "insert": { "mode": "child", "parentRef": "$behaviorRef", "role": "method" }
+                    }
+                    """.trimIndent()
+                )
+            }
+            val obj = JsonParser.parseString(response).asJsonObject
+            assertFalse("expected INVALID_REQUEST for '$snippet': $response", obj.get("ok").asBoolean)
+            assertEquals("INVALID_REQUEST", obj.get("code").asString)
+        }
+
+        readOnRepo {
+            val behavior = resolveNodeRef(behaviorRef)
+            assertTrue(
+                "rejected CLASS_CONTENT snippets must leave the behavior unchanged",
+                behavior.children.none { it.containmentLink?.name == "method" }
+            )
+        }
+    }
+
+    @Test
+    fun `effectiveResolveLevel keeps the level the nodes satisfy and demotes the rest to STATEMENTS`() {
+        val resolver = JavaParseResolver()
+        readOnRepo {
+            // Detached nodes: isInstanceOf only needs the concept hierarchy, not a model.
+            val classifier = jetbrains.mps.smodel.SNode(BaseLanguageMeta.classConceptConcept)
+            val member = jetbrains.mps.smodel.SNode(BaseLanguageMeta.instanceMethodDeclarationConcept)
+            val field = jetbrains.mps.smodel.SNode(BaseLanguageMeta.fieldDeclarationConcept)
+            val conceptMethod = jetbrains.mps.smodel.SNode(BehaviorLanguageMeta.conceptMethodDeclarationConcept)
+            val statements = jetbrains.mps.smodel.SNode(BaseLanguageMeta.statementListConcept)
+
+            fun level(kind: FeatureKind, vararg nodes: SNode) = resolver.effectiveResolveLevel(nodes.toList(), kind)
+
+            assertEquals(FeatureKind.CLASS, level(FeatureKind.CLASS, classifier))
+            // A Classifier is also a ClassifierMember (nested class), so CLASS_CONTENT keeps it.
+            assertEquals(FeatureKind.CLASS_CONTENT, level(FeatureKind.CLASS_CONTENT, classifier))
+            assertEquals(FeatureKind.CLASS_CONTENT, level(FeatureKind.CLASS, member, field))
+            assertEquals(FeatureKind.STATEMENTS, level(FeatureKind.CLASS, classifier, statements))
+            assertEquals(FeatureKind.STATEMENTS, level(FeatureKind.CLASS, conceptMethod))
+
+            assertEquals(FeatureKind.CLASS_CONTENT, level(FeatureKind.CLASS_CONTENT, member, field))
+            assertEquals(FeatureKind.STATEMENTS, level(FeatureKind.CLASS_CONTENT, conceptMethod))
+            assertEquals(FeatureKind.STATEMENTS, level(FeatureKind.CLASS_CONTENT, member, conceptMethod))
+
+            // Other kinds pass through untouched, whatever the nodes are.
+            assertEquals(FeatureKind.METHOD, level(FeatureKind.METHOD, conceptMethod))
+            assertEquals(FeatureKind.STATEMENTS, level(FeatureKind.STATEMENTS, statements))
+        }
+    }
+
+    @Test
+    fun `CLASS_CONTENT on a regular ClassConcept still inserts and resolves multiple members`() {
+        val toolset = MPSJavaMcpToolset()
+        val javaModel = createJavaModel()
+        val classRef = seedClassRoot(toolset, modelRefOf(javaModel), "ClassContentHost")
+
+        val code = """
+            private int count = 1;
+            public int getCount() { return count; }
+            public int increment(int delta) { count += delta; return count; }
+        """.trimIndent()
+
+        val response = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": ${Gson().toJson(code)},
+                  "featureKind": "CLASS_CONTENT",
+                  "contextNodeRef": "$classRef",
+                  "insert": { "mode": "child", "parentRef": "$classRef", "role": "member" }
+                }
+                """.trimIndent()
+            )
+        }
+
+        val data = assertOkData(response)
+        assertNoErrorProblems(data, response)
+        assertEquals(
+            listOf("count", "getCount", "increment"),
+            data.getAsJsonArray("inserted").map { it.asJsonObject.get("name").asString }
+        )
+
+        readOnRepo {
+            val clazz = resolveNodeRef(classRef)
+            val members = clazz.children.filter { it.containmentLink?.name == "member" }
+            assertEquals(listOf("count", "getCount", "increment"), members.map { it.name })
+        }
     }
 
     @Test
