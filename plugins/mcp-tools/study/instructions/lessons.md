@@ -375,3 +375,14 @@
     proved S40a's "the Ant run regenerates first"; with `useMakeTask` the zip even carried the classes the MPS under
     test had compiled. → Gate such a claim with an observer replay of the worker's own command on a copy with the
     generated folders deleted (S40a criterion 5), not with a fixture change that alters what the worker sees.
+
+## From the S41 rehearsals (2026-11-30; opus and sonnet medium, n=2)
+
+55. **Inside the open project, deleting generated files and re-making does not regenerate them, and the make still says
+    `success`.** S41's planned provenance check deleted the two `.conf` files and rebuilt the language and the solution.
+    Five MAKEs in four attempts, including a model-scoped rebuild that kept a transient model, all answered success
+    and wrote nothing (D169). A TextGen exception is also only an `ERROR` entry under `success:true` (D170). → Prove
+    that MPS wrote an output from the call log, the output mtimes against the MAKE windows, and a scan for hand
+    writes (S41 criterion 3). Read MAKE `details`, not only `success`. A replay belongs on a fresh copy (lesson 54).
+    Also export `RUNS` on the same line as every `run_worker.sh` launch: without it, `S41-sonnet-1` wrote to the default
+    `runs/` and found no call log there (`serverLines 0`), and its slice had to be rebuilt by hand.

@@ -83,6 +83,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S39b | Audit the Triage view on `alerts3-hard` against its specification: seven deviations from eight planted causes (a dominance priority tie, a same-named class of a second style sheet, a hinted editor of an abstract superconcept, one deviation with three causes, a rendering condition wrong for one data combination, a shared-component leak into two views, a picture-only background), Q1/Q2 on which definition draws a part and why a style value wins, a Defects report. Frozen 2026-11-11 (`../reports/assessments/editor-checking.md`). |
 | S40a | Kaja as an MPS plugin: a build solution and script written by hand, the three languages, their generators and the runtime solution with its image jar in one `idea plugin`, concept icons packaged, no warnings, then one Ant run against `dist/` that regenerates first and builds `Kaja.zip`, checked by an observer replay on a copy without generated folders. Frozen 2026-11-24 (`../reports/assessments/build-language.md`). |
 | S40b | "Kaja IDE", a standalone IDE on the machine's MPS of the release (`dist/`): the wizard's three roots rebuilt without the wizard (main script with branding, the Kaja plugin, Git and make plugins; distribution script; startup script), no MPS update feed, no trust dialog, downloads ready to run (Linux and macOS aarch64 from a platform-independent MPS; the host's only from an installed one). Frozen 2026-11-24 after a variant-G rehearsal (`../reports/assessments/build-language.md`); variant P not rehearsed. |
+| S41 | Greenfield gateway DSL with TextGen only, no generator: one nginx-style `.conf` file per site, matched byte for byte (filename and extension functions, nested indentation, a separator list, upstream blocks written by the proxy route's text gen into an earlier, non-active layout area, with the pool number from a per-file context object read through a base-component operation, shared escaping, a sub-concept printed by its superconcept's rule). Drafted 2026-11-30 for G1; frozen 2026-11-30 after two rehearsals (opus 62/62, sonnet 71/59 tool calls; all PASS; `../reports/assessments/textgen.md`). |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -716,6 +717,16 @@ scope" import errors, the template source, Ant runs. Size 80–130 (rehearsal: 9
 archive, signing for distribution, or starting the IDE (the observer's extended
 check only).
 
+**S41 — gateway sites, TextGen only.** Drafted 2026-11-30 for coverage gap G1; observer walk the same day (reference
+solution in about 30 MPS calls, both files exact); frozen 2026-11-30 after two rehearsals, all four runs PASS (opus 62/62, sonnet 71/59 tool calls). Fixture: `empty-project` (synthesized). Mutates the
+project: language `mcp.study.gateway` without a generator, solution `mcp.study.gatewaydemo`. Criterion 3 checks the output mtimes against the
+MAKE windows, scans for hand writes, and checks the call-log order. Answer key `../fixtures/inputs/s41/`; the prompt shows
+`shop.conf`, and `docs.conf` is hidden. Forces `filename`/`extension` functions, indentation that is kept per text area, a separator
+list, a non-active `TextUnitLayout` area written by the proxy route's text gen, a `UnitContextDeclaration` with an `InstancePerUnitContextObject`
+read through an operation (`OperationCall` part), a shared escaping function, and inherited body dispatch for `SecretHeader`.
+Run to verify: `mps-aspect-textgen` (all references). Size: 59–71 tool calls in the rehearsals. Does not cover attributes, binary `write`, `found error`,
+`filePath`, `encoding`, base-component `extends`, root sub-concept units, or TextGen behind a generator.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -756,6 +767,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-language-inheritance` | | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`) | |
 | `mps-dsl-memory` | S8 | | |
 | `mps-tests` | S7 (NodesTestCase, one typing editor test), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a) | | — |
+| `mps-aspect-textgen` | S41 (frozen 2026-11-30) | | attributes, binary write, `found error`, `filePath`, `encoding`, base-component `extends`, root sub-concept units, TextGen behind a generator (no cell) |
 | `mps-build-language` | S40a (plugin: declaration, layout, library jars, icons, `mps_home`, generation in the Ant run), S40b (standalone IDE without the wizard: branding, startup script, layout imports, update feed, trust dialog, per-platform archives: variant G Linux and macOS aarch64, variant P the host's); frozen 2026-11-24, variant P not rehearsed | | `jetbrains.mps.build.workflow`, module tests, `run code from solution`, plain Java modules, the Windows archive (no cell) |
 | `mps-run-configurations` | S7, S17, S18, S36, S38a, S38b; drafts S30, S35 | S37 | |
 | `mps-console` | S9 (read-only), S28 (writing commands that migrate values) | | evaluate before close |
@@ -782,10 +794,9 @@ skill whose **Run** column is not S1 or S3.
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
 an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
-[`defects.md`](defects.md) "Coverage gaps" (G1–G27).
+[`defects.md`](defects.md) "Coverage gaps" (G2–G27; G1 was closed by S41).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
-- `mps-aspect-textgen`
 - `mps-language-inheritance` (S6 and S7 sometimes walk superconcepts because `shape` omits them; that is not a cell for this skill)
 - `mps-quotations`
 - `mps-ide-plugin`

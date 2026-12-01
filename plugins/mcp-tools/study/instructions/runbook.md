@@ -269,7 +269,10 @@ normally at 20 on the same session), so its prompt is now **frozen**.
 
 ## Writing done criteria
 Observer-checkable with read-only tools only (the one exception: an observer MAKE between two
-evaluator passes, when a check needs a built language — S8 criterion 3, A8); list the exact tool
+evaluator passes, when a check needs a built language — S8 criterion 3, A8). Do not gate on
+deleting generated files inside the open project and re-running an MCP MAKE: in S41 no MAKE rewrote
+them (D169, cause open). An Ant replay on a fresh copy (lesson 54, S40a) is still fine, and S41
+criterion 3 proves provenance from the call log instead. List the exact tool
 per check; accept equivalent modelling explicitly (e.g. 0..n references as smart-reference
 wrapper concepts); say which checker messages count as errors vs warnings. Known quirk: enum
 default literal prints as `""`.

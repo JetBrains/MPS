@@ -1,6 +1,6 @@
 # `ConceptTextGenDeclaration` Root
 
-One root per concept you want to serialise. Lives in `<lang>/languageModels/textGen.mps`.
+One root per concept that prints differently from its superconcept (a concept without one is printed by its nearest superconcept's rule), plus one per rootable concept that should produce a file. Lives in `<lang>/languageModels/textGen.mps`.
 
 The concrete examples below are taken verbatim from `jetbrains.mps.core.xml.textGen`.
 
@@ -13,8 +13,8 @@ The concrete examples below are taken verbatim from `jetbrains.mps.core.xml.text
 | `encoding` (0..1) | `EncodingDeclarationBase` | File encoding (e.g. `utf-8`) |
 | `filename` (0..1) | `FilenameFunction` | Computed output file name |
 | `filePath` (0..1) | `FilePathSpec` | Output directory (default: model's qualified name) |
-| `layout` (0..1) | `TextUnitLayout` | Declares named layout blocks |
-| `contextObjects` (0..n) | `UnitContextObject` | Named objects available to the body (e.g. an import collection) |
+| `layout` (0..1) | `TextUnitLayout` | Declares named layout areas (file-generating roots only) |
+| `contextObjects` (0..n) | `InstancePerUnitContextObject` (declared type `UnitContextObject` is abstract) | Attaches a base-component `UnitContextDeclaration` to each output file; read it only from base-component code (see `references/layout-and-context-objects.md`) |
 | `textGenBlock` (0..1) | `GenerateTextDeclaration` | **The main body** — a `StatementList` of textgen statements |
 
 `extension`, `filename`, and `textGenBlock` all hold a `body` child of type `StatementList`. Inside those bodies you write BaseLanguage-like code using **textgen-specific statements** (`append`, `indent buffer`, `with indent`) alongside ordinary BaseLanguage (`if`, `for`, local vars, returns). The implicit `node` variable is concept `jetbrains.mps.lang.textGen.structure.NodeParameter`.
@@ -43,7 +43,7 @@ text gen component for concept XmlFile {
 
 ## File-generating concept checklist
 
-Exactly one concept in your language owns the output file. Its `ConceptTextGenDeclaration` must provide:
+Every rootable concept whose roots should become files needs its own declaration, because files are matched to the exact root concept (BaseLanguage lists `ClassConcept`, `Interface`, `EnumClass` and `Annotation` separately, although `EnumClass` extends `ClassConcept`). A rootable sub-concept's declaration may leave out `textGenBlock` to reuse its superconcept's body. A file-generating declaration provides:
 
 - `extension` — a function returning the file extension (string), **not** a literal property. Example body:
 
