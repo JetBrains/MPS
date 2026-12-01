@@ -4,7 +4,7 @@ Replaces a list-position node with zero-or-more nodes returned by the expression
 
 - An `nlist<…>` from a link access (`this.steps`) passes, and so does a `list<node<…>>`.
 - A `sequence` (the result of `.where`, `.select`, `.concat`, …) fails with "type sequence<…> is not a subtype of list<? extends node<>>". Append `.toList`.
-- The nodes are copied when they have a parent or belong to a model (`copyIfNecessary`, a deep copy), so a link access of an existing node needs no `.copy`.
+- The nodes are copied when they have a parent or belong to a model (`copyIfNecessary`, a deep copy), so write the link access as is (`*(this.steps)*`). `.copy` copies one node, so `this.steps.copy` is a type error ("type nlist<…> is not a subtype of node<…>"); `.select({it => it.copy})` is redundant and makes a `sequence` that needs `.toList` here.
 - An empty list removes the placeholder and inserts nothing (run: an empty source list with a fixed sibling after the placeholder gave only that sibling).
 - Other children in the same role (fixed siblings) keep their positions before and after the list (run, both sides).
 - A list antiquotation on the quoted node itself is an error ("list antiquotation should not be used on a quoted node itself").

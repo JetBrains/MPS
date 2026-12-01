@@ -32,7 +32,7 @@ A required child or reference link (cardinality `1` or `1..n`) that the builder 
 
 ## Copies
 
-A spliced node that has a parent or belongs to a model is copied, deeply (`SNodeBuilder.initNode` uses `copyIfNecessary`), so `children: # this.children` leaves the original's children in place; no `.copy` is needed. Only a free-floating node is used as is.
+A spliced node that has a parent or belongs to a model is copied, deeply (`SNodeBuilder.initNode` uses `copyIfNecessary`), so `children: # this.children` leaves the original's children in place. Write the link access as is: `this.children.copy` is a type error (`.copy` copies one node: "type nlist<…> is not a subtype of node<…>"), and `.select({it => it.copy})` is redundant. Only a free-floating node is used as is.
 
 ## Blueprint — a `NodeBuilderList` with a nested node and an expression
 

@@ -4,7 +4,7 @@ Replaces a property value with the value of the expression. Attaches as a `Prope
 
 The expression's type depends on `stringValueMigrated` (`typeof_PropertyAntiquotation`):
 
-- `true` (what the editor creates, and what to write in a blueprint): the property's data type — `string`, or `int` for an `integer` (both checked live); by the same rule `boolean` or the enumeration type. `$(this.count)$` on an `integer` property type-checks as is.
+- `true` (what the editor creates, and what to write in a blueprint): the property's data type — `string`, `int` for an `integer`, or the enumeration type (for example `$(this.color)$` on an enumeration property; all three kinds checked live); by the same rule `boolean`. `$(this.count)$` on an `integer` property type-checks as is.
 - `false` or unset: always `string`. An `int` expression then fails with "type int is not a subtype of string"; set the flag instead of converting the value.
 
 Why a blueprint needs the flag: the behavior constructor of `StringToTypedValueMigrationInfo` sets it, so the editor and `new node<>()` create it as `true`; a node built from a blueprint may not have it. The quotation generator also branches on the flag, so it decides the generated setter as well. Data types other than string, integer, boolean and enumerations (for example constrained strings) fall through to `string` in `datatypeBLType`.

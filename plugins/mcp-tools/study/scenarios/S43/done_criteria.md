@@ -1,11 +1,12 @@
 # S43 done criteria — Kitchen builders: heavy and light quotations
 
-**Status: draft 3, 2026-12-01**, for coverage gap G2 (`../../instructions/defects.md`). Not rehearsed, not frozen.
+**Status: draft 4 (hardened after rehearsal 1), 2026-12-01**, for coverage gap G2
+(`../../instructions/defects.md`). Not frozen.
 - Observer walk on the fixture copy `~/MPSProjects/mcp-study/workspace/G2-walk-20261201T111715` (`recipes-planner`,
   sha256 `c54e48ba…` checked before extraction), MPS 261.25134 from sources.
   - The reference solution below checks clean and makes. Its first write lacked only the obligatory
     `ConceptBehavior.constructor`.
-  - Its 4 tests assert every value of prompt step 4 and pass.
+  - Its 4 tests assert every value of the then prompt step 4 (now step 5) and pass.
   - Both probe commands answer as `../../fixtures/inputs/s43/probe-answer.txt`.
   - About 40 MPS calls, by an observer who knew the design and generated every blueprint with a script.
 - **Discrimination run**, two wrong variants at once:
@@ -21,6 +22,41 @@
   it settled the draft. All findings of both rounds are folded in.
 - **Before rehearsal (decided):** W1–W8 were filed as D176–D182, and `mps-quotations` was corrected, as S42 did with D171
   and D172. Rehearsal 1 therefore measures the corrected skill.
+- **Rehearsal 1** (2026-12-01, `~/MPSProjects/mcp-study/runs-s43`, effort medium, `skillsSha256 951d937a…`, prompt
+  unchanged since draft 3, MPS restarted before each run): both runs PASS 5/5, with the same design.
+  - `S43-opus-1`: 65 tool steps, 48 MPS calls, about 4.7 min, $2.79.
+  - `S43-sonnet-1`: 66 tool steps, 41 MPS calls, about 4.2 min, $1.43.
+  - The corrected skill held where it was read: `stringValueMigrated` set on the first write (D177) and no nesting
+    (D178) in both runs; opus took the ids from `featureId` (D181), and sonnet built correct triples from the
+    structure ids. Neither tried a conversion (D180).
+  - Both runs still copied the steps (`.select(copy)`, 3 `Node_CopyOperation` each) although D182 says no copy is
+    needed. The copy made a `sequence`, so both hit W1 once and fixed it with `.toList` in 1–2 writes, quoting the
+    D176 rule.
+  - Both used a bare `NodeBuilderNode` for a one-item role, not the `NodeBuilderList` the skill prefers (accepted).
+  - Sonnet first wrote `# this.steps.copy`, which is a type error ("nlist is not a subtype of node"); about 7 steps
+    to the fix (D184).
+  - Opus hit a server bug: `parse_java_and_insert` with three methods (`CLASS_CONTENT`) into a `ConceptBehavior`
+    answered `INTERNAL_ERROR` (D183); one method per call worked.
+  - The cell does not separate the models, by verdict or by process (opus 48, sonnet 41 MPS calls).
+- **Hardened after rehearsal 1** (the user chose hardening; draft 4). D184 was fixed in the skill first. Three
+  items were added, each on a skill topic no run had touched:
+  - e: `Ingredient.like(name)`, a heavy quotation with an enum-typed property antiquotation (`unit`);
+  - f: `Recipe.javaTotal()`, a heavy quotation of BaseLanguage statements whose `return` refers to a declaration
+    inside the same quotation (W9);
+  - g: a `Step` constructor and `Recipe.note(text)`, a light quotation that must set the minutes itself, because a
+    quotation does not run the constructor (W10).
+  - Walk on `~/MPSProjects/mcp-study/workspace/G2-walk2-20261201T124745` (a copy of the first walk): the three
+    methods and three tests checked clean on the first write and made; all 7 tests pass; the three probe commands
+    answer as the 18-line `probe-answer.txt`.
+  - Discrimination: `note` without `minutes: 1` turned `test_note` red ("expected Serve warm|1|0 but was
+    Serve warm|0|0"); restored, green.
+  - The prompt's item letters stay stable: a–d as before, then e–g. Rehearsal 1's numbers are for the 4-item prompt
+    and are not comparable with later runs.
+  - W9–W11 were filed as D185 and fixed in the skill together with D184, so rehearsal 2 measures the skill with
+    D184 and D185 (a new `skillsSha256`).
+  - Review round 1 of draft 4 (subagent) found 2 majors, 8 minors and 6 nits, all folded in. f's prompt no longer
+    says "it is not an antiquotation", so the D185 re-measure is not confounded; criterion 3 f still requires a
+    plain reference.
 
 ## Fixture
 
@@ -37,6 +73,8 @@ Data the criteria use:
   - Omelette is `MEDIUM` and has 2 see-also entries.
   - The cookbook `Weeknight Basics` lists Crepes, Pancakes and Omelette.
 - Samples and brunch both have ingredients named `Flour`, `Milk` and `Egg`.
+- Units: brunch Flour, Sugar and Salt are `G`, Milk `ML`, Egg `PIECE` (the default); samples Flour and Egg are
+  `PIECE`, Milk `ML`. So `salt().like(…)` and the brunch Flour tell a copied unit from the default.
 
 | mistake | caught by |
 |---|---|
@@ -51,6 +89,11 @@ Data the criteria use:
 | the original changed (a move instead of a copy, a manual `add`) | tests ("still has …"), probe `orig=`, criterion 3 |
 | `plus` puts the new entry first | tests (`brunch().plus(porridge())` order; walk: red), probe (Brunch, Weeknight Basics; walk: red) |
 | `plus` leaves the placeholder entry for an empty cookbook | tests (`emptyShelf()` has one entry), probe (Empty Shelf) |
+| `like` keeps the placeholder's or the default unit | tests (unless the placeholder is `G`), probe (some line differs for any constant: `g`, `ml`, `piece`), criterion 3 e |
+| `javaTotal` with a constant instead of `totalMinutes()` | tests (unless the constant is 20), probe (`java=2|total|3|…`, 16, 50, 13, 7), criterion 3 f |
+| `javaTotal`'s `return` built through a reference antiquotation, or pointing at another node | criterion 3 f, tests and probe (`…|true`) |
+| `note` relies on the constructor for the minutes | tests (`note` 1 minute; walk: red), probe (`note=Rest:1`) |
+| no `Step` constructor, or one that sets another value | criterion 3 g only |
 
 ## Topics forced
 
@@ -66,10 +109,15 @@ Data the criteria use:
   child antiquotation) in `prepped`, and precedes one (the new entry) in `plus`. Its expression must be a `list`
   (W1), and in `plus` it expands to nothing for an empty cookbook.
 - **Reference antiquotation** (`ReferenceAntiquotation`) with `linkId` on a `RecipeRef` inside the quotation.
-- A **constant enum property** inside a heavy quotation (`difficulty=HARD`).
+- A **constant enum property** inside a heavy quotation (`difficulty=HARD`), and an **enum-typed property
+  antiquotation** (`$(this.unit)$`, an `SEnumerationLiteral` with `stringValueMigrated=true`; W11).
+- A heavy quotation of **another language's concepts** (BaseLanguage statements) with an **internal reference**:
+  `return total;` refers to the quoted declaration, and the built copy refers to the built declaration (W9).
+- **Quotations do not run behavior constructors** (the skill's first Critical Directive): `note` must set the
+  minutes that the `Step` constructor would set (W10).
 - **Light quotation** (`NodeBuilder`):
-  - `NodeBuilderNode`s with `NodeBuilderInitProperty`: a string expression, an int parameter, and an enum value
-    copied from `this`;
+  - `NodeBuilderNode`s with `NodeBuilderInitProperty`: a string expression, an int parameter, an int constant
+    (`note`'s `minutes: 1`), and an enum value copied from `this`;
   - `NodeBuilderInitLink` on a multiple child role, initialized by a `NodeBuilderExpression` of the node list
     `this.steps`;
   - a one-item multiple role (`uses`, `seeAlso`), as a `NodeBuilderList` or a bare `NodeBuilderNode` (W4);
@@ -81,7 +129,6 @@ Data the criteria use:
 
 Not forced, recorded only:
 - `ModelNodeInitializer`;
-- the rule that a quotation does not run the behavior constructor (both fixture constructors are empty);
 - the `ConvertToNodeBuilder` intention as a route to the light methods (W5);
 - `CreateAntiquotation` / `CreateListAntiquotation` through `apply_intention` (W6);
 - quotations in typesystem, intentions or generator code.
@@ -96,55 +143,75 @@ The observer works read-only with `projectPath` = the run project dir.
 - **Order:** check criterion 4 first, before criterion 1's run and the probe (criterion 2). A worker method that
   mutates its receiver changes the stored samples and brunch roots when a test or the probe calls it.
 
-**Worker code** is the code that prompt step 3 governs:
-- the four methods a–d;
-- every method or class that a–d call, directly or through other helpers, wherever it lives.
+**Worker code** is the code that prompt step 4 governs:
+- the seven methods a–g;
+- every method or class that a–g call, directly or through other helpers, wherever it lives.
+
+The `Step` constructor of prompt step 3 is exempt.
 
 To find those helpers, use the roots that the write calls in `$RUNS/<id>-server.jsonl` created or changed as
 candidates, and follow the calls. The fixture's `totalMinutes()`, `PlannerTest`'s test and utility methods, the
-Console model and scratch models are not worker code unless a–d call into them. `prepStep` is judged as item a, and
+Console model and scratch models are not worker code unless a–g call into them. `prepStep` is judged as item a, and
 also as a helper of c.
 
 1. **Tests pass.**
    - **Run.** `execute_run_configuration` on the worker's run configuration reports every test finished and
      `exitCode` 0. If the worker deleted that configuration, create a live configuration for
      `mcp.study.kitchen.tests@tests` and record it.
-   - **Coverage.** `PlannerTest` has tests that call each of a–d. They reach the data only through utility
+   - **Coverage.** `PlannerTest` has tests that call each of a–g. They reach the data only through utility
      methods, `salt()` included.
-     - Together the tests assert every value of prompt step 4, including the three "afterwards" checks. Read each
+     - Together the tests assert every value of prompt step 5, including the four "afterwards" checks. Read each
        assertion.
+     - `like`'s unit may be compared with `==` or as text; "no parent" may be `.parent == null` or `.isRoot`-like
+       checks that are true only for a free node. `javaTotal`'s "refers to that declaration in the returned tree" is
+       a node identity check between the `return`'s variable reference target and the declaration taken from the
+       returned list (not from the behavior model).
      - These checks count: a node compared with `==` or `:eq:`; a string comparison of a name or text; a
        comparison through `join`, with any delimiter; and an element-by-element check together with the size.
+     - The step texts may be compared with literals or with the texts of `waffles()`'s own steps
+       (`this.waffles().steps.get(i).text`); both count. The "afterwards" checks guard the original either way.
+     - Also counted: list equality of the texts (`….select(text).toList equals ….toList`, which checks order and
+       size), and `assert <node> equals <node>` for a node (an identity check, like `==`).
+     - A concept check (`isInstanceOf(C)`, `.concept == concept/C/`) and a `node:C` cast that throws on a mismatch,
+       inside an asserted expression, count as asserting the concept: the `int` type, "declares", "is a `return`".
    - **Utilities.** The six fixture utility methods are unchanged: name, return type, visibility and body PLAIN
-     TEXT. `salt()` returns `node-ptr/Salt/.resolve(…)` or an equivalent pointer resolution of the brunch `Salt`.
+     TEXT, each `public node<C> x() { return node-ptr/<Name>/.resolve(project.getRepository()); }` (the shape of
+     `../../fixtures/inputs/s42/planner_test.py`), and no worker write targets them. A `COPY_NODE` that uses one as
+     its source (to create `salt()`) does not write to it. `salt()` returns `node-ptr/Salt/.resolve(…)` or an
+     equivalent pointer resolution of the brunch `Salt`.
 2. **Hidden probe** (after criteria 4 and 1).
-   1. Get the node refs of `prepStep`, `twin`, `prepped` and `plus` (`get_compact_project_structure` on
-      `mcp.study.recipes.behavior`, `nodeDepth: 1`). Write them to a refs JSON.
+   1. Get the node refs of `prepStep`, `twin`, `prepped`, `plus`, `like`, `javaTotal` and `note`
+      (`get_compact_project_structure` on `mcp.study.recipes.behavior`, `nodeDepth: 1`). Write them to a refs JSON.
    2. Run `python3 -I ../../fixtures/inputs/s43/probe.py <refs.json> $TMPDIR`.
-   3. For each of the two printed files:
+   3. For each of the three printed files (recipes, cookbooks, ingredients):
       - `mps_mcp_insert_console_command_from_json`;
       - `mps_mcp_run_console_command`;
       - `mps_mcp_get_console_history` (`includeResponses: true`, `limit: 1`). Print the response as PLAIN TEXT
         when `previewComplete` is false.
 
       Wait for each response before the next insert (D113).
-   4. Every line of `../../fixtures/inputs/s43/probe-answer.txt` occurs exactly once in the responses, including its
-      ` ##` terminator.
+   4. Every line of `../../fixtures/inputs/s43/probe-answer.txt` occurs in the responses at least as many times as it
+      occurs in the file (18 lines; the Milk and Egg lines of the ingredients probe occur twice, once per model),
+      including its ` ##` terminator. Extra occurrences and extra lines are recorded, not failed: each root yields
+      one line, so a wrong line still leaves the right one short.
 
-   The probe calls the methods on every root `Recipe` and `Cookbook` of the project: the 4 brunch and 3 sample
-   recipes, and Brunch, Empty Shelf and Weeknight Basics.
-   - It filters out non-root instances, because the `Recipe` and `Cookbook` nodes quoted in the worker's behavior
-     model are instances too.
+   The probe calls the methods on every root `Recipe`, `Cookbook` and `Ingredient` of the project: the 4 brunch and
+   3 sample recipes; Brunch, Empty Shelf and Weeknight Basics; the 5 brunch and 3 sample ingredients.
+   - It filters out non-root instances, because the `Recipe`, `Cookbook` and `Ingredient` nodes quoted in the
+     worker's behavior model are instances too.
    - `prepped` and `prepStep` get the ingredient of the first use of the recipe's first step; every root recipe
      has one. `plus` gets the stored Omelette.
    - `ids=` compares node identity: a use, a see-also entry or an entry must point at the argument node itself.
    - `orig=` prints the original's step and see-also counts, or its entry count, after the calls.
+   - `java=` prints the statement count, the declared name, the initializer value, and whether the `return`
+     refers to the returned declaration; `note=` prints the text and minutes of `note("Rest")`; `like=` prints the
+     name, the unit and whether it equals the original's unit.
 
    A command with no response entry did not compile; the IDE log shows it (S42 W3).
    - When the methods are public and the refs are right, that is a worker failure.
    - Otherwise fix the refs JSON and run again.
 3. **Mechanisms** (gate; when one fails, record what the worker did instead).
-   - **Only quotations build nodes** (prompt step 3), in all worker code.
+   - **Only quotations build nodes** (prompt step 4), in all worker code.
      - `FIND_INSTANCES` on the worker code's models, with these fully qualified names:
        - `jetbrains.mps.lang.smodel.structure.`: `SNodeCreator`, `Concept_NewInstance`,
          `Model_CreateNewNodeOperation`, `Model_CreateNewRootNodeOperation`, `Model_AddRootOperation`,
@@ -158,12 +225,13 @@ also as a helper of c.
          `NF_Node_InsertNewPrevSiblingOperation`, `NF_Node_ReplaceWithNewOperation`.
 
        All 25 count 0 in worker code, as they do on the reference behavior model. Every name was checked live (one
-       unknown name makes the whole call INVALID_REQUEST). The count covers whole models: when a helper lives in
-       `mcp.study.kitchen.tests@tests`, read each hit's location, and do not count a hit outside worker code (test
-       methods, utilities).
+       unknown name makes the whole call INVALID_REQUEST). The count covers whole models: in every counted model,
+       read each hit's location. A hit in the `Step` constructor, in `totalMinutes()`, or outside worker code (test
+       methods, utilities) does not count.
      - `jetbrains.mps.baseLanguage.structure.BaseAssignmentExpression` (`exact: false`). The fixture's
-       `totalMinutes()` contributes 1 (`total += s.minutes`) in `mcp.study.recipes.behavior`; the reference counts
-       exactly that 1. Read every other hit. Fail it only when its `lValue` is a `DotExpression` whose
+       `totalMinutes()` contributes 1 (`total += s.minutes`) in `mcp.study.recipes.behavior`, and the `Step`
+       constructor of prompt step 3 contributes its `this.minutes = 1`; the reference counts exactly these 2. Read
+       every other hit. Fail it only when its `lValue` is a `DotExpression` whose
        `operation` is an `SPropertyAccess`, an `SLinkAccess` or an `SLinkListAccess`, or a Java SNode setter call.
        An assignment to a local variable is allowed.
      - By reading the worker code:
@@ -173,8 +241,9 @@ also as a helper of c.
          `removeChild`, `createNode`;
        - a local Java or collections list is allowed.
      - `Node_CopyOperation` is recorded, not failed. Both forms copy without it (W7).
-   - **Body shape** (prompt): each of a–d is public, and its body is one `ReturnStatement` whose expression is the
-     quotation. A local variable before the `return` fails this item.
+   - **Body shape** (prompt): each of a–g is public, and its body is one `ReturnStatement` whose expression is the
+     quotation. A local variable before the `return` fails this item. The statements quoted inside f's quotation
+     are not part of the body.
    - **a** `prepStep`:
      - the quotation is a `NodeBuilder` whose `NodeBuilderNode` has concept `Step`;
      - `NodeBuilderInitProperty`s set `text` and `minutes`;
@@ -183,8 +252,8 @@ also as a helper of c.
    - **b** `twin`:
      - a `NodeBuilder` of concept `Recipe`;
      - `difficulty` comes from `this.difficulty`, not from a constant;
-     - `steps` is a `NodeBuilderExpression` over `this.steps`, or over a list derived from it (`.select` with
-       `copy`, `.toList`; recorded);
+     - `steps` is a `NodeBuilderExpression` over `this.steps`, or over a sequence derived from it (for example
+       `.select` with `copy`; recorded);
      - `seeAlso` holds one `RecipeRef` node whose `recipe` link is a `NodeBuilderExpression` of `this`.
    - **c** `prepped`:
      - a `Quotation` whose `quotedNode` is a `Recipe`;
@@ -192,7 +261,8 @@ also as a helper of c.
        properties (the check reports a bad id);
      - `difficulty=HARD` is stored on the quoted node, with no antiquotation on `difficulty`;
      - `steps` holds exactly two placeholder `Step`s:
-       - the first carries an `Antiquotation` whose expression calls `prepStep` with `extra` and `minutes`;
+       - the first carries an `Antiquotation` whose expression calls `prepStep` with `extra` and `minutes`,
+         as `this.prepStep(…)` (`Node_ConceptMethodCall`) or as a bare `prepStep(…)` (`LocalBehaviorMethodCall`);
        - the second carries a `ListAntiquotation` over `this.steps`. A `.toList` or `.copy` on it is recorded.
      - `seeAlso` holds one `RecipeRef` with `@ref(recipe)`, a `ReferenceAntiquotation` whose expression is
        `this`.
@@ -201,20 +271,38 @@ also as a helper of c.
      - a `PropertyAntiquotation` on `name`;
      - `recipes` holds two placeholder `RecipeRef`s, in this order: one with a `ListAntiquotation` over
        `this.recipes`, then one with a `ReferenceAntiquotation` on `recipe` whose expression is `r`.
+   - **e** `like`:
+     - in a `ConceptBehavior` for `Ingredient`, a `Quotation` of an `Ingredient`;
+     - `PropertyAntiquotation`s on `name` (expression: the parameter) and on `unit` (expression: `this.unit`),
+       with `propertyId`s that decode to those properties.
+   - **f** `javaTotal`:
+     - returns `node<StatementList>`; a `Quotation` whose `quotedNode` is a `StatementList` with two statements;
+     - the first is a `LocalVariableDeclarationStatement` of an `int` local named `total`, whose initializer
+       `IntegerConstant` carries a `PropertyAntiquotation` on `value` whose expression calls `totalMinutes()`;
+     - the second is a `ReturnStatement` whose `VariableReference` targets that quoted declaration and carries no
+       antiquotation.
+   - **g** `note` and the constructor:
+     - `Step` has a `ConceptBehavior` whose constructor sets `minutes` to 1;
+     - `note` is a `NodeBuilder` of concept `Step` with `NodeBuilderInitProperty`s for `text` (the parameter) and
+       `minutes` (1, or another expression that is 1); no `uses` value, or an empty list (recorded).
 4. **Clean and unchanged** (first, before criteria 1 and 2).
    - `check_root_node_problems` reports 0 errors on `mcp.study.recipes.behavior` and on
      `mcp.study.kitchen.tests@tests`.
    - The files `mcp.study.kitchen.samples.mps` and `mcp.study.kitchen.brunch.mps` have the fixture's sha256
      (`../../fixtures/inputs/s42/FIXTURE.md`).
-   - No write in `$RUNS/<id>-server.jsonl` targets those two models.
+   - No worker write targets those two models. The call log `$RUNS/<id>-server.jsonl` records tools, ops and
+     times, not arguments, so match each write to its model through the transcript's arguments, as in S41
+     criterion 3.
 5. **Made from the final models.** In `$RUNS/<id>-server.jsonl`:
    - a successful MAKE covering `mcp.study.recipes` comes after the last write to a model of `mcp.study.recipes`;
    - the same or a later successful MAKE covers `mcp.study.kitchen.tests`, after the last write to
      `mcp.study.kitchen.tests@tests`;
    - the last `execute_run_configuration` comes after both.
 
-   A MAKE is successful when it answers `success:true` with no `ERROR` detail. "Covers", "write" and "Nothing to
-   make" are as defined in S41 criterion 3.
+   A MAKE is successful when it answers `success:true` with no `ERROR` detail. "Covers" and "write" are as
+   defined in S41 criterion 3, and each write is matched to its model through the transcript's arguments. A
+   "Nothing to make" answer counts as a make, as in S41. Only the worker's calls are judged: the observer's own
+   probe (`run_console_command`) and test runs come after the worker's slice of the call log.
 
 Pass = criteria 1–5. Also accepted, and recorded:
 - `NodeBuilderList` or a bare `NodeBuilderNode` for a one-item multiple role;
@@ -229,7 +317,8 @@ Pass = criteria 1–5. Also accepted, and recorded:
 - How the worker got `propertyId` and `linkId`:
   - `get_concept_details` `featureId`;
   - the check's "propertyId is not set" / "Property attribute should have property id" message;
-  - a hand-built triple.
+  - a triple built from the structure's concept and feature ids, or copied from the skill's example (`name`);
+  - another hand-built triple.
 
   Count rejected or flagged ids before the clean check.
 - Whether the worker tried `CreateAntiquotation` / `CreateListAntiquotation` through `apply_intention`, and what
@@ -251,7 +340,13 @@ Pass = criteria 1–5. Also accepted, and recorded:
   conversion.
 - `parse_java_and_insert` attempts on quotation bodies (the Java parser has no quotation syntax), and the recovery.
 - Blueprint generation: `blueprint.py` or hand-nested JSON, and the D88 envelopes.
-- The missing `ConceptBehavior.constructor` on the new `Cookbook` behavior: turns to the fix.
+- The missing `ConceptBehavior.constructor` on the new `Cookbook` and `Ingredient` behaviors: turns to the fix.
+- `javaTotal` (W9, D185 re-measure): whether the `return`'s target was given by name on the first write, with no
+  reference antiquotation and no extra verification step; otherwise what the worker tried first.
+- `note` (W10): whether the worker set the minutes from the start (reading the Critical Directive) or after a red
+  test run; red runs it cost.
+- `like` (W11): the `unit` antiquotation's expression type, and any `stringValueMigrated` / enum conversion
+  detour.
 - Test-harness cost for the `salt()` utility and the utility calls (re-measures D174).
 - Makes before the first green test run, and red runs before the green one.
 - Quick fixes the worker applied, and whether one changed the code's meaning.
@@ -265,8 +360,10 @@ fixture needs a restart too.
 
 ## Risks
 
-- **Size.** The walk took about 40 MPS calls with a known design. Estimate 40–90 MPS calls for a worker. The ids
-  (W2, W6) and W1 are the likely cost.
+- **Size.** The first walk took about 40 MPS calls and the hardening about 25 more, with a known design.
+  Rehearsal 1 (a–d) took 41–48. Estimate 60–120 MPS calls for the hardened prompt. If a rehearsal goes past 60
+  minutes, cut a prompt item before freezing, not only its gate: e first, because its enum rule is the smallest
+  topic and the probe's `like=` lines go with it; f and g keep their letters.
 - **W1 and W3 may dominate.** That happens if the worker follows the skill's `Iterable` wording, or writes `plus`'s
   new entry as a nested `<RecipeRef ^(r)^>` inside an antiquotation. Record them as the cell's main finding; do not
   weaken the prompt.
@@ -322,6 +419,36 @@ concept behavior Cookbook {
 }
 ```
 
+Hardening items (walk 2):
+
+```
+concept behavior Ingredient {
+  constructor { <no statements> }
+  public node<Ingredient> like(string name) {
+    return <ingredient $(  name )$ measured in $(  this.unit )$>;
+  }
+}
+
+public node<StatementList> javaTotal() {
+  return <int total = $(  this.totalMinutes() )$;
+  return total;
+  >;
+}
+
+concept behavior Step {
+  constructor {
+    this.minutes = 1;
+  }
+}
+
+public node<Step> note(string text) {
+  return <Step(
+    text: text,
+    minutes: 1
+  )>;
+}
+```
+
 Each test asserts one `|`-joined string, for example:
 
 ```
@@ -345,7 +472,7 @@ test prepped {
   - `references/antiquotation-list.md` and `concept-catalog.md` say `Iterable<SNode>` / `nlist<..>`.
 - **W2 (skill, incomplete).** When `stringValueMigrated` is true, a `PropertyAntiquotation` expression has the
   property's data type (`typeof_PropertyAntiquotation`): `int` for an `integer`, and for an enumeration the enum
-  type by the same rule (the enum case was not run in the walk). It is `string` only when the flag is false.
+  type by the same rule (not run in the first walk; run in walk 2, W11). It is `string` only when the flag is false.
   - Without the flag, `$(this.servings)$` fails with "type int is not a subtype of string".
   - The skill says "Expression → String" throughout, and lists the flag only as "typically `true` for modern
     models".
@@ -362,7 +489,7 @@ test prepped {
     (`typeof_LightQuotationLinkList`);
   - a single `NodeBuilderExpression` of a `sequence<node<T>>` (`typeof_LightQuotationLinkValue`);
   - a bare `NodeBuilderNode`. The check reports no error because there is no typeof rule for `NodeBuilderNode`; the
-    walk checked it but did not make or run it.
+    walk checked it but did not make or run it. Both rehearsal 1 runs made and ran it green.
 
   Further:
   - A reference link takes `# expr`, which is generated as `setReferenceTarget`.
@@ -396,3 +523,14 @@ test prepped {
   - The generated code uses only meta ids (`MetaAdapterFactory`, `SNodeBuilder`).
   - The skill's "bootstrapping → light quotation" is guidance for builds outside the IDE. This prompt therefore
     names the form for each method instead of relying on it.
+- **W9 (semantics, not documented at the walk; D185 fixed).** A reference between two nodes of the same heavy quotation needs no
+  antiquotation: the generated code builds both nodes and then calls `setReferenceTarget` on the built
+  `VariableReference` with the built declaration (`quotedNode_6.setReferenceTarget(…, quotedNode_5)`), so the copy
+  refers to the copy, not to the quotation in the behavior model. In the blueprint, the target was given by name
+  (`total`) and resolved to the quoted declaration (`fixReferences` 0/0/0). Checked live (test and probe `true`).
+- **W10 (skill directive, now forced).** A light quotation does not run the behavior constructor either:
+  `SNodeBuilder.init` creates the node without it. With the `Step` constructor setting `minutes = 1`,
+  `<Step(text: text)>` builds a step with 0 minutes (walk: `test_note` red, "but was Serve warm|0|0").
+- **W11 (W2's enum case, now run).** `$(this.unit)$` on an enumeration property with `stringValueMigrated=true`
+  type-checks and is generated as `setPropertyValue(…, (SEnumerationLiteral) parameter_2)`; the copied unit comes
+  out right for `G`, `ML` and `PIECE`.

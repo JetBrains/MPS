@@ -2,10 +2,10 @@
 
 A checked shape (MPS 2026.1, `mps_mcp_check_root_node_problems` clean, run in the Console) for BaseLanguage nodes. The same attachment works for any language's concepts: swap the quoted concepts and take every id from `mps_mcp_get_concept_details` `featureId`.
 
-The checked Console command, as the editor shows it; it prints `total|3|2 ##`:
+The checked Console command, as the editor shows it; it prints `count|3|2 ##`:
 
 ```
-string varName = "total";
+string varName = "count";
 node<IntegerConstant> seven = <$(  3 + 4 )$>;
 node<LocalVariableDeclaration> d = <int $(  varName )$ = %( seven)%>;
 node<StatementList> two = <"a";
