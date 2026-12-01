@@ -1,6 +1,6 @@
 # S42 done criteria — Kitchen planner: behavior queries in collections and closures
 
-**Status: draft 4 (hardened), 2026-12-01, for coverage gap G3 (`../../instructions/defects.md`).**
+**Status: frozen 2026-12-01** (draft 4, hardened; prompt sha256 `52e856da7fee62de34586842185e1c9490bf8d1df6dd0dc80fc21237bc5eb964`), for coverage gap G3, now closed (`../../instructions/defects-archive.md`).
 - Observer walk for drafts 1–3 on the fixture candidate `G3-walk-20261201T053224`: the reference solution (below)
   checks clean, makes, and passes the 7 tests in about 45 MPS calls by an observer who knew the design.
 - A discrimination check, `alsoSortBy` flipped to ascending, turned `test_quickest` red with the expected message.
@@ -50,7 +50,16 @@
   - The cell now separates the models by process (77% more MPS calls, one red run), not by verdict.
   - Clarified after the runs: gate j reads the local's `FunctionType`; the Counting line shows the call shape; an
     empty result checked as `join(...) == ""` counts, recorded.
-- Not frozen.
+- Before freezing, the user asked for D174 and D175 to be fixed:
+  - D174: `mps-tests/references/utility-methods.md`;
+  - D175 docs: `mps-baselanguage/references/critical-rules.md`;
+  - D175 server: `autoApplyQuickFixes` skips the priority fix (`details.skippedQuickFixes`).
+
+  The skills catalog therefore differs from rehearsal 2 (`skillsSha256` will move). The prompt is unchanged, so the next
+  round's S42 runs are the re-measure of D174 and D175: no `LocalMethodCall` / `visibility` retries, and no
+  meaning-changing auto-fix.
+- **Frozen 2026-12-01** as a cost and regression cell. All four rehearsal runs pass; on the hardened prompt the
+  models differ by process (opus 47, sonnet 83 MPS calls), not by verdict.
 
 ## Fixture
 
