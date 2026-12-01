@@ -4,10 +4,13 @@
 usage: probe.py <refs.json> <out-dir>
 refs.json maps method names to the worker's ConceptMethodDeclaration node refs:
   {"shoppingList": "r:...(mcp.study.recipes.behavior)/<id>", "quickest": ..., "pick": ...,
-   "usage": ..., "firstLongerThan": ..., "totalMinutes": ..., "checklist": ...}
+   "usage": ..., "firstLongerThan": ..., "bySteps": ..., "longerThan": ..., "totalMinutes": ...,
+   "checklist": ..., "schedule": ..., "untilLongStep": ...}
 Insert each printed file with mps_mcp_insert_console_command_from_json, run it with
 mps_mcp_run_console_command, and read the response with mps_mcp_get_console_history
 (includeResponses=true; print the Response node as PLAIN TEXT when previewComplete is false).
+Each root's string ends in " ##", so a line of probe-answer.txt must occur exactly once in a response,
+terminator included; an empty last value then still counts.
 A by-name method reference does not resolve in the Console: the command then fails to compile and
 run_console_command still answers executed:true with no history entry (IDE log: "illegal start of
 expression"). Pass node refs.
@@ -79,9 +82,16 @@ def main():
               strc(" :: Egg="), me("Egg"), strc(" Flour="), me("Flour"), strc(" Milk="), me("Milk"),
               strc(" Sugar="), me("Sugar"), strc(" Salt="), me("Salt"),
               strc(" size="), dot(dot(it(), call("usage")), n(CO + "GetSizeOperation")),
-              strc(" :: f3="), flt(3), strc(" f19="), flt(19), strc(" f40="), flt(40), strc(" f50="), flt(50))
+              strc(" :: f3="), flt(3), strc(" f19="), flt(19), strc(" f40="), flt(40), strc(" f50="), flt(50),
+              strc(" :: bySteps="), join(dot(it(), call("bySteps"))),
+              strc(" :: lt10="), join(dot(it(), call("pick", dot(it(), call("longerThan", intc(10)))))),
+              strc(" ##"))
     rc = plus(dot(it(), prop("name")), strc(" :: total="), dot(it(), call("totalMinutes")),
-              strc(" :: "), join(dot(it(), call("checklist")), "|"))
+              strc(" :: "), join(dot(it(), call("checklist")), "|"),
+              strc(" :: sched="), join(dot(it(), call("schedule")), "|"),
+              strc(" :: until10="), join(dot(it(), call("untilLongStep", intc(10))), "|"),
+              strc(" :: until5="), join(dot(it(), call("untilLongStep", intc(5))), "|"),
+              strc(" ##"))
     for name, concept, body in (("cookbooks", "Cookbook", cb), ("recipes", "Recipe", rc)):
         inst = n("jetbrains.mps.lang.smodel.query.structure.InstancesExpression",
                  ch={"conceptArg": n(SM + "RefConcept_Reference", refs={"conceptDeclaration": F[concept]})})
