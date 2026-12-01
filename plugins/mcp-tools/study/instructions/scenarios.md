@@ -84,6 +84,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S40a | Kaja as an MPS plugin: a build solution and script written by hand, the three languages, their generators and the runtime solution with its image jar in one `idea plugin`, concept icons packaged, no warnings, then one Ant run against `dist/` that regenerates first and builds `Kaja.zip`, checked by an observer replay on a copy without generated folders. Frozen 2026-11-24 (`../reports/assessments/build-language.md`). |
 | S40b | "Kaja IDE", a standalone IDE on the machine's MPS of the release (`dist/`): the wizard's three roots rebuilt without the wizard (main script with branding, the Kaja plugin, Git and make plugins; distribution script; startup script), no MPS update feed, no trust dialog, downloads ready to run (Linux and macOS aarch64 from a platform-independent MPS; the host's only from an installed one). Frozen 2026-11-24 after a variant-G rehearsal (`../reports/assessments/build-language.md`); variant P not rehearsed. |
 | S41 | Greenfield gateway DSL with TextGen only, no generator: one nginx-style `.conf` file per site, matched byte for byte (filename and extension functions, nested indentation, a separator list, upstream blocks written by the proxy route's text gen into an earlier, non-active layout area, with the pool number from a per-file context object read through a base-component operation, shared escaping, a sub-concept printed by its superconcept's rule). Drafted 2026-11-30 for G1; frozen 2026-11-30 after two rehearsals (opus 62/62, sonnet 71/59 tool calls; all PASS; `../reports/assessments/textgen.md`). |
+| S42 | Recipes kitchen planner: seven behavior methods written only with collections operations and closures, no loops (`selectMany`, `distinct`, `sortBy` + `alsoSortBy`, `take`, `where` with a function-typed parameter, a map filled from closures, `findFirst`, `foldLeft`, a `selectMany` that yields and skips), and seven node tests that call them through fixture `node-ptr` utilities (closure literals included), checked by a hidden Console probe on the stored samples. Drafted 2026-12-01 for G3; not yet rehearsed. |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -727,6 +728,18 @@ read through an operation (`OperationCall` part), a shared escaping function, an
 Run to verify: `mps-aspect-textgen` (all references). Size: 59–71 tool calls in the rehearsals. Does not cover attributes, binary `write`, `found error`,
 `filePath`, `encoding`, base-component `extends`, root sub-concept units, or TextGen behind a generator.
 
+**S42 — kitchen planner, collections and closures.** Drafted 2026-12-01 for coverage gap G3. An observer walk on a
+fixture candidate built the reference solution in about 45 MPS calls, with 7 tests green and a discrimination check
+red as intended; three review rounds settled the draft. Fixture: `recipes-planner` (`recipes-full` plus the brunch
+data model and the test solution with `PlannerTest`'s six `node-ptr` utilities; `../fixtures/inputs/s42/FIXTURE.md`).
+Mutates the language's behavior model and the test model. Forces collections operations with `ClosureLiteral`s as
+the whole body (no loop concept, no `java.util` collections, helpers included), `FunctionType` parameters, a map
+creator and `MapElement` writes, `yield` and `skip`, and closure literals passed to behavior methods from tests
+(D172). Criterion 2 is a hidden Console probe (`probe.py`, answer key `probe-answer.txt`). Run to verify:
+`mps-collections-and-closures` (all references). Also seen: `mps-model-manipulation` (receivers), `mps-tests`
+(NodesTestCase basics), `mps-run-configurations`. Size estimate 70–140 tool calls. Isolation: joins the `recipes*`
+set. Not yet rehearsed; not frozen.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -767,6 +780,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-language-inheritance` | | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`) | |
 | `mps-dsl-memory` | S8 | | |
 | `mps-tests` | S7 (NodesTestCase, one typing editor test), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a) | | — |
+| `mps-collections-and-closures` | S42 (drafted 2026-12-01, not frozen: sequence operations, `sortBy`/`alsoSortBy`, `FunctionType` parameters, maps, `yield`/`skip`, closure arguments of method calls) | S9 (Console queries), S20–S24 (generator queries) | `stop`, comparator `sort`, SAM conversion, `invoke` recursion, `downcast`, sequence initializers (no cell) |
 | `mps-aspect-textgen` | S41 (frozen 2026-11-30) | | attributes, binary write, `found error`, `filePath`, `encoding`, base-component `extends`, root sub-concept units, TextGen behind a generator (no cell) |
 | `mps-build-language` | S40a (plugin: declaration, layout, library jars, icons, `mps_home`, generation in the Ant run), S40b (standalone IDE without the wizard: branding, startup script, layout imports, update feed, trust dialog, per-platform archives: variant G Linux and macOS aarch64, variant P the host's); frozen 2026-11-24, variant P not rehearsed | | `jetbrains.mps.build.workflow`, module tests, `run code from solution`, plain Java modules, the Windows archive (no cell) |
 | `mps-run-configurations` | S7, S17, S18, S36, S38a, S38b; drafts S30, S35 | S37 | |

@@ -1,0 +1,12 @@
+# S42 hidden-probe answer key (reference solution, walk 2026-12-01). One line per root, in the
+# order #instances returned them; compare per root, not by line order.
+Brunch :: shop=Egg,Flour,Milk,Sugar :: q1=Scrambled Eggs :: q2=Scrambled Eggs,Porridge :: q5=Scrambled Eggs,Porridge,Scones,Waffles :: small=Scrambled Eggs,Porridge :: Egg=1 Flour=2 Milk=3 Sugar=2 Salt=null size=4 :: f3=Waffles f19=Waffles f40=null f50=null
+Empty Shelf :: shop= :: q1= :: q2= :: q5= :: small= :: Egg=null Flour=null Milk=null Sugar=null Salt=null size=0 :: f3=null f19=null f40=null f50=null
+Weeknight Basics :: shop=Egg,Flour,Milk :: q1=Omelette :: q2=Omelette,Pancakes :: q5=Omelette,Pancakes,Crepes :: small=Pancakes,Omelette :: Egg=3 Flour=2 Milk=3 Sugar=null Salt=null size=3 :: f3=Crepes f19=Crepes f40=Crepes f50=null
+Waffles :: total=20 :: Mix flour, sugar and milk|needs Flour, Sugar, Milk
+Scrambled Eggs :: total=3 :: Beat the eggs|needs Egg|Stir in the milk|needs Milk, Egg
+Scones :: total=20 :: Rub the flour with butter|needs Flour
+Porridge :: total=16 :: Boil the milk|needs Milk|Sweeten|needs Sugar
+Crepes :: total=50 :: Whisk flour, milk and eggs into a smooth batter|needs Flour, Milk, Egg
+Pancakes :: total=13 :: Mix flour with milk, then fold in the eggs|needs Flour, Milk, Egg
+Omelette :: total=7 :: Beat the eggs with a splash of milk|needs Egg, Milk

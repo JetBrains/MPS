@@ -12,7 +12,8 @@ Operations come as `*Operation` concepts sitting in the `operation` role of a `D
 | `seq.take(n)` / `.skip(n)` / `.tail(n)` / `.cut(n)` / `.page(a,b)`         | `TakeOperation` etc. | ✓ | `sequence<T>` |
 | `seq.distinct`                                                             | `DistinctOperation` | ✓ | `sequence<T>` |
 | `seq.reverse`                                                              | `ReverseOperation` | — | `list<T>` (new list) |
-| `seq.sortBy{..}, asc` / `.sort{a,b=>cmp}`                                  | `SortByOperation` / `SortOperation` | force | `sequence<T>` |
+| `seq.sortBy{..}, asc` / `.sort{a,b=>cmp}`                                  | `SortOperation` (alias `sortBy`) / `ComparatorSortOperation` (alias `sort`) | force | `sequence<T>` |
+| `seq.sortBy{..}, asc .alsoSortBy{..}, desc` (secondary key, applied to ties of the operation before it) | `AlsoSortOperation` (alias `alsoSortBy`) | force | `sequence<T>` |
 | `seq.concat(other)` / `.union` / `.intersect` / `.except` / `.disjunction` | matching `*Operation` | ✓ | `sequence<T>` |
 | `seq.any{..}` / `.all{..}`                                                 | `AnyOperation` / `AllOperation` | force | `boolean` |
 | `seq.contains(x)` / `.indexOf(x)`                                          | `ContainsOperation` / `IndexOfOperation` | force | `boolean` / `int` |
@@ -27,6 +28,8 @@ Operations come as `*Operation` concepts sitting in the `operation` role of a `D
 | `seq.forEach{it=>..}` (dot-op form)                                        | `VisitAllOperation` (alias `forEach`) | force | — |
 
 > The dot-op `seq.forEach{..}` (concept `VisitAllOperation`) is distinct from the statement-level `foreach v in seq { .. }` (concept `ForEachStatement`, see `references/foreach-statements.md`). They look similar in prose but have different AST shapes.
+
+There is no `SortByOperation` concept. `SortOperation` and `AlsoSortOperation` each have two children: `closure` (the key selector) and `ascending`, an `Expression` of type `boolean`. The editor's `asc` / `desc` is a `SortDirection` (`jetbrains.mps.baseLanguage.collections.structure.SortDirection`, a `BooleanConstant` subconcept) with `value` `true` / `false`; a plain `BooleanConstant` also works. `ComparatorSortOperation` takes a two-parameter comparator closure in `closure` and an optional `ascending`. The blueprint of `sortBy` + `alsoSortBy` is in `references/sequence-operation-blueprints.md`.
 
 **Lazy vs eager rule of thumb**: filtering/mapping/`ofType`/`take`/`skip`/`distinct`/`concat` are lazy; everything that returns a scalar, `boolean`, `int`, materialized collection, or performs side effects forces iteration.
 

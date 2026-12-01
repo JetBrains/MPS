@@ -98,6 +98,44 @@ sequence<node<ReturnStatement>> collected =
     };
 ```
 
+## `sequence.sortBy({it => key1}, asc).alsoSortBy({it => key2}, desc)` — sort with a tie-breaker
+
+`SortOperation` (alias `sortBy`) takes the key closure in `closure` and the direction in `ascending`. `AlsoSortOperation` (alias `alsoSortBy`) has the same two children and orders the elements that the operation before it left tied; its operand is the `sortBy` expression. The direction is a `SortDirection` (`true` = `asc`, `false` = `desc`). There is no `SortByOperation`.
+
+```json
+{
+  "concept": "jetbrains.mps.baseLanguage.structure.DotExpression",
+  "children": [
+    { "role": "operand", "nodes": [{
+      "concept": "jetbrains.mps.baseLanguage.structure.DotExpression",
+      "children": [
+        { "role": "operand", "nodes": [{ "...": "<sequence-expression>" }] },
+        { "role": "operation", "nodes": [{
+          "concept": "jetbrains.mps.baseLanguage.collections.structure.SortOperation",
+          "children": [
+            { "role": "closure", "nodes": [{ "...": "<ClosureLiteral returning key1, as in .where above>" }] },
+            { "role": "ascending", "nodes": [{
+              "concept": "jetbrains.mps.baseLanguage.collections.structure.SortDirection",
+              "properties": [{ "name": "value", "value": "true" }] }] }
+          ]
+        }]}
+      ]
+    }]},
+    { "role": "operation", "nodes": [{
+      "concept": "jetbrains.mps.baseLanguage.collections.structure.AlsoSortOperation",
+      "children": [
+        { "role": "closure", "nodes": [{ "...": "<ClosureLiteral returning key2>" }] },
+        { "role": "ascending", "nodes": [{
+          "concept": "jetbrains.mps.baseLanguage.collections.structure.SortDirection",
+          "properties": [{ "name": "value", "value": "false" }] }] }
+      ]
+    }]}
+  ]
+}
+```
+
+Chain further `alsoSortBy` operations for more keys. To sort with a comparator instead, use `ComparatorSortOperation` (alias `sort`) with a two-parameter closure.
+
 ## `list.add(element)` — mutation
 
 ```json

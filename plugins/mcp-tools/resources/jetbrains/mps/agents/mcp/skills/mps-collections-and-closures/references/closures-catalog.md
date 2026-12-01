@@ -121,6 +121,19 @@ Generated code using closures depends on `jetbrains.mps.baseLanguage.closures.ru
 
     These all clear with a single `type: UndefinedType` child on the parameter.
 
+- **A closure passed as an argument of a method call gets no inferred parameter type.** Inside a collection operation the operation supplies the type. As an actual argument of a behavior-method call (`Node_ConceptMethodCall`) whose parameter is a `FunctionType`, such as `cookbook.pick({r => r.servings >= 4})` for `pick({node<Recipe> => boolean} accept)`, the `InferredClosureParameterDeclaration` stays untyped. The check reports "argument of WHEN CONCRETE block is never concrete" (rule `typeof_IMethodCall`), and every access on the parameter fails with "out of search scope" or "operation is not applicable to <type variable>". Declare the parameter's type with a `ParameterDeclaration` instead:
+
+  ```json
+  { "role": "parameter", "nodes": [{
+    "concept": "jetbrains.mps.baseLanguage.structure.ParameterDeclaration",
+    "properties": [{ "name": "name", "value": "r" }],
+    "children": [{ "role": "type", "nodes": [{
+      "concept": "jetbrains.mps.lang.smodel.structure.SNodeType",
+      "references": [{ "role": "concept", "target": "<concept-declaration-noderef>" }] }] }] }] }
+  ```
+
+  The surface form is `{node<Recipe> r => r.servings >= 4; }`. References to it are `VariableReference`s, as for an inferred parameter.
+
 - For multi-parameter closures (`{a, b => ...}`), repeat `parameter` children — the role has cardinality `0..n`.
 
 - To reference the parameter from inside the body, use `jetbrains.mps.baseLanguage.structure.VariableReference` with a `variableDeclaration` reference targeting the `InferredClosureParameterDeclaration`. Do not insert a fresh declaration each time you reference it.
