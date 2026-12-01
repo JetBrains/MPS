@@ -309,6 +309,9 @@
     `classes/…/skills` against `resources/…/skills`, and after the first install `grep` the
     remedy's text in the scenario project's installed copy. Build the whole project, then restart
     MPS through `mps_control.sh` so the capture's call log and log path survive (round 48 §4).
+    Recurred 2026-12-01 in the S43 rehearsals: `mps-quotations` was fixed in `resources/` and passed
+    `McpContractAndSkillsTestSuite` (which reads `resources/`), but `classes/` dated from 2026-11-19, so
+    rehearsal 1 and `S43-opus-2` ran the pre-fix catalog under an unchanged `skillsSha256`.
 47. **A worker that reads the MPS sources is telling you where the docs are silent.** In the
     2026-11-01 editor-dynamics probe (`../reports/assessments/editor-dynamics.md`) opus workers on a
     from-sources MPS read the checkout's runtime and generated code 22–37 times per run before the

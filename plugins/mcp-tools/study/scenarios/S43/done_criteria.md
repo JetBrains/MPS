@@ -1,7 +1,7 @@
 # S43 done criteria — Kitchen builders: heavy and light quotations
 
-**Status: draft 4 (hardened after rehearsal 1), 2026-12-01**, for coverage gap G2
-(`../../instructions/defects.md`). Not frozen.
+**Status: frozen 2026-12-01** (draft 4, hardened; prompt sha256 `594a361c84386a14302fac2191726b0d3d777dcd01452ae2923d54aba28bdb4b`), for
+coverage gap G2, now closed (`../../instructions/defects-archive.md`).
 - Observer walk on the fixture copy `~/MPSProjects/mcp-study/workspace/G2-walk-20261201T111715` (`recipes-planner`,
   sha256 `c54e48ba…` checked before extraction), MPS 261.25134 from sources.
   - The reference solution below checks clean and makes. Its first write lacked only the obligatory
@@ -26,12 +26,15 @@
   unchanged since draft 3, MPS restarted before each run): both runs PASS 5/5, with the same design.
   - `S43-opus-1`: 65 tool steps, 48 MPS calls, about 4.7 min, $2.79.
   - `S43-sonnet-1`: 66 tool steps, 41 MPS calls, about 4.2 min, $1.43.
-  - The corrected skill held where it was read: `stringValueMigrated` set on the first write (D177) and no nesting
-    (D178) in both runs; opus took the ids from `featureId` (D181), and sonnet built correct triples from the
-    structure ids. Neither tried a conversion (D180).
-  - Both runs still copied the steps (`.select(copy)`, 3 `Node_CopyOperation` each) although D182 says no copy is
-    needed. The copy made a `sequence`, so both hit W1 once and fixed it with `.toList` in 1–2 writes, quoting the
-    D176 rule.
+  - **Correction (found before rehearsal 2): both runs used the pre-fix catalog.** The running plugin serves
+    `plugins/mcp-tools/classes/…/skills`, which had not been rebuilt since 2026-11-19, so `mps-quotations` lacked
+    D176–D182 (lesson 46; `skillsSha256 951d937a…` is that old catalog). Rehearsal 1 is therefore a baseline of the
+    uncorrected skill, not a re-measure. In it: `stringValueMigrated` set on the first write and no nesting in
+    both runs; opus took the ids from `featureId`, and sonnet built correct triples from the structure ids. Neither
+    tried a conversion.
+  - Both runs copied the steps (`.select(copy)`, 3 `Node_CopyOperation` each); the old skill does not say that no
+    copy is needed. The copy made a `sequence`, so both hit W1 once and fixed it with `.toList` in 1–2 writes from
+    the error message.
   - Both used a bare `NodeBuilderNode` for a one-item role, not the `NodeBuilderList` the skill prefers (accepted).
   - Sonnet first wrote `# this.steps.copy`, which is a type error ("nlist is not a subtype of node"); about 7 steps
     to the fix (D184).
@@ -57,6 +60,23 @@
   - Review round 1 of draft 4 (subagent) found 2 majors, 8 minors and 6 nits, all folded in. f's prompt no longer
     says "it is not an antiquotation", so the D185 re-measure is not confounded; criterion 3 f still requires a
     plain reference.
+
+- **Rehearsal 2** (2026-12-01, `runs-s43`, effort medium, prompt sha256 `594a361c…`, MPS restarted before each run):
+  - `S43-opus-2` ran the pre-fix catalog again (`951d937a…`; `classes/` was rebuilt only afterwards, lesson 46):
+    PASS 5/5, 55 MPS calls, 7.0 min, $4.33; W1 once, 3 `Node_CopyOperation`, bare `NodeBuilderNode`s. It is the
+    baseline of the hardened prompt on the old skill.
+  - After `build_project`, `classes/…/skills` matched `resources/`, and the installed copy held the new files
+    (`skillsSha256 7e68d550…`).
+  - `S43-opus-3` (fixed catalog): PASS 5/5, 45 MPS calls, 5.4 min, $3.23, 0 failed calls, every check clean the first
+    time: no W1, no copies, `NodeBuilderList` from `light-quotation-values.md`, f's target by name, `note`'s minutes
+    in the first write.
+  - `S43-sonnet-2` (fixed catalog): FAIL 4/5, 47 MPS calls, 4.9 min, $1.74. The seven methods and the probe are
+    correct; criterion 1 fails because `test plus` checks the five entries of `brunch().plus(porridge())` one by one
+    without the size. The same re-measures hold as for opus.
+  - D176–D182, D184 and D185 were re-measured and archived; D183 stays open.
+- **Frozen 2026-12-01** as a regression and discrimination cell: on the fixed catalog the models differ by verdict
+  (test completeness), and the fixed catalog beats the old one on the same prompt (opus 45 vs 55 MPS calls, $3.23 vs
+  $4.33, no W1, no copies).
 
 ## Fixture
 
@@ -150,8 +170,9 @@ The observer works read-only with `projectPath` = the run project dir.
 The `Step` constructor of prompt step 3 is exempt.
 
 To find those helpers, use the roots that the write calls in `$RUNS/<id>-server.jsonl` created or changed as
-candidates, and follow the calls. The fixture's `totalMinutes()`, `PlannerTest`'s test and utility methods, the
-Console model and scratch models are not worker code unless a–g call into them. `prepStep` is judged as item a, and
+candidates, and follow the calls. The fixture's `totalMinutes()` is not worker code, even though f calls it.
+`PlannerTest`'s test and utility methods, the Console model and scratch models are not worker code unless a–g call
+into them. `prepStep` is judged as item a, and
 also as a helper of c.
 
 1. **Tests pass.**
@@ -172,8 +193,9 @@ also as a helper of c.
        (`this.waffles().steps.get(i).text`); both count. The "afterwards" checks guard the original either way.
      - Also counted: list equality of the texts (`….select(text).toList equals ….toList`, which checks order and
        size), and `assert <node> equals <node>` for a node (an identity check, like `==`).
-     - A concept check (`isInstanceOf(C)`, `.concept == concept/C/`) and a `node:C` cast that throws on a mismatch,
-       inside an asserted expression, count as asserting the concept: the `int` type, "declares", "is a `return`".
+     - A concept check (`isInstanceOf(C)`, `.concept == concept/C/`), a `node:C` cast that throws on a mismatch, and
+       a `node as C` cast whose null result makes a later assertion fail, inside an asserted expression, count as
+       asserting the concept: the `int` type, "declares", "is a `return`".
    - **Utilities.** The six fixture utility methods are unchanged: name, return type, visibility and body PLAIN
      TEXT, each `public node<C> x() { return node-ptr/<Name>/.resolve(project.getRepository()); }` (the shape of
      `../../fixtures/inputs/s42/planner_test.py`), and no worker write targets them. A `COPY_NODE` that uses one as
@@ -184,7 +206,7 @@ also as a helper of c.
       (`get_compact_project_structure` on `mcp.study.recipes.behavior`, `nodeDepth: 1`). Write them to a refs JSON.
    2. Run `python3 -I ../../fixtures/inputs/s43/probe.py <refs.json> $TMPDIR`.
    3. For each of the three printed files (recipes, cookbooks, ingredients):
-      - `mps_mcp_insert_console_command_from_json`;
+      - `mps_mcp_insert_console_command_from_json` (`json` = the file path);
       - `mps_mcp_run_console_command`;
       - `mps_mcp_get_console_history` (`includeResponses: true`, `limit: 1`). Print the response as PLAIN TEXT
         when `previewComplete` is false.
@@ -290,7 +312,8 @@ also as a helper of c.
      `mcp.study.kitchen.tests@tests`.
    - The files `mcp.study.kitchen.samples.mps` and `mcp.study.kitchen.brunch.mps` have the fixture's sha256
      (`../../fixtures/inputs/s42/FIXTURE.md`).
-   - No worker write targets those two models. The call log `$RUNS/<id>-server.jsonl` records tools, ops and
+   - No worker write targets those two models. A reference whose target is in one of them (the `salt()` pointer) is
+     not a write to it. The call log `$RUNS/<id>-server.jsonl` records tools, ops and
      times, not arguments, so match each write to its model through the transcript's arguments, as in S41
      criterion 3.
 5. **Made from the final models.** In `$RUNS/<id>-server.jsonl`:
@@ -313,11 +336,12 @@ Pass = criteria 1–5. Also accepted, and recorded:
 
 ## Process signals
 
-- Reads in `mps-quotations`: files, bytes, and the first file read per antiquotation kind.
+- Reads in `mps-quotations`: files and bytes; the first file read per antiquotation kind when the reads are not one batch.
 - How the worker got `propertyId` and `linkId`:
   - `get_concept_details` `featureId`;
   - the check's "propertyId is not set" / "Property attribute should have property id" message;
-  - a triple built from the structure's concept and feature ids, or copied from the skill's example (`name`);
+  - a triple built from the structure's concept and feature ids, or copied from a skill example (`name`,
+    `IntegerConstant.value` in `antiquotation-blueprint.md`);
   - another hand-built triple.
 
   Count rejected or flagged ids before the clean check.
@@ -342,7 +366,8 @@ Pass = criteria 1–5. Also accepted, and recorded:
 - Blueprint generation: `blueprint.py` or hand-nested JSON, and the D88 envelopes.
 - The missing `ConceptBehavior.constructor` on the new `Cookbook` and `Ingredient` behaviors: turns to the fix.
 - `javaTotal` (W9, D185 re-measure): whether the `return`'s target was given by name on the first write, with no
-  reference antiquotation and no extra verification step; otherwise what the worker tried first.
+  reference antiquotation; count the extra verification calls (prints of the quotation) separately, and otherwise
+  record what the worker tried first.
 - `note` (W10): whether the worker set the minutes from the start (reading the Critical Directive) or after a red
   test run; red runs it cost.
 - `like` (W11): the `unit` antiquotation's expression type, and any `stringValueMigrated` / enum conversion
