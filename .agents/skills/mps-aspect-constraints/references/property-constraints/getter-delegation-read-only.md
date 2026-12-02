@@ -9,7 +9,7 @@ property {name}
   set <read-only>
 ```
 
-The `set <read-only>` declaration means: **no setter exists** — direct assignment to `name` is blocked at the MPS API level. This is the correct choice when the physical storage is a different property (`stateName`) — editing the aliased name must go through the real property.
+The `set <read-only>` line is how the editor shows a property constraint with a getter and **no setter**. The editor's value cell is then read-only. Code is not blocked: an smodel assignment to the property checks clean, runs and logs nothing, and stores a value that the getter hides (live-checked: `bundle.size = 9` in a test method, `size` still read the child count). This is the correct choice when the physical storage is a different property (`stateName`) — editing the aliased name must go through the real property.
 
 **Delegating to a behavior method** — when name computation is non-trivial, the getter calls a behavior method instead of reading a property directly:
 
@@ -30,5 +30,5 @@ property {shortDescription}
 ```
 
 **Absent setter vs no-op setter**:
-- Absent setter (`set <read-only>`) — the `NodePropertyConstraint` has no `propertySetter` child. MPS treats the property as read-only and shows an error if code tries to assign it. Use for derived / aliased properties.
+- Absent setter (`set <read-only>`) — the `NodePropertyConstraint` has a `propertyGetter` and no `propertySetter` child. The editor will not edit the property; code that assigns it is not stopped (see above), so do not rely on the rule to keep code from writing it. Use for derived / aliased properties.
 - Explicit empty setter — a `ConstraintFunction_PropertySetter` is present but its `body` is an empty `StatementList`. Assignment is silently discarded. Extremely rare; almost always a mistake. Verify intent before copying this pattern.

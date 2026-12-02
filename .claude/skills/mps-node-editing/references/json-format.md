@@ -44,7 +44,7 @@ Every blueprint node gets its behavior constructor and, outside a dry run, its n
 * **An omitted property keeps its constructor and factory value.** Leave it out to get what the editor would set.
 * **Blueprint values win over the node's own constructor and factories**, but a nested child's factory runs after its parent's values are applied and may still change the parent.
 * **Factories see the enclosing nodes.** A nested child's factory sees its parent chain, up through the live node that `mps_mcp_update_node` `ADD`/`SET` × `CHILD` or `mps_mcp_update_root_node_from_json` writes into. A root being inserted is not in the model yet, so factories below it see a root without a model — the same as the editor's New Root.
-* **Constraints setters and getters.** `name` and non-enum property values are stored as given, bypassing constraints property setters; enum values go through them. `mps_mcp_print_node` reads properties through constraints getters, so it can show a value that is not stored (`AGENTIC VIEW` marks an unset one `*`).
+* **Constraints setters, getters and set handlers.** `name` and non-enum property values are stored as given, bypassing constraints property setters; enum values go through them. `mps_mcp_update_node` `SET PROPERTY` stores values the same way (walk: `limit` `-3` stayed `-3` under a setter that clamps to 0). Reference targets, from a blueprint `references` entry or `SET REFERENCE`, are stored without running the link's referent set handler, so a field the handler copies from the target stays as it was: write it yourself. `mps_mcp_print_node` reads properties through constraints getters, so it can show a value that is not stored (`AGENTIC VIEW` marks an unset one `*`).
 
 ## Object vs. array, and where the file may live
 

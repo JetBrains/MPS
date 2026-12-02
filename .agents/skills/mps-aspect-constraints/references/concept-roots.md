@@ -17,6 +17,8 @@ One `ConceptConstraints` root per concept you want to constrain. Key children:
 | `canBeAncestor` | `ConstraintFunction_CanBeAnAncestor` | Allow/deny ancestor check |
 | `canBeRoot` | `ConstraintFunction_CanBeARoot` | Allow/deny as root in a model |
 
+Where it applies: completion, the editor's new child in a role whose target is the abstract concept, `NodeFactoryManager` filling a mandatory child of a new node, and smodel `add new()` / `set new()` with no concept (`SLinkOperations.addNewChild` / `setNewChild` and `SNodeFactoryOperations` for `add new initialized` call `ModelConstraints.getDefaultConcreteConcept`). So a test can prove it with `node<Event> e = new node<Event>(); e.perks.add new();` and an `isInstanceOf(<concrete>)` assertion. An explicit concept (`add new(Perk)`) is used as given.
+
 Example (StateChart `ChartOperation_Constraints`): the abstract concept `ChartOperation` sets `defaultConcreteConcept` → `EmptyOperation`, so creating a new `ChartOperation` child yields an `EmptyOperation`. This is a single reference on the `ConceptConstraints` root itself — not a child block.
 
 Create with `mps_mcp_create_root_node(concept = "jetbrains.mps.lang.constraints.structure.ConceptConstraints", …)` and set its `concept` reference to the target concept's declaration node.
