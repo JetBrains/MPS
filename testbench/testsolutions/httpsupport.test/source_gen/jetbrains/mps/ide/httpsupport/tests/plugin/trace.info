@@ -5,6 +5,8 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123140:jetbrains.mps.baseLanguage.structure.ConstructorDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123155:jetbrains.mps.baseLanguage.structure.ExpressionStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068390468200:jetbrains.mps.baseLanguage.structure.FieldDeclaration" />
+  <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1144231330558:jetbrains.mps.baseLanguage.structure.ForStatement" />
+  <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1144226303539:jetbrains.mps.baseLanguage.structure.ForeachStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123159:jetbrains.mps.baseLanguage.structure.IfStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123165:jetbrains.mps.baseLanguage.structure.InstanceMethodDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068581242864:jetbrains.mps.baseLanguage.structure.LocalVariableDeclarationStatement" />
@@ -20,19 +22,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/3465992077578687927">
     <file name="RH_POST_only_Extension.java">
-      <node id="3465992077578687927" at="15,35,16,64" concept="11" />
-      <node id="3465992077578687927" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="3465992077578687927" at="22,36,23,28" concept="8" />
-      <node id="3465992077578687927" at="26,69,27,54" concept="8" />
-      <node id="3465992077578687927" at="30,38,31,38" concept="8" />
-      <node id="3465992077578687927" at="34,47,35,27" concept="8" />
-      <node id="3465992077578687927" at="40,43,41,19" concept="8" />
+      <node id="3465992077578687927" at="15,35,16,64" concept="13" />
+      <node id="3465992077578687927" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="3465992077578687927" at="22,36,23,28" concept="10" />
+      <node id="3465992077578687927" at="26,69,27,54" concept="10" />
+      <node id="3465992077578687927" at="30,38,31,38" concept="10" />
+      <node id="3465992077578687927" at="34,47,35,27" concept="10" />
+      <node id="3465992077578687927" at="40,43,41,19" concept="10" />
       <node id="3465992077578687927" at="15,0,18,0" concept="2" trace="RH_POST_only_Extension#()V" />
-      <node id="3465992077578687927" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="3465992077578687927" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="3465992077578687927" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="3465992077578687927" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="3465992077578687927" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="3465992077578687927" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="3465992077578687927" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="3465992077578687927" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="3465992077578687927" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="3465992077578687927" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="3465992077578687927" at="15,35,16,64" />
       <scope id="3465992077578687927" at="22,36,23,28" />
@@ -52,13 +54,13 @@
       <unit id="3465992077578687927" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_POST_only_Extension" />
     </file>
     <file name="RH_POST_only_RequestHandler.java">
-      <node id="3465992077578687927" at="13,59,14,19" concept="11" />
-      <node id="3465992077578687927" at="18,25,19,34" concept="7" />
-      <node id="3465992077578687927" at="19,34,20,26" concept="8" />
+      <node id="3465992077578687927" at="13,59,14,19" concept="13" />
+      <node id="3465992077578687927" at="18,25,19,34" concept="9" />
+      <node id="3465992077578687927" at="19,34,20,26" concept="10" />
       <node id="3465992077578687933" at="25,41,26,120" concept="3" />
       <node id="3465992077578687927" at="13,0,16,0" concept="2" trace="RH_POST_only_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="3465992077578687927" at="24,0,28,0" concept="6" trace="handle#()V" />
-      <node id="3465992077578687927" at="17,0,22,0" concept="6" trace="init#()Z" />
+      <node id="3465992077578687927" at="24,0,28,0" concept="8" trace="handle#()V" />
+      <node id="3465992077578687927" at="17,0,22,0" concept="8" trace="init#()Z" />
       <scope id="3465992077578687927" at="13,59,14,19" />
       <scope id="3465992077578687927" at="25,41,26,120" />
       <scope id="3465992077578687927" at="18,25,20,26">
@@ -74,19 +76,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/3465992077578710945">
     <file name="RH_POSTorGET_Extension.java">
-      <node id="3465992077578710945" at="15,35,16,64" concept="11" />
-      <node id="3465992077578710945" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="3465992077578710945" at="22,36,23,28" concept="8" />
-      <node id="3465992077578710945" at="26,69,27,54" concept="8" />
-      <node id="3465992077578710945" at="30,38,31,41" concept="8" />
-      <node id="3465992077578710945" at="34,47,35,27" concept="8" />
-      <node id="3465992077578710945" at="40,43,41,19" concept="8" />
+      <node id="3465992077578710945" at="15,35,16,64" concept="13" />
+      <node id="3465992077578710945" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="3465992077578710945" at="22,36,23,28" concept="10" />
+      <node id="3465992077578710945" at="26,69,27,54" concept="10" />
+      <node id="3465992077578710945" at="30,38,31,41" concept="10" />
+      <node id="3465992077578710945" at="34,47,35,27" concept="10" />
+      <node id="3465992077578710945" at="40,43,41,19" concept="10" />
       <node id="3465992077578710945" at="15,0,18,0" concept="2" trace="RH_POSTorGET_Extension#()V" />
-      <node id="3465992077578710945" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="3465992077578710945" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="3465992077578710945" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="3465992077578710945" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="3465992077578710945" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="3465992077578710945" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="3465992077578710945" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="3465992077578710945" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="3465992077578710945" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="3465992077578710945" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="3465992077578710945" at="15,35,16,64" />
       <scope id="3465992077578710945" at="22,36,23,28" />
@@ -106,13 +108,13 @@
       <unit id="3465992077578710945" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_POSTorGET_Extension" />
     </file>
     <file name="RH_POSTorGET_RequestHandler.java">
-      <node id="3465992077578710945" at="13,59,14,19" concept="11" />
-      <node id="3465992077578710945" at="18,25,19,34" concept="7" />
-      <node id="3465992077578710945" at="19,34,20,26" concept="8" />
+      <node id="3465992077578710945" at="13,59,14,19" concept="13" />
+      <node id="3465992077578710945" at="18,25,19,34" concept="9" />
+      <node id="3465992077578710945" at="19,34,20,26" concept="10" />
       <node id="3465992077578710951" at="25,41,26,120" concept="3" />
       <node id="3465992077578710945" at="13,0,16,0" concept="2" trace="RH_POSTorGET_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="3465992077578710945" at="24,0,28,0" concept="6" trace="handle#()V" />
-      <node id="3465992077578710945" at="17,0,22,0" concept="6" trace="init#()Z" />
+      <node id="3465992077578710945" at="24,0,28,0" concept="8" trace="handle#()V" />
+      <node id="3465992077578710945" at="17,0,22,0" concept="8" trace="init#()Z" />
       <scope id="3465992077578710945" at="13,59,14,19" />
       <scope id="3465992077578710945" at="25,41,26,120" />
       <scope id="3465992077578710945" at="18,25,20,26">
@@ -128,19 +130,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/3465992077579142854">
     <file name="RH_AnyMethod_Extension.java">
-      <node id="3465992077579142854" at="15,35,16,64" concept="11" />
-      <node id="3465992077579142854" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="3465992077579142854" at="22,36,23,28" concept="8" />
-      <node id="3465992077579142854" at="26,69,27,54" concept="8" />
-      <node id="3465992077579142854" at="30,38,31,37" concept="8" />
-      <node id="3465992077579142854" at="34,47,35,27" concept="8" />
-      <node id="3465992077579142854" at="40,43,41,19" concept="8" />
+      <node id="3465992077579142854" at="15,35,16,64" concept="13" />
+      <node id="3465992077579142854" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="3465992077579142854" at="22,36,23,28" concept="10" />
+      <node id="3465992077579142854" at="26,69,27,54" concept="10" />
+      <node id="3465992077579142854" at="30,38,31,37" concept="10" />
+      <node id="3465992077579142854" at="34,47,35,27" concept="10" />
+      <node id="3465992077579142854" at="40,43,41,19" concept="10" />
       <node id="3465992077579142854" at="15,0,18,0" concept="2" trace="RH_AnyMethod_Extension#()V" />
-      <node id="3465992077579142854" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="3465992077579142854" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="3465992077579142854" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="3465992077579142854" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="3465992077579142854" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="3465992077579142854" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="3465992077579142854" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="3465992077579142854" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="3465992077579142854" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="3465992077579142854" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="3465992077579142854" at="15,35,16,64" />
       <scope id="3465992077579142854" at="22,36,23,28" />
@@ -160,13 +162,13 @@
       <unit id="3465992077579142854" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_AnyMethod_Extension" />
     </file>
     <file name="RH_AnyMethod_RequestHandler.java">
-      <node id="3465992077579142854" at="13,59,14,19" concept="11" />
-      <node id="3465992077579142854" at="18,25,19,34" concept="7" />
-      <node id="3465992077579142854" at="19,34,20,26" concept="8" />
+      <node id="3465992077579142854" at="13,59,14,19" concept="13" />
+      <node id="3465992077579142854" at="18,25,19,34" concept="9" />
+      <node id="3465992077579142854" at="19,34,20,26" concept="10" />
       <node id="3465992077579142860" at="25,41,26,120" concept="3" />
       <node id="3465992077579142854" at="13,0,16,0" concept="2" trace="RH_AnyMethod_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="3465992077579142854" at="24,0,28,0" concept="6" trace="handle#()V" />
-      <node id="3465992077579142854" at="17,0,22,0" concept="6" trace="init#()Z" />
+      <node id="3465992077579142854" at="24,0,28,0" concept="8" trace="handle#()V" />
+      <node id="3465992077579142854" at="17,0,22,0" concept="8" trace="init#()Z" />
       <scope id="3465992077579142854" at="13,59,14,19" />
       <scope id="3465992077579142854" at="25,41,26,120" />
       <scope id="3465992077579142854" at="18,25,20,26">
@@ -182,19 +184,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336334065">
     <file name="RH_simple_Extension.java">
-      <node id="529363524336334065" at="15,32,16,64" concept="11" />
-      <node id="529363524336334065" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="529363524336334065" at="22,36,23,25" concept="8" />
-      <node id="529363524336334065" at="26,69,27,51" concept="8" />
-      <node id="529363524336334065" at="30,38,31,34" concept="8" />
-      <node id="529363524336334065" at="34,47,35,27" concept="8" />
-      <node id="529363524336334065" at="40,43,41,19" concept="8" />
+      <node id="529363524336334065" at="15,32,16,64" concept="13" />
+      <node id="529363524336334065" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="529363524336334065" at="22,36,23,25" concept="10" />
+      <node id="529363524336334065" at="26,69,27,51" concept="10" />
+      <node id="529363524336334065" at="30,38,31,34" concept="10" />
+      <node id="529363524336334065" at="34,47,35,27" concept="10" />
+      <node id="529363524336334065" at="40,43,41,19" concept="10" />
       <node id="529363524336334065" at="15,0,18,0" concept="2" trace="RH_simple_Extension#()V" />
-      <node id="529363524336334065" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="529363524336334065" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="529363524336334065" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="529363524336334065" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="529363524336334065" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="529363524336334065" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="529363524336334065" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="529363524336334065" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="529363524336334065" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="529363524336334065" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="529363524336334065" at="15,32,16,64" />
       <scope id="529363524336334065" at="22,36,23,25" />
@@ -214,13 +216,13 @@
       <unit id="529363524336334065" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_simple_Extension" />
     </file>
     <file name="RH_simple_RequestHandler.java">
-      <node id="529363524336334065" at="13,56,14,19" concept="11" />
-      <node id="529363524336334065" at="18,25,19,34" concept="7" />
-      <node id="529363524336334065" at="19,34,20,26" concept="8" />
+      <node id="529363524336334065" at="13,56,14,19" concept="13" />
+      <node id="529363524336334065" at="18,25,19,34" concept="9" />
+      <node id="529363524336334065" at="19,34,20,26" concept="10" />
       <node id="529363524336334169" at="25,41,26,120" concept="3" />
       <node id="529363524336334065" at="13,0,16,0" concept="2" trace="RH_simple_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="529363524336334065" at="24,0,28,0" concept="6" trace="handle#()V" />
-      <node id="529363524336334065" at="17,0,22,0" concept="6" trace="init#()Z" />
+      <node id="529363524336334065" at="24,0,28,0" concept="8" trace="handle#()V" />
+      <node id="529363524336334065" at="17,0,22,0" concept="8" trace="init#()Z" />
       <scope id="529363524336334065" at="13,56,14,19" />
       <scope id="529363524336334065" at="25,41,26,120" />
       <scope id="529363524336334065" at="18,25,20,26">
@@ -236,19 +238,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336336243">
     <file name="RH_requiredParams_Extension.java">
-      <node id="529363524336336243" at="15,40,16,64" concept="11" />
-      <node id="529363524336336243" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="529363524336336243" at="22,36,23,33" concept="8" />
-      <node id="529363524336336243" at="26,69,27,59" concept="8" />
-      <node id="529363524336336243" at="30,38,31,42" concept="8" />
-      <node id="529363524336336243" at="34,47,35,27" concept="8" />
-      <node id="529363524336336243" at="40,43,41,19" concept="8" />
+      <node id="529363524336336243" at="15,40,16,64" concept="13" />
+      <node id="529363524336336243" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="529363524336336243" at="22,36,23,33" concept="10" />
+      <node id="529363524336336243" at="26,69,27,59" concept="10" />
+      <node id="529363524336336243" at="30,38,31,42" concept="10" />
+      <node id="529363524336336243" at="34,47,35,27" concept="10" />
+      <node id="529363524336336243" at="40,43,41,19" concept="10" />
       <node id="529363524336336243" at="15,0,18,0" concept="2" trace="RH_requiredParams_Extension#()V" />
-      <node id="529363524336336243" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="529363524336336243" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="529363524336336243" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="529363524336336243" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="529363524336336243" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="529363524336336243" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="529363524336336243" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="529363524336336243" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="529363524336336243" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="529363524336336243" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="529363524336336243" at="15,40,16,64" />
       <scope id="529363524336336243" at="22,36,23,33" />
@@ -269,20 +271,20 @@
     </file>
     <file name="RH_requiredParams_RequestHandler.java">
       <node id="529363524336336730" at="13,0,14,0" concept="4" trace="param" />
-      <node id="529363524336336243" at="15,64,16,19" concept="11" />
-      <node id="529363524336336243" at="20,25,21,34" concept="7" />
-      <node id="529363524336336730" at="22,5,23,109" concept="7" />
+      <node id="529363524336336243" at="15,64,16,19" concept="13" />
+      <node id="529363524336336243" at="20,25,21,34" concept="9" />
+      <node id="529363524336336730" at="22,5,23,109" concept="9" />
       <node id="529363524336336730" at="24,37,25,38" concept="3" />
       <node id="529363524336336730" at="26,14,27,31" concept="3" />
       <node id="529363524336336730" at="27,31,28,26" concept="3" />
-      <node id="529363524336336243" at="30,5,31,26" concept="8" />
+      <node id="529363524336336243" at="30,5,31,26" concept="10" />
       <node id="529363524336337326" at="36,41,37,120" concept="3" />
       <node id="529363524336336243" at="15,0,18,0" concept="2" trace="RH_requiredParams_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
       <node id="529363524336336730" at="26,12,29,7" concept="1" />
-      <node id="529363524336336243" at="35,0,39,0" concept="6" trace="handle#()V" />
-      <node id="529363524336336730" at="23,109,29,7" concept="5" />
+      <node id="529363524336336243" at="35,0,39,0" concept="8" trace="handle#()V" />
+      <node id="529363524336336730" at="23,109,29,7" concept="7" />
       <node id="529363524336336730" at="21,34,30,5" concept="1" />
-      <node id="529363524336336243" at="19,0,33,0" concept="6" trace="init#()Z" />
+      <node id="529363524336336243" at="19,0,33,0" concept="8" trace="init#()Z" />
       <scope id="529363524336336243" at="15,64,16,19" />
       <scope id="529363524336336730" at="24,37,25,38" />
       <scope id="529363524336336243" at="36,41,37,120" />
@@ -303,19 +305,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336339059">
     <file name="RH_conditional_Extension.java">
-      <node id="529363524336339059" at="15,37,16,64" concept="11" />
-      <node id="529363524336339059" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="529363524336339059" at="22,36,23,30" concept="8" />
-      <node id="529363524336339059" at="26,69,27,56" concept="8" />
-      <node id="529363524336339059" at="30,38,31,39" concept="8" />
-      <node id="529363524336339059" at="34,47,35,27" concept="8" />
-      <node id="529363524336339059" at="40,43,41,19" concept="8" />
+      <node id="529363524336339059" at="15,37,16,64" concept="13" />
+      <node id="529363524336339059" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="529363524336339059" at="22,36,23,30" concept="10" />
+      <node id="529363524336339059" at="26,69,27,56" concept="10" />
+      <node id="529363524336339059" at="30,38,31,39" concept="10" />
+      <node id="529363524336339059" at="34,47,35,27" concept="10" />
+      <node id="529363524336339059" at="40,43,41,19" concept="10" />
       <node id="529363524336339059" at="15,0,18,0" concept="2" trace="RH_conditional_Extension#()V" />
-      <node id="529363524336339059" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="529363524336339059" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="529363524336339059" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="529363524336339059" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="529363524336339059" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="529363524336339059" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="529363524336339059" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="529363524336339059" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="529363524336339059" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="529363524336339059" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="529363524336339059" at="15,37,16,64" />
       <scope id="529363524336339059" at="22,36,23,30" />
@@ -336,21 +338,21 @@
     </file>
     <file name="RH_conditional_RequestHandler.java">
       <node id="529363524336339099" at="13,0,14,0" concept="4" trace="param" />
-      <node id="529363524336339059" at="15,61,16,19" concept="11" />
-      <node id="529363524336339059" at="20,25,21,34" concept="7" />
-      <node id="529363524336339099" at="22,5,23,109" concept="7" />
+      <node id="529363524336339059" at="15,61,16,19" concept="13" />
+      <node id="529363524336339059" at="20,25,21,34" concept="9" />
+      <node id="529363524336339099" at="22,5,23,109" concept="9" />
       <node id="529363524336339099" at="24,37,25,38" concept="3" />
       <node id="529363524336339099" at="26,14,27,26" concept="3" />
-      <node id="529363524336339059" at="29,5,30,26" concept="8" />
-      <node id="529363524336340976" at="34,30,35,38" concept="8" />
+      <node id="529363524336339059" at="29,5,30,26" concept="10" />
+      <node id="529363524336340976" at="34,30,35,38" concept="10" />
       <node id="529363524336351080" at="39,41,40,120" concept="3" />
       <node id="529363524336339099" at="26,12,28,7" concept="1" />
       <node id="529363524336339059" at="15,0,18,0" concept="2" trace="RH_conditional_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="529363524336339059" at="33,0,37,0" concept="6" trace="canHandle#()Z" />
-      <node id="529363524336339059" at="38,0,42,0" concept="6" trace="handle#()V" />
-      <node id="529363524336339099" at="23,109,28,7" concept="5" />
+      <node id="529363524336339059" at="33,0,37,0" concept="8" trace="canHandle#()Z" />
+      <node id="529363524336339059" at="38,0,42,0" concept="8" trace="handle#()V" />
+      <node id="529363524336339099" at="23,109,28,7" concept="7" />
       <node id="529363524336339099" at="21,34,29,5" concept="1" />
-      <node id="529363524336339059" at="19,0,32,0" concept="6" trace="init#()Z" />
+      <node id="529363524336339059" at="19,0,32,0" concept="8" trace="init#()Z" />
       <scope id="529363524336339059" at="15,61,16,19" />
       <scope id="529363524336339099" at="24,37,25,38" />
       <scope id="529363524336339099" at="26,14,27,26" />
@@ -373,19 +375,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336351272">
     <file name="RH_exception_Extension.java">
-      <node id="529363524336351272" at="15,35,16,64" concept="11" />
-      <node id="529363524336351272" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="529363524336351272" at="22,36,23,28" concept="8" />
-      <node id="529363524336351272" at="26,69,27,54" concept="8" />
-      <node id="529363524336351272" at="30,38,31,37" concept="8" />
-      <node id="529363524336351272" at="34,47,35,27" concept="8" />
-      <node id="529363524336351272" at="40,43,41,19" concept="8" />
+      <node id="529363524336351272" at="15,35,16,64" concept="13" />
+      <node id="529363524336351272" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="529363524336351272" at="22,36,23,28" concept="10" />
+      <node id="529363524336351272" at="26,69,27,54" concept="10" />
+      <node id="529363524336351272" at="30,38,31,37" concept="10" />
+      <node id="529363524336351272" at="34,47,35,27" concept="10" />
+      <node id="529363524336351272" at="40,43,41,19" concept="10" />
       <node id="529363524336351272" at="15,0,18,0" concept="2" trace="RH_exception_Extension#()V" />
-      <node id="529363524336351272" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="529363524336351272" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="529363524336351272" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="529363524336351272" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="529363524336351272" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="529363524336351272" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="529363524336351272" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="529363524336351272" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="529363524336351272" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="529363524336351272" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="529363524336351272" at="15,35,16,64" />
       <scope id="529363524336351272" at="22,36,23,28" />
@@ -405,13 +407,13 @@
       <unit id="529363524336351272" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_exception_Extension" />
     </file>
     <file name="RH_exception_RequestHandler.java">
-      <node id="529363524336351272" at="10,59,11,19" concept="11" />
-      <node id="529363524336351272" at="15,25,16,34" concept="7" />
-      <node id="529363524336351272" at="16,34,17,26" concept="8" />
-      <node id="529363524336351296" at="22,41,23,35" concept="12" />
+      <node id="529363524336351272" at="10,59,11,19" concept="13" />
+      <node id="529363524336351272" at="15,25,16,34" concept="9" />
+      <node id="529363524336351272" at="16,34,17,26" concept="10" />
+      <node id="529363524336351296" at="22,41,23,35" concept="14" />
       <node id="529363524336351272" at="10,0,13,0" concept="2" trace="RH_exception_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="529363524336351272" at="21,0,25,0" concept="6" trace="handle#()V" />
-      <node id="529363524336351272" at="14,0,19,0" concept="6" trace="init#()Z" />
+      <node id="529363524336351272" at="21,0,25,0" concept="8" trace="handle#()V" />
+      <node id="529363524336351272" at="14,0,19,0" concept="8" trace="init#()Z" />
       <scope id="529363524336351272" at="10,59,11,19" />
       <scope id="529363524336351272" at="22,41,23,35" />
       <scope id="529363524336351272" at="15,25,17,26">
@@ -427,19 +429,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336352253">
     <file name="RH_turnBack1_Extension.java">
-      <node id="529363524336352253" at="15,35,16,64" concept="11" />
-      <node id="529363524336352253" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="529363524336352253" at="22,36,23,28" concept="8" />
-      <node id="529363524336352253" at="26,69,27,54" concept="8" />
-      <node id="529363524336352253" at="30,38,31,37" concept="8" />
-      <node id="529363524336352253" at="34,47,35,27" concept="8" />
-      <node id="529363524336352253" at="40,43,41,19" concept="8" />
+      <node id="529363524336352253" at="15,35,16,64" concept="13" />
+      <node id="529363524336352253" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="529363524336352253" at="22,36,23,28" concept="10" />
+      <node id="529363524336352253" at="26,69,27,54" concept="10" />
+      <node id="529363524336352253" at="30,38,31,37" concept="10" />
+      <node id="529363524336352253" at="34,47,35,27" concept="10" />
+      <node id="529363524336352253" at="40,43,41,19" concept="10" />
       <node id="529363524336352253" at="15,0,18,0" concept="2" trace="RH_turnBack1_Extension#()V" />
-      <node id="529363524336352253" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="529363524336352253" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="529363524336352253" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="529363524336352253" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="529363524336352253" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="529363524336352253" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="529363524336352253" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="529363524336352253" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="529363524336352253" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="529363524336352253" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="529363524336352253" at="15,35,16,64" />
       <scope id="529363524336352253" at="22,36,23,28" />
@@ -460,19 +462,19 @@
     </file>
     <file name="RH_turnBack1_RequestHandler.java">
       <node id="529363524336352277" at="13,0,14,0" concept="4" trace="param" />
-      <node id="529363524336352253" at="15,59,16,19" concept="11" />
-      <node id="529363524336352253" at="20,25,21,34" concept="7" />
-      <node id="529363524336352277" at="22,5,23,109" concept="7" />
+      <node id="529363524336352253" at="15,59,16,19" concept="13" />
+      <node id="529363524336352253" at="20,25,21,34" concept="9" />
+      <node id="529363524336352277" at="22,5,23,109" concept="9" />
       <node id="529363524336352277" at="24,37,25,38" concept="3" />
       <node id="529363524336352277" at="26,14,27,26" concept="3" />
-      <node id="529363524336352253" at="29,5,30,26" concept="8" />
+      <node id="529363524336352253" at="29,5,30,26" concept="10" />
       <node id="529363524336353694" at="35,41,36,121" concept="3" />
       <node id="529363524336352277" at="26,12,28,7" concept="1" />
       <node id="529363524336352253" at="15,0,18,0" concept="2" trace="RH_turnBack1_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="529363524336352253" at="34,0,38,0" concept="6" trace="handle#()V" />
-      <node id="529363524336352277" at="23,109,28,7" concept="5" />
+      <node id="529363524336352253" at="34,0,38,0" concept="8" trace="handle#()V" />
+      <node id="529363524336352277" at="23,109,28,7" concept="7" />
       <node id="529363524336352277" at="21,34,29,5" concept="1" />
-      <node id="529363524336352253" at="19,0,32,0" concept="6" trace="init#()Z" />
+      <node id="529363524336352253" at="19,0,32,0" concept="8" trace="init#()Z" />
       <scope id="529363524336352253" at="15,59,16,19" />
       <scope id="529363524336352277" at="24,37,25,38" />
       <scope id="529363524336352277" at="26,14,27,26" />
@@ -493,19 +495,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336355515">
     <file name="RH_turnBack2_Extension.java">
-      <node id="529363524336355515" at="15,35,16,64" concept="11" />
-      <node id="529363524336355515" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="529363524336355515" at="22,36,23,28" concept="8" />
-      <node id="529363524336355515" at="26,69,27,54" concept="8" />
-      <node id="529363524336355515" at="30,38,31,37" concept="8" />
-      <node id="529363524336355515" at="34,47,35,27" concept="8" />
-      <node id="529363524336355515" at="40,43,41,19" concept="8" />
+      <node id="529363524336355515" at="15,35,16,64" concept="13" />
+      <node id="529363524336355515" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="529363524336355515" at="22,36,23,28" concept="10" />
+      <node id="529363524336355515" at="26,69,27,54" concept="10" />
+      <node id="529363524336355515" at="30,38,31,37" concept="10" />
+      <node id="529363524336355515" at="34,47,35,27" concept="10" />
+      <node id="529363524336355515" at="40,43,41,19" concept="10" />
       <node id="529363524336355515" at="15,0,18,0" concept="2" trace="RH_turnBack2_Extension#()V" />
-      <node id="529363524336355515" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="529363524336355515" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="529363524336355515" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="529363524336355515" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="529363524336355515" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="529363524336355515" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="529363524336355515" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="529363524336355515" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="529363524336355515" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="529363524336355515" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="529363524336355515" at="15,35,16,64" />
       <scope id="529363524336355515" at="22,36,23,28" />
@@ -526,19 +528,19 @@
     </file>
     <file name="RH_turnBack2_RequestHandler.java">
       <node id="529363524336355551" at="13,0,14,0" concept="4" trace="param" />
-      <node id="529363524336355515" at="15,59,16,19" concept="11" />
-      <node id="529363524336355515" at="20,25,21,34" concept="7" />
-      <node id="529363524336355551" at="22,5,23,109" concept="7" />
+      <node id="529363524336355515" at="15,59,16,19" concept="13" />
+      <node id="529363524336355515" at="20,25,21,34" concept="9" />
+      <node id="529363524336355551" at="22,5,23,109" concept="9" />
       <node id="529363524336355551" at="24,37,25,75" concept="3" />
       <node id="529363524336355551" at="26,14,27,60" concept="3" />
-      <node id="529363524336355515" at="29,5,30,26" concept="8" />
+      <node id="529363524336355515" at="29,5,30,26" concept="10" />
       <node id="529363524336373501" at="35,41,36,121" concept="3" />
       <node id="529363524336355551" at="26,12,28,7" concept="1" />
       <node id="529363524336355515" at="15,0,18,0" concept="2" trace="RH_turnBack2_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="529363524336355515" at="34,0,38,0" concept="6" trace="handle#()V" />
-      <node id="529363524336355551" at="23,109,28,7" concept="5" />
+      <node id="529363524336355515" at="34,0,38,0" concept="8" trace="handle#()V" />
+      <node id="529363524336355551" at="23,109,28,7" concept="7" />
       <node id="529363524336355551" at="21,34,29,5" concept="1" />
-      <node id="529363524336355515" at="19,0,32,0" concept="6" trace="init#()Z" />
+      <node id="529363524336355515" at="19,0,32,0" concept="8" trace="init#()Z" />
       <scope id="529363524336355515" at="15,59,16,19" />
       <scope id="529363524336355551" at="24,37,25,75" />
       <scope id="529363524336355551" at="26,14,27,60" />
@@ -559,12 +561,12 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/529363524336355560">
     <file name="testConverter_Converter.java">
-      <node id="529363524336364054" at="8,60,9,45" concept="8" />
-      <node id="529363524336356748" at="12,48,13,33" concept="8" />
-      <node id="529363524336370809" at="16,39,17,21" concept="8" />
-      <node id="529363524336355560" at="8,0,11,0" concept="10" trace="deserialize#(Ljava/lang/String;)Ljava/lang/String;" />
-      <node id="529363524336355560" at="12,0,15,0" concept="10" trace="serialize#(Ljava/lang/String;)Ljava/lang/String;" />
-      <node id="529363524336355560" at="16,0,19,0" concept="10" trace="defaultValue#()Ljava/lang/String;" />
+      <node id="529363524336364054" at="8,60,9,45" concept="10" />
+      <node id="529363524336356748" at="12,48,13,33" concept="10" />
+      <node id="529363524336370809" at="16,39,17,21" concept="10" />
+      <node id="529363524336355560" at="8,0,11,0" concept="12" trace="deserialize#(Ljava/lang/String;)Ljava/lang/String;" />
+      <node id="529363524336355560" at="12,0,15,0" concept="12" trace="serialize#(Ljava/lang/String;)Ljava/lang/String;" />
+      <node id="529363524336355560" at="16,0,19,0" concept="12" trace="defaultValue#()Ljava/lang/String;" />
       <scope id="529363524336355560" at="8,60,9,45" />
       <scope id="529363524336355560" at="12,48,13,33" />
       <scope id="529363524336355560" at="16,39,17,21" />
@@ -578,15 +580,252 @@
       <unit id="529363524336355560" at="6,0,20,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.testConverter_Converter" />
     </file>
   </root>
+  <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/5613397438865730703">
+    <file name="NodeAccessTestFixture.java">
+      <node id="5613397438865730793" at="43,0,44,0" concept="4" trace="myPlatform" />
+      <node id="5613397438865730797" at="44,0,45,0" concept="4" trace="myRootRepo" />
+      <node id="5613397438865730801" at="45,0,46,0" concept="4" trace="myFs" />
+      <node id="5613397438865730805" at="46,0,47,0" concept="4" trace="myTempDir" />
+      <node id="5613397438865730809" at="47,0,48,0" concept="4" trace="myNonProjectOwner" />
+      <node id="5613397438865730814" at="48,0,49,0" concept="4" trace="myProjects" />
+      <node id="5613397438865730821" at="49,0,50,0" concept="4" trace="myNonProjectModules" />
+      <node id="5613397438865730828" at="50,0,51,0" concept="4" trace="myCounter" />
+      <node id="5613397438865730838" at="51,56,52,26" concept="3" />
+      <node id="5613397438865730842" at="52,26,53,67" concept="3" />
+      <node id="5613397438865730849" at="53,67,54,69" concept="9" />
+      <node id="5613397438865730862" at="55,29,56,79" concept="14" />
+      <node id="5613397438865730863" at="57,5,58,64" concept="3" />
+      <node id="5613397438865730868" at="58,64,59,40" concept="3" />
+      <node id="5613397438865730880" at="61,63,62,87" concept="9" />
+      <node id="5613397438865730888" at="62,87,63,28" concept="3" />
+      <node id="5613397438865730895" at="64,15,65,30" concept="3" />
+      <node id="5613397438865730897" at="66,5,67,19" concept="10" />
+      <node id="5613397438865730908" at="69,87,70,46" concept="9" />
+      <node id="5613397438865748618" at="73,25,74,59" concept="9" />
+      <node id="5613397438865748623" at="74,59,75,70" concept="3" />
+      <node id="5613397438865748630" at="75,70,76,54" concept="3" />
+      <node id="5613397438865748641" at="76,54,77,95" concept="9" />
+      <node id="5613397438865748652" at="77,95,78,126" concept="9" />
+      <node id="5613397438865748666" at="78,126,79,36" concept="3" />
+      <node id="5613397438865748671" at="79,36,80,29" concept="3" />
+      <node id="5613397438865730975" at="82,7,83,21" concept="10" />
+      <node id="5613397438865748720" at="88,25,89,34" concept="3" />
+      <node id="5613397438865731008" at="93,63,94,46" concept="9" />
+      <node id="5613397438865748762" at="97,25,98,59" concept="9" />
+      <node id="5613397438865748767" at="98,59,99,70" concept="3" />
+      <node id="5613397438865748774" at="99,70,100,54" concept="3" />
+      <node id="5613397438865748785" at="100,54,101,95" concept="9" />
+      <node id="5613397438865748796" at="101,95,102,126" concept="9" />
+      <node id="5613397438865748810" at="102,126,103,63" concept="3" />
+      <node id="5613397438865748815" at="103,63,104,42" concept="3" />
+      <node id="5613397438865748819" at="104,42,105,29" concept="3" />
+      <node id="5613397438865731079" at="107,7,108,21" concept="10" />
+      <node id="5613397438865731092" at="110,103,111,48" concept="9" />
+      <node id="5613397438865748874" at="114,25,115,93" concept="9" />
+      <node id="5613397438865748882" at="115,93,116,63" concept="9" />
+      <node id="5613397438865748892" at="116,63,117,63" concept="9" />
+      <node id="5613397438865748897" at="117,63,118,74" concept="3" />
+      <node id="5613397438865748904" at="118,74,119,46" concept="3" />
+      <node id="5613397438865748909" at="119,46,120,64" concept="9" />
+      <node id="5613397438865748914" at="120,64,121,73" concept="3" />
+      <node id="5613397438865748921" at="121,73,122,54" concept="3" />
+      <node id="5613397438865748928" at="122,54,123,65" concept="3" />
+      <node id="5613397438865748933" at="123,65,124,40" concept="3" />
+      <node id="5613397438865748938" at="124,40,125,46" concept="3" />
+      <node id="5613397438865748944" at="125,46,126,84" concept="9" />
+      <node id="5613397438865748955" at="126,84,127,78" concept="9" />
+      <node id="5613397438865748965" at="127,78,128,36" concept="3" />
+      <node id="5613397438865748970" at="128,36,129,80" concept="9" />
+      <node id="5613397438865748980" at="129,80,130,37" concept="3" />
+      <node id="5613397438865748985" at="130,37,131,30" concept="3" />
+      <node id="5613397438865731201" at="133,7,134,21" concept="10" />
+      <node id="5613397438865731216" at="136,117,137,164" concept="9" />
+      <node id="5613397438865749054" at="140,25,141,93" concept="9" />
+      <node id="5613397438865749062" at="141,93,142,41" concept="3" />
+      <node id="5613397438865731243" at="144,7,145,20" concept="10" />
+      <node id="5613397438865731251" at="147,66,148,63" concept="10" />
+      <node id="5613397438865731277" at="152,54,153,46" concept="9" />
+      <node id="5613397438865731287" at="154,36,155,26" concept="3" />
+      <node id="5613397438865731289" at="157,5,158,23" concept="3" />
+      <node id="5613397438865749109" at="162,52,163,65" concept="3" />
+      <node id="5613397438865749114" at="164,9,165,36" concept="3" />
+      <node id="5613397438865731315" at="167,7,168,31" concept="3" />
+      <node id="5613397438865730709" at="171,0,172,0" concept="4" trace="myProjectFile" />
+      <node id="5613397438865739603" at="172,79,173,35" concept="13" />
+      <node id="5613397438865730723" at="173,35,174,87" concept="9" />
+      <node id="5613397438865730736" at="175,29,176,90" concept="14" />
+      <node id="5613397438865730738" at="177,7,178,87" concept="9" />
+      <node id="5613397438865730744" at="178,87,179,125" concept="9" />
+      <node id="5613397438865730753" at="179,125,180,18" concept="3" />
+      <node id="5613397438865730755" at="180,18,181,27" concept="3" />
+      <node id="5613397438865730758" at="181,27,182,34" concept="3" />
+      <node id="5613397438865730775" at="188,34,189,27" concept="10" />
+      <node id="5613397438865730786" at="193,23,194,24" concept="3" />
+      <node id="5613397438865730788" at="195,7,196,22" concept="3" />
+      <node id="5613397438865730854" at="54,69,57,5" concept="7" />
+      <node id="5613397438865730891" at="63,28,66,5" concept="7" />
+      <node id="5613397438865731247" at="147,0,150,0" concept="12" trace="nodeRef#(Lorg/jetbrains/mps/openapi/model/SModelReference;)Lorg/jetbrains/mps/openapi/model/SNodeReference;" />
+      <node id="5613397438865731281" at="153,46,156,7" concept="7" />
+      <node id="5613397438865749104" at="161,25,164,9" concept="6" />
+      <node id="5613397438865730728" at="174,87,177,7" concept="7" />
+      <node id="5613397438865730767" at="184,0,187,0" concept="8" trace="save#()V" />
+      <node id="5613397438865730782" at="192,27,195,7" concept="7" />
+      <node id="5613397438865748717" at="87,0,91,0" concept="8" trace="run#()V" />
+      <node id="5613397438865730772" at="187,0,191,0" concept="8" trace="getProjectFile#()Ljava/io/File;" />
+      <node id="5613397438865749051" at="139,0,144,0" concept="8" trace="run#()V" />
+      <node id="5613397438865730987" at="85,85,91,7" concept="3" />
+      <node id="5613397438865731261" at="151,23,157,5" concept="5" />
+      <node id="5613397438865731223" at="137,164,144,7" concept="3" />
+      <node id="5613397438865749101" at="160,0,167,0" concept="8" trace="run#()V" />
+      <node id="5613397438865730779" at="191,0,198,0" concept="8" trace="dispose#()V" />
+      <node id="5613397438865730873" at="61,0,69,0" concept="8" trace="createProject#(Ljava/lang/String;Z)Ljetbrains/mps/ide/httpsupport/tests/plugin/NodeAccessTestFixture/TestProject;" />
+      <node id="5613397438865730981" at="85,0,93,0" concept="8" trace="attachExistingModule#(Ljetbrains/mps/project/ProjectBase;Lorg/jetbrains/mps/openapi/module/SModule;)V" />
+      <node id="5613397438865731291" at="158,23,167,7" concept="3" />
+      <node id="5613397438865730833" at="51,0,61,0" concept="2" trace="NodeAccessTestFixture#(Ljetbrains/mps/components/ComponentHost;)V" />
+      <node id="5613397438865748615" at="72,0,82,0" concept="8" trace="run#()V" />
+      <node id="5613397438865748759" at="96,0,107,0" concept="8" trace="run#()V" />
+      <node id="5613397438865731207" at="136,0,147,0" concept="8" trace="registerModel#(Ljetbrains/mps/project/AbstractModule;Lorg/jetbrains/mps/openapi/model/SModelId;Ljava/lang/String;)Lorg/jetbrains/mps/openapi/model/SModelReference;" />
+      <node id="5613397438865730916" at="70,46,82,7" concept="3" />
+      <node id="5613397438865730713" at="172,0,184,0" concept="2" trace="TestProject#(Ljava/lang/String;Ljetbrains/mps/components/ComponentHost;Ljava/io/File;)V" />
+      <node id="5613397438865731016" at="94,46,107,7" concept="3" />
+      <node id="5613397438865730901" at="69,0,85,0" concept="8" trace="createProjectSolution#(Ljetbrains/mps/project/ProjectBase;Ljava/lang/String;)Ljetbrains/mps/project/Solution;" />
+      <node id="5613397438865731003" at="93,0,110,0" concept="8" trace="createNonProjectSolution#(Ljava/lang/String;)Ljetbrains/mps/project/Solution;" />
+      <node id="5613397438865748871" at="113,0,133,0" concept="8" trace="run#()V" />
+      <node id="5613397438865731258" at="150,0,170,0" concept="8" trace="close#()V" />
+      <node id="5613397438865731100" at="111,48,133,7" concept="3" />
+      <node id="5613397438865731085" at="110,0,136,0" concept="8" trace="createLanguageWithOwnedGenerator#(Ljetbrains/mps/project/ProjectBase;Ljava/lang/String;)Ljetbrains/mps/smodel/Generator;" />
+      <scope id="5613397438865730769" at="185,24,185,24" />
+      <scope id="5613397438865730859" at="55,29,56,79" />
+      <scope id="5613397438865730894" at="64,15,65,30" />
+      <scope id="5613397438865748719" at="88,25,89,34" />
+      <scope id="5613397438865731250" at="147,66,148,63" />
+      <scope id="5613397438865731286" at="154,36,155,26" />
+      <scope id="5613397438865749108" at="162,52,163,65" />
+      <scope id="5613397438865730733" at="175,29,176,90" />
+      <scope id="5613397438865730774" at="188,34,189,27" />
+      <scope id="5613397438865730785" at="193,23,194,24" />
+      <scope id="5613397438865749053" at="140,25,142,41">
+        <var name="descriptor" id="5613397438865749055" />
+      </scope>
+      <scope id="5613397438865731247" at="147,0,150,0">
+        <var name="modelRef" id="5613397438865731248" />
+      </scope>
+      <scope id="5613397438865749104" at="161,25,164,9">
+        <var name="module" id="5613397438865749106" />
+      </scope>
+      <scope id="5613397438865730767" at="184,0,187,0" />
+      <scope id="5613397438865748717" at="87,0,91,0" />
+      <scope id="5613397438865731275" at="152,54,156,7">
+        <var name="project" id="5613397438865731276" />
+      </scope>
+      <scope id="5613397438865749103" at="161,25,165,36" />
+      <scope id="5613397438865730772" at="187,0,191,0" />
+      <scope id="5613397438865730781" at="192,27,196,22" />
+      <scope id="5613397438865749051" at="139,0,144,0" />
+      <scope id="5613397438865730878" at="61,63,67,19">
+        <var name="project" id="5613397438865730879" />
+      </scope>
+      <scope id="5613397438865730986" at="85,85,91,7" />
+      <scope id="5613397438865731261" at="151,23,157,5">
+        <var name="i" id="5613397438865731262" />
+      </scope>
+      <scope id="5613397438865748617" at="73,25,80,29">
+        <var name="desc" id="5613397438865748619" />
+        <var name="descriptorFile" id="5613397438865748642" />
+        <var name="solution" id="5613397438865748653" />
+      </scope>
+      <scope id="5613397438865749101" at="160,0,167,0" />
+      <scope id="5613397438865730779" at="191,0,198,0" />
+      <scope id="5613397438865730837" at="51,56,59,40">
+        <var name="vfsManager" id="5613397438865730848" />
+      </scope>
+      <scope id="5613397438865730873" at="61,0,69,0">
+        <var name="name" id="5613397438865730874" />
+        <var name="open" id="5613397438865730876" />
+      </scope>
+      <scope id="5613397438865730981" at="85,0,93,0">
+        <var name="module" id="5613397438865730984" />
+        <var name="project" id="5613397438865730982" />
+      </scope>
+      <scope id="5613397438865748761" at="97,25,105,29">
+        <var name="desc" id="5613397438865748763" />
+        <var name="descriptorFile" id="5613397438865748786" />
+        <var name="solution" id="5613397438865748797" />
+      </scope>
+      <scope id="5613397438865731214" at="136,117,145,20">
+        <var name="modelRef" id="5613397438865731215" />
+      </scope>
+      <scope id="5613397438865730833" at="51,0,61,0">
+        <var name="platform" id="5613397438865730835" />
+      </scope>
+      <scope id="5613397438865748615" at="72,0,82,0" />
+      <scope id="5613397438865730721" at="172,79,182,34">
+        <var name="pma" id="5613397438865730737" />
+        <var name="repo" id="5613397438865730743" />
+        <var name="rootRepo" id="5613397438865730722" />
+      </scope>
+      <scope id="5613397438865748759" at="96,0,107,0" />
+      <scope id="5613397438865731207" at="136,0,147,0">
+        <var name="modelId" id="5613397438865731210" />
+        <var name="modelName" id="5613397438865731212" />
+        <var name="module" id="5613397438865731208" />
+      </scope>
+      <scope id="5613397438865730713" at="172,0,184,0">
+        <var name="name" id="5613397438865730715" />
+        <var name="platform" id="5613397438865730717" />
+        <var name="projectFile" id="5613397438865730719" />
+      </scope>
+      <scope id="5613397438865730906" at="69,87,83,21">
+        <var name="holder" id="5613397438865730907" />
+      </scope>
+      <scope id="5613397438865731006" at="93,63,108,21">
+        <var name="holder" id="5613397438865731007" />
+      </scope>
+      <scope id="5613397438865730901" at="69,0,85,0">
+        <var name="name" id="5613397438865730904" />
+        <var name="project" id="5613397438865730902" />
+      </scope>
+      <scope id="5613397438865731003" at="93,0,110,0">
+        <var name="name" id="5613397438865731004" />
+      </scope>
+      <scope id="5613397438865748873" at="114,25,131,30">
+        <var name="facade" id="5613397438865748875" />
+        <var name="genDesc" id="5613397438865748910" />
+        <var name="generator" id="5613397438865748971" />
+        <var name="langDesc" id="5613397438865748893" />
+        <var name="langFile" id="5613397438865748945" />
+        <var name="language" id="5613397438865748956" />
+        <var name="uniqueLangName" id="5613397438865748883" />
+      </scope>
+      <scope id="5613397438865731260" at="151,23,168,31" />
+      <scope id="5613397438865748871" at="113,0,133,0" />
+      <scope id="5613397438865731258" at="150,0,170,0" />
+      <scope id="5613397438865731090" at="110,103,134,21">
+        <var name="holder" id="5613397438865731091" />
+      </scope>
+      <scope id="5613397438865731085" at="110,0,136,0">
+        <var name="langName" id="5613397438865731088" />
+        <var name="project" id="5613397438865731086" />
+      </scope>
+      <unit id="5613397438865748716" at="86,51,91,5" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$2" />
+      <unit id="5613397438865749050" at="138,51,144,5" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$5" />
+      <unit id="5613397438865749100" at="159,51,167,5" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$6" />
+      <unit id="5613397438865748614" at="71,51,82,5" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$1" />
+      <unit id="5613397438865748758" at="95,51,107,5" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$3" />
+      <unit id="5613397438865748870" at="112,51,133,5" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$4" />
+      <unit id="5613397438865730705" at="170,0,199,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture$TestProject" />
+      <unit id="5613397438865730703" at="42,0,200,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.NodeAccessTestFixture" />
+    </file>
+  </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/8009469105145348209">
     <file name="PingStorage.java">
-      <node id="8009469105145349863" at="9,0,10,0" concept="9" trace="PINGS" />
+      <node id="8009469105145349863" at="9,0,10,0" concept="11" trace="PINGS" />
       <node id="8009469105145350432" at="11,30,12,17" concept="3" />
       <node id="8009469105145351236" at="15,29,16,28" concept="3" />
-      <node id="8009469105145352810" at="19,33,20,23" concept="8" />
-      <node id="8009469105145350385" at="11,0,14,0" concept="10" trace="reset#()V" />
-      <node id="8009469105145351234" at="15,0,18,0" concept="10" trace="ping#()V" />
-      <node id="8009469105145352808" at="19,0,22,0" concept="10" trace="pingCount#()I" />
+      <node id="8009469105145352810" at="19,33,20,23" concept="10" />
+      <node id="8009469105145350385" at="11,0,14,0" concept="12" trace="reset#()V" />
+      <node id="8009469105145351234" at="15,0,18,0" concept="12" trace="ping#()V" />
+      <node id="8009469105145352808" at="19,0,22,0" concept="12" trace="pingCount#()I" />
       <scope id="8009469105145350388" at="11,30,12,17" />
       <scope id="8009469105145351235" at="15,29,16,28" />
       <scope id="8009469105145352809" at="19,33,20,23" />
@@ -598,19 +837,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/8009469105145355130">
     <file name="RH_conflicting2_Extension.java">
-      <node id="8009469105145355130" at="15,38,16,64" concept="11" />
-      <node id="8009469105145355130" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="8009469105145355130" at="22,36,23,31" concept="8" />
-      <node id="8009469105145355130" at="26,69,27,57" concept="8" />
-      <node id="8009469105145355130" at="30,38,31,36" concept="8" />
-      <node id="8009469105145355130" at="34,47,35,27" concept="8" />
-      <node id="8009469105145355130" at="40,43,41,19" concept="8" />
+      <node id="8009469105145355130" at="15,38,16,64" concept="13" />
+      <node id="8009469105145355130" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="8009469105145355130" at="22,36,23,31" concept="10" />
+      <node id="8009469105145355130" at="26,69,27,57" concept="10" />
+      <node id="8009469105145355130" at="30,38,31,36" concept="10" />
+      <node id="8009469105145355130" at="34,47,35,27" concept="10" />
+      <node id="8009469105145355130" at="40,43,41,19" concept="10" />
       <node id="8009469105145355130" at="15,0,18,0" concept="2" trace="RH_conflicting2_Extension#()V" />
-      <node id="8009469105145355130" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="8009469105145355130" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="8009469105145355130" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="8009469105145355130" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="8009469105145355130" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="8009469105145355130" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="8009469105145355130" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="8009469105145355130" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="8009469105145355130" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="8009469105145355130" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="8009469105145355130" at="15,38,16,64" />
       <scope id="8009469105145355130" at="22,36,23,31" />
@@ -630,14 +869,14 @@
       <unit id="8009469105145355130" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_conflicting2_Extension" />
     </file>
     <file name="RH_conflicting2_RequestHandler.java">
-      <node id="8009469105145355130" at="13,62,14,19" concept="11" />
-      <node id="8009469105145355130" at="18,25,19,34" concept="7" />
-      <node id="8009469105145355130" at="19,34,20,26" concept="8" />
+      <node id="8009469105145355130" at="13,62,14,19" concept="13" />
+      <node id="8009469105145355130" at="18,25,19,34" concept="9" />
+      <node id="8009469105145355130" at="19,34,20,26" concept="10" />
       <node id="8009469105145357187" at="25,41,26,23" concept="3" />
       <node id="8009469105145357379" at="26,23,27,120" concept="3" />
       <node id="8009469105145355130" at="13,0,16,0" concept="2" trace="RH_conflicting2_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="8009469105145355130" at="17,0,22,0" concept="6" trace="init#()Z" />
-      <node id="8009469105145355130" at="24,0,29,0" concept="6" trace="handle#()V" />
+      <node id="8009469105145355130" at="17,0,22,0" concept="8" trace="init#()Z" />
+      <node id="8009469105145355130" at="24,0,29,0" concept="8" trace="handle#()V" />
       <scope id="8009469105145355130" at="13,62,14,19" />
       <scope id="8009469105145355130" at="18,25,20,26">
         <var name="correctRequest" id="8009469105145355130" />
@@ -653,19 +892,19 @@
   </root>
   <root nodeRef="r:539fc94d-6594-4105-bb3c-60718c110a18(jetbrains.mps.ide.httpsupport.tests.plugin)/8009469105145358787">
     <file name="RH_conflicting1_Extension.java">
-      <node id="8009469105145358787" at="15,38,16,64" concept="11" />
-      <node id="8009469105145358787" at="18,0,19,0" concept="9" trace="QUERY_METHODS" />
-      <node id="8009469105145358787" at="22,36,23,31" concept="8" />
-      <node id="8009469105145358787" at="26,69,27,57" concept="8" />
-      <node id="8009469105145358787" at="30,38,31,36" concept="8" />
-      <node id="8009469105145358787" at="34,47,35,27" concept="8" />
-      <node id="8009469105145358787" at="40,43,41,19" concept="8" />
+      <node id="8009469105145358787" at="15,38,16,64" concept="13" />
+      <node id="8009469105145358787" at="18,0,19,0" concept="11" trace="QUERY_METHODS" />
+      <node id="8009469105145358787" at="22,36,23,31" concept="10" />
+      <node id="8009469105145358787" at="26,69,27,57" concept="10" />
+      <node id="8009469105145358787" at="30,38,31,36" concept="10" />
+      <node id="8009469105145358787" at="34,47,35,27" concept="10" />
+      <node id="8009469105145358787" at="40,43,41,19" concept="10" />
       <node id="8009469105145358787" at="15,0,18,0" concept="2" trace="RH_conflicting1_Extension#()V" />
-      <node id="8009469105145358787" at="30,0,33,0" concept="6" trace="getServicePrefix#()Ljava/lang/String;" />
-      <node id="8009469105145358787" at="34,0,37,0" concept="6" trace="getSupportedMethods#()Ljava/util/List;" />
+      <node id="8009469105145358787" at="30,0,33,0" concept="8" trace="getServicePrefix#()Ljava/lang/String;" />
+      <node id="8009469105145358787" at="34,0,37,0" concept="8" trace="getSupportedMethods#()Ljava/util/List;" />
       <node id="8009469105145358787" at="40,0,43,0" concept="0" trace="get#()Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandlerFactory;" />
-      <node id="8009469105145358787" at="21,0,25,0" concept="6" trace="getHandlerName#()Ljava/lang/String;" />
-      <node id="8009469105145358787" at="25,0,29,0" concept="6" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
+      <node id="8009469105145358787" at="21,0,25,0" concept="8" trace="getHandlerName#()Ljava/lang/String;" />
+      <node id="8009469105145358787" at="25,0,29,0" concept="8" trace="create#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)Ljetbrains/mps/ide/httpsupport/manager/plugin/IHttpRequestHandler;" />
       <node id="8009469105145358787" at="20,0,38,0" concept="4" trace="factory" />
       <scope id="8009469105145358787" at="15,38,16,64" />
       <scope id="8009469105145358787" at="22,36,23,31" />
@@ -685,14 +924,14 @@
       <unit id="8009469105145358787" at="14,0,44,0" name="jetbrains.mps.ide.httpsupport.tests.plugin.RH_conflicting1_Extension" />
     </file>
     <file name="RH_conflicting1_RequestHandler.java">
-      <node id="8009469105145358787" at="13,62,14,19" concept="11" />
-      <node id="8009469105145358787" at="18,25,19,34" concept="7" />
-      <node id="8009469105145358787" at="19,34,20,26" concept="8" />
+      <node id="8009469105145358787" at="13,62,14,19" concept="13" />
+      <node id="8009469105145358787" at="18,25,19,34" concept="9" />
+      <node id="8009469105145358787" at="19,34,20,26" concept="10" />
       <node id="8009469105145358793" at="25,41,26,23" concept="3" />
       <node id="8009469105145358795" at="26,23,27,120" concept="3" />
       <node id="8009469105145358787" at="13,0,16,0" concept="2" trace="RH_conflicting1_RequestHandler#(Ljetbrains/mps/ide/httpsupport/manager/plugin/HttpRequest;)V" />
-      <node id="8009469105145358787" at="17,0,22,0" concept="6" trace="init#()Z" />
-      <node id="8009469105145358787" at="24,0,29,0" concept="6" trace="handle#()V" />
+      <node id="8009469105145358787" at="17,0,22,0" concept="8" trace="init#()Z" />
+      <node id="8009469105145358787" at="24,0,29,0" concept="8" trace="handle#()V" />
       <scope id="8009469105145358787" at="13,62,14,19" />
       <scope id="8009469105145358787" at="18,25,20,26">
         <var name="correctRequest" id="8009469105145358787" />

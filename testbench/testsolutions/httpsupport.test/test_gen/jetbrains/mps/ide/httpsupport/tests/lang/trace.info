@@ -649,5 +649,228 @@
       <unit id="529363524336376150" at="26,0,263,0" name="jetbrains.mps.ide.httpsupport.tests.lang.TestRHBehavior_Test" />
     </file>
   </root>
+  <root nodeRef="r:9e9ac0ea-b755-4d57-b406-d0cd74445963(jetbrains.mps.ide.httpsupport.tests.lang@tests)/5613397438865794962">
+    <file name="TestGetProjectForNode_Test.java">
+      <node id="5613397438865794962" at="32,39,33,60" concept="10" />
+      <node id="5613397438865794963" at="37,82,38,73" concept="1" />
+      <node id="5613397438865794966" at="41,70,42,61" concept="1" />
+      <node id="5613397438865794969" at="45,72,46,63" concept="1" />
+      <node id="5613397438865794972" at="49,90,50,81" concept="1" />
+      <node id="5613397438865794975" at="53,81,54,72" concept="1" />
+      <node id="5613397438865794962" at="59,52,60,19" concept="10" />
+      <node id="5613397438865794962" at="64,36,65,25" concept="1" />
+      <node id="5613397438865794963" at="68,84,69,22" concept="1" />
+      <node id="5613397438865826786" at="69,22,70,111" concept="4" />
+      <node id="5613397438865826794" at="71,11,72,93" concept="4" />
+      <node id="5613397438865826800" at="72,93,73,93" concept="4" />
+      <node id="5613397438865826806" at="73,93,74,84" concept="4" />
+      <node id="5613397438865826811" at="74,84,75,114" concept="4" />
+      <node id="5613397438865826818" at="75,114,76,84" concept="4" />
+      <node id="5613397438865826822" at="76,84,77,93" concept="1" />
+      <node id="5613397438865826828" at="77,93,78,93" concept="1" />
+      <node id="5613397438865826834" at="78,93,79,79" concept="1" />
+      <node id="5613397438865826841" at="80,17,81,24" concept="1" />
+      <node id="5613397438865794966" at="84,72,85,22" concept="1" />
+      <node id="5613397438865831073" at="85,22,86,111" concept="4" />
+      <node id="5613397438865831081" at="87,11,88,93" concept="4" />
+      <node id="5613397438865831087" at="88,93,89,93" concept="4" />
+      <node id="5613397438865831093" at="89,93,90,78" concept="4" />
+      <node id="5613397438865831099" at="90,78,91,78" concept="4" />
+      <node id="5613397438865831105" at="91,78,92,88" concept="4" />
+      <node id="5613397438865831110" at="92,88,93,61" concept="1" />
+      <node id="5613397438865831115" at="93,61,94,95" concept="4" />
+      <node id="5613397438865831122" at="94,95,95,95" concept="4" />
+      <node id="5613397438865831129" at="95,95,96,110" concept="4" />
+      <node id="5613397438865831136" at="96,110,97,71" concept="4" />
+      <node id="5613397438865831141" at="97,71,98,71" concept="4" />
+      <node id="5613397438865831146" at="98,71,99,81" concept="4" />
+      <node id="5613397438865831150" at="99,81,100,86" concept="1" />
+      <node id="5613397438865831156" at="100,86,101,82" concept="1" />
+      <node id="5613397438865831162" at="101,82,102,86" concept="1" />
+      <node id="5613397438865831168" at="102,86,103,91" concept="1" />
+      <node id="5613397438865831174" at="103,91,104,91" concept="1" />
+      <node id="5613397438865831182" at="105,17,106,24" concept="1" />
+      <node id="5613397438865794969" at="109,74,110,22" concept="1" />
+      <node id="5613397438865836495" at="110,22,111,111" concept="4" />
+      <node id="5613397438865836503" at="112,11,113,93" concept="4" />
+      <node id="5613397438865836509" at="113,93,114,93" concept="4" />
+      <node id="5613397438865836515" at="114,93,115,85" concept="4" />
+      <node id="5613397438865836521" at="115,85,116,124" concept="4" />
+      <node id="5613397438865836528" at="116,124,117,77" concept="4" />
+      <node id="5613397438865836532" at="117,77,118,72" concept="1" />
+      <node id="5613397438865836537" at="118,72,119,58" concept="1" />
+      <node id="5613397438865836541" at="119,58,120,89" concept="1" />
+      <node id="5613397438865836547" at="120,89,121,89" concept="1" />
+      <node id="5613397438865836553" at="121,89,122,85" concept="1" />
+      <node id="5613397438865836561" at="123,17,124,24" concept="1" />
+      <node id="5613397438865794972" at="127,92,128,22" concept="1" />
+      <node id="5613397438865845327" at="128,22,129,111" concept="4" />
+      <node id="5613397438865845335" at="130,11,131,93" concept="4" />
+      <node id="5613397438865845341" at="131,93,132,93" concept="4" />
+      <node id="5613397438865845347" at="132,93,133,78" concept="4" />
+      <node id="5613397438865845353" at="133,78,134,78" concept="4" />
+      <node id="5613397438865845359" at="134,78,135,83" concept="4" />
+      <node id="5613397438865845364" at="135,83,136,134" concept="4" />
+      <node id="5613397438865845370" at="136,134,137,130" concept="4" />
+      <node id="5613397438865845377" at="137,130,138,130" concept="4" />
+      <node id="5613397438865845384" at="138,130,139,142" concept="4" />
+      <node id="5613397438865845391" at="139,142,140,73" concept="4" />
+      <node id="5613397438865845396" at="140,73,141,73" concept="4" />
+      <node id="5613397438865845401" at="141,73,142,85" concept="4" />
+      <node id="5613397438865845405" at="142,85,143,86" concept="1" />
+      <node id="5613397438865845411" at="143,86,144,86" concept="1" />
+      <node id="5613397438865845417" at="144,86,145,92" concept="1" />
+      <node id="5613397438865845423" at="145,92,146,92" concept="1" />
+      <node id="5613397438865845429" at="146,92,147,78" concept="1" />
+      <node id="5613397438865845436" at="148,17,149,24" concept="1" />
+      <node id="5613397438865794975" at="152,83,153,22" concept="1" />
+      <node id="5613397438865855360" at="153,22,154,111" concept="4" />
+      <node id="5613397438865855368" at="155,11,156,93" concept="4" />
+      <node id="5613397438865855374" at="156,93,157,93" concept="4" />
+      <node id="5613397438865855380" at="157,93,158,104" concept="4" />
+      <node id="5613397438865855386" at="158,104,159,78" concept="4" />
+      <node id="5613397438865855392" at="159,78,160,93" concept="4" />
+      <node id="5613397438865855398" at="160,93,161,95" concept="4" />
+      <node id="5613397438865855405" at="161,95,162,110" concept="4" />
+      <node id="5613397438865855412" at="162,110,163,124" concept="4" />
+      <node id="5613397438865855419" at="163,124,164,71" concept="4" />
+      <node id="5613397438865855424" at="164,71,165,81" concept="4" />
+      <node id="5613397438865855429" at="165,81,166,84" concept="4" />
+      <node id="5613397438865855434" at="166,84,167,89" concept="4" />
+      <node id="5613397438865855441" at="167,89,168,83" concept="1" />
+      <node id="5613397438865855447" at="168,83,169,69" concept="1" />
+      <node id="5613397438865855452" at="169,69,170,95" concept="1" />
+      <node id="5613397438865855458" at="170,95,171,81" concept="1" />
+      <node id="5613397438865855463" at="171,81,172,93" concept="1" />
+      <node id="5613397438865855469" at="172,93,173,79" concept="1" />
+      <node id="5613397438865855474" at="173,79,174,91" concept="1" />
+      <node id="5613397438865855480" at="174,91,175,77" concept="1" />
+      <node id="5613397438865855486" at="175,77,176,72" concept="4" />
+      <node id="5613397438865855491" at="176,72,177,88" concept="1" />
+      <node id="5613397438865855497" at="177,88,178,102" concept="1" />
+      <node id="5613397438865855504" at="178,102,179,102" concept="1" />
+      <node id="5613397438865855513" at="180,17,181,24" concept="1" />
+      <node id="5613397438865794962" at="29,0,31,0" concept="8" trace="ourParametersCacheExtension" />
+      <node id="5613397438865794962" at="32,0,35,0" concept="0" trace="TestGetProjectForNode_Test#()V" />
+      <node id="5613397438865794962" at="59,0,62,0" concept="0" trace="TestBody#(Ljetbrains/mps/lang/test/runtime/TransformationTest;)V" />
+      <node id="5613397438865794963" at="36,0,40,0" concept="3" trace="test_testBundledModuleFallbackToProvidedProject#()V" />
+      <node id="5613397438865794966" at="40,0,44,0" concept="3" trace="test_testRoutingToOwningOpenProject#()V" />
+      <node id="5613397438865794969" at="44,0,48,0" concept="3" trace="test_testLanguageOwnedGeneratorModule#()V" />
+      <node id="5613397438865794972" at="48,0,52,0" concept="3" trace="test_testForeignSModelIdDisambiguationByModuleReference#()V" />
+      <node id="5613397438865794975" at="52,0,56,0" concept="3" trace="test_testMissingModelAndNoOpenProjectEdgeCases#()V" />
+      <node id="5613397438865794962" at="63,0,67,0" concept="3" trace="initTestNodes#()V" />
+      <node id="5613397438865826843" at="70,111,82,7" concept="11" />
+      <node id="5613397438865836563" at="111,111,125,7" concept="11" />
+      <node id="5613397438865794963" at="68,0,84,0" concept="3" trace="test_testBundledModuleFallbackToProvidedProject#()V" />
+      <node id="5613397438865794969" at="109,0,127,0" concept="3" trace="test_testLanguageOwnedGeneratorModule#()V" />
+      <node id="5613397438865831184" at="86,111,107,7" concept="11" />
+      <node id="5613397438865845438" at="129,111,150,7" concept="11" />
+      <node id="5613397438865794966" at="84,0,109,0" concept="3" trace="test_testRoutingToOwningOpenProject#()V" />
+      <node id="5613397438865794972" at="127,0,152,0" concept="3" trace="test_testForeignSModelIdDisambiguationByModuleReference#()V" />
+      <node id="5613397438865855515" at="154,111,182,7" concept="11" />
+      <node id="5613397438865794975" at="152,0,184,0" concept="3" trace="test_testMissingModelAndNoOpenProjectEdgeCases#()V" />
+      <scope id="5613397438865794962" at="32,39,33,60" />
+      <scope id="5613397438865794963" at="37,82,38,73" />
+      <scope id="5613397438865794966" at="41,70,42,61" />
+      <scope id="5613397438865794969" at="45,72,46,63" />
+      <scope id="5613397438865794972" at="49,90,50,81" />
+      <scope id="5613397438865794975" at="53,81,54,72" />
+      <scope id="5613397438865794962" at="59,52,60,19" />
+      <scope id="5613397438865794962" at="64,36,65,25" />
+      <scope id="5613397438865826840" at="80,17,81,24" />
+      <scope id="5613397438865831181" at="105,17,106,24" />
+      <scope id="5613397438865836560" at="123,17,124,24" />
+      <scope id="5613397438865845435" at="148,17,149,24" />
+      <scope id="5613397438865855512" at="180,17,181,24" />
+      <scope id="5613397438865794962" at="32,0,35,0" />
+      <scope id="5613397438865794962" at="59,0,62,0">
+        <var name="owner" id="5613397438865794962" />
+      </scope>
+      <scope id="5613397438865794963" at="36,0,40,0" />
+      <scope id="5613397438865794966" at="40,0,44,0" />
+      <scope id="5613397438865794969" at="44,0,48,0" />
+      <scope id="5613397438865794972" at="48,0,52,0" />
+      <scope id="5613397438865794975" at="52,0,56,0" />
+      <scope id="5613397438865794962" at="63,0,67,0" />
+      <scope id="5613397438865826792" at="71,11,79,79">
+        <var name="bundledModel" id="5613397438865826810" />
+        <var name="bundledModule" id="5613397438865826805" />
+        <var name="bundledNodeRef" id="5613397438865826817" />
+        <var name="projectA" id="5613397438865826793" />
+        <var name="projectB" id="5613397438865826799" />
+      </scope>
+      <scope id="5613397438865836501" at="112,11,122,85">
+        <var name="genB" id="5613397438865836514" />
+        <var name="genModelB" id="5613397438865836520" />
+        <var name="genNodeRef" id="5613397438865836527" />
+        <var name="projectA" id="5613397438865836502" />
+        <var name="projectB" id="5613397438865836508" />
+      </scope>
+      <scope id="5613397438865794963" at="68,84,82,7">
+        <var name="fixture" id="5613397438865826785" />
+      </scope>
+      <scope id="5613397438865794963" at="68,0,84,0" />
+      <scope id="5613397438865794969" at="109,74,125,7">
+        <var name="fixture" id="5613397438865836494" />
+      </scope>
+      <scope id="5613397438865831079" at="87,11,104,91">
+        <var name="modelA" id="5613397438865831114" />
+        <var name="modelB" id="5613397438865831121" />
+        <var name="moduleA" id="5613397438865831092" />
+        <var name="moduleB" id="5613397438865831098" />
+        <var name="nodeInA" id="5613397438865831135" />
+        <var name="nodeInB" id="5613397438865831140" />
+        <var name="nodeInShared" id="5613397438865831145" />
+        <var name="projectA" id="5613397438865831080" />
+        <var name="projectB" id="5613397438865831086" />
+        <var name="sharedModel" id="5613397438865831128" />
+        <var name="sharedModule" id="5613397438865831104" />
+      </scope>
+      <scope id="5613397438865845333" at="130,11,147,78">
+        <var name="bundledModule" id="5613397438865845358" />
+        <var name="modelInA" id="5613397438865845369" />
+        <var name="modelInB" id="5613397438865845376" />
+        <var name="modelInBundled" id="5613397438865845383" />
+        <var name="moduleA" id="5613397438865845346" />
+        <var name="moduleB" id="5613397438865845352" />
+        <var name="nodeInA" id="5613397438865845390" />
+        <var name="nodeInB" id="5613397438865845395" />
+        <var name="nodeInBundled" id="5613397438865845400" />
+        <var name="projectA" id="5613397438865845334" />
+        <var name="projectB" id="5613397438865845340" />
+        <var name="sharedForeignId" id="5613397438865845363" />
+      </scope>
+      <scope id="5613397438865794969" at="109,0,127,0" />
+      <scope id="5613397438865794966" at="84,72,107,7">
+        <var name="fixture" id="5613397438865831072" />
+      </scope>
+      <scope id="5613397438865794972" at="127,92,150,7">
+        <var name="fixture" id="5613397438865845326" />
+      </scope>
+      <scope id="5613397438865855366" at="155,11,179,102">
+        <var name="closedModel" id="5613397438865855404" />
+        <var name="closedModule" id="5613397438865855391" />
+        <var name="closedProject" id="5613397438865855379" />
+        <var name="missingModel" id="5613397438865855411" />
+        <var name="missingNodeRef" id="5613397438865855428" />
+        <var name="modelB" id="5613397438865855397" />
+        <var name="moduleB" id="5613397438865855385" />
+        <var name="noOpenProjects" id="5613397438865855485" />
+        <var name="nodeInB" id="5613397438865855418" />
+        <var name="nodeInClosed" id="5613397438865855423" />
+        <var name="nullModelNodeRef" id="5613397438865855433" />
+        <var name="projectA" id="5613397438865855367" />
+        <var name="projectB" id="5613397438865855373" />
+      </scope>
+      <scope id="5613397438865794966" at="84,0,109,0" />
+      <scope id="5613397438865794972" at="127,0,152,0" />
+      <scope id="5613397438865794975" at="152,83,182,7">
+        <var name="fixture" id="5613397438865855359" />
+      </scope>
+      <scope id="5613397438865794975" at="152,0,184,0" />
+      <unit id="5613397438865794962" at="57,0,186,0" name="jetbrains.mps.ide.httpsupport.tests.lang.TestGetProjectForNode_Test$TestBody" />
+      <unit id="5613397438865794962" at="27,0,187,0" name="jetbrains.mps.ide.httpsupport.tests.lang.TestGetProjectForNode_Test" />
+    </file>
+  </root>
 </debug-info>
 
