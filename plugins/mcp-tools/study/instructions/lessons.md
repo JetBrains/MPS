@@ -397,3 +397,11 @@
     answers "Nothing to make" (D195): only a make that ran counts as fresh output. → Define coverage by what a make
     actually builds (a language make covers its owned generators), check it against the files' mtimes, and state
     in the prompt any make the criterion needs.
+57. **Criteria written from the reference solution inherit its incidental shape.** S45 draft 3 asked for "exactly one
+    error" in each negative test event and for a `kind` check in `getScope`, because the walk's solution had both.
+    The prompt asked for neither. `S45-sonnet-1` refused early birds at two depths in its rule-c event (both
+    annotated) and returned the perks for every kind, and failed a run whose 11 tests and both hidden probes passed.
+    → Before freezing, read each gate against the prompt sentence it enforces. Turn a count into "only that rule's
+    errors, each annotated", and put an idiom the criteria check (here `parent scope` for other kinds) into the prompt,
+    or keep it recorded only. Also: with no other reference kind in the language, no probe can see a missing kind
+    check, so only a mechanism read catches it.
