@@ -4,10 +4,10 @@ package jetbrains.mps.ide.httpsupport.nodeaccess.plugin;
 
 import jetbrains.mps.project.Project;
 import org.jetbrains.mps.openapi.model.SNodeReference;
-import org.jetbrains.mps.openapi.model.SModelReference;
-import jetbrains.mps.project.ProjectManager;
 import jetbrains.mps.ide.MPSCoreComponents;
-import org.jetbrains.mps.openapi.model.SModelId;
+import jetbrains.mps.project.ProjectManager;
+import org.jetbrains.mps.openapi.model.SModelReference;
+import org.jetbrains.mps.openapi.model.SModel;
 import org.jetbrains.mps.openapi.module.SModule;
 import org.jetbrains.mps.openapi.model.SNode;
 import org.jetbrains.mps.openapi.module.SRepository;
@@ -64,35 +64,45 @@ public class HandlerUtil {
   }
 
   public static Project getProjectForNode(Project project, SNodeReference nodeRef) {
+    if (nodeRef == null || nodeRef.getModelReference() == null) {
+      return project;
+    }
+    MPSCoreComponents core = MPSCoreComponents.getInstance();
+    ProjectManager projectManager = ((core != null ? core.getPlatform().findComponent(ProjectManager.class) : null));
+    if (projectManager == null) {
+      return project;
+    }
+    return getProjectForNode(project, nodeRef, projectManager.getOpenedProjects());
+  }
+  public static Project getProjectForNode(Project project, SNodeReference nodeRef, Iterable<Project> openedProjects) {
     if (nodeRef == null) {
-      return null;
+      return project;
     }
     SModelReference modelReference = nodeRef.getModelReference();
-    ProjectManager projectManager = MPSCoreComponents.getInstance().getPlatform().findComponent(ProjectManager.class);
-    if (modelReference == null || projectManager == null) {
-      return null;
+    if (modelReference == null) {
+      return project;
     }
-    SModelId modelId = modelReference.getModelId();
     // Check first if the provided project contains the node
-    if (project != null && ownsModel(project, modelId)) {
+    if (project != null && ownsModel(project, modelReference)) {
       return project;
     }
     // Scan projects for the node
-    for (Project p : projectManager.getOpenedProjects()) {
-      if (ownsModel(p, modelId)) {
-        return p;
-      }
-    }
-    return null;
-  }
-  private static boolean ownsModel(final Project p, final SModelId modelId) {
-    return p.getModelAccess().computeReadAction(() -> {
-      for (SModule module : p.getProjectModulesWithGenerators()) {
-        if (module.getModel(modelId) != null) {
-          return true;
+    if (openedProjects != null) {
+      for (Project p : openedProjects) {
+        if (p != null && p != project && ownsModel(p, modelReference)) {
+          return p;
         }
       }
-      return false;
+    }
+    return project;
+  }
+  private static boolean ownsModel(final Project p, final SModelReference modelReference) {
+    return p.getModelAccess().computeReadAction(() -> {
+      {
+        SModel model = modelReference.resolve(p.getRepository());
+        SModule module = ((model != null ? model.getModule() : null));
+        return module != null && p.isProjectModule(module);
+      }
     });
   }
 
@@ -189,7 +199,7 @@ public class HandlerUtil {
 
   public static void showNoProjectIsAvailablePopup() {
     ApplicationManager.getApplication().invokeLater(() -> {
-      JComponent component = (as_qa1yjq_a0a0a0a0a0a0lb(WindowManager.getInstance().findVisibleFrame(), IdeFrame.class)).getComponent();
+      JComponent component = (as_qa1yjq_a0a0a0a0a0a0mb(WindowManager.getInstance().findVisibleFrame(), IdeFrame.class)).getComponent();
       createPopupAndShow(HEADER + NO_PROJECT_IS_AVAILABLE, component);
     });
   }
@@ -205,7 +215,7 @@ public class HandlerUtil {
   }
 
   private static void showNotFoundPopup(final Project project, final String text) {
-    final MPSProject mpsProject = as_qa1yjq_a0a0a34(project, MPSProject.class);
+    final MPSProject mpsProject = as_qa1yjq_a0a0a44(project, MPSProject.class);
     final com.intellij.openapi.project.Project ideaProject = mpsProject.getProject();
     ApplicationManager.getApplication().invokeLater(() -> {
       JComponent component = WindowManager.getInstance().getStatusBar(ideaProject).getComponent();
@@ -216,10 +226,10 @@ public class HandlerUtil {
   private static void createPopupAndShow(String text, JComponent component) {
     JBPopupFactory.getInstance().createHtmlTextBalloonBuilder(text, MessageType.WARNING, null).setFadeoutTime(POPUP_TIME).createBalloon().show(RelativePoint.getSouthWestOf(component), Balloon.Position.above);
   }
-  private static <T> T as_qa1yjq_a0a0a0a0a0a0lb(Object o, Class<T> type) {
+  private static <T> T as_qa1yjq_a0a0a0a0a0a0mb(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
-  private static <T> T as_qa1yjq_a0a0a34(Object o, Class<T> type) {
+  private static <T> T as_qa1yjq_a0a0a44(Object o, Class<T> type) {
     return (type.isInstance(o) ? (T) o : null);
   }
 }

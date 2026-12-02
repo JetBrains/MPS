@@ -8,6 +8,7 @@
     <use id="817e4e70-961e-4a95-98a1-15e9f32231f1" name="jetbrains.mps.ide.httpsupport" version="-1" />
     <use id="443f4c36-fcf5-4eb6-9500-8d06ed259e3e" name="jetbrains.mps.baseLanguage.classifiers" version="0" />
     <use id="c7fb639f-be78-4307-89b0-b5959c3fa8c8" name="jetbrains.mps.lang.text" version="0" />
+    <use id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core" version="2" />
   </languages>
   <imports>
     <import index="mhbf" ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34/java:org.jetbrains.mps.openapi.model(MPS.OpenAPI/)" />
@@ -22,6 +23,12 @@
     <import index="tpeh" ref="r:00000000-0000-4000-0000-011c895902c5(jetbrains.mps.baseLanguage.typesystem)" />
     <import index="l13q" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:org.jetbrains.builtInWebServer(MPS.IDEA/)" />
     <import index="l13r" ref="b00f36f0-49b7-456c-8405-740447ebb192/java:org.jetbrains.builtInWebServer(MPS.IDEA.Modules/)" />
+    <import index="8bn5" ref="r:7fa64b2e-9276-48d0-83e8-bd0a49298c05(jetbrains.mps.ide.httpsupport.nodeaccess.plugin)" />
+    <import index="z1c3" ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea/java:jetbrains.mps.project(MPS.Core/)" />
+    <import index="w1kc" ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea/java:jetbrains.mps.smodel(MPS.Core/)" />
+    <import index="33ny" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util(JDK/)" />
+    <import index="3a50" ref="742f6602-5a2f-4313-aa6e-ae1cd4ffdc61/java:jetbrains.mps.ide(MPS.Platform/)" />
+    <import index="rjhg" ref="49808fad-9d41-4b96-83fa-9231640f6b2b/java:org.junit(JUnit/)" />
   </imports>
   <registry>
     <language id="8585453e-6bfb-4d80-98de-b16074f1d86c" name="jetbrains.mps.lang.test">
@@ -92,6 +99,10 @@
       </concept>
       <concept id="1070534058343" name="jetbrains.mps.baseLanguage.structure.NullLiteral" flags="nn" index="10Nm6u" />
       <concept id="1070534370425" name="jetbrains.mps.baseLanguage.structure.IntegerType" flags="in" index="10Oyi0" />
+      <concept id="1070534934090" name="jetbrains.mps.baseLanguage.structure.CastExpression" flags="nn" index="10QFUN">
+        <child id="1070534934091" name="type" index="10QFUM" />
+        <child id="1070534934092" name="expression" index="10QFUP" />
+      </concept>
       <concept id="1068431474542" name="jetbrains.mps.baseLanguage.structure.VariableDeclaration" flags="ng" index="33uBYm">
         <property id="1176718929932" name="isFinal" index="3TUv4t" />
         <child id="1068431790190" name="initializer" index="33vP2m" />
@@ -142,10 +153,12 @@
       <concept id="1204053956946" name="jetbrains.mps.baseLanguage.structure.IMethodCall" flags="ngI" index="1ndlxa">
         <reference id="1068499141037" name="baseMethodDeclaration" index="37wK5l" />
         <child id="1068499141038" name="actualArgument" index="37wK5m" />
+        <child id="4972241301747169160" name="typeArgument" index="3PaCim" />
       </concept>
       <concept id="1212685548494" name="jetbrains.mps.baseLanguage.structure.ClassCreator" flags="nn" index="1pGfFk" />
       <concept id="1107535904670" name="jetbrains.mps.baseLanguage.structure.ClassifierType" flags="in" index="3uibUv">
         <reference id="1107535924139" name="classifier" index="3uigEE" />
+        <child id="1109201940907" name="parameter" index="11_B2D" />
       </concept>
       <concept id="1081773326031" name="jetbrains.mps.baseLanguage.structure.BinaryOperation" flags="nn" index="3uHJSO">
         <child id="1081773367579" name="rightExpression" index="3uHU7w" />
@@ -155,9 +168,13 @@
         <child id="8276990574895933173" name="catchBody" index="1zc67A" />
         <child id="8276990574895933172" name="throwable" index="1zc67B" />
       </concept>
+      <concept id="8276990574909231788" name="jetbrains.mps.baseLanguage.structure.FinallyClause" flags="ng" index="1wplmZ">
+        <child id="8276990574909234106" name="finallyBody" index="1wplMD" />
+      </concept>
       <concept id="1073239437375" name="jetbrains.mps.baseLanguage.structure.NotEqualsExpression" flags="nn" index="3y3z36" />
       <concept id="5351203823916750322" name="jetbrains.mps.baseLanguage.structure.TryUniversalStatement" flags="nn" index="3J1_TO">
         <child id="8276990574886367510" name="catchClause" index="1zxBo5" />
+        <child id="8276990574886367509" name="finallyClause" index="1zxBo6" />
         <child id="8276990574886367508" name="body" index="1zxBo7" />
       </concept>
       <concept id="6329021646629104954" name="jetbrains.mps.baseLanguage.structure.SingleLineComment" flags="nn" index="3SKdUt">
@@ -1694,6 +1711,1727 @@
                 </node>
                 <node concept="2OwXpG" id="7XG5B_GS0fV" role="2OqNvi">
                   <ref role="2Oxat5" to="l13r:~BuiltInServerOptions.allowUnsignedRequests" resolve="allowUnsignedRequests" />
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+  </node>
+  <node concept="1lH9Xt" id="4RAMNF6FIui">
+    <property role="3DII0k" value="2hh8MJdVwqT/none" />
+    <property role="TrG5h" value="TestGetProjectForNode" />
+    <node concept="1LZb2c" id="4RAMNF6FIuj" role="1SL9yI">
+      <property role="TrG5h" value="testBundledModuleFallbackToProvidedProject" />
+      <node concept="3cqZAl" id="4RAMNF6FIuk" role="3clF45" />
+      <node concept="3clFbS" id="4RAMNF6FQgt" role="3clF47">
+        <node concept="3cpWs8" id="4RAMNF6FQfy" role="3cqZAp">
+          <node concept="3cpWsn" id="4RAMNF6FQfx" role="3cpWs9">
+            <property role="TrG5h" value="fixture" />
+            <node concept="3uibUv" id="4RAMNF6FQfz" role="1tU5fm">
+              <ref role="3uigEE" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+            </node>
+            <node concept="2ShNRf" id="4RAMNF6FQCc" role="33vP2m">
+              <node concept="1pGfFk" id="4RAMNF6FQCr" role="2ShVmc">
+                <ref role="37wK5l" to="i7mp:4RAMNF6FuOh" resolve="NodeAccessTestFixture" />
+                <node concept="2OqwBi" id="4RAMNF6FQEy" role="37wK5m">
+                  <node concept="2YIFZM" id="4RAMNF6FQD8" role="2Oq$k0">
+                    <ref role="1Pybhc" to="3a50:~MPSCoreComponents" resolve="MPSCoreComponents" />
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getInstance()" resolve="getInstance" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FQEz" role="2OqNvi">
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getPlatform()" resolve="getPlatform" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3J1_TO" id="4RAMNF6FQgr" role="3cqZAp">
+          <node concept="1wplmZ" id="4RAMNF6FQgs" role="1zxBo6">
+            <node concept="3clFbS" id="4RAMNF6FQgo" role="1wplMD">
+              <node concept="3clFbF" id="4RAMNF6FQgp" role="3cqZAp">
+                <node concept="2OqwBi" id="4RAMNF6FQDj" role="3clFbG">
+                  <node concept="37vLTw" id="4RAMNF6FQCu" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FQfx" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FQDk" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuUU" resolve="close" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbS" id="4RAMNF6FQfC" role="1zxBo7">
+            <node concept="3cpWs8" id="4RAMNF6FQfE" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FQfD" role="3cpWs9">
+                <property role="TrG5h" value="projectA" />
+                <node concept="3uibUv" id="4RAMNF6FQfF" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FQDv" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FQCw" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FQfx" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FQDw" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FQDx" role="37wK5m">
+                      <property role="Xl_RC" value="projectA" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FQDy" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FQfK" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FQfJ" role="3cpWs9">
+                <property role="TrG5h" value="projectB" />
+                <node concept="3uibUv" id="4RAMNF6FQfL" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FQDH" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FQC$" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FQfx" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FQDI" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FQDJ" role="37wK5m">
+                      <property role="Xl_RC" value="projectB" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FQDK" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FQfQ" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FQfP" role="3cpWs9">
+                <property role="TrG5h" value="bundledModule" />
+                <node concept="3uibUv" id="4RAMNF6FQfR" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FQDV" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FQCC" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FQfx" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FQDW" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuQV" resolve="createNonProjectSolution" />
+                    <node concept="Xl_RD" id="4RAMNF6FQDX" role="37wK5m">
+                      <property role="Xl_RC" value="bundled.module" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FQfV" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FQfU" role="3cpWs9">
+                <property role="TrG5h" value="bundledModel" />
+                <node concept="3uibUv" id="4RAMNF6FQfW" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FQE8" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FQCF" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FQfx" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FQE9" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FQEa" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FQfP" resolve="bundledModule" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FQE$" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FQEc" role="37wK5m">
+                      <property role="Xl_RC" value="bundled.model" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FQg2" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FQg1" role="3cpWs9">
+                <property role="TrG5h" value="bundledNodeRef" />
+                <node concept="3uibUv" id="4RAMNF6FQg3" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FQCK" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FQCL" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FQfU" resolve="bundledModel" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FQg6" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FQCM" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FQCN" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FQfD" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FQEd" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FQEe" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FQfD" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FQEf" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FQg1" resolve="bundledNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FQgc" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FQCR" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FQCS" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FQfJ" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FQEg" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FQEh" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FQfJ" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FQEi" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FQg1" resolve="bundledNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FQgi" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FQCW" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FQEj" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FQEk" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FQEl" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FQg1" resolve="bundledNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+    <node concept="1LZb2c" id="4RAMNF6FIum" role="1SL9yI">
+      <property role="TrG5h" value="testRoutingToOwningOpenProject" />
+      <node concept="3cqZAl" id="4RAMNF6FIun" role="3clF45" />
+      <node concept="3clFbS" id="4RAMNF6FRki" role="3clF47">
+        <node concept="3cpWs8" id="4RAMNF6FRix" role="3cqZAp">
+          <node concept="3cpWsn" id="4RAMNF6FRiw" role="3cpWs9">
+            <property role="TrG5h" value="fixture" />
+            <node concept="3uibUv" id="4RAMNF6FRiy" role="1tU5fm">
+              <ref role="3uigEE" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+            </node>
+            <node concept="2ShNRf" id="4RAMNF6FRkr" role="33vP2m">
+              <node concept="1pGfFk" id="4RAMNF6FRkE" role="2ShVmc">
+                <ref role="37wK5l" to="i7mp:4RAMNF6FuOh" resolve="NodeAccessTestFixture" />
+                <node concept="2OqwBi" id="4RAMNF6FRoA" role="37wK5m">
+                  <node concept="2YIFZM" id="4RAMNF6FRlX" role="2Oq$k0">
+                    <ref role="1Pybhc" to="3a50:~MPSCoreComponents" resolve="MPSCoreComponents" />
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getInstance()" resolve="getInstance" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRoB" role="2OqNvi">
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getPlatform()" resolve="getPlatform" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3J1_TO" id="4RAMNF6FRkg" role="3cqZAp">
+          <node concept="1wplmZ" id="4RAMNF6FRkh" role="1zxBo6">
+            <node concept="3clFbS" id="4RAMNF6FRkd" role="1wplMD">
+              <node concept="3clFbF" id="4RAMNF6FRke" role="3cqZAp">
+                <node concept="2OqwBi" id="4RAMNF6FRm8" role="3clFbG">
+                  <node concept="37vLTw" id="4RAMNF6FRkH" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRm9" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuUU" resolve="close" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbS" id="4RAMNF6FRiB" role="1zxBo7">
+            <node concept="3cpWs8" id="4RAMNF6FRiD" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRiC" role="3cpWs9">
+                <property role="TrG5h" value="projectA" />
+                <node concept="3uibUv" id="4RAMNF6FRiE" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRmk" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRkJ" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRml" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FRmm" role="37wK5m">
+                      <property role="Xl_RC" value="projectA" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FRmn" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRiJ" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRiI" role="3cpWs9">
+                <property role="TrG5h" value="projectB" />
+                <node concept="3uibUv" id="4RAMNF6FRiK" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRmy" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRkN" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRmz" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FRm$" role="37wK5m">
+                      <property role="Xl_RC" value="projectB" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FRm_" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRiP" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRiO" role="3cpWs9">
+                <property role="TrG5h" value="moduleA" />
+                <node concept="3uibUv" id="4RAMNF6FRiQ" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRmK" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRkR" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRmL" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FRmM" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FRmN" role="37wK5m">
+                      <property role="Xl_RC" value="moduleA" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRiV" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRiU" role="3cpWs9">
+                <property role="TrG5h" value="moduleB" />
+                <node concept="3uibUv" id="4RAMNF6FRiW" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRmY" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRkV" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRmZ" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FRn0" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FRiI" resolve="projectB" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FRn1" role="37wK5m">
+                      <property role="Xl_RC" value="moduleB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRj1" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRj0" role="3cpWs9">
+                <property role="TrG5h" value="sharedModule" />
+                <node concept="3uibUv" id="4RAMNF6FRj2" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRnc" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRkZ" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRnd" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FRne" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FRnf" role="37wK5m">
+                      <property role="Xl_RC" value="sharedModule" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FRj6" role="3cqZAp">
+              <node concept="2OqwBi" id="4RAMNF6FRnq" role="3clFbG">
+                <node concept="37vLTw" id="4RAMNF6FRl3" role="2Oq$k0">
+                  <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                </node>
+                <node concept="liA8E" id="4RAMNF6FRnr" role="2OqNvi">
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuQ_" resolve="attachExistingModule" />
+                  <node concept="37vLTw" id="4RAMNF6FRns" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRiI" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FRnt" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRj0" resolve="sharedModule" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRjb" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRja" role="3cpWs9">
+                <property role="TrG5h" value="modelA" />
+                <node concept="3uibUv" id="4RAMNF6FRjc" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRnC" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRl7" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRnD" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FRnE" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FRiO" resolve="moduleA" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FRoC" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FRnG" role="37wK5m">
+                      <property role="Xl_RC" value="modelA" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRji" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRjh" role="3cpWs9">
+                <property role="TrG5h" value="modelB" />
+                <node concept="3uibUv" id="4RAMNF6FRjj" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRnR" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRlc" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRnS" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FRnT" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FRiU" resolve="moduleB" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FRoD" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FRnV" role="37wK5m">
+                      <property role="Xl_RC" value="modelB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRjp" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRjo" role="3cpWs9">
+                <property role="TrG5h" value="sharedModel" />
+                <node concept="3uibUv" id="4RAMNF6FRjq" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FRo6" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FRlh" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FRiw" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FRo7" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FRo8" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FRj0" resolve="sharedModule" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FRoE" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FRoa" role="37wK5m">
+                      <property role="Xl_RC" value="sharedModel" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRjw" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRjv" role="3cpWs9">
+                <property role="TrG5h" value="nodeInA" />
+                <node concept="3uibUv" id="4RAMNF6FRjx" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRlm" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FRln" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRja" resolve="modelA" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRj_" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRj$" role="3cpWs9">
+                <property role="TrG5h" value="nodeInB" />
+                <node concept="3uibUv" id="4RAMNF6FRjA" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRlo" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FRlp" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRjh" resolve="modelB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FRjE" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FRjD" role="3cpWs9">
+                <property role="TrG5h" value="nodeInShared" />
+                <node concept="3uibUv" id="4RAMNF6FRjF" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRlq" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FRlr" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRjo" resolve="sharedModel" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FRjI" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FRls" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FRlt" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FRiI" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRob" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FRoc" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FRod" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRj$" resolve="nodeInB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FRjO" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FRlx" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FRly" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FRiI" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRoe" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FRof" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FRog" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRj$" resolve="nodeInB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FRjU" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FRlA" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FRlB" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRoh" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FRoi" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FRoj" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRjv" resolve="nodeInA" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FRk0" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FRlF" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FRlG" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRok" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FRol" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRiC" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FRom" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRjD" resolve="nodeInShared" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FRk6" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FRlK" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FRlL" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FRiI" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FRon" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FRoo" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRiI" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FRop" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FRjD" resolve="nodeInShared" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+    <node concept="1LZb2c" id="4RAMNF6FIup" role="1SL9yI">
+      <property role="TrG5h" value="testLanguageOwnedGeneratorModule" />
+      <node concept="3cqZAl" id="4RAMNF6FIuq" role="3clF45" />
+      <node concept="3clFbS" id="4RAMNF6FSCl" role="3clF47">
+        <node concept="3cpWs8" id="4RAMNF6FSBf" role="3cqZAp">
+          <node concept="3cpWsn" id="4RAMNF6FSBe" role="3cpWs9">
+            <property role="TrG5h" value="fixture" />
+            <node concept="3uibUv" id="4RAMNF6FSBg" role="1tU5fm">
+              <ref role="3uigEE" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+            </node>
+            <node concept="2ShNRf" id="4RAMNF6FSCA" role="33vP2m">
+              <node concept="1pGfFk" id="4RAMNF6FSCP" role="2ShVmc">
+                <ref role="37wK5l" to="i7mp:4RAMNF6FuOh" resolve="NodeAccessTestFixture" />
+                <node concept="2OqwBi" id="4RAMNF6FSFj" role="37wK5m">
+                  <node concept="2YIFZM" id="4RAMNF6FSDF" role="2Oq$k0">
+                    <ref role="1Pybhc" to="3a50:~MPSCoreComponents" resolve="MPSCoreComponents" />
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getInstance()" resolve="getInstance" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSFk" role="2OqNvi">
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getPlatform()" resolve="getPlatform" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3J1_TO" id="4RAMNF6FSCj" role="3cqZAp">
+          <node concept="1wplmZ" id="4RAMNF6FSCk" role="1zxBo6">
+            <node concept="3clFbS" id="4RAMNF6FSCg" role="1wplMD">
+              <node concept="3clFbF" id="4RAMNF6FSCh" role="3cqZAp">
+                <node concept="2OqwBi" id="4RAMNF6FSDQ" role="3clFbG">
+                  <node concept="37vLTw" id="4RAMNF6FSCS" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FSBe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSDR" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuUU" resolve="close" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbS" id="4RAMNF6FSBl" role="1zxBo7">
+            <node concept="3cpWs8" id="4RAMNF6FSBn" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FSBm" role="3cpWs9">
+                <property role="TrG5h" value="projectA" />
+                <node concept="3uibUv" id="4RAMNF6FSBo" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FSE2" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FSCU" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FSBe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSE3" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FSE4" role="37wK5m">
+                      <property role="Xl_RC" value="projectA" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FSE5" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FSBt" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FSBs" role="3cpWs9">
+                <property role="TrG5h" value="projectB" />
+                <node concept="3uibUv" id="4RAMNF6FSBu" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FSEg" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FSCY" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FSBe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSEh" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FSEi" role="37wK5m">
+                      <property role="Xl_RC" value="projectB" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FSEj" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FSBz" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FSBy" role="3cpWs9">
+                <property role="TrG5h" value="genB" />
+                <node concept="3uibUv" id="4RAMNF6FSB$" role="1tU5fm">
+                  <ref role="3uigEE" to="w1kc:~Generator" resolve="Generator" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FSEu" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FSD2" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FSBe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSEv" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuSd" resolve="createLanguageWithOwnedGenerator" />
+                    <node concept="37vLTw" id="4RAMNF6FSEw" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FSEx" role="37wK5m">
+                      <property role="Xl_RC" value="langB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FSBD" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FSBC" role="3cpWs9">
+                <property role="TrG5h" value="genModelB" />
+                <node concept="3uibUv" id="4RAMNF6FSBE" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FSEG" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FSD6" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FSBe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSEH" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FSEI" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FSBy" resolve="genB" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FSFl" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FSEK" role="37wK5m">
+                      <property role="Xl_RC" value="langB.generator.templates@generator" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FSBK" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FSBJ" role="3cpWs9">
+                <property role="TrG5h" value="genNodeRef" />
+                <node concept="3uibUv" id="4RAMNF6FSBL" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FSDb" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FSDc" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FSBC" resolve="genModelB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FSBO" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FSDd" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertFalse(boolean)" resolve="assertFalse" />
+                <node concept="2OqwBi" id="4RAMNF6FSJ6" role="37wK5m">
+                  <node concept="2OqwBi" id="4RAMNF6FSFB" role="2Oq$k0">
+                    <node concept="37vLTw" id="4RAMNF6FSET" role="2Oq$k0">
+                      <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                    </node>
+                    <node concept="liA8E" id="4RAMNF6FSFC" role="2OqNvi">
+                      <ref role="37wK5l" to="z1c3:~ProjectBase.getProjectModules()" resolve="getProjectModules" />
+                    </node>
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSJ7" role="2OqNvi">
+                    <ref role="37wK5l" to="33ny:~List.contains(java.lang.Object)" resolve="contains" />
+                    <node concept="37vLTw" id="4RAMNF6FSJ8" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FSBy" resolve="genB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FSBT" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FSDh" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertTrue(boolean)" resolve="assertTrue" />
+                <node concept="2OqwBi" id="4RAMNF6FSFM" role="37wK5m">
+                  <node concept="37vLTw" id="4RAMNF6FSEV" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FSFN" role="2OqNvi">
+                    <ref role="37wK5l" to="z1c3:~ProjectBase.isProjectModule(org.jetbrains.mps.openapi.module.SModule)" resolve="isProjectModule" />
+                    <node concept="37vLTw" id="4RAMNF6FSFO" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FSBy" resolve="genB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FSBX" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FSDk" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FSDl" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FSEY" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FSEZ" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FSBm" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FSF0" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FSBJ" resolve="genNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FSC3" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FSDp" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FSDq" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FSF1" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FSF2" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FSF3" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FSBJ" resolve="genNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FSC9" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FSDu" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FSDv" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FSBs" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FSF4" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FSF5" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FSF6" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FSBJ" resolve="genNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+    <node concept="1LZb2c" id="4RAMNF6FIus" role="1SL9yI">
+      <property role="TrG5h" value="testForeignSModelIdDisambiguationByModuleReference" />
+      <node concept="3cqZAl" id="4RAMNF6FIut" role="3clF45" />
+      <node concept="3clFbS" id="4RAMNF6FUN0" role="3clF47">
+        <node concept="3cpWs8" id="4RAMNF6FULf" role="3cqZAp">
+          <node concept="3cpWsn" id="4RAMNF6FULe" role="3cpWs9">
+            <property role="TrG5h" value="fixture" />
+            <node concept="3uibUv" id="4RAMNF6FULg" role="1tU5fm">
+              <ref role="3uigEE" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+            </node>
+            <node concept="2ShNRf" id="4RAMNF6FUN9" role="33vP2m">
+              <node concept="1pGfFk" id="4RAMNF6FUNo" role="2ShVmc">
+                <ref role="37wK5l" to="i7mp:4RAMNF6FuOh" resolve="NodeAccessTestFixture" />
+                <node concept="2OqwBi" id="4RAMNF6FUR2" role="37wK5m">
+                  <node concept="2YIFZM" id="4RAMNF6FUOC" role="2Oq$k0">
+                    <ref role="1Pybhc" to="3a50:~MPSCoreComponents" resolve="MPSCoreComponents" />
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getInstance()" resolve="getInstance" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUR3" role="2OqNvi">
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getPlatform()" resolve="getPlatform" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3J1_TO" id="4RAMNF6FUMY" role="3cqZAp">
+          <node concept="1wplmZ" id="4RAMNF6FUMZ" role="1zxBo6">
+            <node concept="3clFbS" id="4RAMNF6FUMV" role="1wplMD">
+              <node concept="3clFbF" id="4RAMNF6FUMW" role="3cqZAp">
+                <node concept="2OqwBi" id="4RAMNF6FUON" role="3clFbG">
+                  <node concept="37vLTw" id="4RAMNF6FUNr" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUOO" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuUU" resolve="close" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbS" id="4RAMNF6FULl" role="1zxBo7">
+            <node concept="3cpWs8" id="4RAMNF6FULn" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULm" role="3cpWs9">
+                <property role="TrG5h" value="projectA" />
+                <node concept="3uibUv" id="4RAMNF6FULo" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUOZ" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUNt" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUP0" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FUP1" role="37wK5m">
+                      <property role="Xl_RC" value="projectA" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FUP2" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FULt" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULs" role="3cpWs9">
+                <property role="TrG5h" value="projectB" />
+                <node concept="3uibUv" id="4RAMNF6FULu" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUPd" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUNx" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUPe" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FUPf" role="37wK5m">
+                      <property role="Xl_RC" value="projectB" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FUPg" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FULz" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULy" role="3cpWs9">
+                <property role="TrG5h" value="moduleA" />
+                <node concept="3uibUv" id="4RAMNF6FUL$" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUPr" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUN_" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUPs" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FUPt" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULm" resolve="projectA" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FUPu" role="37wK5m">
+                      <property role="Xl_RC" value="moduleA" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FULD" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULC" role="3cpWs9">
+                <property role="TrG5h" value="moduleB" />
+                <node concept="3uibUv" id="4RAMNF6FULE" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUPD" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUND" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUPE" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FUPF" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULs" resolve="projectB" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FUPG" role="37wK5m">
+                      <property role="Xl_RC" value="moduleB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FULJ" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULI" role="3cpWs9">
+                <property role="TrG5h" value="bundledModule" />
+                <node concept="3uibUv" id="4RAMNF6FULK" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUPR" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUNH" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUPS" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuQV" resolve="createNonProjectSolution" />
+                    <node concept="Xl_RD" id="4RAMNF6FUPT" role="37wK5m">
+                      <property role="Xl_RC" value="bundledModule" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FULO" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULN" role="3cpWs9">
+                <property role="TrG5h" value="sharedForeignId" />
+                <node concept="3uibUv" id="4RAMNF6FULP" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelId" resolve="SModelId" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUNK" role="33vP2m">
+                  <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                  <ref role="37wK5l" to="w1kc:~SModelId.foreign(java.lang.String,java.lang.String)" resolve="foreign" />
+                  <node concept="Xl_RD" id="4RAMNF6FUNL" role="37wK5m">
+                    <property role="Xl_RC" value="java_stub" />
+                  </node>
+                  <node concept="Xl_RD" id="4RAMNF6FUNM" role="37wK5m">
+                    <property role="Xl_RC" value="httpsupport.test.ForeignCollision" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FULU" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FULT" role="3cpWs9">
+                <property role="TrG5h" value="modelInA" />
+                <node concept="3uibUv" id="4RAMNF6FULV" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUQ4" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUNN" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUQ5" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FUQ6" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULy" resolve="moduleA" />
+                    </node>
+                    <node concept="37vLTw" id="4RAMNF6FUQ7" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULN" resolve="sharedForeignId" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FUQ8" role="37wK5m">
+                      <property role="Xl_RC" value="httpsupport.test.ForeignCollision@java_stub" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FUM1" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FUM0" role="3cpWs9">
+                <property role="TrG5h" value="modelInB" />
+                <node concept="3uibUv" id="4RAMNF6FUM2" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUQj" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUNS" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUQk" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FUQl" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULC" resolve="moduleB" />
+                    </node>
+                    <node concept="37vLTw" id="4RAMNF6FUQm" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULN" resolve="sharedForeignId" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FUQn" role="37wK5m">
+                      <property role="Xl_RC" value="httpsupport.test.ForeignCollision@java_stub" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FUM8" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FUM7" role="3cpWs9">
+                <property role="TrG5h" value="modelInBundled" />
+                <node concept="3uibUv" id="4RAMNF6FUM9" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FUQy" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FUNX" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FULe" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FUQz" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FUQ$" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULI" resolve="bundledModule" />
+                    </node>
+                    <node concept="37vLTw" id="4RAMNF6FUQ_" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FULN" resolve="sharedForeignId" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FUQA" role="37wK5m">
+                      <property role="Xl_RC" value="httpsupport.test.ForeignCollision@java_stub" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FUMf" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FUMe" role="3cpWs9">
+                <property role="TrG5h" value="nodeInA" />
+                <node concept="3uibUv" id="4RAMNF6FUMg" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUO2" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FUO3" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FULT" resolve="modelInA" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FUMk" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FUMj" role="3cpWs9">
+                <property role="TrG5h" value="nodeInB" />
+                <node concept="3uibUv" id="4RAMNF6FUMl" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUO4" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FUO5" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUM0" resolve="modelInB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FUMp" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FUMo" role="3cpWs9">
+                <property role="TrG5h" value="nodeInBundled" />
+                <node concept="3uibUv" id="4RAMNF6FUMq" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUO6" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FUO7" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUM7" resolve="modelInBundled" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FUMt" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FUO8" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FUO9" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FULs" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUQB" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FUQC" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FULm" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FUQD" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUMj" resolve="nodeInB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FUMz" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FUOd" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FUOe" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FULm" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUQE" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FUQF" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FULs" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FUQG" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUMe" resolve="nodeInA" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FUMD" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FUOi" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FUOj" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FULm" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUQH" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FUQI" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FULm" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FUQJ" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUMo" resolve="nodeInBundled" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FUMJ" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FUOn" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FUOo" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FULs" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FUQK" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FUQL" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FULs" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FUQM" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUMo" resolve="nodeInBundled" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FUMP" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FUOs" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FUQN" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FUQO" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FUQP" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FUMo" resolve="nodeInBundled" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+    <node concept="1LZb2c" id="4RAMNF6FIuv" role="1SL9yI">
+      <property role="TrG5h" value="testMissingModelAndNoOpenProjectEdgeCases" />
+      <node concept="3cqZAl" id="4RAMNF6FIuw" role="3clF45" />
+      <node concept="3clFbS" id="4RAMNF6FXgt" role="3clF47">
+        <node concept="3cpWs8" id="4RAMNF6FXe0" role="3cqZAp">
+          <node concept="3cpWsn" id="4RAMNF6FXdZ" role="3cpWs9">
+            <property role="TrG5h" value="fixture" />
+            <node concept="3uibUv" id="4RAMNF6FXe1" role="1tU5fm">
+              <ref role="3uigEE" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+            </node>
+            <node concept="2ShNRf" id="4RAMNF6FXgA" role="33vP2m">
+              <node concept="1pGfFk" id="4RAMNF6FXgP" role="2ShVmc">
+                <ref role="37wK5l" to="i7mp:4RAMNF6FuOh" resolve="NodeAccessTestFixture" />
+                <node concept="2OqwBi" id="4RAMNF6FXlS" role="37wK5m">
+                  <node concept="2YIFZM" id="4RAMNF6FXjm" role="2Oq$k0">
+                    <ref role="1Pybhc" to="3a50:~MPSCoreComponents" resolve="MPSCoreComponents" />
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getInstance()" resolve="getInstance" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXlT" role="2OqNvi">
+                    <ref role="37wK5l" to="3a50:~MPSCoreComponents.getPlatform()" resolve="getPlatform" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3J1_TO" id="4RAMNF6FXgr" role="3cqZAp">
+          <node concept="1wplmZ" id="4RAMNF6FXgs" role="1zxBo6">
+            <node concept="3clFbS" id="4RAMNF6FXgo" role="1wplMD">
+              <node concept="3clFbF" id="4RAMNF6FXgp" role="3cqZAp">
+                <node concept="2OqwBi" id="4RAMNF6FXjx" role="3clFbG">
+                  <node concept="37vLTw" id="4RAMNF6FXgS" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXjy" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuUU" resolve="close" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbS" id="4RAMNF6FXe6" role="1zxBo7">
+            <node concept="3cpWs8" id="4RAMNF6FXe8" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXe7" role="3cpWs9">
+                <property role="TrG5h" value="projectA" />
+                <node concept="3uibUv" id="4RAMNF6FXe9" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXjH" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXgU" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXjI" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FXjJ" role="37wK5m">
+                      <property role="Xl_RC" value="projectA" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FXjK" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXee" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXed" role="3cpWs9">
+                <property role="TrG5h" value="projectB" />
+                <node concept="3uibUv" id="4RAMNF6FXef" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXjV" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXgY" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXjW" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FXjX" role="37wK5m">
+                      <property role="Xl_RC" value="projectB" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FXjY" role="37wK5m">
+                      <property role="3clFbU" value="true" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXek" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXej" role="3cpWs9">
+                <property role="TrG5h" value="closedProject" />
+                <node concept="3uibUv" id="4RAMNF6FXel" role="1tU5fm">
+                  <ref role="3uigEE" to="i7mp:4RAMNF6FuMh" resolve="NodeAccessTestFixture.TestProject" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXk9" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXh2" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXka" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuOT" resolve="createProject" />
+                    <node concept="Xl_RD" id="4RAMNF6FXkb" role="37wK5m">
+                      <property role="Xl_RC" value="closedProject" />
+                    </node>
+                    <node concept="3clFbT" id="4RAMNF6FXkc" role="37wK5m" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXeq" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXep" role="3cpWs9">
+                <property role="TrG5h" value="moduleB" />
+                <node concept="3uibUv" id="4RAMNF6FXer" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXkn" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXh6" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXko" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FXkp" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FXed" resolve="projectB" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FXkq" role="37wK5m">
+                      <property role="Xl_RC" value="moduleB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXew" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXev" role="3cpWs9">
+                <property role="TrG5h" value="closedModule" />
+                <node concept="3uibUv" id="4RAMNF6FXex" role="1tU5fm">
+                  <ref role="3uigEE" to="z1c3:~Solution" resolve="Solution" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXk_" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXha" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXkA" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuPl" resolve="createProjectSolution" />
+                    <node concept="37vLTw" id="4RAMNF6FXkB" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FXej" resolve="closedProject" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FXkC" role="37wK5m">
+                      <property role="Xl_RC" value="closedModule" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXeA" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXe_" role="3cpWs9">
+                <property role="TrG5h" value="modelB" />
+                <node concept="3uibUv" id="4RAMNF6FXeB" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXkN" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXhe" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXkO" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FXkP" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FXep" resolve="moduleB" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FXlU" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FXkR" role="37wK5m">
+                      <property role="Xl_RC" value="modelB" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXeH" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXeG" role="3cpWs9">
+                <property role="TrG5h" value="closedModel" />
+                <node concept="3uibUv" id="4RAMNF6FXeI" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2OqwBi" id="4RAMNF6FXl2" role="33vP2m">
+                  <node concept="37vLTw" id="4RAMNF6FXhj" role="2Oq$k0">
+                    <ref role="3cqZAo" node="4RAMNF6FXdZ" resolve="fixture" />
+                  </node>
+                  <node concept="liA8E" id="4RAMNF6FXl3" role="2OqNvi">
+                    <ref role="37wK5l" to="i7mp:4RAMNF6FuU7" resolve="registerModel" />
+                    <node concept="37vLTw" id="4RAMNF6FXl4" role="37wK5m">
+                      <ref role="3cqZAo" node="4RAMNF6FXev" resolve="closedModule" />
+                    </node>
+                    <node concept="2YIFZM" id="4RAMNF6FXlV" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FXl6" role="37wK5m">
+                      <property role="Xl_RC" value="closedModel" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXeO" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXeN" role="3cpWs9">
+                <property role="TrG5h" value="missingModel" />
+                <node concept="3uibUv" id="4RAMNF6FXeP" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                </node>
+                <node concept="2ShNRf" id="4RAMNF6FXho" role="33vP2m">
+                  <node concept="1pGfFk" id="4RAMNF6FXhU" role="2ShVmc">
+                    <ref role="37wK5l" to="w1kc:~SModelReference.&lt;init&gt;(org.jetbrains.mps.openapi.module.SModuleReference,org.jetbrains.mps.openapi.model.SModelId,java.lang.String)" resolve="SModelReference" />
+                    <node concept="10Nm6u" id="4RAMNF6FXhV" role="37wK5m" />
+                    <node concept="2YIFZM" id="4RAMNF6FXl7" role="37wK5m">
+                      <ref role="1Pybhc" to="w1kc:~SModelId" resolve="SModelId" />
+                      <ref role="37wK5l" to="w1kc:~SModelId.generate()" resolve="generate" />
+                    </node>
+                    <node concept="Xl_RD" id="4RAMNF6FXhX" role="37wK5m">
+                      <property role="Xl_RC" value="missing.model" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXeV" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXeU" role="3cpWs9">
+                <property role="TrG5h" value="nodeInB" />
+                <node concept="3uibUv" id="4RAMNF6FXeW" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXhY" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FXhZ" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXe_" resolve="modelB" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXf0" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXeZ" role="3cpWs9">
+                <property role="TrG5h" value="nodeInClosed" />
+                <node concept="3uibUv" id="4RAMNF6FXf1" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXi0" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FXi1" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeG" resolve="closedModel" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXf5" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXf4" role="3cpWs9">
+                <property role="TrG5h" value="missingNodeRef" />
+                <node concept="3uibUv" id="4RAMNF6FXf6" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXi2" role="33vP2m">
+                  <ref role="1Pybhc" to="i7mp:4RAMNF6FuMf" resolve="NodeAccessTestFixture" />
+                  <ref role="37wK5l" to="i7mp:4RAMNF6FuUJ" resolve="nodeRef" />
+                  <node concept="37vLTw" id="4RAMNF6FXi3" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeN" resolve="missingModel" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXfa" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXf9" role="3cpWs9">
+                <property role="TrG5h" value="nullModelNodeRef" />
+                <node concept="3uibUv" id="4RAMNF6FXfb" role="1tU5fm">
+                  <ref role="3uigEE" to="mhbf:~SNodeReference" resolve="SNodeReference" />
+                </node>
+                <node concept="2ShNRf" id="4RAMNF6FXi4" role="33vP2m">
+                  <node concept="1pGfFk" id="4RAMNF6FXii" role="2ShVmc">
+                    <ref role="37wK5l" to="w1kc:~SNodePointer.&lt;init&gt;(org.jetbrains.mps.openapi.model.SModelReference,org.jetbrains.mps.openapi.model.SNodeId)" resolve="SNodePointer" />
+                    <node concept="10QFUN" id="4RAMNF6FXij" role="37wK5m">
+                      <node concept="10Nm6u" id="4RAMNF6FXik" role="10QFUP" />
+                      <node concept="3uibUv" id="4RAMNF6FXil" role="10QFUM">
+                        <ref role="3uigEE" to="mhbf:~SModelReference" resolve="SModelReference" />
+                      </node>
+                    </node>
+                    <node concept="10Nm6u" id="4RAMNF6FXim" role="37wK5m" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfh" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXin" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FXio" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXl8" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FXl9" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                  </node>
+                  <node concept="10Nm6u" id="4RAMNF6FXla" role="37wK5m" />
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfn" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXis" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FXlb" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FXlc" role="37wK5m" />
+                  <node concept="10Nm6u" id="4RAMNF6FXld" role="37wK5m" />
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfs" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXiw" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FXix" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXle" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FXlf" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlg" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXf9" resolve="nullModelNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfy" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXi_" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FXlh" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FXli" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FXlj" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXf9" resolve="nullModelNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfB" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXiD" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FXiE" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXlk" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FXll" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlm" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXf4" resolve="missingNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfH" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXiI" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FXln" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FXlo" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FXlp" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXf4" resolve="missingNodeRef" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfM" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXiM" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FXiN" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXlq" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FXlr" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXls" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeZ" resolve="nodeInClosed" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXfS" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXiR" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FXlt" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:2Sv4ObXJ51E" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FXlu" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FXlv" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeZ" resolve="nodeInClosed" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3cpWs8" id="4RAMNF6FXfY" role="3cqZAp">
+              <node concept="3cpWsn" id="4RAMNF6FXfX" role="3cpWs9">
+                <property role="TrG5h" value="noOpenProjects" />
+                <node concept="3uibUv" id="4RAMNF6FXfZ" role="1tU5fm">
+                  <ref role="3uigEE" to="33ny:~List" resolve="List" />
+                  <node concept="3uibUv" id="4RAMNF6FXg0" role="11_B2D">
+                    <ref role="3uigEE" to="z1c3:~Project" resolve="Project" />
+                  </node>
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXiV" role="33vP2m">
+                  <ref role="1Pybhc" to="33ny:~Collections" resolve="Collections" />
+                  <ref role="37wK5l" to="33ny:~Collections.emptyList()" resolve="emptyList" />
+                  <node concept="3uibUv" id="4RAMNF6FXiW" role="3PaCim">
+                    <ref role="3uigEE" to="z1c3:~Project" resolve="Project" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXg3" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXiX" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertNull(java.lang.Object)" resolve="assertNull" />
+                <node concept="2YIFZM" id="4RAMNF6FXlw" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:4RAMNF6EsXM" resolve="getProjectForNode" />
+                  <node concept="10Nm6u" id="4RAMNF6FXlx" role="37wK5m" />
+                  <node concept="37vLTw" id="4RAMNF6FXly" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeU" resolve="nodeInB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlz" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXfX" resolve="noOpenProjects" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXg9" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXj2" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FXj3" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXl$" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:4RAMNF6EsXM" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FXl_" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXe7" resolve="projectA" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlA" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeU" resolve="nodeInB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlB" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXfX" resolve="noOpenProjects" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="3clFbF" id="4RAMNF6FXgg" role="3cqZAp">
+              <node concept="2YIFZM" id="4RAMNF6FXj8" role="3clFbG">
+                <ref role="1Pybhc" to="rjhg:~Assert" resolve="Assert" />
+                <ref role="37wK5l" to="rjhg:~Assert.assertSame(java.lang.Object,java.lang.Object)" resolve="assertSame" />
+                <node concept="37vLTw" id="4RAMNF6FXj9" role="37wK5m">
+                  <ref role="3cqZAo" node="4RAMNF6FXed" resolve="projectB" />
+                </node>
+                <node concept="2YIFZM" id="4RAMNF6FXlC" role="37wK5m">
+                  <ref role="1Pybhc" to="8bn5:2lt1tUBuCdK" resolve="HandlerUtil" />
+                  <ref role="37wK5l" to="8bn5:4RAMNF6EsXM" resolve="getProjectForNode" />
+                  <node concept="37vLTw" id="4RAMNF6FXlD" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXed" resolve="projectB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlE" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXeU" resolve="nodeInB" />
+                  </node>
+                  <node concept="37vLTw" id="4RAMNF6FXlF" role="37wK5m">
+                    <ref role="3cqZAo" node="4RAMNF6FXfX" resolve="noOpenProjects" />
+                  </node>
                 </node>
               </node>
             </node>
