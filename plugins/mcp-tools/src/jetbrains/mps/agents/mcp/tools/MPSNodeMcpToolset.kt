@@ -1709,10 +1709,10 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
           Returns the parent's info envelope for both a replacement and a deletion (`childJson` omitted or null), with `fixReferences` on a replacement. `data.reference` is the parent, not the new child; the replaced child's reference is stale.
 
         SET × PROPERTY — Set or delete properties on a batch of nodes. The value `propertyValue = null` DELETES the property.
-          properties: list of triplets [nodeReference, propertyName, propertyValue]. Returns a JSON array with one result per triplet. By default (`runConstraintHandlers=false`), non-enum property values are stored raw, bypassing constraints property setters (enum values go through them); pass `runConstraintHandlers=true` to route writes through `SNodeAccessUtil` so property setters run. Encoded ids carried inside a property value (e.g. a `PropertyMacro.propertyId`) are NOT validated when set — a malformed, blank, or non-resolving id is accepted silently and surfaces only via `mps_mcp_check_root_node_problems`.
+          properties: list of triplets [nodeReference, propertyName, propertyValue]. Returns a JSON array with one result per triplet. By default (`runConstraintHandlers=true`), a value is checked like editor input (the property's data type, then its constraint validator) and written through its constraint setter; a value that fails is not written: the row stays ok, the previous value is kept, and a warning says why. A deletion (`null`) is validated as an emptied editor cell, so a property whose validator refuses an empty value keeps it. Pass `runConstraintHandlers=false` to store the value raw (enum literals still go through the setter). Encoded ids carried inside a property value (e.g. a `PropertyMacro.propertyId`) are NOT validated when set — a malformed, blank, or non-resolving id is accepted silently and surfaces only via `mps_mcp_check_root_node_problems`.
 
         SET × REFERENCE — Set or delete references on a batch of nodes. The value `targetNodeRefOrName = null` DELETES the reference.
-          references: list of triplets [nodeReference, referenceRole, targetNodeRefOrName]. `targetNodeRefOrName` accepts a persistent node reference (`r:...`) or a plain name. A plain name is resolved within the reference role's search scope (the same resolution the blueprint-insert tools perform); for a role that declares no custom scope this spans the whole model plus its imports, so a name that matches **no** in-scope node — or **more than one** (an ambiguous name, e.g. two same-named nodes in different roots of one model) — fails with `NOT_FOUND` (the error states which) and the previous reference value is preserved, so it never leaves a dangling reference. Pass a persistent `r:` reference to bind a specific or ambiguous target. When a name required scope resolution, the per-item envelope carries a `fixReferences` summary. By default (`runConstraintHandlers=false`), reference targets are stored directly without running the link's referent set handler (so fields a handler copies must be written explicitly); pass `runConstraintHandlers=true` to run the link's referent set handler (if its `validate`/`keepsReference` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`). Do NOT use MPS XML short IDs copied from `.mps` files. A reference role does not accept a `c:` concept ref; pass the concept declaration's persistent node reference (`r:...`) or plain name instead. Returns a JSON array with one result per triplet. See `mps-mcp-workflow/references/reference-formats.md`.
+          references: list of triplets [nodeReference, referenceRole, targetNodeRefOrName]. `targetNodeRefOrName` accepts a persistent node reference (`r:...`) or a plain name. A plain name is resolved within the reference role's search scope (the same resolution the blueprint-insert tools perform); for a role that declares no custom scope this spans the whole model plus its imports, so a name that matches **no** in-scope node — or **more than one** (an ambiguous name, e.g. two same-named nodes in different roots of one model) — fails with `NOT_FOUND` (the error states which) and the previous reference value is preserved, so it never leaves a dangling reference. Pass a persistent `r:` reference to bind a specific or ambiguous target. When a name required scope resolution, the per-item envelope carries a `fixReferences` summary. By default (`runConstraintHandlers=true`), the link's referent set handler runs as in the editor (`validate`/`keepsReference`, the write, `onReferenceSet`); if `validate` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`. Pass `runConstraintHandlers=false` to store the target directly without the handler (a field the handler copies must then be written explicitly). Do NOT use MPS XML short IDs copied from `.mps` files. A reference role does not accept a `c:` concept ref; pass the concept declaration's persistent node reference (`r:...`) or plain name instead. Returns a JSON array with one result per triplet. See `mps-mcp-workflow/references/reference-formats.md`.
 
         ADD × PROPERTY and ADD × REFERENCE are not valid combinations and return an error.
 
@@ -1733,7 +1733,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY") properties: List<List<String?>>? = null,
         @McpDescription("Batch triplets [nodeRef, referenceRole, targetNodeRefOrName] for SET REFERENCE") references: List<List<String?>>? = null,
         @McpDescription("ADD CHILD only: `summary` for `{added, nodes:[{name, reference, concept}], fixReferences}`, `full` (the default for a single child) for the complete node-info envelope with `index`.") responseDetail: String? = null,
-        @McpDescription("Optional: if true, run constraints property setters and referent set handlers on SET PROPERTY, SET REFERENCE, and ADD/SET CHILD blueprints (property validators, scopes and placement rules are still checked separately by `mps_mcp_check_root_node_problems`; if a link's `validate`/`keepsReference` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`; a blueprint target that does not resolve is stored without `onReferenceSet`, with a warning; ignored on `dryRun` and child deletion). Default: false (raw writes).") runConstraintHandlers: Boolean = false,
+        @McpDescription("Optional, default true: on SET PROPERTY, SET REFERENCE and ADD/SET CHILD blueprints, run property validators, property setters and referent set handlers as the editor does (a value that fails its data type or validator is not written; a rejected `validate`/`keepsReference` keeps the previous target and skips `onReferenceSet`; both are reported in `warnings`; on blueprints the handlers run first, so a value or child the blueprint sets wins over a handler's change, and a target that does not resolve is stored without `onReferenceSet`, with a warning). Scopes and placement rules are still checked only by `mps_mcp_check_root_node_problems`. Pass false to store values and targets as given. Ignored on `dryRun` and child deletion.") runConstraintHandlers: Boolean = true,
     ): String {
         // Study D28: both selectors default to blank so a call that omits one still reaches this
         // body. As required parameters they were rejected by the platform with "No argument is
@@ -1771,7 +1771,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         properties: List<List<String?>>? = null,
         references: List<List<String?>>? = null,
         responseDetail: String? = null,
-        runConstraintHandlers: Boolean = false,
+        runConstraintHandlers: Boolean = true,
     ): String {
         return when (kind) {
             NodeUpdateKind.CHILD -> when (operation) {
@@ -1939,7 +1939,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         position: Int?,
         dryRun: Boolean = false,
         responseDetail: String? = null,
-        runConstraintHandlers: Boolean = false,
+        runConstraintHandlers: Boolean = true,
     ): String = withMpsProject("Updating MPS node child") { mpsProject ->
         val actualJson = readNodeJsonOrFile(childJson, dryRun)
         update_node_child(mpsProject, nodeReference, childRole, actualJson, childToReplaceOrDeleteRef, position, dryRun, responseDetail, runConstraintHandlers)
@@ -1949,7 +1949,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         nodeReference: String,
         referenceRole: String,
         targetNodeRefStr: String?,
-        runConstraintHandlers: Boolean = false,
+        runConstraintHandlers: Boolean = true,
     ): String = withMpsProject("Updating MPS node reference '$referenceRole'") { mpsProject ->
         update_node_reference(mpsProject, nodeReference, referenceRole, targetNodeRefStr, runConstraintHandlers)
     }
@@ -1958,7 +1958,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         nodeReference: String,
         propertyName: String,
         propertyValue: String?,
-        runConstraintHandlers: Boolean = false,
+        runConstraintHandlers: Boolean = true,
     ): String {
         return withMpsProject("Updating MPS node property '$propertyName'") { mpsProject ->
             executeShortCommandOnEdt(mpsProject) {
@@ -1974,7 +1974,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                     ?: return@executeShortCommandOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
 
                 val warnings = mutableListOf<String>()
-                setProperty(node, sProperty, propertyValue, runConstraintHandlers = runConstraintHandlers, warnings = warnings)
+                setProperty(node, sProperty, propertyValue, runConstraintHandlers = runConstraintHandlers, warnings = warnings, validateDeletion = true)
                 val warn = persistOrRefreshConsole(model, console)
                 okJson(nodeInfoJsonObject(node, mpsProject), warnings = warnings + listOfNotNull(warn))
             }

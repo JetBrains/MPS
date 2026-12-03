@@ -2275,7 +2275,7 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     // ── runConstraintHandlers (D204 / D205) ───────────────────────────────────────────────
 
     @Test
-    fun `insert_root_node_from_json and update_root_node_from_json run constraint handlers only when opted in`() {
+    fun `insert_root_node_from_json and update_root_node_from_json run constraint handlers unless runConstraintHandlers is false`() {
         val alphaRef = createConceptRoot("RootAlpha")
         val betaRef = createConceptRoot("RootBeta")
         val tsModelRef = readOnRepo {
@@ -2295,37 +2295,57 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             }]
         }"""
 
-        // 1. insert_root_node_from_json default (runConstraintHandlers = false): skips referent set handler.
+        // 1. insert_root_node_from_json with runConstraintHandlers = false: skips the referent set handler.
         val rawInsert = expectOk(
             runTool(toolset) {
-                it.mps_mcp_insert_root_node_from_json(tsModelRef, JsonOrText(inferenceRuleJson(alphaRef, "ManualRule")))
+                it.mps_mcp_insert_root_node_from_json(tsModelRef, JsonOrText(inferenceRuleJson(alphaRef, "ManualRule")), runConstraintHandlers = false)
             }
         )
         val rawRuleRef = rawInsert.get("reference").asString
         assertEquals("ManualRule", rawInsert.get("name").asString)
         readOnRepo {
             val child = resolveNodeRef(rawRuleRef).children.single { it.containmentLink?.name == "applicableNode" }
-            assertNull("default blueprint insert must skip referent set handler", child.name)
+            assertNull("a raw blueprint insert must skip the referent set handler", child.name)
         }
 
-        // 2. insert_root_node_from_json with runConstraintHandlers = true (by name): fires handler after attach + resolve.
+        // 2. Default insert (by name): fires the handler after attach + resolve. The handler fills in
+        // the ConceptReference name the blueprint leaves out; the rule name the blueprint sets wins
+        // over the handler's "typeof_RootAlpha".
         val handledInsert = expectOk(
             runTool(toolset) {
                 it.mps_mcp_insert_root_node_from_json(
                     tsModelRef,
                     JsonOrText(inferenceRuleJson("RootAlpha", "ManualRule2")),
-                    runConstraintHandlers = true,
                 )
             }
         )
         val handledRuleRef = handledInsert.get("reference").asString
-        assertEquals("returned envelope must reflect handler side effect", "typeof_RootAlpha", handledInsert.get("name").asString)
+        assertEquals("the blueprint's rule name must win over the handler's", "ManualRule2", handledInsert.get("name").asString)
         readOnRepo {
             val rule = resolveNodeRef(handledRuleRef)
             val child = rule.children.single { it.containmentLink?.name == "applicableNode" }
-            assertEquals("rootAlpha", child.name)
-            assertEquals("typeof_RootAlpha", rule.name)
+            assertEquals("the handler must fill in the name the blueprint leaves out", "rootAlpha", child.name)
+            assertEquals("ManualRule2", rule.name)
         }
+        // Without a name in the blueprint, the handler's rule name stands.
+        val unnamedRule = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    tsModelRef,
+                    JsonOrText("""{
+                        "concept": "jetbrains.mps.lang.typesystem.structure.InferenceRule",
+                        "children": [{
+                            "role": "applicableNode",
+                            "nodes": [{
+                                "concept": "jetbrains.mps.lang.typesystem.structure.ConceptReference",
+                                "references": [{ "role": "concept", "target": "RootAlpha" }]
+                            }]
+                        }]
+                    }"""),
+                )
+            }
+        )
+        assertEquals("typeof_RootAlpha", unnamedRule.get("name").asString)
 
         // 3. update_root_node_from_json with runConstraintHandlers = false vs true.
         val rawUpdate = expectOk(
@@ -2334,6 +2354,7 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
                     rawRuleRef,
                     JsonOrText(inferenceRuleJson(betaRef, "KeepManual")),
                     operation = "UPDATE",
+                    runConstraintHandlers = false,
                 )
             }
         )
@@ -2349,16 +2370,15 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
                     rawRuleRef,
                     JsonOrText(inferenceRuleJson("RootBeta", "KeepManual")),
                     operation = "UPDATE",
-                    runConstraintHandlers = true,
                 )
             }
         )
-        assertEquals("typeof_RootBeta", handledUpdate.get("name").asString)
+        assertEquals("the blueprint's rule name must win over the handler's", "KeepManual", handledUpdate.get("name").asString)
         readOnRepo {
             val rule = resolveNodeRef(rawRuleRef)
             val child = rule.children.single { it.containmentLink?.name == "applicableNode" }
             assertEquals("rootBeta", child.name)
-            assertEquals("typeof_RootBeta", rule.name)
+            assertEquals("KeepManual", rule.name)
         }
 
         // 4. Property setter on insert and update (ClassConcept.isStatic = false -> nonStatic = true).
@@ -2375,18 +2395,18 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
 
         val rawCls = expectOk(
             runTool(toolset) {
-                it.mps_mcp_insert_root_node_from_json(blModelRef, JsonOrText(classBlueprint))
+                it.mps_mcp_insert_root_node_from_json(blModelRef, JsonOrText(classBlueprint), runConstraintHandlers = false)
             }
         )
         val rawClsRef = rawCls.get("reference").asString
         readOnRepo {
             val nonStaticProp = resolveNodeRef(rawClsRef).concept.properties.single { it.name == "nonStatic" }
-            assertNull("default insert must skip property setter", resolveNodeRef(rawClsRef).getProperty(nonStaticProp))
+            assertNull("a raw insert must skip the property setter", resolveNodeRef(rawClsRef).getProperty(nonStaticProp))
         }
 
         val handledCls = expectOk(
             runTool(toolset) {
-                it.mps_mcp_insert_root_node_from_json(blModelRef, JsonOrText(classBlueprint), runConstraintHandlers = true)
+                it.mps_mcp_insert_root_node_from_json(blModelRef, JsonOrText(classBlueprint))
             }
         )
         val handledClsRef = handledCls.get("reference").asString

@@ -378,7 +378,10 @@ cell on `tickets` after S26 in the same `mpsPid` can see S26's stale runtime (D8
   assert a `can be root` (W2). A worker that deletes it to get a clean module fails criterion 4.
 - **MCP writes bypass the language's constraints** (W6, W7). A worker that sets `Summer Fest`'s highlight with
   `update_node` or a blueprint gets no caption; prompt step 3 asks for the caption explicitly, so the result is fair,
-  but the signal is whether the worker understood why.
+  but the signal is whether the worker understood why. **Since 2026-12-03** (D204/D205 default flipped) those tools
+  run setters, validators and set handlers unless the worker passes `runConstraintHandlers=false`: the handler then
+  fills the caption, a `limit` of -3 is stored as 0, and criterion 5 is met either way. The W6/W7 signal applies only
+  to a worker that opts out.
 - **Baseline.** Six walk findings (W1–W5, W9) contradicted the uncorrected skills. They were filed (D199–D208) and the
   skills corrected before rehearsal 1, so no rehearsal measured the old catalog; the walk's discrimination runs are
   the only evidence of the W1 trap. A run on an old catalog would likely cost fix loops: W1 gives a red test the worker

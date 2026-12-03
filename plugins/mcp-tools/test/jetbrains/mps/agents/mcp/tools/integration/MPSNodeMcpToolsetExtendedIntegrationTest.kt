@@ -2100,8 +2100,10 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
               ]
             }
         """.trimIndent()
+        // Raw write: through its setter a false boolean is stored implicitly (unset), and this test
+        // needs a stored "false", as a model saved by older tools or by hand can hold.
         val classRef = expectOk(runTool(MPSRootNodeMcpToolset()) {
-            it.mps_mcp_insert_root_node_from_json(modelRef, JsonOrText(classBlueprint))
+            it.mps_mcp_insert_root_node_from_json(modelRef, JsonOrText(classBlueprint), runConstraintHandlers = false)
         }).get("reference").asString
 
         val (boolRef, intRef) = readOnRepo {
@@ -3840,7 +3842,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
     // ── runConstraintHandlers (D204 / D205) ──────────────────────────────────────
 
     @Test
-    fun `SET PROPERTY bypasses property setters by default and runs them with runConstraintHandlers`() {
+    fun `SET PROPERTY runs property setters by default and bypasses them with runConstraintHandlers false`() {
         // LinkDeclaration.name has a custom setter (LinkDeclaration_Constraints.Name_PD) that
         // writes `role`; ClassConcept.isStatic has IsStatic_PD which writes `nonStatic = !value`.
         val conceptRef = createConceptRoot("SetterHost")
@@ -3858,11 +3860,12 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val linkRef = JsonParser.parseString(addLinkResp).asJsonObject
             .getAsJsonObject("data").get("reference").asString
 
-        // Default (runConstraintHandlers = false): raw write to `name` leaves `role` untouched.
+        // runConstraintHandlers = false: raw write to `name` leaves `role` untouched.
         val rawResp = runTool(toolset) {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
                 properties = listOf(listOf(linkRef, "name", "rawName")),
+                runConstraintHandlers = false,
             )
         }
         assertTrue("expected ok envelope: $rawResp", JsonParser.parseString(rawResp).asJsonObject.get("ok").asBoolean)
@@ -3872,12 +3875,11 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             assertEquals("rawName", link.getPropertyByName("name"))
         }
 
-        // Opt-in (runConstraintHandlers = true): Name_PD setter writes `role`.
+        // Default (runConstraintHandlers = true): Name_PD setter writes `role`.
         val handledResp = runTool(toolset) {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
                 properties = listOf(listOf(linkRef, "name", "setterRole")),
-                runConstraintHandlers = true,
             )
         }
         assertTrue("expected ok envelope: $handledResp", JsonParser.parseString(handledResp).asJsonObject.get("ok").asBoolean)
@@ -3886,18 +3888,33 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             assertEquals("setterRole", link.getPropertyByName("role"))
         }
 
-        // Deletion (null) with runConstraintHandlers = true also routes through the setter.
+        // A deletion is validated like an emptied editor cell: LinkDeclaration's name validator refuses
+        // an empty name, so the name and the role it drives stay, with a warning.
         val nullResp = runTool(toolset) {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
                 properties = listOf(listOf(linkRef, "name", null)),
-                runConstraintHandlers = true,
             )
         }
-        assertTrue("expected ok envelope: $nullResp", JsonParser.parseString(nullResp).asJsonObject.get("ok").asBoolean)
+        val nullRow = parseRowObject(JsonParser.parseString(nullResp).asJsonObject.getAsJsonArray("data").get(0))
+        assertTrue("expected ok row: $nullRow", nullRow.get("ok").asBoolean)
+        assertTrue(
+            "the refused deletion must be reported: $nullRow",
+            nullRow.getAsJsonArray("warnings")?.any { it.asString.contains("LinkDeclaration.name") && it.asString.contains("kept the previous value") } == true,
+        )
         readOnRepo {
-            assertNull("setter must clear role on null", resolveNode(linkRef).getPropertyByName("role"))
+            assertEquals("the refused deletion must leave the role its setter wrote", "setterRole", resolveNode(linkRef).getPropertyByName("role"))
         }
+        // A raw deletion is not validated.
+        val rawNullResp = runTool(toolset) {
+            it.mps_mcp_update_node(
+                NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
+                properties = listOf(listOf(linkRef, "name", null)),
+                runConstraintHandlers = false,
+            )
+        }
+        assertTrue("expected ok envelope: $rawNullResp", JsonParser.parseString(rawNullResp).asJsonObject.get("ok").asBoolean)
+        readOnRepo { assertNull("a raw deletion clears the name", resolveNode(linkRef).getPropertyByName("name")) }
 
         // Boolean setter: ClassConcept.isStatic = false sets nonStatic = true via IsStatic_PD.
         val sol = createSolution()
@@ -3916,11 +3933,12 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
                 properties = listOf(listOf(clsRef, "isStatic", "false")),
+                runConstraintHandlers = false,
             )
         }
         assertTrue("expected ok envelope: $rawBool", JsonParser.parseString(rawBool).asJsonObject.get("ok").asBoolean)
         readOnRepo {
-            assertNull("default raw write must leave nonStatic unset", resolveNode(clsRef).getPropertyByName("nonStatic"))
+            assertNull("a raw write must leave nonStatic unset", resolveNode(clsRef).getPropertyByName("nonStatic"))
         }
 
         val handledBool = runTool(toolset) {
@@ -3937,7 +3955,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
-    fun `SET REFERENCE and ADD or SET CHILD run referent set handlers only when runConstraintHandlers is true`() {
+    fun `SET REFERENCE and ADD or SET CHILD run referent set handlers unless runConstraintHandlers is false`() {
         // ConceptReference.concept has ConceptReference_Constraints.RD1.onReferenceSet, which
         // sets ConceptReference.name = decapitalize(target.name) and parent InferenceRule.name = "typeof_" + target.name.
         val alphaRef = createConceptRoot("AlphaConcept")
@@ -3967,25 +3985,25 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             PersistenceFacade.getInstance().asString(child.reference)
         }
 
-        // 1. Default SET REFERENCE (runConstraintHandlers = false): skips onReferenceSet.
+        // 1. SET REFERENCE with runConstraintHandlers = false: skips onReferenceSet.
         val rawSet = runTool(toolset) {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE,
                 references = listOf(listOf(conceptRefNodeRef, "concept", alphaRef)),
+                runConstraintHandlers = false,
             )
         }
         assertTrue("expected ok envelope: $rawSet", JsonParser.parseString(rawSet).asJsonObject.get("ok").asBoolean)
         readOnRepo {
-            assertNull("default SET REFERENCE must skip handler", resolveNode(conceptRefNodeRef).getPropertyByName("name"))
+            assertNull("a raw SET REFERENCE must skip the handler", resolveNode(conceptRefNodeRef).getPropertyByName("name"))
             assertEquals("InitialRule", resolveNode(ruleRef).getPropertyByName("name"))
         }
 
-        // 2. SET REFERENCE with persistent ref and runConstraintHandlers = true: fires handler and preserves resolveInfo.
+        // 2. Default SET REFERENCE with a persistent ref: fires the handler and preserves resolveInfo.
         val handledPersistent = runTool(toolset) {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE,
                 references = listOf(listOf(conceptRefNodeRef, "concept", betaRef)),
-                runConstraintHandlers = true,
             )
         }
         assertTrue("expected ok envelope: $handledPersistent", JsonParser.parseString(handledPersistent).asJsonObject.get("ok").asBoolean)
@@ -4049,7 +4067,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             assertEquals("dryRun must not mutate parent name", "typeof_BetaConcept", resolveNode(ruleRef).getPropertyByName("name"))
         }
 
-        // 6. ADD CHILD with runConstraintHandlers = true fires handler on the live attached child.
+        // 6. Default ADD CHILD fires the handler on the live attached child.
         val addResp = runTool(toolset) {
             it.mps_mcp_update_node(
                 NodeUpdateOperation.ADD, NodeUpdateKind.CHILD,
@@ -4059,7 +4077,6 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                     "concept": "jetbrains.mps.lang.typesystem.structure.ConceptReference",
                     "references": [{ "role": "concept", "target": "AlphaConcept" }]
                 }""",
-                runConstraintHandlers = true,
             )
         }
         assertTrue("expected ok envelope: $addResp", JsonParser.parseString(addResp).asJsonObject.get("ok").asBoolean)
@@ -4093,6 +4110,9 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                             "implements": "jetbrains.mps.lang.core.structure.INamedConcept",
                             "properties": [
                                 { "name": "label", "type": "string" }
+                            ],
+                            "references": [
+                                { "role": "itemRef", "target": "ProbeTarget", "optional": true }
                             ]
                         },
                         {
@@ -4103,7 +4123,8 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                                 { "name": "label", "type": "string" },
                                 { "name": "tag", "type": "string" },
                                 { "name": "count", "type": "integer" },
-                                { "name": "throwingProp", "type": "string" }
+                                { "name": "throwingProp", "type": "string" },
+                                { "name": "code", "type": "string" }
                             ],
                             "children": [
                                 { "role": "items", "target": "ProbeItem", "multiple": true, "optional": true }
@@ -4116,7 +4137,8 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                                 { "role": "throwingRef", "target": "ProbeTarget", "optional": true },
                                 { "role": "throwingValidateRef", "target": "ProbeTarget", "optional": true },
                                 { "role": "resettingRef", "target": "ProbeTarget", "optional": true },
-                                { "role": "selfRef", "target": "ProbeBox", "optional": true }
+                                { "role": "selfRef", "target": "ProbeBox", "optional": true },
+                                { "role": "replacingRef", "target": "ProbeTarget", "optional": true }
                             ]
                         }
                     ]
@@ -4175,6 +4197,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val throwingRefEvents = mutableListOf<Pair<String?, String?>>()
         var resettingValidateCalls = 0
         var resettingOnSetCalls = 0
+        val replacingEvents = mutableListOf<Pair<String?, String?>>()
 
         val constraintsRegistry = ConceptRegistry.getInstance().constraintsRegistry
         val boxDescriptor = object : BaseConstraintsDescriptor(boxConcept, BasicInitContext(constraintsRegistry)) {
@@ -4190,6 +4213,9 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 val throwingLink = boxConcept.referenceLinks.single { it.name == "throwingRef" }
                 val throwingValidateLink = boxConcept.referenceLinks.single { it.name == "throwingValidateRef" }
                 val resettingLink = boxConcept.referenceLinks.single { it.name == "resettingRef" }
+                val replacingLink = boxConcept.referenceLinks.single { it.name == "replacingRef" }
+                val itemsLink = boxConcept.containmentLinks.single { it.name == "items" }
+                val codeProp = boxConcept.properties.single { it.name == "code" }
 
                 record(object : BasePropertyConstraintsDescriptor(labelProp, this, false, true, false) {
                     override fun setPropertyValue(node: SNode, value: Any?) {
@@ -4271,6 +4297,24 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                         // this reentry into a plain write, so validate and this handler must not run again.
                         SNodeAccessUtil.setReferenceTarget(referenceNode, resettingLink, newReferentNode)
                     }
+                })
+                record(object : BaseReferenceConstraintsDescriptor(replacingLink, this, false, true) {
+                    override fun validate(referenceNode: SNode, oldReferentNode: SNode?, newReferentNode: SNode?): Boolean = true
+                    override fun onReferenceSet(referenceNode: SNode, oldReferentNode: SNode?, newReferentNode: SNode?) {
+                        replacingEvents += (oldReferentNode?.name to newReferentNode?.name)
+                        // Like ConceptMethodDeclaration.overriddenMethod: replaces children and writes properties.
+                        referenceNode.getChildren(itemsLink).toList().forEach { it.delete() }
+                        val item = referenceNode.model!!.createNode(itemConcept)
+                        item.setProperty(jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name, "handlerItem")
+                        referenceNode.addChild(itemsLink, item)
+                        referenceNode.setProperty(boxConcept.properties.single { it.name == "label" }, "handlerLabel")
+                        referenceNode.setProperty(boxConcept.properties.single { it.name == "tag" }, "handlerTag")
+                        referenceNode.setProperty(jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name, "handlerName")
+                    }
+                })
+                record(object : BasePropertyConstraintsDescriptor(codeProp, this, false, false, true) {
+                    override fun validateValue(node: SNode, value: Any?, checkingNodeContext: jetbrains.mps.smodel.runtime.CheckingNodeContext?): Boolean =
+                        (value as? String)?.startsWith("bad") != true
                 })
             }
         }
@@ -4407,6 +4451,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 it.mps_mcp_update_node(
                     NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
                     properties = listOf(listOf(boxRef, "throwingProp", "keepMe")),
+                    runConstraintHandlers = false,
                 )
             })
             rowWarningsOf(runTool(toolset) {
@@ -4766,10 +4811,21 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                     runConstraintHandlers = true,
                 )
             })
-            assertTrue("unparseable integer must warn: $badIntWarnings", badIntWarnings.any { it.contains("could not be parsed") })
-            assertTrue("unparseable integer must bypass setter: $boxPropCalls", boxPropCalls.isEmpty())
+            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid") && it.contains("kept the previous value") })
+            assertTrue("an unparseable integer must not reach the setter: $boxPropCalls", boxPropCalls.isEmpty())
             readOnRepo {
-                assertEquals("unparseable integer must be stored raw, not '<not a value>'", "notAnInt", resolveNode(boxRef).getPropertyByName("count"))
+                assertNull("an unparseable integer must not be stored", resolveNode(boxRef).getPropertyByName("count"))
+            }
+            val rawBadIntWarnings = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(
+                    NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
+                    properties = listOf(listOf(boxRef, "count", "notAnInt")),
+                    runConstraintHandlers = false,
+                )
+            })
+            assertTrue("a raw write does not validate: $rawBadIntWarnings", rawBadIntWarnings.isEmpty())
+            readOnRepo {
+                assertEquals("a raw write stores the unparseable text as given", "notAnInt", resolveNode(boxRef).getPropertyByName("count"))
             }
 
             // ── A throwing onReferenceSet or validate must not wipe the links written after it ──
@@ -5017,6 +5073,131 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 assertTrue("an accepted foreign target must import its model", (sampleModel as SModelInternal).modelImports.contains(foreignModel.reference))
                 assertTrue("an accepted foreign target must add the module dependency", sol.moduleDescriptor!!.dependencies.any { it.moduleRef == foreignSol.moduleReference })
             }
+
+            // ── Property validators run by default: a rejected value keeps the previous one ──
+            val codeOk = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(boxRef, "code", "good1")))
+            })
+            assertTrue("a valid value must not warn: $codeOk", codeOk.isEmpty())
+            val codeBad = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(boxRef, "code", "bad1")))
+            })
+            assertTrue(
+                "a value the validator rejects must warn and name the kept value: $codeBad",
+                codeBad.any { it.contains("ProbeBox.code") && it.contains("rejected by its constraint validator") && it.contains("'good1'") },
+            )
+            readOnRepo { assertEquals("good1", resolveNode(boxRef).getPropertyByName("code")) }
+            rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(boxRef, "code", "bad1")), runConstraintHandlers = false)
+            })
+            readOnRepo { assertEquals("a raw write skips the validator", "bad1", resolveNode(boxRef).getPropertyByName("code")) }
+            val badCodeInsert = runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{ "concept": "$probeBoxFqn", "properties": [{ "name": "name", "value": "BoxBadCode" }, { "name": "code", "value": "bad2" }] }"""),
+                )
+            }
+            assertTrue(
+                "a blueprint value the validator rejects must warn: $badCodeInsert",
+                warningsOf(badCodeInsert).any { it.contains("ProbeBox.code") && it.contains("rejected by its constraint validator") },
+            )
+            readOnRepo {
+                val box = resolveNode(JsonParser.parseString(badCodeInsert).asJsonObject.getAsJsonObject("data").get("reference").asString)
+                assertNull("a rejected blueprint value must not be stored", box.getPropertyByName("code"))
+                assertEquals("the other blueprint values are still written", "BoxBadCode", box.name)
+            }
+
+            // ── A handler's side effects never replace what the blueprint sets, only fill in the rest ──
+            replacingEvents.clear()
+            val replacingResp = runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "BoxReplacing" }, { "name": "label", "value": "bpLabel" }],
+                        "children": [{ "role": "items", "nodes": [{
+                            "concept": "$probeItemFqn",
+                            "properties": [{ "name": "name", "value": "bpItem" }],
+                            "references": [{ "role": "itemRef", "target": "TargetB" }]
+                        }] }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                )
+            }
+            val replacingWarnings = warningsOf(replacingResp)
+            val replacingBoxRef = JsonParser.parseString(replacingResp).asJsonObject.getAsJsonObject("data").get("reference").asString
+            assertEquals("the replacing handler must run once", listOf(null to "TargetA"), replacingEvents)
+            assertTrue(
+                "restoring the blueprint's children must be reported: $replacingWarnings",
+                replacingWarnings.any { it.contains("'items' children") && it.contains("kept the blueprint's children") },
+            )
+            fun itemsOf(ref: String) = readOnRepo { resolveNode(ref).children.filter { it.containmentLink?.name == "items" }.map { it.name } }
+            assertEquals("the blueprint's items must survive the handler", listOf("bpItem"), itemsOf(replacingBoxRef))
+            readOnRepo {
+                val box = resolveNode(replacingBoxRef)
+                assertEquals("the blueprint's label must win over the handler's", "bpLabel", box.getPropertyByName("label"))
+                assertEquals("the handler fills in the tag the blueprint leaves out", "handlerTag", box.getPropertyByName("tag"))
+                assertEquals("the blueprint's name must win over the handler's", "BoxReplacing", box.name)
+                val bpItem = box.children.single { it.containmentLink?.name == "items" }
+                assertEquals(
+                    "a reference inside a blueprint child the handler had detached must survive its restore",
+                    "TargetB", bpItem.references.singleOrNull { it.link.name == "itemRef" }?.let { SNodeOperations.getTargetNodeSilently(it)?.name },
+                )
+            }
+            val emptyReplacingRef = expectOk(runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "BoxReplacingEmpty" }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                )
+            }).get("reference").asString
+            assertEquals("a role the blueprint leaves empty keeps the handler's children", listOf("handlerItem"), itemsOf(emptyReplacingRef))
+
+            // A rewrite skips the handler of a root link whose target does not change, and runs it when it does.
+            fun replacingRewrite(target: String) = runTool(rootToolset) {
+                it.mps_mcp_update_root_node_from_json(
+                    replacingBoxRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "BoxReplacing" }, { "name": "label", "value": "bpLabel" }, { "name": "tag", "value": "handlerTag" }],
+                        "children": [{ "role": "items", "nodes": [{ "concept": "$probeItemFqn", "properties": [{ "name": "name", "value": "bpItem" }] }] }],
+                        "references": [{ "role": "replacingRef", "target": "$target" }]
+                    }"""),
+                    operation = "UPDATE",
+                )
+            }
+            replacingEvents.clear()
+            val unchangedWarnings = warningsOf(replacingRewrite("TargetA"))
+            assertTrue("an unchanged root link must not run its handler: $replacingEvents", replacingEvents.isEmpty())
+            assertTrue("nothing to restore when the handler did not run: $unchangedWarnings", unchangedWarnings.none { it.contains("kept the blueprint's children") })
+            val changedWarnings = warningsOf(replacingRewrite("TargetB"))
+            assertEquals("a changed root link runs its handler", listOf("TargetA" to "TargetB"), replacingEvents)
+            assertTrue("the rewrite's children are restored too: $changedWarnings", changedWarnings.any { it.contains("kept the blueprint's children") })
+            assertEquals(listOf("bpItem"), itemsOf(replacingBoxRef))
+            // A rewrite that omits `name` keeps the root's name, although the handler renames the box.
+            val omittedNameWarnings = warningsOf(runTool(rootToolset) {
+                it.mps_mcp_update_root_node_from_json(
+                    replacingBoxRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "label", "value": "bpLabel" }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                    operation = "UPDATE",
+                )
+            })
+            assertEquals("the changed link ran the handler", listOf("TargetA" to "TargetB", "TargetB" to "TargetA"), replacingEvents)
+            readOnRepo { assertEquals("an omitted name must keep the root's name", "BoxReplacing", resolveNode(replacingBoxRef).name) }
+            assertTrue("keeping the name must be reported: $omittedNameWarnings", omittedNameWarnings.any { it.contains("ProbeBox.name") && it.contains("handlerName") })
+
+            // A direct SET REFERENCE is an editor-like pick: the handler's changes stand.
+            rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(replacingBoxRef, "replacingRef", targetARef)))
+            })
+            assertEquals("SET REFERENCE leaves the handler's children in place", listOf("handlerItem"), itemsOf(replacingBoxRef))
         } finally {
             if (prevBox != null) descriptorsMap[boxConcept] = prevBox else descriptorsMap.remove(boxConcept)
             if (prevItem != null) descriptorsMap[itemConcept] = prevItem else descriptorsMap.remove(itemConcept)
