@@ -1,30 +1,32 @@
 # Phase 8 — YouTrack Completion Comment
 
-If the user says yes to posting a closing comment, compose and post via `add_issue_comment`:
+Before asking for approval, prepare and show the proposed comment using this template. Post it via `add_issue_comment` only after the user agrees the issue is resolved and explicitly approves this draft:
 
-```
+```text
 Fixed in branch `<branch-name>` (targeting <MPS version>).
 
 **Root cause**: <one sentence>
-**Fix**: <one sentence describing what was changed>
-**Files changed**: <comma-separated list of key files>
+**Fix**: <one sentence describing what changed>
+**Files changed**: <comma-separated key files>
 **CI**: TeamCity <compositeRunId> — <SUCCESS | SUCCESS except pre-existing failures> (<web URL>)
+**Review**: <independent review completed / declined / not applicable; brief outcome>
 
 Co-Authored-By: <identity of the AI agent>
 ```
 
-The `CI` line is mandatory: it is the record that the fix was validated. If failures remained,
-name them and say why they are pre-existing (see `teamcity-validation.md` §2). If TeamCity could
-not be used at all, write `**CI**: not validated — <reason>` rather than omitting the line.
+The `CI` line is mandatory: it records validation. If failures remained, name them and explain why they are pre-existing (see `teamcity-validation.md` §2). If TeamCity could not be used, write `**CI**: not validated — <reason>` rather than omitting the line.
 
-The `Co-Authored-By` trailer is required for YouTrack comments (see `.agents/tools.md`).
+If the issue already had Fix versions, Fixed in builds, or an earlier “fixed” comment at the start (see `issue-fields.md`), qualify this comment as an **additional fix**, a **backport**, or a **verification**. Never post a second unqualified “fixed” comment.
 
-If the issue already carried `Fix versions` / `Fixed in builds` or an earlier "fixed" comment when
-you started (see `issue-fields.md`), state in the comment whether this change is an additional fix,
-a backport, or a verification — never post a second unqualified "fixed" comment on such an issue.
+For an additional fix or backport, use this opening instead:
+
+```text
+Additional fix for <short issue symptom> in branch `<branch-name>` (targeting <MPS version>).
+```
+
+The `Review` line is optional; summarize only if useful. The full review history must already have been presented to the user during Phases 3 and 6. The `Co-Authored-By` trailer is required for YouTrack comments (see `.agents/tools.md`).
 
 Remind the user to:
 - Open a PR / code review
 - Update the YouTrack issue state if needed (e.g. mark as Fixed)
-- Backport to other affected versions if required — each backport branch needs its own
-  TeamCity validation in that version's feature-branch project
+- Backport to other affected versions if required — each backport branch needs its own TeamCity validation in that version's feature-branch project

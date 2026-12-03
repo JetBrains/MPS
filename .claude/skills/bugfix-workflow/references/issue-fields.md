@@ -1,19 +1,14 @@
 # Issue Fields to Extract
 
-After `get_issue`, extract and display:
+After `get_issue`, display:
 
-- **Summary** (title)
-- **Description**
-- **Type** (Bug / Exception / etc.)
-- **State**
-- **Current Fix Version(s)** (if any)
-- **Affected Version(s)** (if any)
-- **Assignee**
-- **Reporter**
-- **Any attachments or linked issues** (mention them; read attachments if they seem relevant)
-- **Linked VCS commits** — `commitsCount` in the `get_issue` response. If it is non-zero, re-fetch with `recentCommitsCount` and read them: existing commits usually mean the issue is already partly or fully fixed.
-- **Prior art in the repository** — scan the comments for "fixed in branch …" notes and cross-check with `git branch -a --list '*<issue-id>*'` and `git log --all --grep '<issue-id>'`.
+- **Summary** and **Description**
+- **Type**, **State**, and **Priority** (when available)
+- **Current Fix Version(s)** and **Affected Version(s)** (when present)
+- **Assignee** and **Reporter**
+- **Attachments** and **linked issues**; inspect attachments if relevant
+- **Linked VCS commit count** (`commitsCount`); request linked commits with `recentCommitsCount` up to the tool's 50-commit limit, and disclose if the count exceeds that limit
+- **Comment count** and relevant comments; fetch all comments with `get_issue_comments` in pages of up to 10 before Phase 2 prior-art analysis
+- Any fixed-build metadata or earlier “fixed” comments that may affect the task
 
-A ticket that already carries a root-cause comment, a `Fixed in builds` value, or linked commits changes the job: say so before Phase 2 instead of re-deriving the analysis (see `SKILL.md` Phase 2 step 0).
-
-Keep the raw issue data available for later phases.
+Retain raw issue data. Phase 2 owns the prior-art search across comments, commits, branches, and worktrees; do not duplicate that investigation here. Do not treat the default five recent comments as a complete history when the issue reports more comments.

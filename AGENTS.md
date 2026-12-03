@@ -61,7 +61,7 @@ Current environment uses:
 
 ## Platform sources
 
-This project builds on top of the IntelliJ platform, bundled as jar files. Platform Java/Kotlin classes live in `com.intellij...` packages; MPS code lives in `jetbrains.mps...`. When platform sources are needed, follow the procedure in [`.agents/tools.md`](.agents/tools.md); never modify, compile, or re-branch them.
+This project builds on top of the IntelliJ platform, bundled as jar files. Platform Java/Kotlin classes live in `com.intellij...` packages; MPS code lives in `jetbrains.mps...`. When platform sources are needed, follow the procedure in [`.agents/tools.md`](.agents/tools.md); never modify, compile, or run them. A platform Git revision may be changed only after explicit user approval, a clean-worktree check, and version verification as described in [the bugfix workflow](.agents/skills/bugfix-workflow/references/platform-sources.md).
 
 ## Global rules
 
