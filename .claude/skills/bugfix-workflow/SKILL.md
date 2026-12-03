@@ -1,194 +1,179 @@
 ---
 name: bugfix-workflow
-description: Structured MPS bugfix workflow driven by a YouTrack issue ID — preflight tool checks, version/branch derivation, parallel-agent problem analysis, solution design, branch creation, implementation, review, TeamCity feature-branch validation, and YouTrack updates. Use when the user invokes "/bugfix", "/bugfix-workflow", asks to "fix a bug", "work on a bug", "investigate an issue", or provides a YouTrack issue ID.
-argument-hint: <YouTrack issue ID, e.g. MPS-12345>
-type: reference
+description: Structured MPS bugfix workflow driven by a YouTrack issue ID — preflight checks, version and branch derivation, parallel problem analysis, independently reviewed solution and implementation cycles, TeamCity feature-branch validation, and YouTrack updates.
 ---
 
 # MPS Bugfix Workflow
 
-You are guiding a structured bugfix process for the JetBrains MPS project. Follow each phase in order. Never skip phases or start implementation before the user gives an explicit command to do so.
+Guide the bugfix from issue triage through validation. Follow the phases in order. Never implement before the user explicitly authorizes implementation.
 
-The issue to fix is the YouTrack ID supplied with this request (`$ARGUMENTS` when the host substitutes it).
+The issue is the YouTrack ID supplied with the request (`$ARGUMENTS` when the host substitutes it). Always-on project rules apply: `AGENTS.md` and `.agents/git.md`, `.agents/conventions.md`, `.agents/tools.md`, `.agents/workflow.md`, and `.agents/quality-gates.md`. This skill owns the bugfix sequence; those files remain authoritative for their topics.
 
-Always-on project rules apply throughout: `AGENTS.md` and `.agents/git.md`, `conventions.md`, `tools.md`, `workflow.md`, `quality-gates.md`. This skill is only the bugfix process and a few stricter overlays — it deliberately does not restate what other skills own.
+**Required companion skills — load during Phase 0, before analysis:**
 
-**Required companion skills — load both in Phase 0, before any analysis:**
+| Skill | Responsibility |
+|---|---|
+| `mps-mcp-workflow` | MPS MCP contract, project resolution, model editing and validation, and the index of MPS skills. Route to the relevant `mps-aspect-*` / `mps-language-*` skill if the fix touches one. |
+| `teamcity-cli` | TeamCity CLI syntax used by mandatory final validation. |
 
-| Skill | Owns | Why it is mandatory here |
-|---|---|---|
-| `mps-mcp-workflow` | the MPS MCP contract: tool naming and prefixes, project resolution, node editing, model validation, and the index of every other `mps-*` skill | a fix that looks like plain Java routinely turns out to live in a model, aspect or generator; without this skill you will guess tool names and misjudge whether MPS is even reachable |
-| `teamcity-cli` | TeamCity CLI syntax | Phase 7 decides whether the fix is done |
-
-Route from `mps-mcp-workflow` into the specific `mps-aspect-*` / `mps-language-*` skill for whatever the fix turns out to touch.
+If a required skill or MCP server is listed as installed but filtered/deferred, restore or enable the full capability before treating it as unavailable. Do not mistake a filtered toolset for a disconnected server. If it is not connected at all, ask the user to start/enable it. Never use `mps_mcp_initialize_project_for_agents` in this repository; it writes files.
 
 ## Critical Directives
 
-- **Never start implementing code before the user gives explicit approval.** Wait for "implement", "go ahead", "start coding", "do it", etc.
-- **Never skip Phase 0 preflight.** Missing YouTrack MCP, IDEA MCP, or the platform project changes how you should proceed; surface the gap before touching code.
-- **A fix is not done until TeamCity is green.** Local builds and tests are necessary but not sufficient. The definitive confirmation is the TeamCity feature-branch chain for the pushed branch: all tests must pass, or every remaining failure must be proven pre-existing on the base branch. Never report the task complete on local evidence alone, and never predict the outcome of a build that is still running. See Phase 7 and `references/teamcity-validation.md`.
-- **The only other legal ending is an explicit `not validated — <reason>` verdict** (the user declined the push, TeamCity is unreachable, …), naming what was and was not run. Silence, or local-only evidence presented as success, is never acceptable.
+- **No implementation without explicit user authorization.** Complete analysis, solution design, and the selected solution-review cycle first. Ask for authorization only after presenting the settled plan and review history.
+- **Review by default for non-trivial bugs.** Ask the user at the beginning whether they want independent review. Recommend no review only for a clearly trivial issue; otherwise recommend review. Respect the user's choice and record it. Review cycles and reporting are in `references/review-cycles.md`.
+- **Never skip Phase 0 preflight.** Surface each missing or filtered capability before relying on it; restore filtered MCP servers before declaring them unavailable.
+- **A fix is not done until TeamCity is green**, or every remaining failure is proven pre-existing on the base branch. Local validation alone is insufficient. The only other legal ending is an explicit `not validated — <reason>` verdict that names what was and was not run. See Phase 7 and `references/teamcity-validation.md`.
 
 ## Phase 0 — Pre-flight Checks
 
-Verify all required tools and inputs before doing any work.
+Verify required inputs and tools before analysis. Load the two required companion skills above during this phase.
 
 ### 0.1 — Issue ID
 
-If no valid-looking issue ID was supplied (empty `$ARGUMENTS`, or the host left `$ARGUMENTS` unsubstituted), stop immediately and ask:
+If no valid-looking issue ID was supplied (empty `$ARGUMENTS`, or the host left it unsubstituted), stop and ask:
 
 > Which YouTrack issue should I work on? Please provide the issue ID (e.g. `MPS-12345`).
 
-Do not continue until a valid-looking issue ID is supplied.
-
 ### 0.2 — YouTrack MCP
 
-Check that the YouTrack MCP tools are available in this session (the tool list includes `get_issue`). Do not fetch the issue yet.
-
-If they are not available, say so:
-> **YouTrack MCP is not connected.** Please start the YouTrack MCP server and retry.
-
-Do not stop the whole run over it: read the issue through the sanctioned read-only REST fallback in `.agents/tools.md` (§YouTrack), state that you used it, and remember that every later YouTrack *write* offered by this skill is off the table until the MCP tools are back.
+Check for YouTrack MCP tools. If tools are filtered/deferred, restore the server first. If unavailable because the server is not connected, state that clearly and use only the sanctioned read-only REST fallback in `.agents/tools.md` to read the issue. State that you used the fallback; all YouTrack writes remain unavailable until MCP is connected. Do not stop solely because read access is unavailable through MCP.
 
 ### 0.3 — Fetch the issue
 
-Call `get_issue` with the provided issue ID. If the issue does not exist, report the error and stop. If it exists, extract and display the fields listed in `references/issue-fields.md`. Keep the raw issue data available for later phases.
+Call `get_issue` and display the fields in `references/issue-fields.md`. When the issue reports linked VCS commits, fetch up to 50 using `recentCommitsCount`; if more than 50 exist, disclose the limit. Fetch the complete comment history with `get_issue_comments` in pages of up to 10, not just the default recent comments. Retain the issue data, comments, and commits for Phase 2. If the issue does not exist, report the error and stop.
 
-### 0.4 — IDEA MCP (MPS project)
+### 0.4 — Ask about independent review
 
-Check that the IDEA MCP tools are available (`get_file_problems`, `search_symbol`, `build_project`, …). Hosts differ: some expose them as top-level tools, others only behind a generic `execute_tool` (`.agents/tools.md` §IDEA). Try both before declaring them missing — a reduced surface is not an absent one.
+Before investigation, make a preliminary triviality assessment from the issue and ask whether the user wants independent review of both the proposed solution and implementation. A clearly trivial case is narrowly localized, has an obvious cause and low-risk correction, and needs no meaningful design or edge-case analysis (for example, a typo or an unambiguous one-line mistake). For such a case, recommend no review. For every other case, recommend review. If uncertain, recommend review.
 
-If not available:
-> **IDEA MCP is not connected.** Please open the MPS project in IntelliJ IDEA with the MCP plugin running and retry.
+Ask a focused yes/no question, make the recommendation explicit, and say that the user can opt in even for a trivial case. A “yes” selects the review cycles in Phases 3 and 6; an explicit “no” skips them. The post-RCA triviality reassessment, if needed, is governed by `references/review-cycles.md`.
 
-Do not continue without the IDEA MCP tools. This is stricter than `.agents/tools.md`, which allows docs-only work to proceed without IDEA.
+### 0.5 — IDEA MCP (MPS project)
 
-### 0.4b — MPS MCP (models, languages, generators)
+Check for IDEA MCP diagnostics, search, build, and run tools. Hosts may expose these directly or through a generic `execute_tool`; check both. If tools are filtered/deferred, restore the full server first. If the server is not connected and IDEA-aware investigation is required, ask the user to open the MPS project in IDEA with the MCP plugin running. Do not continue with a tool-dependent JVM investigation until access is available.
 
-Load `mps-mcp-workflow` now if you have not already — it is required, not optional. Heed in particular its **Tool name note**: your client wraps the tools with its own prefix, so match them by the stable `mps_mcp_*` suffix. Never conclude the toolset is missing because a name you guessed for it is absent; the full inventory is `mps-mcp-workflow/references/mcp-tools-index.md`.
+### 0.6 — MPS MCP (models, languages, generators)
 
-The preflight itself is one read-only call: `mps_mcp_list_open_projects`. Pass the returned `mpsProjectBaseDirectory` as `projectPath` in later calls. Do not probe with `mps_mcp_initialize_project_for_agents` — it *writes* the skill catalog and agent guides into the repository.
+Load `mps-mcp-workflow` if not already loaded. If the MPS MCP server is filtered, restore the full `mps_mcp_*` toolset before any MPS work. Match tools by the stable `mps_mcp_*` suffix; do not guess wrapper names. Probe with the read-only `mps_mcp_list_open_projects`, not `mps_mcp_initialize_project_for_agents`. Pass the returned `mpsProjectBaseDirectory` as `projectPath` in later MPS calls.
 
-If `mps_mcp_list_open_projects` is absent or fails:
+If the server is not connected or the probe fails, ask the user to start/enable the full MPS MCP server. If the issue may require model, language, or generator work, stop until it is available. If the fix is clearly in hand-written JVM code, record the limitation and continue only if remaining steps do not need model-aware access. Never read or edit serialized `.mps` / `.mpl` files as text. If `mps-mcp-workflow` or a needed companion skill is hidden by the host, request that it be made available; do not claim it was loaded or substitute a guessed workflow.
 
-> **MPS MCP is not available.** I cannot inspect or edit MPS models, and editing `.mps` / `.mpl` as text is forbidden (`.agents/conventions.md`). Please start or enable the MPS MCP server in the MPS instance that has this project open.
+### 0.7 — Platform sources
 
-If the issue's subsystem suggests the fix will touch models, languages or generators, that is a hard stop. If the fix is plainly in hand-written Java/Kotlin, record the gap and continue.
+Decide from the issue whether a good RCA may require IntelliJ platform behavior (for example, a platform API contract, lifecycle, threading, or compatibility detail not established by MPS code/tests). If likely, check the usual sibling checkouts and probe candidates through IDEA MCP using the absolute platform `projectPath`. Follow `.agents/tools.md` and `references/platform-sources.md` for exact prompts, version checks, and safe checkout rules.
 
-### 0.5 — IDEA MCP (platform project)
+- If no checkout can be found after the initial sibling check, ask for its exact location; do not guess other paths.
+- If a checkout exists but IDEA MCP cannot access it, ask the user to open that exact project in IDEA with MCP enabled, then verify access.
+- If the need becomes clear during RCA, pause and apply these checks then.
+- Compare source revisions only after Phase 1 confirms the target base branch. Never treat a mismatched checkout as authoritative.
+- Ask once whether to wait for matching sources or proceed with explicitly limited MPS-only analysis; do not repeat the platform availability question in Phase 2.
 
-If analysis may need IntelliJ platform sources, follow `AGENTS.md` and `.agents/tools.md`. Look before you ask: check for a sibling checkout (`../intellij-community` and similar) and probe it with one IDEA call — the error message lists the projects that are actually open, which answers "is it open?" for free. Only then ask the user for the exact path and to open it in IDEA. If it stays inaccessible, ask whether to proceed with MPS-only sources or wait. See `references/platform-prompt.md`.
+### 0.8 — TeamCity CLI
 
-### 0.6 — TeamCity CLI
-
-Run `~/.local/bin/teamcity auth status` to confirm the `teamcity` CLI is installed and authenticated against `https://teamcity.jetbrains.com`. The binary is often not on `PATH`, and every shell invocation is a fresh shell — either use the absolute path or prepend `export PATH="$HOME/.local/bin:$PATH";` to each call.
-
-If it is missing or unauthenticated, do not stop — analysis and implementation can proceed. Warn the user now, so the gap is known before Phase 7:
-
-> **TeamCity CLI is not available/authenticated** (`teamcity auth status` failed). I can implement and locally validate the fix, but I will not be able to confirm it against CI. Please run `teamcity auth login` when convenient.
-
-Load the `teamcity-cli` skill for CLI mechanics whenever you interact with TeamCity.
+Run `~/.local/bin/teamcity auth status` to check availability and authentication. The binary may not be on `PATH`; use the absolute path or prepend `export PATH="$HOME/.local/bin:$PATH"` to each shell call. If missing or unauthenticated, warn the user now: implementation and local validation may proceed, but final CI confirmation will be unavailable unless access is restored. Load `teamcity-cli` whenever interacting with TeamCity.
 
 ## Phase 1 — Version Clarification
 
-Determine which MPS version the fix targets and derive the correct branch and YouTrack fix version.
+Determine the target MPS release, base branch, TeamCity coordinates, and platform revision used by that MPS source branch.
 
-1. **Identify available release branches**: run `git branch -r --list 'origin/20[0-9][0-9].[0-9]'` — the looser `origin/20*` also matches ~150 legacy `201/…`, `202/…`, `203/…` topic branches and buries the answer. For the in-development version on `master`, read `git show origin/master:build.txt` (e.g. `262.9437.SNAPSHOT` → `2026.2`, prefix `262`) and cross-check it against the highest `MPS_<ver>` TeamCity project; never trust `mps.version`.
-2. **Ask the user** which version to target — see `references/version-prompt.md` for the exact wording.
-3. **Derive git metadata** from `.agents/git.md` (prefix, username, base branch). The topic segment for this ticket is `MPS-NNNNN-short-description` — see `references/branch-naming.md`.
-4. **Derive TeamCity coordinates** from `.agents/tools.md` and record them for Phase 7. Verify with:
-   ```
-   teamcity project param list MPS_<ver> | grep -E "mps.git.branch|mps.idea.platform.number"
-   ```
-   so the prefix and base branch match. `<ver>` is the compact digits-only release (`2026.1` → `20261`), never `2026.1` itself.
-5. **Offer to set the YouTrack `Fix versions` field** after the user confirms the target version — but first compare it with the value already on the issue and skip the offer when it matches. A fix for an already-released version normally gets a bugfix fix-version (`2026.1.2`) while the git prefix stays `261`; state both explicitly so the user can correct you. YouTrack writes need that yes and a `Co-Authored-By` trailer (`.agents/tools.md`).
+1. List release branches with `git branch -r --list 'origin/20[0-9][0-9].[0-9]'`. To identify the in-development version, run `teamcity project tree MPS --depth 1` and inspect the numeric `MPS_<ver>` release projects from highest to lowest using `teamcity project param list MPS_<ver>`. Use the highest versioned project whose `mps.git.branch=master`; do not confuse it with the separate non-versioned `MPS_Master` project. Do not infer master from a same-numbered release branch or trust `mps.version`. Read `git show origin/master:build.txt` and cross-check its build line with that TeamCity project's `mps.idea.platform.number`.
+2. Ask the user to select a target using `references/version-prompt.md`. Use Affected/Fix versions and the current base as evidence. If several distinct Fix versions are listed, ask which to target first and explain that the others are separate backports. Recommend only when evidence clearly supports it; otherwise say there is no clear recommendation. Wait for an explicit answer.
+3. Derive the branch prefix, username, and base branch from `.agents/git.md`; follow `references/branch-naming.md` for the ticket-specific topic name.
+4. Derive TeamCity coordinates from `.agents/tools.md`, then verify with `teamcity project param list MPS_<ver> | grep -E "mps.git.branch|mps.idea.platform.number"`. `<ver>` is compact digits only (`2026.1` → `20261`).
+5. If platform analysis is needed, compare the selected target branch's expected source revision with the platform checkout using `references/platform-sources.md`. Run its clean-worktree and remote-ref prechecks before any switch-consent question. Never treat a mismatched checkout as authoritative or switch without explicit approval.
+6. Offer to set YouTrack `Fix versions` only after the target is confirmed and only if it differs from the current value. For a released-version backport, distinguish the bugfix fix-version (e.g. `2026.1.2`) from the git prefix (`261`). YouTrack writes require explicit approval and the `Co-Authored-By` trailer (`.agents/tools.md`).
 
 ## Phase 2 — Problem Analysis
 
-Deeply understand the bug by reading relevant source code in both MPS and the platform.
+Understand the failure using the issue, MPS sources, relevant tests, and version-matched platform sources when required.
 
-0. **Check for prior art first.** Many issues are already diagnosed, already being fixed, or already fixed. Spending the analysis budget re-deriving a root cause that is sitting in the ticket is the most common way to waste this phase.
-   - Read the issue's comments for a root cause or a "fixed in branch X" note; if `commitsCount` is non-zero, re-fetch with `recentCommitsCount` and read the linked commits.
-   - `git log --all --grep '<issue-id>' --oneline`, `git branch -a --list '*<issue-id>*'`, `git worktree list`.
-   - If `Fix versions` / `Fixed in builds` are already set, ask the user whether this is a new fix, a verification, or a backport before starting an RCA. (A released-version fix normally shows `Fix versions: 2026.1.2` while the git prefix stays `261` — that combination is consistent, not a contradiction.)
-   **If prior art already contains a complete fix** — commits on another branch, or a comment stating the root cause and the change — stop and report it with branch and commit IDs, then ask which of these the user wants: cherry-pick onto a new branch, continue on the existing branch, re-implement independently, or only verify. Do not silently re-derive or duplicate an existing fix.
-   Otherwise report what you found and build on it instead of starting from zero.
-1. **MPS source analysis**: launch 2–3 parallel Explore agents (reproduction path, similar code/existing handling, test coverage). Prompts in `references/explore-prompts.md`. If your host cannot spawn subagents, run the same three investigations yourself, sequentially and time-boxed (roughly 5–8 tool calls each), and state in the RCA that the analysis was single-threaded and therefore narrower than intended.
-2. **Platform analysis** (if accessible): a fourth Explore agent against the platform sources.
-3. **Root cause identification**: present the structured RCA. Template in `references/root-cause-template.md`.
+1. **Check prior art before re-deriving the cause.** Read all fetched comments and linked VCS commits. Run read-only checks for branches, worktrees, and commits, replacing `<issue-id>` with the actual ID:
 
-## Phase 3 — Solution Design
+   ```bash
+   git branch -a --list '*<issue-id>*'
+   git worktree list
+   git log --all --oneline --decorate --grep='<issue-id>'
+   ```
 
-1. **Propose 2–3 distinct fix approaches** with trade-offs. If the root cause admits only one sensible fix, say so in one sentence and go straight to the plan rather than inventing alternatives.
-2. **State your recommendation.**
-3. **Detailed implementation plan** for the recommended approach — files, line-level precision, generation steps, validation.
-4. **Offer to post the RCA + plan as a YouTrack comment** via `add_issue_comment`. Wait for a yes; include the `Co-Authored-By` trailer (`.agents/tools.md`).
+   Do not rely only on branch names containing the issue ID: comments or commit decorations may identify candidate branches with other names. For each branch named in a comment, verify whether an exact local/remote ref exists with `git branch --all --list '<candidate-branch>'` and compare it with `git worktree list`. For each linked or matching commit, run `git branch --all --contains <commit>` and compare the candidate branch with `git worktree list`. For each candidate fix, check whether its commit is already reachable from the confirmed target base (for example, `git merge-base --is-ancestor <commit> origin/<base-branch>`). Recommend the lowest-risk path based on evidence: **only verify** when the complete fix is already in the target base; **continue on the existing branch** when it contains the intended unmerged work and is safe to use; **cherry-pick** when a suitable commit exists outside the target base; otherwise **re-implement**. State why this is the recommendation and ask the user to choose among the applicable options. If the evidence does not support a safe default, say so and ask without a recommendation. Do not switch branches or alter worktrees during prior-art search.
+2. **Trace MPS behavior.** Launch 2–3 parallel Explore agents for reproduction path, similar handling, and test coverage; use `references/explore-prompts.md`. Read the returned source files yourself. If Explore agents are unavailable, perform the investigations sequentially, time-box them, and state that the analysis was single-threaded.
+3. **Plan reproduction without editing.** Identify an existing failing test or describe the focused regression test to add after authorization. Do not add/change tests or other project files during analysis. After implementation authorization, add the test and, where practical, run it before the production fix to demonstrate the failing baseline. If reproduction is not feasible, state why.
+4. **Inspect platform behavior only when needed and version-aligned.** If the platform is unavailable or mismatched, follow the single wait-or-proceed question in `references/platform-sources.md`; do not ask it again. A read-only remote-ref lookup may support only the narrow textual evidence described in that reference. Use a separate Explore agent for platform sources when accessible and matched, then read the files it identifies.
+5. Present the structured RCA using `references/root-cause-template.md`, with evidence, code-path file/line references, affected versions, prior art, and any platform-source limitation.
+
+## Phase 3 — Solution Design and Review
+
+1. Propose 2–3 genuinely distinct approaches with trade-offs. If only one sensible solution exists, state that and do not invent alternatives.
+2. Recommend one approach and give a precise implementation plan: source-of-truth files, regression test, generation, and validation.
+3. If the user selected review, conduct the solution-review cycle in `references/review-cycles.md` before asking for implementation authorization. Review the issue, RCA, platform evidence, alternatives, test plan, and risks. Follow that reference for iteration, reviewer availability, and the stopping condition; if review cannot be conducted safely, pause and ask the user how to proceed.
+4. Present the settled plan and review-history summary together. Include any residual or declined suggestions. If review was declined or skipped as trivial, state that plainly. If material concerns remain when the cycle stops, present them and ask how to resolve them before requesting authorization.
+5. Present the proposed branch name, base, fix version, and TeamCity feature-branch project once at this gate. Ask for explicit confirmation of those details and one explicit command authorizing branch creation and implementation (for example, “implement”). A reviewer cannot authorize implementation. Do not create a branch or edit code until the user gives that authorization.
+6. YouTrack comments are a separate write: offer to post the RCA and plan, and wait for explicit approval. Include the required `Co-Authored-By` trailer.
 
 ## Phase 4 — Branch Creation
 
-After the user explicitly approves moving forward, create a **new** branch for this ticket from the Phase 1 base (this isolates the fix; it is an exception to `.agents/git.md`'s "stay on the current topic branch" rule):
+After the explicit implementation command from Phase 3, inspect `git status --short` and `git worktree list`. Preserve all existing changes; do not clean, stash, or overwrite them. Also establish whether the current checkout is open in IDEA/MPS. A branch checkout changes the shared project state and may disrupt indexing or active work. If it is open or that is unclear, recommend a separate worktree and ask which location to use before creating/switching branches. If local changes or worktree state could be affected, pause and ask the user.
 
-```
+For the confirmed current checkout, use:
+
+```bash
 git fetch origin <base-branch>
 git checkout -b <proposed-branch-name> origin/<base-branch>
 ```
 
-Do **not** `git checkout <base-branch>` first: this repository is routinely used with several worktrees (`git worktree list`), and the checkout fails outright when a sibling worktree already holds that branch. The form above works in any worktree and does not move the local base branch.
+For a separately confirmed worktree, create the ticket branch from the confirmed remote base with the user-approved path:
 
-If the user asks you to branch off the current HEAD instead (e.g. a topic branch that is ahead of the release), use `git checkout -b <name>` with no base and **record the actual base commit** — every later `git diff <base>...HEAD` and every TeamCity baseline comparison must use that commit, not the release branch.
+```bash
+git worktree add -b <proposed-branch-name> <approved-worktree-path> origin/<base-branch>
+```
 
-**Do not start implementing code until the user gives an explicit command.**
+Do not check out the base branch first; a sibling worktree may already hold it. If the user explicitly chose current `HEAD` as base, create from current `HEAD` and record its exact commit for later diff and baseline comparisons. The Phase 3 authorization permits branch creation and implementation only in the confirmed location; it does not permit touching unrelated changes.
 
 ## Phase 5 — Implementation
 
-**Only begin after explicit user command.**
+Begin only after Phase 3 authorization and successful Phase 4 branch creation. Follow `AGENTS.md` and always-on `.agents/*.md` rules. Do not commit unless the user or repository rules explicitly require it and the commit is explicitly approved in Phase 6.
 
-Follow `AGENTS.md` and the always-on `.agents/*.md` files. Commit each logical unit per `.agents/git.md`.
+Decide the source of truth before editing:
 
-Decide *where* the fix belongs before writing anything — that decides the toolset (`.agents/conventions.md`):
-
-| The fix belongs in | Edit with | Validate with |
+| Fix belongs in | Edit with | Validate with |
 |---|---|---|
-| hand-written Java/Kotlin | IDEA MCP | `get_file_problems`, then the nearest test or `build_project` |
-| an MPS model, language aspect, or generator | `mps_mcp_*` — route through `mps-mcp-workflow` into the matching `mps-aspect-*` skill before editing | `mps_mcp_check_root_node_problems` on every root you touched, then regenerate the affected module |
-| generated `source_gen` output | nothing — this is never the source of truth; fix the model or generator that produces it | — |
+| Hand-written Java/Kotlin | IDEA MCP | IDEA diagnostics, then nearest relevant test or build |
+| MPS model, language aspect, or generator | `mps_mcp_*`; load the specific MPS skill before editing | Check every touched root with `mps_mcp_check_root_node_problems`, then regenerate/build affected downstream code as needed |
+| Generated `source_gen` output | Do not edit; fix its model or generator | Regenerate and validate generated output |
 
-- `source_gen` is checked into this repository. If a model or generator change alters generated output, regenerate and commit the regenerated sources **in the same commit** as the model change, and say so in the commit body.
-- Add or update a test that fails without the fix whenever the bug is reproducible in one; if you do not add one, state why in the Phase 6 report.
+`source_gen` is checked in. When model/generator changes alter it, regenerate and commit generated output together with the source change, following `.agents/conventions.md`. Add/update the planned regression test and, where practical, verify it fails before the production fix. Follow `.agents/quality-gates.md` for JDK, test/build commands, run configurations, and MPS validation; prefer the narrowest meaningful gate.
 
-## Phase 6 — Review
+## Phase 6 — Implementation Review and Commit Decision
 
-Once implementation is complete, offer:
+After local implementation and validation, run the selected implementation-review cycle in `references/review-cycles.md`. The reviewer must receive the complete diff from the recorded base commit, full untracked file contents, and validation results. Start by checking whether the diff plausibly changes the reported behavior and whether the regression test would have failed before the fix. Follow that reference for iteration, reviewer availability, and the stopping condition; rerun relevant local validation after changes.
 
-> The implementation is done. Shall I run an agent-performed code review of the changes? (yes / no)
+Present the review history, unresolved/declined findings, and residual validation risks to the user before requesting any commit or push approval. Do not proceed while material findings remain unresolved without the user's explicit direction. If review was declined or skipped as trivial, report that.
 
-If yes, review `git diff <base-branch>...HEAD` against `.agents/workflow.md` (Reviews) and `references/review-checklist.md`. Open with the sanity question — *does this diff plausibly change the behaviour the ticket complains about, and would the added test have failed before it?* — and only then go through the detailed checks. Present the findings and ask the user how to proceed (fix issues, ignore, or proceed as-is).
+If a commit is needed, show the exact staged file set and proposed commit message, then obtain explicit approval before committing. If the user does not approve or no commit is needed, do not commit. A commit approval is not push approval. Any non-trivial code changes made in response to CI failures require a focused fresh review before the next push/revalidation.
 
 ## Phase 7 — TeamCity Validation
 
-**This phase is mandatory and it is what determines whether the task succeeded.** Local green tests are not the criterion; a green TeamCity feature-branch chain is. Coordinates and which job to start: `.agents/tools.md`. CLI: `teamcity-cli`. Procedure, classification, and report template: `references/teamcity-validation.md` — read it before starting this phase.
+This phase is mandatory to claim success. Read `references/teamcity-validation.md` before starting; it owns the detailed procedure, failure classification, and report template. Project IDs, branch translation, jobs, push safety, and TeamCity hazards are in `.agents/tools.md`; CLI syntax is in `teamcity-cli`.
 
-1. **Ask for the go-ahead to push** (`.agents/git.md`). Reuse that approval for later fix → push → re-validate iterations on the same branch.
-   **If the user declines or defers the push**, do not silently drop the gate and do not push anyway: offer the personal pre-push build instead (`teamcity run start MPS_<ver>_FeatureBranches_TestBinaries --local-changes --personal --no-push`, see `references/teamcity-validation.md` §3), report its result as partial signal only, and close the task with the explicit verdict **"not validated — push declined"**, naming what was and was not run.
-2. **Locate the triggered chain** in `MPS_<ver>_FeatureBranches` (branch-name translation and VCS trigger: `.agents/tools.md`). Allow ~5 minutes. Only start the composite by hand if it genuinely did not start.
-3. **Wait for completion** with `teamcity run watch <compositeRunId>`. A chain takes 45–60 minutes. Do not report completion while it is running.
-4. **Read and classify** every failure with evidence (own change / pre-existing / infrastructure). Iterate up to 3 distinct fixes. Jobs that build external repositories (`Extensions`, `Test Mbeddr Build`) frequently fail for reasons outside this repository.
-5. **Report** using the template in `references/teamcity-validation.md`. State "all tests pass in TeamCity" only when the composite run is green, or when every remaining failure is documented as pre-existing with its evidence.
-
-During this phase, never mute, skip, disable, or delete a test to turn a build green, and never force-push (stricter than `.agents/git.md`).
+Obtain explicit approval before pushing. If no approved commit exists, do not push; offer the personal pre-push build described in the reference if it can validate the current change, otherwise explain why validation cannot start and close with `not validated — no approved commit`. If push is declined/deferred, do not push; offer the personal pre-push build described in the reference and close with `not validated — push declined`. Locate and watch the feature-branch chain to completion, classify every failure with evidence, and report using the reference template. Do not claim completion while CI is running, and do not disable/mute/skip/delete tests or force-push. Only a green composite, or remaining failures proven pre-existing on the base, is successful validation.
 
 ## Phase 8 — Completion
 
-Once TeamCity confirms the fix and the user agrees the issue is resolved, offer to post a short YouTrack summary comment via `add_issue_comment`. Template in `references/completion-comment.md`. Remind the user to open the PR / code review, update issue state, and consider backports (each backport branch needs its own TeamCity validation in that version's feature-branch project).
+After TeamCity confirms the fix, prepare the completion-comment draft from `references/completion-comment.md` and show it to the user. Then ask explicitly:
+
+> TeamCity validation is complete for `<branch>`: `<result and run link>`. Do you agree the issue is resolved, and may I post the completion comment above?
+
+Only after explicit approval, post the prepared comment. Remind the user about PR/code review, issue state, and any required backports; each backport requires validation on its own feature-branch project.
 
 ## Reference Index
 
-- `references/issue-fields.md` — fields to extract from the fetched issue.
-- `references/platform-prompt.md` — prompt when platform sources are not accessible.
-- `references/version-prompt.md` — Phase 1 version-clarification prompt.
-- `references/branch-naming.md` — bugfix topic form, YouTrack fix version, confirmation table.
-- `references/explore-prompts.md` — Phase 2 parallel Explore-agent prompts.
-- `references/root-cause-template.md` — structured RCA markdown template.
-- `references/review-checklist.md` — additional checks on top of `.agents/workflow.md`.
-- `references/teamcity-validation.md` — Phase 7 procedure, pre-existing-failure evidence, report template.
-- `references/completion-comment.md` — Phase 8 YouTrack closing-comment template.
+- `references/issue-fields.md` — issue fields, comment and commit fetching.
+- `references/platform-sources.md` — source availability, version alignment, and approved checkout procedure.
+- `references/version-prompt.md` — target-release clarification prompt.
+- `references/branch-naming.md` — ticket branch form and version metadata.
+- `references/explore-prompts.md` — parallel analysis prompts.
+- `references/root-cause-template.md` — structured RCA.
+- `references/review-cycles.md` — design/code review iteration protocol and user summary.
+- `references/teamcity-validation.md` — CI procedure, evidence, and report template.
+- `references/completion-comment.md` — YouTrack closing-comment template.

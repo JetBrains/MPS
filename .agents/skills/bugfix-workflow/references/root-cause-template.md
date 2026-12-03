@@ -17,7 +17,11 @@ Present to the user:
 
 ### Platform Involvement
 <Is a platform API behaving unexpectedly? A platform change relevant? Or is
- it entirely within MPS code?>
+ it entirely within MPS code? State the platform revision checked, or explain why
+ platform sources were unavailable/not needed.>
+
+### Evidence and Confidence
+<Reproduction/test result, source evidence, and any remaining uncertainty>
 
 ### Affected Versions
 <Which versions are likely affected and why>
