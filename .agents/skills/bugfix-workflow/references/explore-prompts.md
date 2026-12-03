@@ -1,17 +1,15 @@
 # Phase 2 — Parallel Explore Agent Prompts
 
-## MPS Source Analysis (2–3 parallel agents)
+When independent Explore agents are available, launch 2–3 focused MPS investigations:
 
-- **Reproduction path**: "Trace the code path described in issue <issue-id> from the entry point through to the failure. Return the 5–10 most relevant files with line ranges."
-- **Similar code / existing handling**: "Find code that handles cases similar to the one described in <issue-id>. Look for existing error handling, related subsystems, and patterns. Return the 5–10 most relevant files."
-- **Test coverage**: "Find existing tests that cover the subsystem or code path relevant to <issue-id>. Return relevant test files and test method names."
+- **Reproduction path**: “Trace the path described in issue `<issue-id>` from entry point to failure. Return relevant files and line ranges, including assumptions and state transitions.”
+- **Similar handling**: “Find analogous cases and existing error handling for issue `<issue-id>`. Return relevant files, line ranges, and the invariant or pattern they establish.”
+- **Test coverage**: “Find tests covering this subsystem or path. Return test files, method names, and identify the smallest useful regression-test location.”
 
-Read every file returned by the agents. Build a comprehensive picture of the code path, data flow, and invariants.
+Read every source file returned and synthesize the findings; agent summaries are not a substitute for inspecting the code. During analysis, identify and describe a possible regression test only. Do not add or edit a test before the Phase 3 implementation authorization. After authorization, add the test and, where practical, run it before the production fix to demonstrate the failing baseline.
 
-## Platform Analysis (if accessible)
+Only when platform behavior is needed and the platform source checkout has been version-matched using `platform-sources.md`, launch a separate Explore agent:
 
-If the IntelliJ platform project is accessible, launch a parallel Explore agent against the path the user provided:
+- “In the IntelliJ platform sources at `<absolute platform path>`, inspect the APIs/classes used by the MPS path above. Could platform behavior explain the symptom? Return evidence with file and line references; do not assume a different platform revision is representative.”
 
-- "In the IntelliJ platform sources at `<absolute platform path>`, find the platform APIs and classes that the MPS code (from the analysis above) relies on. Identify if any platform change could be involved in the bug. Return 5–10 key files."
-
-Read the returned platform files.
+If the host cannot spawn Explore agents, perform the investigations sequentially, time-box them, and state that the analysis was single-threaded. This fallback is separate from the independent reviewer protocol; do not describe an Explore agent as a reviewer.
