@@ -41,6 +41,7 @@ import jetbrains.mps.smodel.Language
 import jetbrains.mps.smodel.ModuleRepositoryFacade
 import jetbrains.mps.smodel.SModelInternal
 import jetbrains.mps.smodel.SReference as SRefImpl
+import jetbrains.mps.smodel.SNodeAccessUtilImpl
 import jetbrains.mps.smodel.SNodeUtil
 import jetbrains.mps.smodel.StaticReference
 import jetbrains.mps.smodel.action.NodeFactoryManager
@@ -53,7 +54,10 @@ import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory
 import jetbrains.mps.smodel.adapter.structure.types.SPrimitiveTypes
 import jetbrains.mps.smodel.constraints.ModelConstraints
 import jetbrains.mps.smodel.language.ConceptRegistry
+import jetbrains.mps.smodel.language.ConceptRegistryUtil
 import jetbrains.mps.smodel.runtime.illegal.IllegalConceptDescriptor
+import jetbrains.mps.util.Pair as MpsPair
+import jetbrains.mps.util.SNodeOperations
 import kotlinx.coroutines.currentCoroutineContext
 import org.jetbrains.mps.openapi.language.SAbstractConcept
 import org.jetbrains.mps.openapi.language.SConcept
@@ -64,6 +68,7 @@ import org.jetbrains.mps.openapi.language.SInterfaceConcept
 import org.jetbrains.mps.openapi.language.SLanguage
 import org.jetbrains.mps.openapi.language.SProperty
 import org.jetbrains.mps.openapi.language.SReferenceLink
+import org.jetbrains.mps.openapi.language.SType
 import org.jetbrains.mps.openapi.model.EditableSModel
 import org.jetbrains.mps.openapi.model.ResolveInfo
 import org.jetbrains.mps.openapi.model.SModel
@@ -103,15 +108,429 @@ abstract class AbstractNodeOps : AbstractOps() {
     )
 
     /**
+     * A blueprint property write whose setter ([SNodeAccessUtil.setPropertyValue]) is deferred
+     * until the node is attached to its parent/model and [performFixReferences] has resolved
+     * references, so setters reading `node.parent`, siblings, `isRoot()`, or references see the
+     * live tree.
+     *
+     * [stagedRawValue] is stored raw while the blueprint is applied, so nested child factories and
+     * by-name reference resolution see the new value (a root rewrite that renames the root resolves
+     * a reference to the root by its new name). Before any setter runs, every recorded property is
+     * restored to [previousRawValue] (when nothing else has overwritten the slot), so each setter
+     * sees the pre-write state and leaves no stray raw value behind if it delegates to another
+     * property.
+     */
+    data class RecordedPropertyWrite(
+        val ownerNode: SNode,
+        val property: SProperty,
+        val value: String?,
+        val previousRawValue: String?,
+        val stagedRawValue: String?,
+    )
+
+    /**
+     * A blueprint reference write whose referent set handler (the link's reference constraints
+     * `validate` and `onReferenceSet`, run by [applyReferenceTargetWithHandler]) is deferred until
+     * the node is attached to its parent/model and [performFixReferences] has resolved any by-name
+     * targets.
+     */
+    data class RecordedReferenceWrite(
+        val ownerNode: SNode,
+        val link: SReferenceLink,
+        val previousTarget: ResolveInfo? = null,
+        val cleared: Boolean = false,
+    )
+
+    /** Collects deferred property and reference constraint-handler writes across a blueprint operation. */
+    class DeferredConstraintWrites {
+        val properties: MutableList<RecordedPropertyWrite> = mutableListOf()
+        val references: MutableList<RecordedReferenceWrite> = mutableListOf()
+
+        fun linkKeys(): Set<Pair<SNode, SReferenceLink>> = references.mapTo(HashSet()) { it.ownerNode to it.link }
+    }
+
+    protected fun recordPropertyWrite(
+        deferred: DeferredConstraintWrites?,
+        ownerNode: SNode,
+        property: SProperty,
+        value: String?,
+        previousRawValue: String?,
+        stagedRawValue: String?,
+    ) {
+        if (deferred == null) return
+        val existingIdx = deferred.properties.indexOfFirst { it.ownerNode == ownerNode && it.property == property }
+        if (existingIdx >= 0) {
+            val existing = deferred.properties[existingIdx]
+            deferred.properties[existingIdx] = existing.copy(value = value, stagedRawValue = stagedRawValue)
+            return
+        }
+        deferred.properties += RecordedPropertyWrite(
+            ownerNode = ownerNode,
+            property = property,
+            value = value,
+            previousRawValue = previousRawValue,
+            stagedRawValue = stagedRawValue,
+        )
+    }
+
+    protected fun recordReferenceWrite(
+        deferred: DeferredConstraintWrites?,
+        ownerNode: SNode,
+        link: SReferenceLink,
+        previousTarget: ResolveInfo? = null,
+        cleared: Boolean = false,
+    ) {
+        if (deferred == null) return
+        if (deferred.references.any { it.ownerNode == ownerNode && it.link == link }) return
+        deferred.references += RecordedReferenceWrite(ownerNode, link, previousTarget, cleared)
+    }
+
+    private data class SnapshottedReferenceWrite(
+        val write: RecordedReferenceWrite,
+        val resolvedTarget: SNode?,
+        val stagedRawTarget: ResolveInfo?,
+    )
+
+    /**
+     * Runs all deferred property setters first, then all deferred referent set handlers, once the
+     * blueprint subtree is attached to its model/parent and [performFixReferences] has resolved
+     * references. Before property setters run, every recorded reference is snapshotted and restored
+     * to its pre-change target (`null` for newly created nodes, or the prior target on a root
+     * rewrite), so a property setter that reads a link being changed in the same write never sees
+     * an unvalidated staged target that `validate`/`keepsReference` later rejects. The snapshots are
+     * re-applied even when the property setter phase throws (only an `Error` can, since
+     * `SNodeAccessUtil` catches a setter's `Exception`); properties whose setters had not run then
+     * keep their restored prior values. An `Exception` from `validate` or `onReferenceSet` is caught
+     * and reported per link, but a cancellation or `Error` thrown from one stops the loop, and the
+     * links after it keep their pre-change targets. Any setter mismatches, unresolved targets,
+     * handler exceptions, or `validate`/`keepsReference` rejections are appended to [warnings].
+     *
+     * Returns the (node, link) pairs whose resolved target `validate`/`keepsReference` rejected, so
+     * callers can take them out of the [performFixReferences] counts (see [discountRejectedReferences]).
+     */
+    protected fun invokeDeferredConstraintHandlers(
+        deferred: DeferredConstraintWrites,
+        warnings: MutableList<String>? = null,
+    ): List<Pair<SNode, SReferenceLink>> {
+        val snapshottedRefs = snapshotAndRestoreReferences(deferred.references)
+        val propertyFailure = runCatching { invokePropertySetters(deferred.properties, warnings) }.exceptionOrNull()
+        val rejected = invokeSnapshottedReferentHandlers(snapshottedRefs, warnings)
+        propertyFailure?.let { throw it }
+        return rejected
+    }
+
+    private fun snapshotAndRestoreReferences(
+        writes: List<RecordedReferenceWrite>,
+    ): List<SnapshottedReferenceWrite> {
+        val snapshots = ArrayList<SnapshottedReferenceWrite>(writes.size)
+        for (write in writes) {
+            val owner = write.ownerNode
+            if (owner.model == null) continue
+            val currentRef = owner.getReference(write.link)
+            snapshots += SnapshottedReferenceWrite(
+                write = write,
+                // Silently: a target that never resolves is reported in `warnings`, not in idea.log.
+                resolvedTarget = if (write.cleared) null else currentRef?.let { SNodeOperations.getTargetNodeSilently(it) },
+                stagedRawTarget = if (write.cleared) null else currentRef?.describeTarget(),
+            )
+            restoreReference(owner, write.link, write.previousTarget)
+        }
+        return snapshots
+    }
+
+    /**
+     * Restores every recorded property to its pre-write raw value first (where the staged value is
+     * still in place), then runs each setter in order, so every setter sees the pre-write state of
+     * all properties of the write, as consecutive smodel assignments would.
+     */
+    private fun invokePropertySetters(
+        writes: List<RecordedPropertyWrite>,
+        warnings: MutableList<String>? = null,
+    ) {
+        val attached = writes.filter { it.ownerNode.model != null }
+        for (write in attached) {
+            if (write.ownerNode.getProperty(write.property) == write.stagedRawValue) {
+                write.ownerNode.setProperty(write.property, write.previousRawValue)
+            }
+        }
+        for (write in attached) {
+            setProperty(write.ownerNode, write.property, write.value, runConstraintHandlers = true, warnings = warnings)
+        }
+    }
+
+    /**
+     * Re-applies each snapshotted blueprint reference through its reference constraints descriptor
+     * so `validate` and `onReferenceSet` run with the attached node and the true prior target
+     * (already restored by [snapshotAndRestoreReferences] before property setters ran). Skips
+     * detached nodes; unresolved targets are routed through [applyUnresolvedReferenceWithHandler].
+     * Returns the links whose resolved target was rejected.
+     */
+    private fun invokeSnapshottedReferentHandlers(
+        snapshots: List<SnapshottedReferenceWrite>,
+        warnings: MutableList<String>? = null,
+    ): List<Pair<SNode, SReferenceLink>> {
+        val rejected = mutableListOf<Pair<SNode, SReferenceLink>>()
+        for (snapshot in snapshots) {
+            val owner = snapshot.write.ownerNode
+            val link = snapshot.write.link
+            if (owner.model == null) continue
+            val accepted = when {
+                snapshot.write.cleared -> applyReferenceTargetWithHandler(owner, link, null, warnings)
+                snapshot.resolvedTarget != null -> applyReferenceTargetWithHandler(owner, link, snapshot.resolvedTarget, warnings)
+                else -> applyUnresolvedReferenceWithHandler(owner, link, snapshot.stagedRawTarget, warnings)
+            }
+            if (!accepted && snapshot.resolvedTarget != null) rejected += owner to link
+            if (accepted && snapshot.resolvedTarget != null) addDependenciesForLinkTarget(owner, link)
+        }
+        return rejected
+    }
+
+    /**
+     * [performFixReferences] over [node]'s subtree, then the [deferredWrites] constraint handlers
+     * (when given), with the rejected links taken out of the counts. For a single-subtree write.
+     */
+    protected fun performFixReferencesAndDeferredHandlers(
+        mpsProject: MPSProject,
+        node: SNode,
+        deferredWrites: DeferredConstraintWrites?,
+        warnings: MutableList<String>?,
+    ): FixReferencesResult {
+        if (deferredWrites == null) return performFixReferences(mpsProject, node)
+        val outcomes = HashMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>()
+        val fixResult = performFixReferences(mpsProject, node, outcomes, deferredWrites.linkKeys())
+        val rejected = invokeDeferredConstraintHandlers(deferredWrites, warnings)
+        return discountRejectedReferences(fixResult, rejected, outcomes)
+    }
+
+    /**
+     * Takes the links that `validate`/`keepsReference` rejected after [performFixReferences] counted
+     * them as fixed or repointed out of [result], and says so in its message, so `fixReferences`
+     * does not report a target that was never stored. [outcomes] is the map [performFixReferences]
+     * filled for the same subtree.
+     */
+    protected fun discountRejectedReferences(
+        result: FixReferencesResult,
+        rejected: Collection<Pair<SNode, SReferenceLink>>,
+        outcomes: Map<Pair<SNode, SReferenceLink>, FixReferenceOutcome>,
+    ): FixReferencesResult {
+        var fixed = result.fixed
+        var repointed = result.repointed
+        var discounted = 0
+        for (key in rejected) {
+            when (outcomes[key]) {
+                FixReferenceOutcome.FIXED -> { fixed--; discounted++ }
+                FixReferenceOutcome.REPOINTED -> { repointed--; discounted++ }
+                null -> Unit
+            }
+        }
+        if (discounted == 0) return result
+        return result.copy(
+            fixed = fixed,
+            repointed = repointed,
+            message = result.message + "; $discounted resolved reference(s) then rejected by validate/keepsReference and not stored (see warnings)",
+        )
+    }
+
+    /**
      * Points [link] of [node] at [target] and stores the text Save All would write for it
      * (`IResolveInfo.resolveInfo`, else `name`, see `ResolveInfoUpdater`); the
      * `setReference(link, SNodeReference)` overload stores none (MPS-40267).
+     * When [runConstraintHandlers] is true, runs the link's reference constraints descriptor
+     * through [applyReferenceTargetWithHandler]. Returns false when `validate`/`keepsReference`
+     * rejected the target (the previous target is kept and a warning is in [warnings]).
      */
-    protected fun setResolvedReference(node: SNode, link: SReferenceLink, target: SNode) {
+    protected fun setResolvedReference(
+        node: SNode,
+        link: SReferenceLink,
+        target: SNode,
+        runConstraintHandlers: Boolean = false,
+        warnings: MutableList<String>? = null,
+    ): Boolean {
+        if (runConstraintHandlers) {
+            return applyReferenceTargetWithHandler(node, link, target, warnings)
+        }
+        setResolvedReferenceRaw(node, link, target)
+        return true
+    }
+
+    private fun setResolvedReferenceRaw(node: SNode, link: SReferenceLink, target: SNode) {
         val text = resolveInfoOf(target)
         // Same-model targets get a local pointer, as the SNodeReference overload gives them.
         val sameModel = node.model != null && node.model?.reference == target.model?.reference
         node.setReference(link, if (sameModel) ResolveInfo.of(target.nodeId, text) else ResolveInfo.of(target.reference, text))
+    }
+
+    private fun setOrDropReferenceRaw(node: SNode, link: SReferenceLink, target: SNode?) {
+        if (target != null) setResolvedReferenceRaw(node, link, target) else node.dropReference(link)
+    }
+
+    /**
+     * Applies [target] (or clears [link] when null) through the link's
+     * [jetbrains.mps.smodel.runtime.ReferenceConstraintsDescriptor], in the order
+     * `SNodeAccessUtilImpl.setReferenceTargetImpl` uses: `validate` (`keepsReference`) **once**, the
+     * reference write, then `onReferenceSet`. The write is done here rather than through
+     * [SNodeAccessUtil.setReferenceTarget] because that would call `validate` a second time
+     * (breaking a non-idempotent `keepsReference`) and would not store the `resolveInfo` text.
+     * [ReferentSetHandlerGuard] holds the platform's reentrancy guard for (node, link) meanwhile,
+     * so a handler that re-sets its own link gets a plain write, as in the editor.
+     *
+     * When `validate` returns false or throws, keeps the previous target, skips `onReferenceSet`,
+     * warns, and returns false. When `onReferenceSet` throws, the new target stays stored (as in
+     * the editor, where the set happens before the handler), a warning says the handler did not
+     * finish, and the call returns true, so the remaining writes of the same tool call still run.
+     */
+    private fun applyReferenceTargetWithHandler(
+        node: SNode,
+        link: SReferenceLink,
+        target: SNode?,
+        warnings: MutableList<String>?,
+    ): Boolean {
+        val descriptor = ConceptRegistryUtil.getConstraintsDescriptor(node.concept).getReference(link)
+        if (descriptor == null) {
+            setOrDropReferenceRaw(node, link, target)
+            return true
+        }
+        return ReferentSetHandlerGuard.withGuard(
+            node, link,
+            onReentry = {
+                setOrDropReferenceRaw(node, link, target)
+                true
+            },
+        ) {
+            val oldRef = node.getReference(link)
+            val oldTarget = oldRef?.let { SNodeOperations.getTargetNodeSilently(it) }
+            val oldDesc = describePreviousReference(oldRef, oldTarget)
+            val feature = "'${node.concept.name}.${link.name}'"
+            val actionDesc = if (target != null) "setting $feature to '${target.name ?: target.nodeId}'" else "clearing $feature"
+            val directHint = if (target != null) "write" else "clear"
+            val keptPrevious = "kept previous target ($oldDesc) and skipped onReferenceSet " +
+                "(pass runConstraintHandlers=false to $directHint the reference directly)"
+            // null: validate threw.
+            val verdict: Boolean? = try {
+                descriptor.validate(node, oldTarget, target)
+            } catch (e: Exception) {
+                rethrowIfCancellation(e)
+                warnings?.add("Referent constraint validate/keepsReference threw ${describeHandlerException(e)} while $actionDesc; $keptPrevious")
+                null
+            }
+            if (verdict == false) {
+                warnings?.add("Referent constraint validate/keepsReference rejected $actionDesc; $keptPrevious")
+            }
+            if (verdict != true) return@withGuard false
+            setOrDropReferenceRaw(node, link, target)
+            try {
+                descriptor.onReferenceSet(node, oldTarget, target)
+            } catch (e: Exception) {
+                rethrowIfCancellation(e)
+                warnings?.add(
+                    "Referent set handler onReferenceSet threw ${describeHandlerException(e)} after $actionDesc; " +
+                        "the reference was stored, but other changes the handler makes may be missing"
+                )
+            }
+            if (node.model != null) node.getReference(link)?.let { refreshResolveInfo(it) }
+            true
+        }
+    }
+
+    private fun describeHandlerException(e: Exception): String =
+        e.javaClass.simpleName + (e.message?.let { " ('$it')" } ?: "")
+
+    /**
+     * Handles a blueprint reference whose staged target never resolved under
+     * `runConstraintHandlers=true`. `onReferenceSet` never runs: it has no target node to be given,
+     * and telling it `newReferentNode = null` would make a handler that treats null as a clear act
+     * on a link that is not cleared. If the link was previously unset, stores the unresolved
+     * pointer and warns. Otherwise asks `validate(node, oldTarget, null)`, as for clearing the
+     * previous target: on rejection (or an exception) keeps the previous reference, warns, and
+     * returns false; on acceptance stores the unresolved pointer and warns.
+     */
+    private fun applyUnresolvedReferenceWithHandler(
+        node: SNode,
+        link: SReferenceLink,
+        stagedRawTarget: ResolveInfo?,
+        warnings: MutableList<String>?,
+    ): Boolean {
+        val feature = "'${node.concept.name}.${link.name}'"
+        val oldRef = node.getReference(link)
+        if (oldRef == null) {
+            restoreReference(node, link, stagedRawTarget)
+            warnings?.add(
+                "Reference $feature did not resolve; " +
+                    "stored the unresolved reference directly and skipped referent set handler"
+            )
+            return true
+        }
+        val oldTarget = SNodeOperations.getTargetNodeSilently(oldRef)
+        val oldDesc = describePreviousReference(oldRef, oldTarget)
+        val descriptor = ConceptRegistryUtil.getConstraintsDescriptor(node.concept).getReference(link)
+        if (descriptor != null) {
+            val accepted = try {
+                descriptor.validate(node, oldTarget, null)
+            } catch (e: Exception) {
+                rethrowIfCancellation(e)
+                warnings?.add(
+                    "Referent constraint validate/keepsReference threw ${describeHandlerException(e)} while replacing $feature " +
+                        "with an unresolved target; kept previous target ($oldDesc) and skipped onReferenceSet " +
+                        "(pass runConstraintHandlers=false to write the reference directly)"
+                )
+                return false
+            }
+            if (!accepted) {
+                warnings?.add(
+                    "Referent constraint validate/keepsReference rejected replacing $feature " +
+                        "with unresolved target; kept previous target ($oldDesc) and skipped onReferenceSet " +
+                        "(pass runConstraintHandlers=false to write the reference directly)"
+                )
+                return false
+            }
+        }
+        restoreReference(node, link, stagedRawTarget)
+        warnings?.add(
+            "Reference $feature did not resolve; stored the unresolved reference in place of the previous target ($oldDesc) " +
+                "and skipped onReferenceSet, which has no target node to be given"
+        )
+        return true
+    }
+
+    private fun describePreviousReference(oldRef: SReference?, oldTarget: SNode?): String =
+        oldTarget?.let { "'${it.name ?: it.nodeId}'" }
+            ?: oldRef?.let { "unresolved reference" }
+            ?: "none"
+
+    /**
+     * Holds `SNodeAccessUtilImpl`'s referent-set-handler reentrancy guard for one (node, link) while
+     * [applyReferenceTargetWithHandler] runs `validate`, the write and `onReferenceSet`. A handler
+     * that calls `SLinkOperations.setTarget` on its own link then gets a plain write, as it does in
+     * the editor, instead of a second `validate` and `onReferenceSet`.
+     *
+     * The guard is private platform state (`ourSetReferentEventHandlersInProgress`), reached by
+     * reflection because mcp-tools also ships as a standalone plugin for platform builds that have
+     * no public entry point for it. When the field cannot be reached, [withGuard] runs the body without
+     * the guard, and a handler that re-sets its own link runs once more.
+     */
+    private object ReferentSetHandlerGuard {
+        private val inProgress: ThreadLocal<MutableSet<MpsPair<SNode, SReferenceLink>>>? by lazy {
+            runCatching {
+                val instanceField = SNodeAccessUtil::class.java.getDeclaredField("myInstance").apply { isAccessible = true }
+                val instance = instanceField.get(null) as? SNodeAccessUtilImpl ?: return@runCatching null
+                val guardField = SNodeAccessUtilImpl::class.java
+                    .getDeclaredField("ourSetReferentEventHandlersInProgress").apply { isAccessible = true }
+                @Suppress("UNCHECKED_CAST")
+                guardField.get(instance) as ThreadLocal<MutableSet<MpsPair<SNode, SReferenceLink>>>
+            }.getOrNull()
+        }
+
+        fun <T> withGuard(node: SNode, link: SReferenceLink, onReentry: () -> T, body: () -> T): T {
+            val held = inProgress?.get() ?: return body()
+            val key = MpsPair(node, link)
+            if (key in held) return onReentry()
+            held.add(key)
+            try {
+                return body()
+            } finally {
+                held.remove(key)
+            }
+        }
     }
 
     /** [setResolvedReference] for a pointer; one that does not resolve is stored as is, without text. */
@@ -123,7 +542,7 @@ abstract class AbstractNodeOps : AbstractOps() {
     /** Refreshes the stored text of [reference] when its target resolves; see [setResolvedReference]. */
     private fun refreshResolveInfo(reference: SReference) {
         val staticRef = reference as? StaticReference ?: return
-        val target = staticRef.targetNode ?: return
+        val target = SNodeOperations.getTargetNodeSilently(staticRef) ?: return
         staticRef.resolveInfo = resolveInfoOf(target)
     }
 
@@ -388,13 +807,18 @@ abstract class AbstractNodeOps : AbstractOps() {
         warnings: MutableList<String>?,
         mpsProject: MPSProject?,
         gate: ConceptGate?,
-        requireRootable: Boolean = false
+        requireRootable: Boolean = false,
+        deferredWrites: DeferredConstraintWrites? = null,
     ): SNode {
         val newNode = createNode(
             jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate,
-            enclosingNode = null, link = null, index = -1, requireRootable = requireRootable
+            enclosingNode = null, link = null, index = -1, requireRootable = requireRootable,
+            deferredWrites = deferredWrites,
         )
-        fillChildren(newNode, jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate)
+        fillChildren(
+            newNode, jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate,
+            deferredWrites = deferredWrites,
+        )
         return newNode
     }
 
@@ -424,7 +848,8 @@ abstract class AbstractNodeOps : AbstractOps() {
         enclosingNode: SNode?,
         link: SContainmentLink?,
         index: Int,
-        requireRootable: Boolean = false
+        requireRootable: Boolean = false,
+        deferredWrites: DeferredConstraintWrites? = null,
     ): SNode {
         val conceptName = jsonObject.optionalBlueprintString("concept", jsonPath)
         val conceptRef = jsonObject.optionalBlueprintString("conceptReference", jsonPath)
@@ -601,11 +1026,19 @@ abstract class AbstractNodeOps : AbstractOps() {
             !hasStoredNameInProperties &&
             printedPresentation != null &&
             topLevelName == printedPresentation
+        // Constraint handlers are deferred (and run) only on a real write that collects them.
+        val deferred = deferredWrites?.takeUnless { dryRun }
         val name = if (isUneditedPresentationFallback) null else topLevelName
-        if (name != null) {
+        if (name != null && !hasStoredNameInProperties) {
             val nameProperty = SNodeUtil.property_INamedConcept_name
             if (sConcept.properties.contains(nameProperty)) {
-                newNode.setProperty(nameProperty, name)
+                if (deferred != null) {
+                    val priorRaw = newNode.getProperty(nameProperty)
+                    val stagedRaw = setPropertyRaw(newNode, nameProperty, name)
+                    recordPropertyWrite(deferred, newNode, nameProperty, name, previousRawValue = priorRaw, stagedRawValue = stagedRaw)
+                } else {
+                    setProperty(newNode, nameProperty, name)
+                }
             }
         }
 
@@ -626,10 +1059,24 @@ abstract class AbstractNodeOps : AbstractOps() {
                     )
                 }
                 if (isUnsetDefaultProperty(propObject, sProperty, propValue)) {
-                    newNode.setProperty(sProperty, null)
+                    if (deferred != null) {
+                        val priorRaw = newNode.getProperty(sProperty)
+                        if (priorRaw != null) {
+                            newNode.setProperty(sProperty, null)
+                            recordPropertyWrite(deferred, newNode, sProperty, null, previousRawValue = priorRaw, stagedRawValue = null)
+                        }
+                    } else {
+                        newNode.setProperty(sProperty, null)
+                    }
                     continue
                 }
-                setProperty(newNode, sProperty, propValue)
+                if (deferred != null) {
+                    val priorRaw = newNode.getProperty(sProperty)
+                    val stagedRaw = setPropertyRaw(newNode, sProperty, propValue)
+                    recordPropertyWrite(deferred, newNode, sProperty, propValue, previousRawValue = priorRaw, stagedRawValue = stagedRaw)
+                } else {
+                    setProperty(newNode, sProperty, propValue)
+                }
             }
         }
 
@@ -662,6 +1109,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                                 "concept '${sConcept.name}' has no such reference link"
                     )
                 if (!targetRefStr.isNullOrEmpty()) {
+                    val factoryTarget = if (deferred != null) newNode.getReference(link)?.describeTarget() else null
                     applyReferenceUpdate(
                         ownerNode = newNode,
                         link = link,
@@ -675,8 +1123,14 @@ abstract class AbstractNodeOps : AbstractOps() {
                         xmlReferenceIndex = index,
                         dryRun = dryRun,
                         assignResolvedReferenceOnDryRun = true,
-                        mpsProject = mpsProject
-                    )?.let { warnings?.add(it) }
+                        mpsProject = mpsProject,
+                        deferDependencies = deferred != null,
+                    ).warning?.let { warnings?.add(it) }
+                    if (deferred != null) {
+                        // The node's factory may already have set this link; validate and
+                        // onReferenceSet get that target as the previous one, and a rejection keeps it.
+                        recordReferenceWrite(deferred, newNode, link, previousTarget = factoryTarget)
+                    }
                 }
             }
         }
@@ -713,7 +1167,8 @@ abstract class AbstractNodeOps : AbstractOps() {
         jsonPath: String,
         warnings: MutableList<String>?,
         mpsProject: MPSProject?,
-        gate: ConceptGate?
+        gate: ConceptGate?,
+        deferredWrites: DeferredConstraintWrites? = null,
     ) {
         val sConcept = node.concept
         val children = jsonObject.requireArray("children", jsonPath) ?: return
@@ -747,13 +1202,17 @@ abstract class AbstractNodeOps : AbstractOps() {
                 val childObject = nodeElement.asBlueprintObject(childPath)
                 val childNode = createNode(
                     childObject, model, dryRun, childPath, warnings, mpsProject, gate,
-                    enclosingNode = node, link = link, index = node.getChildren(link).count()
+                    enclosingNode = node, link = link, index = node.getChildren(link).count(),
+                    deferredWrites = deferredWrites,
                 )
                 if (!childNode.concept.isSubConceptOf(link.targetConcept)) {
                     throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
                 }
                 node.addChild(link, childNode)
-                fillChildren(childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate)
+                fillChildren(
+                    childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate,
+                    deferredWrites = deferredWrites,
+                )
             }
         }
     }
@@ -781,10 +1240,14 @@ abstract class AbstractNodeOps : AbstractOps() {
         warnings: MutableList<String>,
         mpsProject: MPSProject,
         gate: ConceptGate,
-        errorPrefix: String
+        errorPrefix: String,
+        deferredWrites: DeferredConstraintWrites? = null,
     ): String? {
         try {
-            fillChildren(newNode, jsonObject, model, dryRun, "$", warnings, mpsProject, gate)
+            fillChildren(
+                newNode, jsonObject, model, dryRun, "$", warnings, mpsProject, gate,
+                deferredWrites = deferredWrites,
+            )
             return null
         } catch (t: Throwable) {
             if (!dryRun) runCatching { newNode.delete() }.exceptionOrNull()?.let(t::addSuppressed)
@@ -830,6 +1293,18 @@ abstract class AbstractNodeOps : AbstractOps() {
         return s.contains('$') || s.first().isDigit()
     }
 
+    /**
+     * [needsScopeResolution] is true when the target is not yet bound to the node it should be: a
+     * plain name stored as a dynamic reference, a persistent pointer that names no node, or a
+     * dotted name that `resolveNodeReference` matched to a root by its whole name anywhere in the
+     * repository. In that last case the stored text equals the input, and the role's scope gets to
+     * re-resolve it, as `SET REFERENCE` promises for plain names. The referent set handler runs only
+     * after that scope pass, on whatever the link then points at: the in-scope target, or the
+     * repository-wide match when the scope cannot resolve the name (which the scope pass leaves in
+     * place, as before this option existed).
+     */
+    private data class ReferenceApplyOutcome(val warning: String? = null, val needsScopeResolution: Boolean = true)
+
     private fun applyReferenceUpdate(
         ownerNode: SNode,
         link: SReferenceLink,
@@ -845,8 +1320,11 @@ abstract class AbstractNodeOps : AbstractOps() {
         assignResolvedReferenceOnDryRun: Boolean = false,
         validateXmlReference: Boolean = true,
         persistentReferencesOnly: Boolean = true,
-        mpsProject: MPSProject? = null
-    ): String? {
+        mpsProject: MPSProject? = null,
+        runConstraintHandlers: Boolean = false,
+        warnings: MutableList<String>? = null,
+        deferDependencies: Boolean = false,
+    ): ReferenceApplyOutcome {
         if (validateXmlReference) {
             failIfXMLReferenceIsUsed(targetRefStr, xmlReferencePath, xmlReferenceIndex)
         }
@@ -858,26 +1336,34 @@ abstract class AbstractNodeOps : AbstractOps() {
         val targetNode = targetRef?.resolve(repository)
         if (targetNode != null) {
             validateReferenceTarget(targetNode, link, parentConceptName, roleName, errorPath)
+            val matchedByName = resolveInfoOf(targetNode) == targetRefStr
+            val runHandler = !dryRun && runConstraintHandlers && !matchedByName
+            var accepted = true
             if (!dryRun || assignResolvedReferenceOnDryRun) {
-                setResolvedReference(ownerNode, link, targetNode)
+                accepted = setResolvedReference(ownerNode, link, targetNode, runConstraintHandlers = runHandler, warnings = warnings)
             }
-            if (!dryRun) {
-                ensureReferenceDependencies(model, targetRef, targetNode)
+            when {
+                dryRun || deferDependencies -> Unit
+                // The handler may have pointed the link elsewhere; a rejected target adds nothing.
+                runHandler -> if (accepted) addDependenciesForLinkTarget(ownerNode, link)
+                // A repository-wide match the handler has not seen yet: the caller adds them after it.
+                runConstraintHandlers && matchedByName -> Unit
+                else -> ensureReferenceDependencies(model, targetRef, targetNode)
             }
-            return null
+            return ReferenceApplyOutcome(needsScopeResolution = matchedByName)
         }
         if (targetRef != null) {
             if (!dryRun || assignResolvedReferenceOnDryRun) {
                 ownerNode.setReference(link, targetRef)
             }
             // A persistent ref that parses but names no node: the write stores a pointer to nothing.
-            if (dryRun) return dryRunReferenceWarning(errorPath, targetRefStr)
+            if (dryRun) return ReferenceApplyOutcome(warning = dryRunReferenceWarning(errorPath, targetRefStr))
         } else if (!dryRun) {
             ownerNode.setReference(link, ResolveInfo.of(targetRefStr))
         } else {
-            return dryRunReferenceWarning(errorPath, targetRefStr)
+            return ReferenceApplyOutcome(warning = dryRunReferenceWarning(errorPath, targetRefStr))
         }
-        return null
+        return ReferenceApplyOutcome()
     }
 
     // A dry run resolves only persistent targets (see resolveReferenceTarget). A plain name is never
@@ -1005,6 +1491,13 @@ abstract class AbstractNodeOps : AbstractOps() {
             (e as? McpUserException)?.errorDetails.orEmpty(),
             warnings
         )
+    }
+
+    /** [ensureReferenceDependencies] for whatever [link] of [node] points at now, if it resolves. */
+    private fun addDependenciesForLinkTarget(node: SNode, link: SReferenceLink) {
+        val model = node.model ?: return
+        val target = node.getReference(link)?.let { SNodeOperations.getTargetNodeSilently(it) } ?: return
+        ensureReferenceDependencies(model, target.reference, target)
     }
 
     private fun ensureReferenceDependencies(model: SModel, targetRef: SNodeReference, targetNode: SNode) {
@@ -1289,7 +1782,8 @@ abstract class AbstractNodeOps : AbstractOps() {
         jsonPath: String = "$",
         warnings: MutableList<String>? = null,
         mpsProject: MPSProject? = null,
-        addedLanguages: MutableSet<SLanguage>? = null
+        addedLanguages: MutableSet<SLanguage>? = null,
+        deferredWrites: DeferredConstraintWrites? = null,
     ) {
         val model = node.model ?: throw IllegalArgumentException("Node must be in a model")
         val sConcept = node.concept
@@ -1367,14 +1861,18 @@ abstract class AbstractNodeOps : AbstractOps() {
                         val childObject = nodeElement.asBlueprintObject(childPath)
                         val childNode = createNode(
                             childObject, model, dryRun, childPath, warnings, mpsProject, gate,
-                            enclosingNode = node, link = link, index = stagedChildren.count { it.first == link }
+                            enclosingNode = node, link = link, index = stagedChildren.count { it.first == link },
+                            deferredWrites = deferredWrites,
                         )
                         if (!childNode.concept.isSubConceptOf(link.targetConcept)) {
                             throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
                         }
                         if (!dryRun) node.addChild(link, childNode)
                         stagedChildren += link to childNode
-                        fillChildren(childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate)
+                        fillChildren(
+                            childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate,
+                            deferredWrites = deferredWrites,
+                        )
                     }
                 }
             }
@@ -1440,12 +1938,40 @@ abstract class AbstractNodeOps : AbstractOps() {
             // 1. Properties: clear existing values, then re-apply the staged ones (which now include
             // `name`). `name` is not nulled in the clear step to avoid a transient nameless state;
             // the staged value (if the blueprint supplied one) overwrites it in the next line.
-            sConcept.properties.forEach {
-                if (it != SNodeUtil.property_INamedConcept_name) {
-                    node.setProperty(it, null)
+            if (deferredWrites != null) {
+                // Write the same raw values as the default path below, so by-name reference
+                // resolution sees the new values (a renamed root resolves a reference to itself by
+                // its new name), and record each write: invokeDeferredConstraintHandlers restores
+                // the prior values before any setter runs, so setters still see the root's true
+                // prior state, and omitted stored properties clear through their setters. Omitted
+                // clears are recorded before staged writes so a setter that populates a companion
+                // property (e.g. ClassConcept.isStatic -> nonStatic) is not wiped afterward; root
+                // writes are prepended ahead of child writes so child setters see the updated root.
+                val rootPropertyWrites = DeferredConstraintWrites()
+                val stagedPropertySet = stagedProperties.mapTo(HashSet()) { it.first }
+                for (prop in sConcept.properties) {
+                    if (prop != SNodeUtil.property_INamedConcept_name && prop !in stagedPropertySet && node.hasProperty(prop)) {
+                        val priorRaw = node.getProperty(prop)
+                        node.setProperty(prop, null)
+                        recordPropertyWrite(rootPropertyWrites, node, prop, value = null, previousRawValue = priorRaw, stagedRawValue = null)
+                    }
+                }
+                for ((property, value) in stagedProperties) {
+                    val priorRaw = node.getProperty(property)
+                    val stagedRaw = setPropertyRaw(node, property, value)
+                    recordPropertyWrite(rootPropertyWrites, node, property, value = value, previousRawValue = priorRaw, stagedRawValue = stagedRaw)
+                }
+                deferredWrites.properties.addAll(0, rootPropertyWrites.properties)
+            } else {
+                sConcept.properties.forEach {
+                    if (it != SNodeUtil.property_INamedConcept_name) {
+                        node.setProperty(it, null)
+                    }
+                }
+                stagedProperties.forEach { (property, value) ->
+                    setProperty(node, property, value)
                 }
             }
-            stagedProperties.forEach { (property, value) -> setProperty(node, property, value) }
         } catch (t: Throwable) {
             if (!dryRun) rollBackStagedChildren(node, originalChildren, t)
             gate?.undoImports()
@@ -1466,8 +1992,16 @@ abstract class AbstractNodeOps : AbstractOps() {
         // existing reference, so calling dropReference(it.link) once per entry empties the
         // role one-at-a-time. The end state is no references on the node, which is what the
         // apply phase needs before re-staging.
-        node.references.toList().forEach { node.dropReference(it.link) }
+        val existingRefs = node.references.toList()
+        val oldRootTargets = if (deferredWrites != null) {
+            existingRefs.associate { it.link to it.describeTarget() }
+        } else {
+            emptyMap()
+        }
+        existingRefs.forEach { node.dropReference(it.link) }
+        val stagedLinks = LinkedHashSet<SReferenceLink>()
         stagedReferences.forEach { staged ->
+            stagedLinks += staged.link
             applyReferenceUpdate(
                 ownerNode = node,
                 link = staged.link,
@@ -1481,8 +2015,17 @@ abstract class AbstractNodeOps : AbstractOps() {
                 xmlReferenceIndex = staged.xmlReferenceIndex,
                 dryRun = false,
                 validateXmlReference = false,
-                mpsProject = mpsProject
+                mpsProject = mpsProject,
+                deferDependencies = deferredWrites != null,
             )
+            recordReferenceWrite(deferredWrites, node, staged.link, previousTarget = oldRootTargets[staged.link])
+        }
+        if (deferredWrites != null) {
+            for ((oldLink, oldTarget) in oldRootTargets) {
+                if (oldLink !in stagedLinks) {
+                    recordReferenceWrite(deferredWrites, node, oldLink, previousTarget = oldTarget, cleared = true)
+                }
+            }
         }
     }
 
@@ -1498,23 +2041,39 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
     }
 
-    protected suspend fun update_node_child(mpsProject: MPSProject, nodeReference: String?, childRole: String?, childJson: String?, childToReplaceOrDeleteRef: String?, position: Int? = null, dryRun: Boolean = false, responseDetail: String? = null): String {
+    protected suspend fun update_node_child(
+        mpsProject: MPSProject,
+        nodeReference: String?,
+        childRole: String?,
+        childJson: String?,
+        childToReplaceOrDeleteRef: String?,
+        position: Int? = null,
+        dryRun: Boolean = false,
+        responseDetail: String? = null,
+        runConstraintHandlers: Boolean = false,
+    ): String {
         currentCoroutineContext().reportToolActivity("Updating MPS node child")
         return executeShortCommandOnEdt(mpsProject) {
             when {
                 childToReplaceOrDeleteRef != null && childJson != null ->
-                    replaceNodeChild(mpsProject, childToReplaceOrDeleteRef, childJson, dryRun)
+                    replaceNodeChild(mpsProject, childToReplaceOrDeleteRef, childJson, dryRun, runConstraintHandlers)
                 childToReplaceOrDeleteRef != null ->
                     deleteNodeChild(mpsProject, childToReplaceOrDeleteRef, dryRun)
                 nodeReference != null && childRole != null && childJson != null ->
-                    addNodeChild(mpsProject, nodeReference, childRole, childJson, position, dryRun, responseDetail)
+                    addNodeChild(mpsProject, nodeReference, childRole, childJson, position, dryRun, responseDetail, runConstraintHandlers)
                 else ->
                     errJson("Invalid parameters for child update", McpErrorCode.INVALID_REQUEST)
             }
         }
     }
 
-    private fun replaceNodeChild(mpsProject: MPSProject, childRef: String, childJson: String, dryRun: Boolean): String {
+    private fun replaceNodeChild(
+        mpsProject: MPSProject,
+        childRef: String,
+        childJson: String,
+        dryRun: Boolean,
+        runConstraintHandlers: Boolean = false,
+    ): String {
         val (childNode, model, console) = when (val r = resolveEditableNodeAllowingConsole(mpsProject, childRef, { "Child node '$it' not found" })) {
             is ConsoleAwareResolution.Ok -> Triple(r.node, r.model, r.console)
             is ConsoleAwareResolution.Err -> return r.errJson
@@ -1531,13 +2090,15 @@ abstract class AbstractNodeOps : AbstractOps() {
         val errorPrefix = "Failed to instantiate new child node from JSON"
         val gate = ConceptGate(mpsProject)
         gate.require(parent.concept, "Concept '${structureQualifiedName(parent.concept)}' of parent node '${PersistenceFacade.getInstance().asString(parent.reference)}'", NODE_EDIT_NOT_BUILT)
+        val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
         val newChild = try {
             // The replaced child's slot, which the editor derives from a sampleNode. The replaced child
             // is not passed as the sampleNode: setupNode would copy its subtree into the factories, and
             // the blueprint is authoritative.
             createNode(
                 jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate,
-                enclosingNode = parent, link = role, index = parent.getChildren(role).indexOf(childNode)
+                enclosingNode = parent, link = role, index = parent.getChildren(role).indexOf(childNode),
+                deferredWrites = deferredWrites,
             )
         } catch (e: Exception) {
             gate.undoImports()
@@ -1551,7 +2112,10 @@ abstract class AbstractNodeOps : AbstractOps() {
 
         // Attach, fill, and only then delete the replaced child, as in addNodeChild.
         if (!dryRun) undoImportsOnFailure(gate) { parent.insertChildBefore(role, newChild, childNode) }
-        fillChildrenOrDelete(newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix)?.let { return it }
+        fillChildrenOrDelete(
+            newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix,
+            deferredWrites = deferredWrites,
+        )?.let { return it }
 
         if (dryRun) {
             return okJson(jsonObject {
@@ -1561,7 +2125,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
 
         childNode.delete()
-        val fixResult = performFixReferences(mpsProject, newChild)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings)
         val warn = persistOrRefreshConsole(model, console)
         return okJson(
             withFixReferencesInfo(nodeInfoJsonObject(parent, mpsProject), fixResult),
@@ -1632,7 +2196,16 @@ abstract class AbstractNodeOps : AbstractOps() {
         if (position == null || position == -1 || position == 0) null
         else "position $position not applicable to single-cardinality role '$roleName' (only -1 or 0 are allowed)"
 
-    private fun addNodeChild(mpsProject: MPSProject, nodeReference: String, childRole: String, childJson: String, position: Int?, dryRun: Boolean, responseDetail: String? = null): String {
+    private fun addNodeChild(
+        mpsProject: MPSProject,
+        nodeReference: String,
+        childRole: String,
+        childJson: String,
+        position: Int?,
+        dryRun: Boolean,
+        responseDetail: String? = null,
+        runConstraintHandlers: Boolean = false,
+    ): String {
         val summarize = when (val r = resolveResponseDetail(responseDetail, 1)) {
             is ResponseDetailResolution.Ok -> r.summary
             is ResponseDetailResolution.Err -> return r.errJson
@@ -1678,8 +2251,13 @@ abstract class AbstractNodeOps : AbstractOps() {
             role.isMultiple -> existingChildrenInRole.size
             else -> 0
         }
+        val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
         val newChild = try {
-            createNode(jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate, enclosingNode = parent, link = role, index = index)
+            createNode(
+                jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate,
+                enclosingNode = parent, link = role, index = index,
+                deferredWrites = deferredWrites,
+            )
         } catch (e: Exception) {
             gate.undoImports()
             return instantiationFailed(errorPrefix, e, nodeWarnings)
@@ -1713,7 +2291,10 @@ abstract class AbstractNodeOps : AbstractOps() {
                 else -> parent.addChild(role, newChild)
             }
         }
-        fillChildrenOrDelete(newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix)?.let { return it }
+        fillChildrenOrDelete(
+            newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix,
+            deferredWrites = deferredWrites,
+        )?.let { return it }
 
         if (dryRun) {
             return okJson(jsonObject {
@@ -1723,7 +2304,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
 
         replacedOccupants.forEach { it.delete() }
-        val fixResult = performFixReferences(mpsProject, newChild)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings)
         val warn = persistOrRefreshConsole(model, console)
         if (summarize) {
             return okJson(jsonObject {
@@ -1741,7 +2322,13 @@ abstract class AbstractNodeOps : AbstractOps() {
         )
     }
 
-    protected suspend fun update_node_reference(mpsProject: MPSProject, nodeReference: String, referenceRole: String, targetNodeRefStr: String?): String {
+    protected suspend fun update_node_reference(
+        mpsProject: MPSProject,
+        nodeReference: String,
+        referenceRole: String,
+        targetNodeRefStr: String?,
+        runConstraintHandlers: Boolean = false,
+    ): String {
         currentCoroutineContext().reportToolActivity("Updating MPS node reference '$referenceRole'")
         return executeShortCommandOnEdt(mpsProject) {
             val (node, model, console) = when (val r = resolveEditableNodeAllowingConsole(mpsProject, nodeReference)) {
@@ -1756,9 +2343,10 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: return@executeShortCommandOnEdt errJson("Reference link '$referenceRole' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
 
             var fixResult: FixReferencesResult? = null
+            val warnings = mutableListOf<String>()
             if (targetNodeRefStr != null) {
                 val previousReference = node.getReference(sReferenceLink)?.describeTarget()
-                applyReferenceUpdate(
+                val outcome = applyReferenceUpdate(
                     ownerNode = node,
                     link = sReferenceLink,
                     targetRefStr = targetNodeRefStr,
@@ -1779,18 +2367,20 @@ abstract class AbstractNodeOps : AbstractOps() {
                     // dynamic reference, then resolved within scope by the pass below (parity with
                     // the blueprint-insert path, which also uses the default true).
                     persistentReferencesOnly = true,
-                    mpsProject = mpsProject
+                    mpsProject = mpsProject,
+                    runConstraintHandlers = runConstraintHandlers,
+                    warnings = warnings,
                 )
-                // A bare plain name is stored by applyReferenceUpdate as a dynamic reference.
-                // Resolve just this role through its scope so an in-scope name is materialized,
-                // while unrelated references on this node/subtree are left untouched. If resolution
-                // still fails, restore the previous value and fail loudly.
-                val currentReference = node.getReference(sReferenceLink)
-                val needsScopeResolution = (currentReference as? SRefImpl)?.resolveInfo == targetNodeRefStr ||
-                        currentReference?.targetNode == null
-                if (needsScopeResolution) {
-                    fixResult = performFixReference(mpsProject, node, sReferenceLink)
-                    if (node.getReference(sReferenceLink)?.targetNode == null) {
+                // A bare plain name is stored by applyReferenceUpdate as a dynamic reference, and a
+                // dotted name that matched a root by its whole name is stored raw (see
+                // ReferenceApplyOutcome.needsScopeResolution). Resolve just this role through its
+                // scope so an in-scope name is materialized, while unrelated references on this
+                // node/subtree are left untouched. If resolution still fails, restore the previous
+                // value and fail loudly.
+                if (outcome.needsScopeResolution) {
+                    fixResult = performFixReference(mpsProject, node, sReferenceLink, addDependencies = !runConstraintHandlers)
+                    val resolvedTarget = node.getReference(sReferenceLink)?.let { SNodeOperations.getTargetNodeSilently(it) }
+                    if (resolvedTarget == null) {
                         // Compute the diagnostic while the unresolved (dynamic) reference is still
                         // attached — its search scope is needed to tell "no such name" from
                         // "ambiguous name" — then restore the previous value and fail.
@@ -1799,10 +2389,27 @@ abstract class AbstractNodeOps : AbstractOps() {
                         persistOrRefreshConsole(model, console)
                         return@executeShortCommandOnEdt errJson(detail, McpErrorCode.NOT_FOUND)
                     }
+                    if (runConstraintHandlers) {
+                        restoreReference(node, sReferenceLink, previousReference)
+                        val accepted = setResolvedReference(node, sReferenceLink, resolvedTarget, runConstraintHandlers = true, warnings = warnings)
+                        if (accepted) addDependenciesForLinkTarget(node, sReferenceLink)
+                        if (!accepted) {
+                            // Nothing was stored, so fixReferences must not report the scope pass's result.
+                            fixResult = FixReferencesResult(
+                                fixed = 0, repointed = 0, stillBroken = 0,
+                                message = "Reference resolved to '${resolvedTarget.name ?: resolvedTarget.nodeId}' in scope, " +
+                                    "but validate/keepsReference rejected it; the previous target was kept (see warnings)",
+                            )
+                        }
+                    }
                 }
             } else {
                 // Deletion
-                node.dropReference(sReferenceLink)
+                if (runConstraintHandlers) {
+                    applyReferenceTargetWithHandler(node, sReferenceLink, null, warnings)
+                } else {
+                    node.dropReference(sReferenceLink)
+                }
             }
 
             val warn = persistOrRefreshConsole(model, console)
@@ -1811,7 +2418,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             } else {
                 nodeInfoJsonObject(node, mpsProject)
             }
-            okJson(info, warnings = listOfNotNull(warn))
+            okJson(info, warnings = warnings + listOfNotNull(warn))
         }
     }
 
@@ -1862,19 +2469,21 @@ abstract class AbstractNodeOps : AbstractOps() {
                 "(r:...) to disambiguate."
     }
 
-    private fun performFixReference(mpsProject: MPSProject, node: SNode, link: SReferenceLink): FixReferencesResult {
+    /** [addDependencies] false leaves imports to the caller, which adds them once a referent set handler accepts the target. */
+    private fun performFixReference(mpsProject: MPSProject, node: SNode, link: SReferenceLink, addDependencies: Boolean = true): FixReferencesResult {
         val reference = node.getReference(link)
             ?: return FixReferencesResult(fixed = 0, repointed = 0, stillBroken = 0, message = "No reference found")
-        val targetBefore = reference.targetNode
+        // Silently, here and below: an unresolved target is reported in the envelope, not in idea.log.
+        val targetBefore = SNodeOperations.getTargetNodeSilently(reference)
 
         refreshResolveInfo(reference)
 
         val resolver = mpsProject.getComponent(ResolverComponent::class.java)
         resolver?.resolveScopesOnly(reference, mpsProject.repository)
 
-        val targetAfter = node.getReference(link)?.targetNode
+        val targetAfter = node.getReference(link)?.let { SNodeOperations.getTargetNodeSilently(it) }
         val sourceModel = node.model
-        if (sourceModel is SModelInternal && targetAfter != null) {
+        if (addDependencies && sourceModel is SModelInternal && targetAfter != null) {
             ensureReferenceDependencies(sourceModel, targetAfter.reference, targetAfter)
         }
 
@@ -1950,7 +2559,22 @@ abstract class AbstractNodeOps : AbstractOps() {
         val message: String,
     )
 
-    protected fun performFixReferences(mpsProject: MPSProject, node: SNode): FixReferencesResult {
+    /** How [performFixReferences] counted one reference; see [discountRejectedReferences]. */
+    protected enum class FixReferenceOutcome { FIXED, REPOINTED }
+
+    /**
+     * Resolves every reference in the subtree of [node] within its scope and counts what changed.
+     * When [outcomes] is given, it receives the (node, link) of each reference counted as fixed or
+     * repointed, for [discountRejectedReferences]. Imports are not added for [deferredLinks]: their
+     * referent set handlers have not run yet, and [invokeDeferredConstraintHandlers] adds them for
+     * each accepted target.
+     */
+    protected fun performFixReferences(
+        mpsProject: MPSProject,
+        node: SNode,
+        outcomes: MutableMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>? = null,
+        deferredLinks: Set<Pair<SNode, SReferenceLink>> = emptySet(),
+    ): FixReferencesResult {
         val repo = mpsProject.repository
         val allRefs = mutableListOf<SReference>()
         val srcNodes = mutableListOf<SNode>()
@@ -1964,7 +2588,8 @@ abstract class AbstractNodeOps : AbstractOps() {
                 allRefs.add(ref)
                 srcNodes.add(current)
                 refLinks.add(ref.link)
-                targetsBefore.add(ref.targetNode)
+                // Silently, here and below: an unresolved target is counted in stillBroken, not logged.
+                targetsBefore.add(SNodeOperations.getTargetNodeSilently(ref))
             }
             for (child in current.children) queue.add(child)
         }
@@ -1985,7 +2610,8 @@ abstract class AbstractNodeOps : AbstractOps() {
         val sourceModel = node.model
         if (sourceModel is SModelInternal) {
             for (i in allRefs.indices) {
-                val targetAfter = srcNodes[i].getReference(refLinks[i])?.targetNode ?: continue
+                if (srcNodes[i] to refLinks[i] in deferredLinks) continue
+                val targetAfter = srcNodes[i].getReference(refLinks[i])?.let { SNodeOperations.getTargetNodeSilently(it) } ?: continue
                 val targetModelRef = targetAfter.model?.reference ?: continue
                 if (!sourceModel.modelImports.contains(targetModelRef)) {
                     sourceModel.addModelImport(targetModelRef)
@@ -2003,12 +2629,18 @@ abstract class AbstractNodeOps : AbstractOps() {
         var repointed = 0   // was resolved but wrong → now different target
         var stillBroken = 0 // was null → still null
         for (i in allRefs.indices) {
-            val targetAfter = srcNodes[i].getReference(refLinks[i])?.targetNode
+            val targetAfter = srcNodes[i].getReference(refLinks[i])?.let { SNodeOperations.getTargetNodeSilently(it) }
             val targetBefore = targetsBefore[i]
             when {
-                targetBefore == null && targetAfter != null -> fixed++
+                targetBefore == null && targetAfter != null -> {
+                    fixed++
+                    outcomes?.put(srcNodes[i] to refLinks[i], FixReferenceOutcome.FIXED)
+                }
                 targetBefore == null && targetAfter == null -> stillBroken++
-                targetBefore != null && targetAfter != null && targetAfter != targetBefore -> repointed++
+                targetBefore != null && targetAfter != null && targetAfter != targetBefore -> {
+                    repointed++
+                    outcomes?.put(srcNodes[i] to refLinks[i], FixReferenceOutcome.REPOINTED)
+                }
             }
         }
 
@@ -2040,22 +2672,81 @@ abstract class AbstractNodeOps : AbstractOps() {
         return nodeInfo
     }
 
-    protected fun setProperty(node: SNode, sProperty: SProperty, propertyValue: String?) {
+    private fun resolveEnumLiteral(type: SEnumeration, propertyValue: String) =
+        type.getLiteral(propertyValue) ?: type.literals.find { it.presentation == propertyValue }
+
+    /**
+     * Stores [propertyValue] directly in raw node storage without invoking [SNodeAccessUtil] or any
+     * constraints property setter, returning the exact raw string stored. For [SEnumeration]
+     * properties, serializes literal names/presentations so child factories observe the literal.
+     */
+    private fun setPropertyRaw(node: SNode, sProperty: SProperty, propertyValue: String?): String? {
+        val type = sProperty.type
+        val raw = if (type is SEnumeration && propertyValue != null) {
+            resolveEnumLiteral(type, propertyValue)?.let { type.toString(it) } ?: propertyValue
+        } else {
+            propertyValue
+        }
+        node.setProperty(sProperty, raw)
+        return raw
+    }
+
+    protected fun setProperty(
+        node: SNode,
+        sProperty: SProperty,
+        propertyValue: String?,
+        runConstraintHandlers: Boolean = false,
+        warnings: MutableList<String>? = null,
+    ) {
         val type = sProperty.type
         if (type is SEnumeration && propertyValue != null) {
-            val literal = type.getLiteral(propertyValue)
+            val literal = resolveEnumLiteral(type, propertyValue)
             if (literal != null) {
                 SNodeAccessUtil.setPropertyValue(node, sProperty, literal)
-                return
-            }
-            // fallback to presentation
-            val byPresentation = type.literals.find { it.presentation == propertyValue }
-            if (byPresentation != null) {
-                SNodeAccessUtil.setPropertyValue(node, sProperty, byPresentation)
+                if (runConstraintHandlers) {
+                    warnIfPropertyValueDiffers(node, sProperty, literal, warnings)
+                }
                 return
             }
         }
+        if (runConstraintHandlers) {
+            // Keep raw unparseable strings (e.g. non-numeric integer) out of SNodeAccessUtil so
+            // INTEGER.toString(NOT_A_VALUE) does not overwrite them with "<not a value>".
+            val parsed = type.fromString(propertyValue)
+            if (parsed !== SType.NOT_A_VALUE) {
+                SNodeAccessUtil.setPropertyValue(node, sProperty, parsed)
+                warnIfPropertyValueDiffers(node, sProperty, parsed, warnings)
+                return
+            }
+            warnings?.add(
+                "Property '${node.concept.name}.${sProperty.name}' value '$propertyValue' could not be parsed " +
+                    "as $type; stored raw without running constraint property setter"
+            )
+        }
         node.setProperty(sProperty, propertyValue)
+    }
+
+    private fun warnIfPropertyValueDiffers(
+        node: SNode,
+        sProperty: SProperty,
+        expectedValue: Any?,
+        warnings: MutableList<String>?,
+    ) {
+        if (warnings == null) return
+        val actualValue = SNodeAccessUtil.getPropertyValue(node, sProperty)
+        if (actualValue != expectedValue) {
+            warnings.add(
+                "Property '${node.concept.name}.${sProperty.name}' reads as '${formatPropertyValue(actualValue)}' " +
+                    "after running its constraint setter with '${formatPropertyValue(expectedValue)}' " +
+                    "(the setter may have normalized, ignored, or thrown an exception — check idea.log if unexpected)"
+            )
+        }
+    }
+
+    private fun formatPropertyValue(value: Any?): String = when (value) {
+        null -> "null"
+        is org.jetbrains.mps.openapi.language.SEnumerationLiteral -> value.name ?: value.presentation
+        else -> value.toString()
     }
 
     protected sealed class SearchScopeResolution {

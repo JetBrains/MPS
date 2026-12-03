@@ -1709,10 +1709,10 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
           Returns the parent's info envelope for both a replacement and a deletion (`childJson` omitted or null), with `fixReferences` on a replacement. `data.reference` is the parent, not the new child; the replaced child's reference is stale.
 
         SET × PROPERTY — Set or delete properties on a batch of nodes. The value `propertyValue = null` DELETES the property.
-          properties: list of triplets [nodeReference, propertyName, propertyValue]. Returns a JSON array with one result per triplet. Encoded ids carried inside a property value (e.g. a `PropertyMacro.propertyId`) are NOT validated when set — a malformed, blank, or non-resolving id is accepted silently and surfaces only via `mps_mcp_check_root_node_problems`.
+          properties: list of triplets [nodeReference, propertyName, propertyValue]. Returns a JSON array with one result per triplet. By default (`runConstraintHandlers=false`), non-enum property values are stored raw, bypassing constraints property setters (enum values go through them); pass `runConstraintHandlers=true` to route writes through `SNodeAccessUtil` so property setters run. Encoded ids carried inside a property value (e.g. a `PropertyMacro.propertyId`) are NOT validated when set — a malformed, blank, or non-resolving id is accepted silently and surfaces only via `mps_mcp_check_root_node_problems`.
 
         SET × REFERENCE — Set or delete references on a batch of nodes. The value `targetNodeRefOrName = null` DELETES the reference.
-          references: list of triplets [nodeReference, referenceRole, targetNodeRefOrName]. `targetNodeRefOrName` accepts a persistent node reference (`r:...`) or a plain name. A plain name is resolved within the reference role's search scope (the same resolution the blueprint-insert tools perform); for a role that declares no custom scope this spans the whole model plus its imports, so a name that matches **no** in-scope node — or **more than one** (an ambiguous name, e.g. two same-named nodes in different roots of one model) — fails with `NOT_FOUND` (the error states which) and the previous reference value is preserved, so it never leaves a dangling reference. Pass a persistent `r:` reference to bind a specific or ambiguous target. When a name required scope resolution, the per-item envelope carries a `fixReferences` summary. Do NOT use MPS XML short IDs copied from `.mps` files. A reference role does not accept a `c:` concept ref; pass the concept declaration's persistent node reference (`r:...`) or plain name instead. Returns a JSON array with one result per triplet. See `mps-mcp-workflow/references/reference-formats.md`.
+          references: list of triplets [nodeReference, referenceRole, targetNodeRefOrName]. `targetNodeRefOrName` accepts a persistent node reference (`r:...`) or a plain name. A plain name is resolved within the reference role's search scope (the same resolution the blueprint-insert tools perform); for a role that declares no custom scope this spans the whole model plus its imports, so a name that matches **no** in-scope node — or **more than one** (an ambiguous name, e.g. two same-named nodes in different roots of one model) — fails with `NOT_FOUND` (the error states which) and the previous reference value is preserved, so it never leaves a dangling reference. Pass a persistent `r:` reference to bind a specific or ambiguous target. When a name required scope resolution, the per-item envelope carries a `fixReferences` summary. By default (`runConstraintHandlers=false`), reference targets are stored directly without running the link's referent set handler (so fields a handler copies must be written explicitly); pass `runConstraintHandlers=true` to run the link's referent set handler (if its `validate`/`keepsReference` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`). Do NOT use MPS XML short IDs copied from `.mps` files. A reference role does not accept a `c:` concept ref; pass the concept declaration's persistent node reference (`r:...`) or plain name instead. Returns a JSON array with one result per triplet. See `mps-mcp-workflow/references/reference-formats.md`.
 
         ADD × PROPERTY and ADD × REFERENCE are not valid combinations and return an error.
 
@@ -1733,6 +1733,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY") properties: List<List<String?>>? = null,
         @McpDescription("Batch triplets [nodeRef, referenceRole, targetNodeRefOrName] for SET REFERENCE") references: List<List<String?>>? = null,
         @McpDescription("ADD CHILD only: `summary` for `{added, nodes:[{name, reference, concept}], fixReferences}`, `full` (the default for a single child) for the complete node-info envelope with `index`.") responseDetail: String? = null,
+        @McpDescription("Optional: if true, run constraints property setters and referent set handlers on SET PROPERTY, SET REFERENCE, and ADD/SET CHILD blueprints (property validators, scopes and placement rules are still checked separately by `mps_mcp_check_root_node_problems`; if a link's `validate`/`keepsReference` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`; a blueprint target that does not resolve is stored without `onReferenceSet`, with a warning; ignored on `dryRun` and child deletion). Default: false (raw writes).") runConstraintHandlers: Boolean = false,
     ): String {
         // Study D28: both selectors default to blank so a call that omits one still reaches this
         // body. As required parameters they were rejected by the platform with "No argument is
@@ -1750,7 +1751,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         if (kind.isBlank()) return McpCallOutcomes.record(missingUpdateNodeSelector(operation, kind))
         val k = resolveOperationOrNull<NodeUpdateKind>(kind)
             ?: return McpCallOutcomes.record(unknownOperation<NodeUpdateKind>(kind))
-        return mps_mcp_update_node(op, k, nodeReference, childRole, position, childJson?.text, childNodeRef, dryRun, properties, references, responseDetail)
+        return mps_mcp_update_node(op, k, nodeReference, childRole, position, childJson?.text, childNodeRef, dryRun, properties, references, responseDetail, runConstraintHandlers)
     }
 
     /**
@@ -1770,6 +1771,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         properties: List<List<String?>>? = null,
         references: List<List<String?>>? = null,
         responseDetail: String? = null,
+        runConstraintHandlers: Boolean = false,
     ): String {
         return when (kind) {
             NodeUpdateKind.CHILD -> when (operation) {
@@ -1787,7 +1789,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         operation = "ADD CHILD",
                     )?.let { return it }
                     rejectUnknownTopLevelParameters("mps_mcp_update_node")?.let { return it }
-                    update_node_child(nodeReference, childRole, childJson, null, position, dryRun, responseDetail)
+                    update_node_child(nodeReference, childRole, childJson, null, position, dryRun, responseDetail, runConstraintHandlers)
                 }
                 NodeUpdateOperation.SET -> {
                     rejectMissingParameters(
@@ -1799,7 +1801,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         operation = "SET CHILD",
                     )?.let { return it }
                     rejectUnknownTopLevelParameters("mps_mcp_update_node")?.let { return it }
-                    update_node_child(null, null, childJson, childNodeRef, null, dryRun)
+                    update_node_child(null, null, childJson, childNodeRef, null, dryRun, runConstraintHandlers = runConstraintHandlers)
                 }
             }
             NodeUpdateKind.PROPERTY -> when (operation) {
@@ -1822,7 +1824,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                             when {
                                 nodeRef.isNullOrEmpty() -> errJson("nodeReference (triplet[0]) must not be null or empty")
                                 propName.isNullOrEmpty() -> errJson("propertyName (triplet[1]) must not be null or empty")
-                                else -> update_node_property(nodeRef, propName, triplet[2])
+                                else -> update_node_property(nodeRef, propName, triplet[2], runConstraintHandlers)
                             }
                         } else {
                             errJson("Invalid property triplet: expected at least 3 elements", McpErrorCode.INVALID_REQUEST)
@@ -1861,7 +1863,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                             when {
                                 nodeRef.isNullOrEmpty() -> errJson("nodeReference (triplet[0]) must not be null or empty")
                                 refRole.isNullOrEmpty() -> errJson("referenceRole (triplet[1]) must not be null or empty")
-                                else -> update_node_reference(nodeRef, refRole, triplet[2])
+                                else -> update_node_reference(nodeRef, refRole, triplet[2], runConstraintHandlers)
                             }
                         } else {
                             errJson("Invalid reference triplet: expected at least 3 elements", McpErrorCode.INVALID_REQUEST)
@@ -1936,21 +1938,28 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         childToReplaceOrDeleteRef: String?,
         position: Int?,
         dryRun: Boolean = false,
-        responseDetail: String? = null
+        responseDetail: String? = null,
+        runConstraintHandlers: Boolean = false,
     ): String = withMpsProject("Updating MPS node child") { mpsProject ->
         val actualJson = readNodeJsonOrFile(childJson, dryRun)
-        update_node_child(mpsProject, nodeReference, childRole, actualJson, childToReplaceOrDeleteRef, position, dryRun, responseDetail)
+        update_node_child(mpsProject, nodeReference, childRole, actualJson, childToReplaceOrDeleteRef, position, dryRun, responseDetail, runConstraintHandlers)
     }
 
     private suspend fun update_node_reference(
         nodeReference: String,
         referenceRole: String,
-        targetNodeRefStr: String?
+        targetNodeRefStr: String?,
+        runConstraintHandlers: Boolean = false,
     ): String = withMpsProject("Updating MPS node reference '$referenceRole'") { mpsProject ->
-        update_node_reference(mpsProject, nodeReference, referenceRole, targetNodeRefStr)
+        update_node_reference(mpsProject, nodeReference, referenceRole, targetNodeRefStr, runConstraintHandlers)
     }
 
-    private suspend fun update_node_property(nodeReference: String, propertyName: String, propertyValue: String?): String {
+    private suspend fun update_node_property(
+        nodeReference: String,
+        propertyName: String,
+        propertyValue: String?,
+        runConstraintHandlers: Boolean = false,
+    ): String {
         return withMpsProject("Updating MPS node property '$propertyName'") { mpsProject ->
             executeShortCommandOnEdt(mpsProject) {
                 val (node, model, console) = when (val r = resolveEditableNodeAllowingConsole(mpsProject, nodeReference)) {
@@ -1964,9 +1973,10 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                     ?: gate.staleFeature(node.concept, StructureDeclarations.FeatureKind.PROPERTY, propertyName, "parameter propertyName", NODE_EDIT_NOT_BUILT)?.let { throw it }
                     ?: return@executeShortCommandOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
 
-                setProperty(node, sProperty, propertyValue)
+                val warnings = mutableListOf<String>()
+                setProperty(node, sProperty, propertyValue, runConstraintHandlers = runConstraintHandlers, warnings = warnings)
                 val warn = persistOrRefreshConsole(model, console)
-                okJson(nodeInfoJsonObject(node, mpsProject), warnings = listOfNotNull(warn))
+                okJson(nodeInfoJsonObject(node, mpsProject), warnings = warnings + listOfNotNull(warn))
             }
         }
     }

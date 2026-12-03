@@ -24,6 +24,8 @@ import jetbrains.mps.smodel.adapter.ids.MetaIdHelper
 import jetbrains.mps.smodel.constraints.ModelConstraints
 import kotlinx.coroutines.currentCoroutineContext
 import org.jetbrains.mps.openapi.language.SLanguage
+import org.jetbrains.mps.openapi.language.SReferenceLink
+import org.jetbrains.mps.openapi.model.SNode
 
 // MCP tool methods use snake_case names because they are part of the public MCP protocol
 // surface, and they are invoked via reflection by the MCP server framework, so static
@@ -318,13 +320,14 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
 
     @McpTool
     @McpDescription("""
-        Bulk-creates one or more MPS root nodes from a JSON blueprint (a single object or a top-level array; arrays attach atomically — a failure inserts no roots at all. Node-factory side effects are the exception: a concept's factory runs while its node is being built, so anything it wrote to the model or module — a used language, a model import, a module dependency, a language-version bump — persists even when the batch then fails. Re-read that state rather than assuming a failed call changed nothing). A blueprint whose concept's language the target model does not yet import gets the import automatically; the response lists it in `details.addedUsedLanguages` / `details.addedUsedLanguageDetails` (also on a dry run, as would-be imports); undo with `mps_mcp_model_used_language` DELETE. A language owned by another open project is marked there, and importing it is allowed. Returns the new node's info envelope, or an array of envelopes when the input was an array (`responseDetail="full"`). From 10 roots up the response defaults to `responseDetail="summary"` — `{inserted:N, roots:[{name, reference, concept}], fixReferences:{fixed, repointed, stillBroken}}`, without the per-root `conceptDoc`/`conceptReference`/model/module fields — because the full form grew larger than the blueprint it answers; pass `responseDetail="full"` to force the envelopes, or `"summary"` to get the compact form for a smaller insert. Two blueprint values fail silently rather than erroring: a reference role given a `c:` concept ref (instead of an `r:` node ref or a plain name) yields an unresolved reference, and an encoded id inside a property value (e.g. a `PropertyMacro.propertyId`) is not validated — both surface only via `mps_mcp_check_root_node_problems`. See `mps-node-editing` SKILL (File-Path Semantics, `references/json-format.md`) and `mps-mcp-workflow/references/bulk-creation.md` for the array contract and large-input strategies.
+        Bulk-creates one or more MPS root nodes from a JSON blueprint (a single object or a top-level array; arrays attach atomically — a failure inserts no roots at all. Node-factory side effects are the exception: a concept's factory runs while its node is being built, so anything it wrote to the model or module — a used language, a model import, a module dependency, a language-version bump — persists even when the batch then fails. Re-read that state rather than assuming a failed call changed nothing). A blueprint whose concept's language the target model does not yet import gets the import automatically; the response lists it in `details.addedUsedLanguages` / `details.addedUsedLanguageDetails` (also on a dry run, as would-be imports); undo with `mps_mcp_model_used_language` DELETE. A language owned by another open project is marked there, and importing it is allowed. By default (`runConstraintHandlers=false`), non-enum properties and references are stored directly, bypassing constraints property setters and referent set handlers (enum properties go through setters); pass `runConstraintHandlers=true` to run property setters and referent set handlers (both fire after attachment and by-name reference resolution; if a link's `validate`/`keepsReference` returns false, the link stays unset, `onReferenceSet` is skipped, and the rejection is reported in `warnings`). Returns the new node's info envelope, or an array of envelopes when the input was an array (`responseDetail="full"`). From 10 roots up the response defaults to `responseDetail="summary"` — `{inserted:N, roots:[{name, reference, concept}], fixReferences:{fixed, repointed, stillBroken}}`, without the per-root `conceptDoc`/`conceptReference`/model/module fields — because the full form grew larger than the blueprint it answers; pass `responseDetail="full"` to force the envelopes, or `"summary"` to get the compact form for a smaller insert. Two blueprint values fail silently rather than erroring: a reference role given a `c:` concept ref (instead of an `r:` node ref or a plain name) yields an unresolved reference, and an encoded id inside a property value (e.g. a `PropertyMacro.propertyId`) is not validated — both surface only via `mps_mcp_check_root_node_problems`. See `mps-node-editing` SKILL (File-Path Semantics, `references/json-format.md`) and `mps-mcp-workflow/references/bulk-creation.md` for the array contract and large-input strategies.
     """)
     suspend fun mps_mcp_insert_root_node_from_json(
         @McpDescription("Required. Target model: a persistent model reference (preferred), or the model's long/short name resolved in the project selected by projectPath.") modelReference: String = "",
         @McpDescription("Required. JSON blueprint, single object or top-level array (max 4KB), sent either as real JSON or as its string form, OR an absolute path to a TEMPORARY file (inside the system temp directory) containing it. See `mps-node-editing` for the format and file-input semantics. Fields are arrays, not maps: `properties:[{name,value}]`, `references:[{role,target}]`, `children:[{role,nodes:[…]}]`. If you write a blueprint as JSON rather than through `mps_mcp_parse_java_and_insert`, and it holds a BaseLanguage body or nests more than ~5 node levels, generate it with mps-node-editing's `scripts/blueprint.py` and pass the printed temp-file path.") json: JsonOrText = JsonOrText.EMPTY,
         @McpDescription("Optional: if true, only validate JSON and concept-role assignability without mutating the model. Warnings are returned in the envelope's 'warnings' slot. A dry run does not look up reference targets given by name, so it lists every one, including names that exist; check `fixReferences.stillBroken` of the real write. Default: false.") dryRun: Boolean = false,
-        @McpDescription("Optional: `summary` for `{inserted, roots:[{name, reference, concept}], fixReferences}`, `full` for one complete node-info envelope per inserted root. Defaults to `summary` from 10 roots up and to `full` below that.") responseDetail: String? = null
+        @McpDescription("Optional: `summary` for `{inserted, roots:[{name, reference, concept}], fixReferences}`, `full` for one complete node-info envelope per inserted root. Defaults to `summary` from 10 roots up and to `full` below that.") responseDetail: String? = null,
+        @McpDescription("Optional: if true, run constraints property setters and referent set handlers (both fire after the root is attached and by-name references resolve; if a link's `validate`/`keepsReference` returns false, the link stays unset, `onReferenceSet` is skipped, and the rejection is reported in `warnings`; a target that does not resolve is stored without `onReferenceSet`, with a warning; ignored on `dryRun`). Default: false (raw writes).") runConstraintHandlers: Boolean = false,
     ): String {
         rejectMissingParameters(
             "mps_mcp_insert_root_node_from_json",
@@ -366,6 +369,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                 // matters, since the half-initialized node is the one that gets committed.
                 val batchWarnings = mutableListOf<String>()
                 val gate = ConceptGate(mpsProject)
+                val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
                 for ((index, jsonObject) in jsonObjects.withIndex()) {
                     val indexLabel = if (jsonObjects.size > 1) " [$index]" else ""
                     val conceptElem = jsonObject.get("concept")
@@ -400,7 +404,11 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                     }
 
                     val newNode = try {
-                        instantiateNode(jsonObject, model, dryRun, "$", batchWarnings, mpsProject, gate, requireRootable = true)
+                        instantiateNode(
+                            jsonObject, model, dryRun, "$", batchWarnings, mpsProject, gate,
+                            requireRootable = true,
+                            deferredWrites = deferredWrites,
+                        )
                     } catch (t: Throwable) {
                         // The earlier roots of the batch were never attached; their imports go too.
                         gate.undoImports()
@@ -423,11 +431,24 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                     for (newNode in preparedNodes) {
                         model.addRootNode(newNode)
                     }
+                    val fixOutcomes = if (deferredWrites != null) HashMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>() else null
+                    val deferredLinks = deferredWrites?.linkKeys() ?: emptySet()
                     for (newNode in preparedNodes) {
-                        val fixResult = performFixReferences(mpsProject, newNode)
-                        fixResults.add(fixResult)
-                        if (!summarize) {
-                            nodeInfos.add(withFixReferencesInfo(nodeInfoJsonObject(newNode, mpsProject), fixResult))
+                        fixResults.add(performFixReferences(mpsProject, newNode, fixOutcomes, deferredLinks))
+                    }
+                    if (deferredWrites != null) {
+                        // Run after every root of the batch is attached and resolved, then take each
+                        // rejected link out of the counts of the root that holds it.
+                        val rejected = invokeDeferredConstraintHandlers(deferredWrites, batchWarnings)
+                        for (i in preparedNodes.indices) {
+                            val root = preparedNodes[i]
+                            val ofRoot = rejected.filter { (owner, _) -> owner.containingRoot == root }
+                            fixResults[i] = discountRejectedReferences(fixResults[i], ofRoot, fixOutcomes!!)
+                        }
+                    }
+                    if (!summarize) {
+                        for (i in preparedNodes.indices) {
+                            nodeInfos.add(withFixReferencesInfo(nodeInfoJsonObject(preparedNodes[i], mpsProject), fixResults[i]))
                         }
                     }
                 }
@@ -567,13 +588,14 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
 
     @McpTool
     @McpDescription("""
-        Updates or deletes an MPS root node from a JSON blueprint. The root node's persistent ID is preserved; its properties, references, and children are re-set to match the blueprint. The `name` property is included in the rewrite, so a different `name` in the blueprint renames the root (the ID is unchanged); omit `name` to keep the current one. This is a **full-root rewrite** — for partial updates prefer surgical tools if `mps_mcp_update_node`. A blueprint whose concept's language the target model does not yet import gets the import automatically; the response lists it in `details.addedUsedLanguages` / `details.addedUsedLanguageDetails` (also on a dry run, as would-be imports); undo with `mps_mcp_model_used_language` DELETE. A language owned by another open project is marked there, and importing it is allowed. See `mps-node-editing` SKILL (File-Path Semantics, `references/json-format.md`).
+        Updates or deletes an MPS root node from a JSON blueprint. The root node's persistent ID is preserved; its properties, references, and children are re-set to match the blueprint. The `name` property is included in the rewrite, so a different `name` in the blueprint renames the root (the ID is unchanged); omit `name` to keep the current one. This is a **full-root rewrite** — for partial updates prefer surgical tools if `mps_mcp_update_node`. A blueprint whose concept's language the target model does not yet import gets the import automatically; the response lists it in `details.addedUsedLanguages` / `details.addedUsedLanguageDetails` (also on a dry run, as would-be imports); undo with `mps_mcp_model_used_language` DELETE. A language owned by another open project is marked there, and importing it is allowed. By default (`runConstraintHandlers=false`), non-enum properties and references are stored directly, bypassing constraints property setters and referent set handlers (enum properties go through setters); pass `runConstraintHandlers=true` to run property setters and referent set handlers (if a link's `validate`/`keepsReference` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`; ignored for DELETE and `dryRun`). See `mps-node-editing` SKILL (File-Path Semantics, `references/json-format.md`).
     """)
     suspend fun mps_mcp_update_root_node_from_json(
         @McpDescription("Required. Persistent form of SNodeReference") nodeReference: String = "",
         @McpDescription("JSON blueprint of the root (max 4KB), sent either as real JSON or as its string form, OR an absolute path to a TEMPORARY file (inside the system temp directory) file containing it. Ignored for DELETE. See `mps-node-editing` for the format and file-input semantics. Fields are arrays, not maps: `properties:[{name,value}]`, `references:[{role,target}]`, `children:[{role,nodes:[…]}]`. If you write a blueprint as JSON rather than through `mps_mcp_parse_java_and_insert`, and it holds a BaseLanguage body or nests more than ~5 node levels, generate it with mps-node-editing's `scripts/blueprint.py` and pass the printed temp-file path.") json: JsonOrText = JsonOrText.EMPTY,
         @McpDescription("Optional, ignored for DELETE - if true, only validate JSON and concept-role assignability without mutating the node. Warnings are returned in the envelope's 'warnings' slot. A dry run does not look up reference targets given by name, so it lists every one, including names that exist; check `fixReferences.stillBroken` of the real write. Default: false.") dryRun: Boolean = false,
-        @McpDescription("Operation to perform: UPDATE or DELETE") operation: String = "UPDATE"
+        @McpDescription("Operation to perform: UPDATE or DELETE") operation: String = "UPDATE",
+        @McpDescription("Optional, ignored for DELETE and `dryRun`: if true, run constraints property setters and referent set handlers after references resolve (if a link's `validate`/`keepsReference` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`; a target that does not resolve is stored without `onReferenceSet`, with a warning). Default: false (raw writes).") runConstraintHandlers: Boolean = false,
     ): String {
         rejectMissingParameters(
             "mps_mcp_update_root_node_from_json",
@@ -582,7 +604,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
         val op = resolveOperationOrNull<RootNodeOperation>(operation)
             ?: return unknownOperation<RootNodeOperation>(operation)
         rejectUnknownTopLevelParameters("mps_mcp_update_root_node_from_json")?.let { return it }
-        return mps_mcp_update_root_node_from_json(nodeReference, json.text, dryRun, op)
+        return mps_mcp_update_root_node_from_json(nodeReference, json.text, dryRun, op, runConstraintHandlers)
     }
 
     /** Internal enum-typed entry point for [mps_mcp_update_root_node_from_json]; see [resolveOperationOrNull]. */
@@ -591,6 +613,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
         json: String = "",
         dryRun: Boolean = false,
         operation: RootNodeOperation,
+        runConstraintHandlers: Boolean = false,
     ): String = when (operation) {
         RootNodeOperation.UPDATE -> withMpsProject("Updating MPS root node from JSON") { mpsProject ->
             val actualJson = readNodeJsonOrFile(json, dryRun)
@@ -631,11 +654,16 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                 // for a real update too, not only for a dry run.
                 val updateWarnings = mutableListOf<String>()
                 val updateAddedLanguages = LinkedHashSet<SLanguage>()
-                updateNodeFromBlueprint(node, jsonObject, dryRun, warnings = updateWarnings, mpsProject = mpsProject, addedLanguages = updateAddedLanguages)
+                val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+                updateNodeFromBlueprint(
+                    node, jsonObject, dryRun, warnings = updateWarnings, mpsProject = mpsProject,
+                    addedLanguages = updateAddedLanguages,
+                    deferredWrites = deferredWrites,
+                )
                 val importedLanguages = addedUsedLanguagesDetails(updateAddedLanguages, mpsProject)
 
                 if (!dryRun) {
-                    val fixResult = performFixReferences(mpsProject, node)
+                    val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, node, deferredWrites, updateWarnings)
                     saveModelAndModule(model)
                     okJson(withFixReferencesInfo(nodeInfoJsonObject(node, mpsProject), fixResult), warnings = updateWarnings, details = importedLanguages)
                 } else {

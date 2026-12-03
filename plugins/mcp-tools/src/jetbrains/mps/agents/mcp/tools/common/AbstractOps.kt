@@ -115,6 +115,7 @@ import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import org.jetbrains.mps.openapi.util.Consumer
 import org.jetbrains.mps.openapi.util.ProgressMonitor
 import jetbrains.mps.util.Computable
+import jetbrains.mps.util.SNodeOperations
 import jetbrains.mps.vfs.IFile
 import jetbrains.mps.vfs.VFSManager
 import java.io.File
@@ -2272,7 +2273,8 @@ abstract class AbstractOps : McpToolset {
                 JsonObject().apply { addProperty("role", link.name) }
             }
             if (link !in declaredReferenceLinks) refObj.addProperty("declared", false)
-            val targetNode = ref.targetNode
+            // Silently: a broken reference is reported here as `target: null`, not in idea.log.
+            val targetNode = SNodeOperations.getTargetNodeSilently(ref)
             if (targetNode != null) {
                 refObj.addProperty("target", targetNode.name ?: targetNode.presentation)
                 refObj.addProperty("targetReference", PersistenceFacade.getInstance().asString(targetNode.reference))
