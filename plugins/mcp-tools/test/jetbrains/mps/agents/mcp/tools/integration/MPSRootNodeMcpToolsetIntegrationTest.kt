@@ -15,7 +15,12 @@ import jetbrains.mps.smodel.SNodeUtil
 import jetbrains.mps.smodel.adapter.MetaAdapterByDeclaration
 import jetbrains.mps.smodel.adapter.ids.MetaIdHelper
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory
+import jetbrains.mps.smodel.language.ConceptRegistry
 import jetbrains.mps.smodel.language.LanguageRegistry
+import jetbrains.mps.smodel.runtime.CheckingNodeContext
+import jetbrains.mps.smodel.runtime.base.BaseConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.base.BasePropertyConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.impl.BasicInitContext
 import org.jetbrains.mps.openapi.language.SConcept
 import org.jetbrains.mps.openapi.model.EditableSModel
 import org.jetbrains.mps.openapi.model.SNode
@@ -852,6 +857,124 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             assertTrue("failed create_root_node must delete the attached root: ${target.rootNodes.toList()}", target.rootNodes.none())
             val imported = (target as SModelInternal).importedLanguageIds().map { it.qualifiedName }.toSet()
             assertFalse("failed create_root_node must undo auto-imported dataFlow language: $imported", "jetbrains.mps.lang.dataFlow" in imported)
+        }
+    }
+
+    @Test
+    fun `create_root_node writes a raw name before the compulsory-reference placeholders and a handled one after them`() {
+        val created = expectOk(runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{
+                    "structureModelRef": "$structureModelRef",
+                    "make": true,
+                    "conceptsJson": [ { "name": "ProbeLinked", "rootable": true,
+                        "implements": "jetbrains.mps.lang.core.structure.INamedConcept",
+                        "references": [ { "role": "anchor", "target": "ProbeLinked", "optional": false } ] } ]
+                }""",
+            )
+        })
+        assertEquals("probe language must build cleanly: $created", "success", created.get("makeStatus").asString)
+        val probeFqn = "${language.moduleName}.structure.ProbeLinked"
+        val target = createModel(createSolution(), "test.linkedprobe${System.nanoTime()}")
+        fun nameSeenByPlaceholder(name: String, runConstraintHandlers: Boolean): List<String?> {
+            val seen = mutableListOf<String?>()
+            executeCommand {
+                toolset.createRootNodeInModel(
+                    mpsProject = myProject,
+                    model = target as EditableSModel,
+                    concept = probeFqn,
+                    conceptReference = null,
+                    name = name,
+                    runConstraintHandlers = runConstraintHandlers,
+                ) { root, _ ->
+                    seen += root.getProperty(SNodeUtil.property_INamedConcept_name)
+                    null
+                }
+            }
+            return seen
+        }
+
+        assertEquals("a raw name must be in place when the placeholder scope is asked", listOf<String?>("RawName"), nameSeenByPlaceholder("RawName", runConstraintHandlers = false))
+        assertEquals("a handled name must be written after the placeholders", listOf<String?>(null), nameSeenByPlaceholder("HandledName", runConstraintHandlers = true))
+        readOnRepo {
+            assertEquals(setOf("RawName", "HandledName"), target.rootNodes.map { it.getProperty(SNodeUtil.property_INamedConcept_name) }.toSet())
+        }
+    }
+
+    @Test
+    fun `create_root_node runs the name validator and setter unless runConstraintHandlers is false`() {
+        val created = expectOk(runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{
+                    "structureModelRef": "$structureModelRef",
+                    "make": true,
+                    "conceptsJson": [ { "name": "ProbeNamed", "rootable": true,
+                        "implements": "jetbrains.mps.lang.core.structure.INamedConcept",
+                        "properties": [ { "name": "derived", "type": "string" } ] } ]
+                }""",
+            )
+        })
+        assertEquals("probe language must build cleanly: $created", "success", created.get("makeStatus").asString)
+        val probeConcept = deployedConcept("ProbeNamed")
+        val probeFqn = "${language.moduleName}.structure.ProbeNamed"
+        val nameProperty = SNodeUtil.property_INamedConcept_name
+        val derived = probeConcept.properties.single { it.name == "derived" }
+        val setterCalls = mutableListOf<String?>()
+        val registry = ConceptRegistry.getInstance().constraintsRegistry
+        val descriptor = object : BaseConstraintsDescriptor(probeConcept, BasicInitContext(registry)) {
+            init {
+                record(object : BasePropertyConstraintsDescriptor(nameProperty, this, false, true, true) {
+                    override fun validateValue(node: SNode, value: Any?, checkingNodeContext: CheckingNodeContext?): Boolean =
+                        (value as? String)?.startsWith("bad") != true
+                    override fun setPropertyValue(node: SNode, value: Any?) {
+                        setterCalls += value as? String
+                        node.setProperty(nameProperty, value as? String)
+                        node.setProperty(derived, "from:$value")
+                    }
+                })
+            }
+        }
+        val target = createModel(createSolution(), "test.namedprobe${System.nanoTime()}")
+        fun create(name: String, runConstraintHandlers: Boolean = true): Pair<SNode, List<String>> {
+            val response = runTool(toolset) {
+                it.mps_mcp_create_root_node(modelRefOf(target), concept = probeFqn, name = name, runConstraintHandlers = runConstraintHandlers)
+            }
+            val obj = JsonParser.parseString(response).asJsonObject
+            assertTrue("expected ok envelope: $response", obj.get("ok").asBoolean)
+            val warnings = obj.getAsJsonArray("warnings")?.map { it.asString } ?: emptyList()
+            return resolveNodeRef(obj.getAsJsonObject("data").get("reference").asString) to warnings
+        }
+
+        withConstraintsDescriptors(probeConcept to descriptor) {
+            val (good, goodWarnings) = create("Good")
+            readOnRepo {
+                assertEquals("Good", good.getProperty(nameProperty))
+                assertEquals("the name setter must run", "from:Good", good.getProperty(derived))
+            }
+            assertEquals(listOf<String?>("Good"), setterCalls)
+            assertTrue("an accepted name adds no warning: $goodWarnings", goodWarnings.none { it.contains("ProbeNamed.name") })
+
+            setterCalls.clear()
+            val (bad, badWarnings) = create("badName")
+            readOnRepo {
+                assertNull("a name the validator refuses must not be stored", bad.getProperty(nameProperty))
+                assertNull(bad.getProperty(derived))
+            }
+            assertTrue("a refused name must not reach the setter: $setterCalls", setterCalls.isEmpty())
+            assertTrue(
+                "expected the validator rejection in warnings: $badWarnings",
+                badWarnings.any { it.contains("'ProbeNamed.name' value 'badName' was rejected by its constraint validator") },
+            )
+
+            val (raw, rawWarnings) = create("badName", runConstraintHandlers = false)
+            readOnRepo {
+                assertEquals("runConstraintHandlers=false must store the name as given", "badName", raw.getProperty(nameProperty))
+                assertNull("runConstraintHandlers=false must skip the setter", raw.getProperty(derived))
+            }
+            assertTrue("runConstraintHandlers=false must skip the setter: $setterCalls", setterCalls.isEmpty())
+            assertTrue("runConstraintHandlers=false must not validate: $rawWarnings", rawWarnings.none { it.contains("ProbeNamed.name") })
         }
     }
 

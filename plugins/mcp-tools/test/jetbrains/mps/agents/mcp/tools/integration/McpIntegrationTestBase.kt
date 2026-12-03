@@ -29,12 +29,17 @@ import jetbrains.mps.project.Solution
 import jetbrains.mps.project.modules.LanguageProducer
 import jetbrains.mps.project.modules.SolutionProducer
 import jetbrains.mps.smodel.Language
+import jetbrains.mps.smodel.adapter.ids.MetaIdByDeclaration
+import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory
+import jetbrains.mps.smodel.language.ConceptRegistry
 import jetbrains.mps.smodel.language.LanguageRegistry
 import jetbrains.mps.smodel.language.LanguageRuntime
+import jetbrains.mps.smodel.runtime.ConstraintsDescriptor
 import jetbrains.mps.tool.environment.Environment
 import jetbrains.mps.vfs.IFile
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
+import org.jetbrains.mps.openapi.language.SAbstractConcept
 import org.jetbrains.mps.openapi.language.SConcept
 import org.jetbrains.mps.openapi.model.SModel
 import org.jetbrains.mps.openapi.model.SModelName
@@ -431,6 +436,32 @@ abstract class McpIntegrationTestBase : ModuleInProjectTest() {
     protected fun resolveNodeRef(ref: String): SNode = readOnRepo {
         PersistenceFacade.getInstance().createNodeReference(ref).resolve(myProject.repository)
             ?: error("node '$ref' did not resolve")
+    }
+
+    /** The [SConcept] of the concept declared as [name] in the test's structure model (build the language first). */
+    protected fun deployedConcept(name: String): SConcept = readOnRepo {
+        val declaration = structureModel.rootNodes.single { it.name == name }
+        MetaAdapterFactory.getConcept(MetaIdByDeclaration.getConceptId(declaration), "${language.moduleName}.structure.$name")
+    }
+
+    /**
+     * Runs [block] with each concept's constraints descriptor replaced by the paired one, and puts the
+     * registered descriptors back afterwards. Swapped through reflection on the registry's map, so a test
+     * can attach validators, setters and referent set handlers without generating a constraints aspect.
+     */
+    protected fun <R> withConstraintsDescriptors(vararg descriptors: Pair<SAbstractConcept, ConstraintsDescriptor>, block: () -> R): R {
+        val registry = ConceptRegistry.getInstance().constraintsRegistry
+        val field = registry.javaClass.getDeclaredField("myConstraintsDescriptors").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val map = field.get(registry) as MutableMap<SAbstractConcept, ConstraintsDescriptor>
+        val previous = descriptors.map { (concept, descriptor) -> concept to map.put(concept, descriptor) }
+        try {
+            return block()
+        } finally {
+            for ((concept, descriptor) in previous) {
+                if (descriptor != null) map[concept] = descriptor else map.remove(concept)
+            }
+        }
     }
 
     /**

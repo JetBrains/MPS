@@ -13,9 +13,17 @@ import jetbrains.mps.make.MakeNotification
 import jetbrains.mps.project.modules.LanguageProducer
 import jetbrains.mps.smodel.DynamicReference
 import jetbrains.mps.smodel.SModelInternal
+import jetbrains.mps.smodel.language.ConceptRegistry
 import jetbrains.mps.smodel.language.LanguageRegistry
+import jetbrains.mps.smodel.runtime.CheckingNodeContext
+import jetbrains.mps.smodel.runtime.base.BaseConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.base.BasePropertyConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.base.BaseReferenceConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.impl.BasicInitContext
 import org.jetbrains.mps.openapi.language.SAbstractConcept
 import org.jetbrains.mps.openapi.language.SConcept
+import org.jetbrains.mps.openapi.model.SModel
+import org.jetbrains.mps.openapi.model.SNode
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -728,5 +736,170 @@ class MPSConsoleMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         assertEquals(inserted.info.toString(), 1, inserted.info.getAsJsonObject("fixReferences").get("stillBroken").asInt)
         assertEquals(null, inserted.resolvedTargetName)
         assertTrue("expected the unresolved-reference warning: ${inserted.warning}", inserted.warning?.contains("do not resolve") == true)
+    }
+
+    // ── runConstraintHandlers (D210) ──────────────────────────────────────
+
+    /**
+     * A built probe language whose `ProbeCommand` stands in for the console command, as `ClassConcept` does
+     * above, in a scratch model that holds a `ProbeTarget` named `TargetA`. Its `ref` handler copies the new
+     * target's name into `label` and records it in [refEvents]; its `code` validator refuses values that
+     * start with "bad".
+     */
+    private inner class ConsoleProbeFixture {
+        val refEvents = mutableListOf<String?>()
+        /** The command's `label` as the reveal step saw it, one entry per real insert. */
+        val labelsAtReveal = mutableListOf<String?>()
+        val commandFqn: String
+        val commandConcept: SConcept
+        val scratchModel: SModel
+
+        init {
+            val created = expectOk(runTool {
+                it.mps_mcp_alter_structure(
+                    MPSStructureAlterOperation.CREATE_CONCEPTS,
+                    """{
+                        "structureModelRef": "$structureModelRef",
+                        "make": true,
+                        "conceptsJson": [
+                            { "name": "ProbeTarget", "rootable": true, "implements": "jetbrains.mps.lang.core.structure.INamedConcept" },
+                            { "name": "ProbeCommand", "rootable": true,
+                              "properties": [ { "name": "label", "type": "string" }, { "name": "code", "type": "string" } ],
+                              "references": [ { "role": "ref", "target": "ProbeTarget", "optional": true } ] }
+                        ]
+                    }""",
+                )
+            })
+            assertEquals("probe language must build cleanly: $created", "success", created.get("makeStatus").asString)
+            commandFqn = "${language.moduleName}.structure.ProbeCommand"
+            commandConcept = deployedConcept("ProbeCommand")
+            val solution = createSolution()
+            scratchModel = createModel(solution, "${solution.moduleName}.consoleprobe")
+            expectOk(runTool(MPSRootNodeMcpToolset()) {
+                it.mps_mcp_insert_root_node_from_json(
+                    modelRefOf(scratchModel),
+                    JsonOrText("""{ "concept": "${language.moduleName}.structure.ProbeTarget", "properties": [{ "name": "name", "value": "TargetA" }] }"""),
+                )
+            })
+        }
+
+        fun <R> withProbeConstraints(block: () -> R): R {
+            val label = commandConcept.properties.single { it.name == "label" }
+            val code = commandConcept.properties.single { it.name == "code" }
+            val ref = commandConcept.referenceLinks.single { it.name == "ref" }
+            val registry = ConceptRegistry.getInstance().constraintsRegistry
+            val descriptor = object : BaseConstraintsDescriptor(commandConcept, BasicInitContext(registry)) {
+                init {
+                    record(object : BaseReferenceConstraintsDescriptor(ref, this, false, true) {
+                        override fun validate(referenceNode: SNode, oldReferentNode: SNode?, newReferentNode: SNode?): Boolean = true
+                        override fun onReferenceSet(referenceNode: SNode, oldReferentNode: SNode?, newReferentNode: SNode?) {
+                            refEvents += newReferentNode?.name
+                            referenceNode.setProperty(label, "copied:${newReferentNode?.name}")
+                        }
+                    })
+                    record(object : BasePropertyConstraintsDescriptor(code, this, false, false, true) {
+                        override fun validateValue(node: SNode, value: Any?, checkingNodeContext: CheckingNodeContext?): Boolean =
+                            (value as? String)?.startsWith("bad") != true
+                    })
+                }
+            }
+            return withConstraintsDescriptors(commandConcept to descriptor, block = block)
+        }
+
+        /**
+         * Runs the insert tool's body, [MPSConsoleMcpToolset.insertConsoleCommandFromBlueprints], on [blueprint]
+         * with the scratch model standing in for the console model (attached as a root instead of through the
+         * console tab), and a reveal step that records the `label` and adds a warning. Returns the envelope.
+         */
+        fun insertEnvelope(blueprint: String, runConstraintHandlers: Boolean, dryRun: Boolean = false): JsonObject {
+            var response: String? = null
+            executeCommand {
+                response = MPSConsoleMcpToolset().insertConsoleCommandFromBlueprints(
+                    myProject, scratchModel, listOf(JsonParser.parseString(blueprint).asJsonObject), dryRun, runConstraintHandlers,
+                    commandConcept = commandConcept, attach = { scratchModel.addRootNode(it) },
+                    reveal = { command ->
+                        labelsAtReveal += command.getPropertyByName("label")
+                        listOf("probe reveal ran")
+                    },
+                )
+            }
+            val envelope = JsonParser.parseString(response!!).asJsonObject
+            assertTrue("expected ok envelope: $response", envelope.get("ok").asBoolean)
+            return envelope
+        }
+
+        /** [insertEnvelope], then the warnings and the inserted command's `label`, `code` and `ref` target name. */
+        fun insert(blueprint: String, runConstraintHandlers: Boolean): ConsoleProbeResult {
+            val envelope = insertEnvelope(blueprint, runConstraintHandlers)
+            val info = envelope.getAsJsonObject("data")
+            val warnings = envelope.getAsJsonArray("warnings")?.map { it.asString } ?: emptyList()
+            val command = resolveNodeRef(info.get("reference").asString)
+            return readOnRepo {
+                ConsoleProbeResult(
+                    warnings, info,
+                    command.getPropertyByName("label"), command.getPropertyByName("code"),
+                    command.getReferenceTarget(commandConcept.referenceLinks.single { it.name == "ref" })?.name,
+                )
+            }
+        }
+    }
+
+    private class ConsoleProbeResult(
+        val warnings: List<String>,
+        val info: JsonObject,
+        val label: String?,
+        val code: String?,
+        val refTarget: String?,
+    )
+
+    @Test
+    fun `an inserted console command runs its referent set handler unless runConstraintHandlers is false`() {
+        val fixture = ConsoleProbeFixture()
+        val blueprint = """{ "concept": "${fixture.commandFqn}", "references": [{ "role": "ref", "target": "TargetA" }] }"""
+        fixture.withProbeConstraints {
+            val handled = fixture.insert(blueprint, runConstraintHandlers = true)
+            assertEquals(handled.info.toString(), "TargetA", handled.refTarget)
+            assertEquals("the handler must run once, for the resolved target", listOf<String?>("TargetA"), fixture.refEvents)
+            assertEquals("the handler's side effect must be kept", "copied:TargetA", handled.label)
+            assertEquals("the handlers must run before the console is revealed", listOf<String?>("copied:TargetA"), fixture.labelsAtReveal)
+            assertTrue("the reveal warnings must reach the envelope: ${handled.warnings}", "probe reveal ran" in handled.warnings)
+            assertEquals(handled.info.toString(), 0, handled.info.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+
+            fixture.refEvents.clear()
+            val raw = fixture.insert(blueprint, runConstraintHandlers = false)
+            assertEquals(raw.info.toString(), "TargetA", raw.refTarget)
+            assertTrue("runConstraintHandlers=false must skip the handler: ${fixture.refEvents}", fixture.refEvents.isEmpty())
+            assertNull("runConstraintHandlers=false must leave the copied field empty", raw.label)
+
+            val rootsBefore = readOnRepo { fixture.scratchModel.rootNodes.count() }
+            val dry = fixture.insertEnvelope(blueprint, runConstraintHandlers = true, dryRun = true)
+            assertTrue(dry.toString(), dry.getAsJsonObject("data").get("dryRun").asBoolean)
+            assertTrue("a dry run must run no handler: ${fixture.refEvents}", fixture.refEvents.isEmpty())
+            assertEquals("a dry run must reveal nothing", 2, fixture.labelsAtReveal.size)
+            assertEquals("a dry run must attach nothing", rootsBefore, readOnRepo { fixture.scratchModel.rootNodes.count() })
+        }
+    }
+
+    @Test
+    fun `an inserted console command does not store a property value its validator refuses unless runConstraintHandlers is false`() {
+        val fixture = ConsoleProbeFixture()
+        fun blueprint(code: String) = """{ "concept": "${fixture.commandFqn}", "properties": [{ "name": "code", "value": "$code" }, { "name": "label", "value": "L" }] }"""
+        fixture.withProbeConstraints {
+            val rejected = fixture.insert(blueprint("badCode"), runConstraintHandlers = true)
+            assertNull("a value the validator refuses must not be stored", rejected.code)
+            assertEquals("the other values of the blueprint are still written", "L", rejected.label)
+            assertTrue(
+                "expected the validator rejection in warnings: ${rejected.warnings}",
+                rejected.warnings.any { it.contains("'ProbeCommand.code' value 'badCode' was rejected by its constraint validator") },
+            )
+
+            val accepted = fixture.insert(blueprint("goodCode"), runConstraintHandlers = true)
+            assertEquals("goodCode", accepted.code)
+            assertTrue("an accepted value adds no warning: ${accepted.warnings}", accepted.warnings.none { it.contains("ProbeCommand.code") })
+
+            val raw = fixture.insert(blueprint("badCode"), runConstraintHandlers = false)
+            assertEquals("runConstraintHandlers=false must store the value as given", "badCode", raw.code)
+            assertTrue("runConstraintHandlers=false must not validate: ${raw.warnings}", raw.warnings.none { it.contains("ProbeCommand.code") })
+        }
     }
 }

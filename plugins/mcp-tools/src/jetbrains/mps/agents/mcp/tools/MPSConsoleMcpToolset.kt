@@ -93,12 +93,13 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Inserts code built from a JSON blueprint into the MPS Console tool window's current input editor as an editable command. This puts the code into the console **without executing it** — the user can review, edit, and run it manually (Ctrl+Enter). The blueprint uses the same node format as `mps_mcp_insert_root_node_from_json` (see the `mps-node-editing` skill). The console input holds exactly one command, and the tool accepts two shapes: (1) a single console `Command` node (e.g. a `BLExpression` wrapping a baseLanguage expression, or a query / `ideCommands` command) is inserted as-is; (2) one or more baseLanguage `Statement` nodes — a single statement object, or a JSON array of statements — are wrapped into a single `BLCommand` (a `{ … }` block whose body is a baseLanguage `StatementList`) so that multiple statements run together as one command. The command's languages and model imports are added to the console model automatically. After a successful insert the Console tool window is focused and the inserted node selected. Requires the MPS Console plugin to be enabled. On success returns the inserted command's node-info envelope with `fixReferences` (`fixed`, `repointed`, `stillBroken`): a reference target given by name is resolved in its role's scope after the insert, and `stillBroken` > 0 (also named in `warnings`) means the console cannot compile the command, so fix those references before you run it. Refused with `INVALID_REQUEST` while a command started by `mps_mcp_run_console_command` is still running, since the Console would lose the new input; on `dryRun` returns a validation-only envelope (no insertion). The `json` argument follows the same large-input rule: inline JSON up to 4 KB, or an absolute path to a TEMPORARY file (inside the system temp directory) containing it.
+        Inserts code built from a JSON blueprint into the MPS Console tool window's current input editor as an editable command. This puts the code into the console **without executing it** — the user can review, edit, and run it manually (Ctrl+Enter). The blueprint uses the same node format as `mps_mcp_insert_root_node_from_json` (see the `mps-node-editing` skill). The console input holds exactly one command, and the tool accepts two shapes: (1) a single console `Command` node (e.g. a `BLExpression` wrapping a baseLanguage expression, or a query / `ideCommands` command) is inserted as-is; (2) one or more baseLanguage `Statement` nodes — a single statement object, or a JSON array of statements — are wrapped into a single `BLCommand` (a `{ … }` block whose body is a baseLanguage `StatementList`) so that multiple statements run together as one command. The command's languages and model imports are added to the console model automatically. By default (`runConstraintHandlers=true`), the constraints aspect runs as in the editor once the command is attached to the console model and by-name references resolve: referent set handlers first, then property values are checked against their data type and validator and written through their setters, so a value or child the blueprint sets wins over a handler's change; a rejected value or target is not written and is reported in `warnings`. Pass `runConstraintHandlers=false` to store everything as given. After a successful insert the Console tool window is focused and the inserted node selected. Requires the MPS Console plugin to be enabled. On success returns the inserted command's node-info envelope with `fixReferences` (`fixed`, `repointed`, `stillBroken`): a reference target given by name is resolved in its role's scope after the insert, and `stillBroken` > 0 (also named in `warnings`) means the console cannot compile the command, so fix those references before you run it. Refused with `INVALID_REQUEST` while a command started by `mps_mcp_run_console_command` is still running, since the Console would lose the new input; on `dryRun` returns a validation-only envelope (no insertion). The `json` argument follows the same large-input rule: inline JSON up to 4 KB, or an absolute path to a TEMPORARY file (inside the system temp directory) containing it.
     """
     )
     suspend fun mps_mcp_insert_console_command_from_json(
         @McpDescription("Required. JSON blueprint (max 4KB), sent either as real JSON or as its string form, OR an absolute path to a TEMPORARY file (inside the system temp directory) containing it. Either a single object — a console `Command`, or a baseLanguage `Statement` to wrap — or a JSON array of baseLanguage `Statement`s to wrap together in a `{ … }` block command. See `mps-node-editing` for the format and file-input semantics. If you write a blueprint as JSON rather than through `mps_mcp_parse_java_and_insert`, and it holds a BaseLanguage body or nests more than ~5 node levels, generate it with mps-node-editing's `scripts/blueprint.py` and pass the printed temp-file path.") json: JsonOrText = JsonOrText.EMPTY,
-        @McpDescription("Optional: if true, only validate the JSON, the console availability, and the command-concept assignability without inserting anything into the console. Default: false.") dryRun: Boolean = false
+        @McpDescription("Optional: if true, only validate the JSON, the console availability, and the command-concept assignability without inserting anything into the console. Default: false.") dryRun: Boolean = false,
+        @McpDescription("Optional, default true: run referent set handlers, property validators and property setters after the command is attached to the console model and by-name references resolve (a rejected `validate`/`keepsReference` leaves the link unset and skips `onReferenceSet`; a value that fails its data type or validator is not written; both are reported in `warnings`; a target that does not resolve is stored without `onReferenceSet`, with a warning). Pass false to store properties and references as given. Ignored on `dryRun`.") runConstraintHandlers: Boolean = true,
     ): String {
         rejectMissingParameters(
             "mps_mcp_insert_console_command_from_json",
@@ -143,55 +144,85 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
                 if (!dryRun) {
                     consoleRunInFlightError(mpsProject, "inserting a command")?.let { return@executeShortCommandOnEdt it }
                 }
-                val warnings = mutableListOf<String>()
-                val instantiated = instantiateConsoleCommand(blueprints, console.consoleModel, mpsProject, dryRun, warnings)
-                val command = when (instantiated) {
-                    is ConsoleCommandInstantiation.Ok -> instantiated.command
-                    is ConsoleCommandInstantiation.Err -> return@executeShortCommandOnEdt instantiated.errJson
-                }
-
-                if (dryRun) {
-                    return@executeShortCommandOnEdt okJson(jsonObject {
-                        addProperty("dryRun", true)
-                        addProperty("message", "Dry run successful for console command insertion")
-                    }, warnings = withDryRunReferenceRule(warnings))
-                }
-
-                // DialogConsoleTab.insertCommand adds the command's imports to the console model
-                // and attaches it to the command holder. Reflective call: a failure here is a real
-                // problem, so surface it (don't let the InvocationTargetException escape the command).
-                try {
-                    console.tab.javaClass.getMethod("insertCommand", SNode::class.java)
-                        .invoke(console.tab, command)
-                } catch (e: ReflectiveOperationException) {
-                    instantiated.undoImports()
-                    return@executeShortCommandOnEdt errJson(
-                        "Failed to insert the command into the MPS Console: ${reflectionFailureDetail(e)}",
-                        McpErrorCode.INTERNAL_ERROR
-                    )
-                }
-                // As the other blueprint inserts: resolve name-given targets in their role's scope now that
-                // the command is in the console model. A reference left unresolved fails the console's compile.
-                val (commandInfo, unresolvedWarning) = insertedConsoleCommandInfo(mpsProject, command)
-
-                // Open and focus the Console tool window so the inserted command is immediately
-                // visible. This is a deliberate, synchronous-on-EDT step (BaseConsoleTab.activate ->
-                // ToolWindow.activate + selectTab) so the window reliably opens even if the node
-                // selection below fails: selectNode does its own activation inside a deferred
-                // invokeLater whose failures are otherwise invisible. Both are best-effort — a UI
-                // failure must not fail an already-successful insert, so each surfaces as a warning.
-                val activateWarning = warningMessageOrRethrow {
-                    console.tab.javaClass.getMethod("activate").invoke(console.tab)
-                }
-                // Select the inserted node within the (now open) console editor.
-                val selectWarning = warningMessageOrRethrow {
-                    console.tab.javaClass.getMethod("selectNode", SNode::class.java)
-                        .invoke(console.tab, command)
-                }
-
-                okJson(commandInfo, warnings = warnings + listOfNotNull(unresolvedWarning, activateWarning, selectWarning))
+                insertConsoleCommandFromBlueprints(
+                    mpsProject, console.consoleModel, blueprints, dryRun, runConstraintHandlers,
+                    // DialogConsoleTab.insertCommand adds the command's imports to the console model
+                    // and attaches it to the command holder. Reflective call: a failure here is a real
+                    // problem, so it is surfaced as INTERNAL_ERROR rather than escaping the command.
+                    attach = { command ->
+                        console.tab.javaClass.getMethod("insertCommand", SNode::class.java).invoke(console.tab, command)
+                    },
+                    // Open and focus the Console tool window so the inserted command is immediately
+                    // visible. This is a deliberate, synchronous-on-EDT step (BaseConsoleTab.activate ->
+                    // ToolWindow.activate + selectTab) so the window reliably opens even if the node
+                    // selection below fails: selectNode does its own activation inside a deferred
+                    // invokeLater whose failures are otherwise invisible. Both are best-effort — a UI
+                    // failure must not fail an already-successful insert, so each surfaces as a warning.
+                    reveal = { command ->
+                        listOfNotNull(
+                            warningMessageOrRethrow { console.tab.javaClass.getMethod("activate").invoke(console.tab) },
+                            // Select the inserted node within the (now open) console editor.
+                            warningMessageOrRethrow {
+                                console.tab.javaClass.getMethod("selectNode", SNode::class.java).invoke(console.tab, command)
+                            },
+                        )
+                    },
+                )
             }
         }
+    }
+
+    /**
+     * The body of [mps_mcp_insert_console_command_from_json] once the console is resolved: instantiates
+     * [blueprints] against [consoleModel] (with a [DeferredConstraintWrites] when [runConstraintHandlers] and
+     * not [dryRun]), lets [attach] put the command into the console, resolves its by-name references and runs
+     * the deferred constraint handlers, then lets [reveal] show it (its warnings are added). Returns the
+     * envelope. Runs in a command; the tool attaches through the console tab, tests through a scratch model.
+     * An [attach] that throws a [ReflectiveOperationException] undoes the auto-imports and gives an
+     * `INTERNAL_ERROR` envelope; any other exception escapes.
+     */
+    internal fun insertConsoleCommandFromBlueprints(
+        mpsProject: MPSProject,
+        consoleModel: SModel,
+        blueprints: List<JsonObject>,
+        dryRun: Boolean,
+        runConstraintHandlers: Boolean,
+        commandConcept: org.jetbrains.mps.openapi.language.SAbstractConcept = consoleCommandConcept(),
+        attach: (SNode) -> Unit,
+        reveal: (SNode) -> List<String> = { emptyList() },
+    ): String {
+        val warnings = mutableListOf<String>()
+        val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+        val instantiated = instantiateConsoleCommand(
+            blueprints, consoleModel, mpsProject, dryRun, warnings, commandConcept = commandConcept, deferredWrites = deferredWrites,
+        )
+        val command = when (instantiated) {
+            is ConsoleCommandInstantiation.Ok -> instantiated.command
+            is ConsoleCommandInstantiation.Err -> return instantiated.errJson
+        }
+
+        if (dryRun) {
+            return okJson(jsonObject {
+                addProperty("dryRun", true)
+                addProperty("message", "Dry run successful for console command insertion")
+            }, warnings = withDryRunReferenceRule(warnings))
+        }
+
+        try {
+            attach(command)
+        } catch (e: ReflectiveOperationException) {
+            instantiated.undoImports()
+            return errJson(
+                "Failed to insert the command into the MPS Console: ${reflectionFailureDetail(e)}",
+                McpErrorCode.INTERNAL_ERROR
+            )
+        }
+        // As the other blueprint inserts: resolve name-given targets in their role's scope now that
+        // the command is in the console model, then run the deferred constraint handlers. A reference
+        // left unresolved fails the console's compile.
+        val (commandInfo, unresolvedWarning) = insertedConsoleCommandInfo(mpsProject, command, deferredWrites, warnings)
+        val revealWarnings = reveal(command)
+        return okJson(commandInfo, warnings = warnings + listOfNotNull(unresolvedWarning) + revealWarnings)
     }
 
     @McpTool
@@ -803,11 +834,17 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
 
     /**
      * The node info of an inserted console [command], attached to the console model, after the name-given
-     * reference targets were resolved in their role's scope, plus the warning for those still unresolved.
+     * reference targets were resolved in their role's scope and the [deferredWrites] constraint handlers ran
+     * (their warnings go to [warnings]), plus the warning for the references still unresolved.
      * Runs in a command.
      */
-    internal fun insertedConsoleCommandInfo(mpsProject: MPSProject, command: SNode): Pair<JsonObject, String?> {
-        val fixResult = performFixReferences(mpsProject, command)
+    internal fun insertedConsoleCommandInfo(
+        mpsProject: MPSProject,
+        command: SNode,
+        deferredWrites: DeferredConstraintWrites? = null,
+        warnings: MutableList<String>? = null,
+    ): Pair<JsonObject, String?> {
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, command, deferredWrites, warnings)
         return withFixReferencesInfo(nodeInfoJsonObject(command, mpsProject), fixResult) to
             unresolvedConsoleReferencesWarning(fixResult.stillBroken)
     }
@@ -950,7 +987,8 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
      * Classifies [blueprints] into a console `Command` (directly or wrapped in a `BLCommand` block)
      * and instantiates the detached command node against [consoleModel], rolling back any
      * auto-imported languages via [ConceptGate.undoImports] if instantiation or `Command` validation
-     * fails.
+     * fails. With [deferredWrites], the blueprint's property and reference writes are recorded there for
+     * [insertedConsoleCommandInfo] to run their constraint handlers once the command is attached.
      */
     internal fun instantiateConsoleCommand(
         blueprints: List<JsonObject>,
@@ -959,7 +997,8 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
         dryRun: Boolean,
         warnings: MutableList<String>,
         commandConcept: org.jetbrains.mps.openapi.language.SAbstractConcept = consoleCommandConcept(),
-        wrapStatements: (List<JsonObject>) -> JsonObject = ::wrapStatementsInBlockCommand
+        wrapStatements: (List<JsonObject>) -> JsonObject = ::wrapStatementsInBlockCommand,
+        deferredWrites: DeferredConstraintWrites? = null,
     ): ConsoleCommandInstantiation {
         // The command holder accepts one Command. A single blueprint that already is a
         // Command (e.g. BLExpression) is inserted as-is; anything else — a single non-Command
@@ -993,7 +1032,8 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
                 jsonPath = "$",
                 warnings = warnings,
                 mpsProject = null,
-                gate = gate
+                gate = gate,
+                deferredWrites = deferredWrites,
             )
         } catch (t: Throwable) {
             gate.undoImports()

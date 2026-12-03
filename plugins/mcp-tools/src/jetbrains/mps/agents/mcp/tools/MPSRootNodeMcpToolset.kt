@@ -477,14 +477,15 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
 
     @McpTool
     @McpDescription("""
-        Creates a new root node in the specified model. When resolved from a fully qualified concept name or a persistent `c:...` `conceptReference`, a concept whose language the target model does not yet import gets the import automatically; the response lists it in `details.addedUsedLanguages` / `details.addedUsedLanguageDetails` (a language owned by another open project is marked there, and importing it is allowed; undo with `mps_mcp_model_used_language` DELETE). An unqualified short `concept` name is resolved only within the target model's already in-scope languages.
+        Creates a new root node in the specified model. When resolved from a fully qualified concept name or a persistent `c:...` `conceptReference`, a concept whose language the target model does not yet import gets the import automatically; the response lists it in `details.addedUsedLanguages` / `details.addedUsedLanguageDetails` (a language owned by another open project is marked there, and importing it is allowed; undo with `mps_mcp_model_used_language` DELETE). An unqualified short `concept` name is resolved only within the target model's already in-scope languages. By default (`runConstraintHandlers=true`), a non-blank `name` is checked against its data type and validator and written through its setter, as in the editor; a rejected name is not written and is reported in `warnings`. Pass `runConstraintHandlers=false` to store it as given. A compulsory reference is set to the first candidate of its scope as a placeholder, without its referent set handler.
         Returns a JSON object with 'ok':true and 'data':{ name, concept, conceptReference, reference, parentReference, rootReference, modelReference, moduleReference, virtualFolder, isRoot, present:true } on success, or 'ok':false and 'error':"..." on failure.
     """)
     suspend fun mps_mcp_create_root_node(
         @McpDescription("Required. Target model: a persistent model reference (preferred), or the model's long/short name resolved in the project selected by projectPath.") modelReference: String = "",
         @McpDescription("Required unless `conceptReference` is given. Fully qualified concept name or name") concept: String = "",
         @McpDescription("Optional: Persistent form of SConcept (c:...) or fully qualified concept name") conceptReference: String? = null,
-        @McpDescription("Name for the new root node") name: String = ""
+        @McpDescription("Name for the new root node") name: String = "",
+        @McpDescription("Optional, default true: check a non-blank `name` against its data type and validator and write it through its setter (a value that fails is not written and is reported in `warnings`). Pass false to store the name as given. The compulsory-reference placeholders are always set without their referent set handlers.") runConstraintHandlers: Boolean = true,
     ): String {
         rejectMissingParameters(
             "mps_mcp_create_root_node",
@@ -498,7 +499,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                     is EditableModelResolution.Ok -> r.model
                     is EditableModelResolution.Err -> return@executeShortCommandOnEdt r.errJson
                 }
-                createRootNodeInModel(mpsProject, model, concept, conceptReference, name)
+                createRootNodeInModel(mpsProject, model, concept, conceptReference, name, runConstraintHandlers)
             }
         }
     }
@@ -506,8 +507,11 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
     /**
      * Resolves the target concept, auto-imports its language when given as an FQN or `c:` reference,
      * attaches the new root node in [model], sets `name` when supported, and initializes compulsory
-     * reference links via [firstScopeCandidate]. Deletes the attached root and undoes language imports
-     * if any post-attach step throws, because MPS commands do not roll back.
+     * reference links via [firstScopeCandidate]. With [runConstraintHandlers], a non-blank `name` is written
+     * through [setProperty] after the placeholders; otherwise it is stored raw before them. The
+     * placeholders are always written raw, as no user picked them. Deletes the
+     * attached root and undoes language imports if any post-attach step throws, because MPS commands
+     * do not roll back.
      */
     internal fun createRootNodeInModel(
         mpsProject: jetbrains.mps.project.MPSProject,
@@ -515,6 +519,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
         concept: String,
         conceptReference: String?,
         name: String,
+        runConstraintHandlers: Boolean = true,
         firstScopeCandidate: (org.jetbrains.mps.openapi.model.SNode, org.jetbrains.mps.openapi.language.SReferenceLink) -> org.jetbrains.mps.openapi.model.SNode? = { created, link ->
             ModelConstraints.getReferenceDescriptor(created, link).scope.getAvailableElements(null).firstOrNull()
         }
@@ -552,11 +557,12 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
             val root = SNodeFactoryOperations.createNewRootNode(model, sConcept, null)
             created = root
             val nameProperty = SNodeUtil.property_INamedConcept_name
-            if (root.concept.properties.contains(nameProperty)) {
-                root.setProperty(nameProperty, name)
-            } else if (name.isNotBlank()) {
-                warnings += "concept '${sConcept.name}' has no 'name' property (it does not implement INamedConcept), so name '$name' was not applied"
-            }
+            val hasName = root.concept.properties.contains(nameProperty)
+            // A raw name (a blank one is no user value) is stored first; one that goes through the
+            // constraints aspect is written after the placeholders, as property values are on the blueprint
+            // tools, so its validator and setter see them.
+            val nameThroughConstraints = hasName && runConstraintHandlers && name.isNotBlank()
+            if (hasName && !nameThroughConstraints) root.setProperty(nameProperty, name)
             // Initialize compulsory references with the first scope-available candidate
             // as a placeholder. We deliberately do NOT call performFixReferences here:
             // it would run ScopeResolver over every reference and re-resolve by name,
@@ -574,6 +580,11 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                         root.setReferenceTarget(link, first)
                     }
                 }
+            }
+            if (nameThroughConstraints) {
+                setProperty(root, nameProperty, name, runConstraintHandlers = true, warnings = warnings)
+            } else if (!hasName && name.isNotBlank()) {
+                warnings += "concept '${sConcept.name}' has no 'name' property (it does not implement INamedConcept), so name '$name' was not applied"
             }
             root
         } catch (t: Throwable) {
