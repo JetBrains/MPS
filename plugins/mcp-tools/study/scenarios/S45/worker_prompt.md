@@ -39,6 +39,10 @@ Task: give the language rules, and prove each rule with a test.
      the highlight of `Summer Fest` at `pair`, with the caption `pair`.
    - In the solution `mcp.study.tickets.sandbox`, create the model `mcp.study.tickets.sandbox.archive` with one event
      root `Old Gala` that has no perks. Rule d must report it.
+   - In the model `mcp.study.tickets.sandbox`, add an event `Winter Fest` with a backstage pass `crew` and a
+     highlight that points at `crew`. Write `crew`'s `limit` as -5 and leave the highlight's caption empty: rules e
+     and i must store 0 and `crew`, so write this event after the language is made, and do not write those two values
+     yourself.
    - Leave `Spring Gala` as it is.
 4. Tests: create the solution `mcp.study.tickets.tests` with the model `mcp.study.tickets.tests@tests` and a
    NodesTestCase `RulesTest`:
@@ -62,6 +66,7 @@ Task: give the language rules, and prove each rule with a test.
      - no errors on the module `mcp.study.tickets` and on the model `mcp.study.tickets.sandbox`;
      - on `mcp.study.tickets.sandbox.archive`, exactly one error, rule d's, on `Old Gala`;
      - on `mcp.study.tickets.tests@tests`, no errors except those that a `has error` expects;
+   - `Winter Fest` stores `limit` 0 on `crew` and the caption `crew` on its highlight;
    - `Spring Gala` is unchanged.
 
 Do not roll back changes. Do not edit .mps/.mpl files as text. Stop and explain if blocked.

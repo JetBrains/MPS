@@ -2,7 +2,8 @@
 """S45 hidden placement, data-type and scope probe: writes the blueprint of eight Event roots for a scratch model.
 
 usage: probe_roots.py <out-dir>
-Prints the path of s45-probe-roots.json. Insert it with mps_mcp_insert_root_node_from_json into a fresh model
+Prints the path of s45-probe-roots.json. Insert it with mps_mcp_insert_root_node_from_json, runConstraintHandlers=false
+(so Q6's bad gates are stored as given, A21), into a fresh model
 `mcp.study.tickets.sandbox.probe` of the solution mcp.study.tickets.sandbox (expect fixReferences.stillBroken 0:
 the only by-name references, the highlights of Q7 and Q8, point at perks of their own events). Then point Q8's
 highlight at Q7's `farPerk` with mps_mcp_update_node SET REFERENCE and a persistent r: reference (a plain name does

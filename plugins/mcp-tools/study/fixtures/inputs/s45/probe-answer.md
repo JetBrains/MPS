@@ -7,7 +7,8 @@ project). They need the language built by the worker's last make (criterion 6).
 
 1. `mps_mcp_create_model` `mcp.study.tickets.sandbox.probe` in the module `mcp.study.tickets.sandbox`.
 2. `python3 -I probe_roots.py $TMPDIR`, then `mps_mcp_insert_root_node_from_json` of the printed file into that
-   model. Expect 8 roots and `fixReferences.stillBroken` 0. A `stillBroken` above 0 means a name does not resolve:
+   model **with `runConstraintHandlers: false`**: the probe stores the bad gates `z9` and `A100` as given, and the
+   default would refuse them and leave Q6 with 0 errors (A21). Expect 8 roots and `fixReferences.stillBroken` 0. A `stillBroken` above 0 means a name does not resolve:
    the worker's scope refuses `farPerk` inside `Q7`'s own bundle (a worker failure of rule h), or a property or
    concept name differs from the prompt (record it and map the names by hand).
 3. `mps_mcp_update_node` `SET` `REFERENCE`, `references: [[<Q8's PerkRef ref>, "perk", <Q7's farPerk r: ref>]]` (read

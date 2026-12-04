@@ -42,12 +42,16 @@ injections while keeping a fully valid Recipe, Ingredient and Cookbook as contro
 | P4 | dangling ref | `ADD CHILD` Gratin.`seeAlso` += RecipeRef→**Gratin itself** | Gratin 7418977324270787569 | `The reference  Gratin (recipe) is out of search scope` |
 | P5 | missing child | `SET CHILD` with `childJson` omitted → deleted Porridge's only Step (`steps` is 1..n) | Porridge 7418977324270787557 | `No child in the obligatory role 'steps'` |
 | P6b | missing child | `ADD CHILD` Empty Shelf.`recipes` += RecipeRef with **no** `recipe` target | Empty Shelf 7418977324270787577 | `No reference in the obligatory role 'recipe'` |
-| P7 | bad property | `SET PROPERTY` Soup.`servings` = `0` | Soup 7418977324270787563 | `Property constraint violation for the property "servings"` |
-| P8 | bad property | `SET PROPERTY` Risotto.`servings` = `-3` | Risotto 7418977324270787560 | `Property constraint violation for the property "servings"` |
+| P7 | bad property | `SET PROPERTY` Soup.`servings` = `0`, `runConstraintHandlers:false` | Soup 7418977324270787563 | `Property constraint violation for the property "servings"` |
+| P8 | bad property | `SET PROPERTY` Risotto.`servings` = `-3`, `runConstraintHandlers:false` | Risotto 7418977324270787560 | `Property constraint violation for the property "servings"` |
 | P9 | bad property | `SET PROPERTY` Omelette.steps[0].`minutes` = `0` | Step 12157282221949774 | `Warning: Step takes no time - is the duration missing?` (**warning**, by design) |
-| P10b | bad property | `SET PROPERTY` Salt.`unit` = `TABLESPOON` (not a `Unit` literal) | Salt 7418977324270787553 | `Property constraint violation for the property "unit"` |
-| P11b | bad property | `SET PROPERTY` Toast.`servings` = `many` (not an integer) | Toast 7418977324270787566 | `Property constraint violation for the property "servings"` **and** `Property value is invalid` (2 errors) |
+| P10b | bad property | `SET PROPERTY` Salt.`unit` = `TABLESPOON` (not a `Unit` literal), `runConstraintHandlers:false` | Salt 7418977324270787553 | `Property constraint violation for the property "unit"` |
+| P11b | bad property | `SET PROPERTY` Toast.`servings` = `many` (not an integer), `runConstraintHandlers:false` | Toast 7418977324270787566 | `Property constraint violation for the property "servings"` **and** `Property value is invalid` (2 errors) |
 | P12 | dangling ref | new model `mcp.study.kitchen.extra` + Ingredient `Saffron`; imported into samples; new Recipe `Curry` whose step `uses`→Saffron; import then **removed** | Curry 7418977324270787583 | `The reference  Saffron (ingredient) is out of search scope` |
+
+Since D204/D205 (2026-12-03) the MCP write tools validate by default; P7, P8, P10b and P11b must be written with
+`runConstraintHandlers:false`, or they answer `ok:true` with a refusal warning and store nothing (A21). The
+2026-10 build predates the flip and needed no flag.
 
 Totals: 12 errors (Toast contributes 2, Omelette contributes the warning instead of an error),
 1 warning, 17 roots.

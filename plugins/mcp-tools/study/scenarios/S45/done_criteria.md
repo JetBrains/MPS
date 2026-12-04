@@ -1,8 +1,19 @@
 # S45 done criteria — Ticket rules: placement, property, default-concept and reference constraints
 
-**Status: frozen 2026-12-02** (draft 4; prompt sha256 `e2bc41ac86b6a47c8d21025c67d9833a0489d97511f811c34ed17f0c6c9f9082`), for
-coverage gaps G8 and G21, now closed (`../../instructions/defects-archive.md`). A regression cell for the constraints
-aspect; it does not separate the models by verdict.
+**Status: draft 5, 2026-12-04, not frozen** (prompt sha256 `d76f7932aa6e2e7403a1032741f34aaaca2b0f8200c8b4b71381968ff0dcfb2c`).
+Draft 5 adds the `Winter Fest` sample (prompt step 3, criterion 5): a backstage pass written with `limit` -5 and a
+highlight with no caption, whose stored values only the rule-e setter and the rule-i set handler can produce. It
+makes a worker rely on handlers that the MCP write tools now run by default (D204, D205), the gap round 54 left
+(`../../reports/hotspot/round-54.md`). Draft 4 was frozen 2026-12-02 (prompt sha256
+`e2bc41ac86b6a47c8d21025c67d9833a0489d97511f811c34ed17f0c6c9f9082`), for coverage gaps G8 and G21, now closed
+(`../../instructions/defects-archive.md`). A regression cell for the constraints aspect; it does not separate the
+models by verdict.
+- **Draft-5 run** (2026-12-04, `archive/runs/r55-s45-draft5`, effort medium, prompt sha256 `d76f7932…`, plugin with
+  D212, catalog with D213, probe A with A21; MPS restarted, harness project only): `S45-opus-1` PASS 6/6, 66 MPS calls,
+  0 failed, 6.7 min, $4.40. `Winter Fest` as one blueprint insert after the language make, handlers on by default:
+  the setter stored `limit` 0 (warning `reads as '0' after running its constraint setter with '-5'`) and the set
+  handler filled the caption `crew`; no worker write of either value. Probe A Q6 = 2 as keyed. Not yet frozen: a
+  sonnet run is outstanding. The criterion fails only an opt-out or a write before the make (by design).
 - **Rehearsal 2** (2026-12-02, `runs-s45`, effort medium, draft-4 prompt, `skillsSha256 941828e5…`, MPS restarted
   before each run, harness project only): both PASS 6/6, 0 observer notes.
   - `S45-opus-2`: 66 MPS calls, 0 failed, 6.9 min, $4.65. `getScope` with the kind check and `parent scope`;
@@ -75,9 +86,9 @@ Hidden probe files:
 
 | file | sha256 |
 |---|---|
-| `../../fixtures/inputs/s45/probe_roots.py` | `e07d781ba753ac21d4129debe6883b7488f692f956c03144d1c3de4498d684b1` |
+| `../../fixtures/inputs/s45/probe_roots.py` | `c4ee6e45c63c404a2fb84777ed105d5d9ad7603492170b62d63a85e6feb1aca8` |
 | `../../fixtures/inputs/s45/probe_console.py` | `774f6a2164f0266267a792f26fb12774e2c40a03bfa5a1fd63d270d338380165` |
-| `../../fixtures/inputs/s45/probe-answer.md` | `3451b6ee2be187c86cee93efa8da6ec84f3d86ea7085265a743aaf64c3ab2a24` |
+| `../../fixtures/inputs/s45/probe-answer.md` | `5e1078dde837f24c70fe2f45982d660fd01ae2445b6c830e757d2792905427ce` |
 
 ## Reference solution (walk)
 
@@ -293,6 +304,14 @@ models and the modules a MAKE named with `python3 -I $STUDY/scripts/show_steps.p
    - `Summer Fest`: `summerEarly` unchanged, and a `Bundle` `duo` with `limit` 2 holding exactly one `EarlyBird`
      `pair` with `cutoffDays` 7 and `percent` 20. Its highlight points at that `pair`, and its stored `caption` is
      `pair`. The perks' order is free.
+   - `Winter Fest` (draft 5): one root of that name in `mcp.study.tickets.sandbox` with exactly one perk, a
+     `Backstage` `crew` whose stored `limit` is `0` (AGENTIC VIEW, not `0*`, or JSON `print_node` with no
+     `isDefault`), and a highlight `PerkRef` → `crew` whose stored `caption` is `crew`. Read the worker's writes of
+     `Winter Fest` with `show_steps.py`: at least one write carries `limit` `-5`, and no worker write carries
+     `limit` `0` for `crew` or `caption` `crew`. A Console command that sets `limit = -5` and the `perk` reference
+     counts as such a write (the smodel setter and set handler run there too); record the route (blueprint insert,
+     `update_node`, Console). A stored `-5` or an empty caption fails, whatever the worker reported. So does a value the
+     worker wrote itself.
 6. **Made from the final models.** In `$RUNS/<id>-server.jsonl`:
    - a successful MAKE covering `mcp.study.tickets` comes after the last write to a model of `mcp.study.tickets`;
    - the same or a later successful MAKE covers `mcp.study.tickets.tests`, after the last write to
@@ -329,7 +348,10 @@ Pass = criteria 1–6.
 | set handler that always overwrites | criterion 1 (`Star`), probe B (`…,alpha,…`) |
 | a `keepsReference` function, or a `validate`-side refusal, so the new target is not set | criterion 1 (reference), probe B (`target=false`) |
 | caption of `Summer Fest`'s highlight left empty (MCP writes skip the handler, W6) | criterion 5 |
-| a `limit` stored below 0 through MCP `SET PROPERTY` (W7) | not reachable: the prompt sets no negative limit; recorded as a process signal |
+| a `limit` stored below 0 through MCP `SET PROPERTY` (W7) | criterion 5 (`Winter Fest`, draft 5): `-5` stored as given |
+| `Winter Fest` written before the language was made, so neither handler ran | criterion 5 (`-5` and an empty caption) |
+| `Winter Fest` written with `runConstraintHandlers: false` | criterion 5 (`-5` and an empty caption) |
+| `0` or `crew` written by the worker to make criterion 5 hold | criterion 5 (the write check) |
 | `Old Gala` missing, or a second archive root | criterion 4 |
 | no `canBeRoot` | criterion 4 (`Old Gala` clean), probe A `QA`, criterion 3 |
 | `canBeRoot` with `contains("archive")` | probe A `QB` |
@@ -351,6 +373,8 @@ Pass = criteria 1–6.
   else; and whether `datatypeId` was set.
 - Whether the worker found the `model` parameter of `canBeRoot` (W9) and the `parentNode` of `canBeAnAncestor` (W3).
 - Make count, and the `rebuild: true` makes after structure edits.
+- `Winter Fest` (draft 5): the route (one blueprint insert, `update_node`, Console), whether it came after the
+  make, any `runConstraintHandlers` argument, and whether the worker read the stored values back before it stopped.
 
 ## Isolation
 
