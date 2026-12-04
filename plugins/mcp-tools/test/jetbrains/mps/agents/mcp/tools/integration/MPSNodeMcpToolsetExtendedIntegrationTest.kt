@@ -4331,6 +4331,17 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                         referenceNode.getChildren(itemsLink).toList().forEach { it.delete() }
                         val item = referenceNode.model!!.createNode(itemConcept)
                         item.setProperty(jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name, "handlerItem")
+                        if (referenceNode.name?.startsWith("BoxReplacingStatic") == true) {
+                            // A static reference to a missing node of the model, as a blueprint stores one given by node reference.
+                            item.setReference(
+                                itemConcept.referenceLinks.single { it.name == "itemRef" },
+                                jetbrains.mps.smodel.SNodePointer(referenceNode.model!!.reference, PersistenceFacade.getInstance().createNodeId("4242424242")),
+                            )
+                        }
+                        if (referenceNode.name == "BoxReplacingUnresolved") {
+                            // The same unresolved by-name target a blueprint stores for a name that is not found.
+                            item.setReference(itemConcept.referenceLinks.single { it.name == "itemRef" }, org.jetbrains.mps.openapi.model.ResolveInfo.of("NoSuchTarget"))
+                        }
                         referenceNode.addChild(itemsLink, item)
                         referenceNode.setProperty(boxConcept.properties.single { it.name == "label" }, "handlerLabel")
                         referenceNode.setProperty(boxConcept.properties.single { it.name == "tag" }, "handlerTag")
@@ -4338,8 +4349,10 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                     }
                 })
                 record(object : BasePropertyConstraintsDescriptor(codeProp, this, false, false, true) {
+                    // `dup` is refused only next to label `dupLabel`: a validator that reads a sibling property.
                     override fun validateValue(node: SNode, value: Any?, checkingNodeContext: jetbrains.mps.smodel.runtime.CheckingNodeContext?): Boolean =
-                        (value as? String)?.startsWith("bad") != true
+                        (value as? String)?.startsWith("bad") != true &&
+                            !(value == "dup" && node.getProperty(boxConcept.properties.single { it.name == "label" }) == "dupLabel")
                 })
             }
         }
@@ -5132,6 +5145,58 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 assertEquals("the other blueprint values are still written", "BoxBadCode", box.name)
             }
 
+            // D215: a blueprint dry run lists the values the write would refuse, and says setters do not run.
+            fun dryRunWarnings(response: String): List<String> {
+                val obj = JsonParser.parseString(response).asJsonObject
+                assertTrue("expected ok envelope: $response", obj.get("ok").asBoolean)
+                assertTrue("expected a dry run: $response", obj.getAsJsonObject("data").get("dryRun").asBoolean)
+                return obj.getAsJsonArray("warnings")?.map { it.asString } ?: emptyList()
+            }
+            fun refusesBad(what: String, warnings: List<String>, value: String) = assertTrue(
+                "$what must list the refused value and the setter note: $warnings",
+                warnings.any { it.contains("ProbeBox.code") && it.contains("'$value'") && it.contains("rejected by its constraint validator") && it.contains("would not store it") } &&
+                    warnings.any { it.contains("does not run property setters") },
+            )
+            val badChild = """{ "concept": "$probeBoxFqn", "properties": [{ "name": "name", "value": "BoxDry" }, { "name": "code", "value": "bad3" }] }"""
+            refusesBad("an insert dry run", dryRunWarnings(runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(sampleModelRef, JsonOrText(badChild), dryRun = true)
+            }), "bad3")
+            val goodDry = dryRunWarnings(runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{ "concept": "$probeBoxFqn", "properties": [{ "name": "name", "value": "BoxDry" }, { "name": "code", "value": "good3" }] }"""),
+                    dryRun = true,
+                )
+            })
+            assertTrue("an accepted value must not warn on a dry run: $goodDry", goodDry.none { it.contains("ProbeBox.code") || it.contains("does not run property setters") })
+            assertTrue(
+                "runConstraintHandlers=false skips the dry-run check, as the write stores the value",
+                dryRunWarnings(runTool(rootToolset) {
+                    it.mps_mcp_insert_root_node_from_json(sampleModelRef, JsonOrText(badChild), dryRun = true, runConstraintHandlers = false)
+                }).none { it.contains("ProbeBox.code") },
+            )
+            val badCodeRootRef = JsonParser.parseString(badCodeInsert).asJsonObject.getAsJsonObject("data").get("reference").asString
+            refusesBad("a root rewrite dry run", dryRunWarnings(runTool(rootToolset) {
+                it.mps_mcp_update_root_node_from_json(
+                    badCodeRootRef,
+                    JsonOrText("""{ "concept": "$probeBoxFqn", "properties": [{ "name": "name", "value": "BoxBadCode" }, { "name": "code", "value": "bad4" }] }"""),
+                    dryRun = true,
+                    operation = "UPDATE",
+                )
+            }), "bad4")
+            // The rewrite's validators see the blueprint's sibling values, not the live root's.
+            val siblingDry = dryRunWarnings(runTool(rootToolset) {
+                it.mps_mcp_update_root_node_from_json(
+                    badCodeRootRef,
+                    JsonOrText("""{ "concept": "$probeBoxFqn", "properties": [{ "name": "name", "value": "BoxBadCode" }, { "name": "label", "value": "dupLabel" }, { "name": "code", "value": "dup" }] }"""),
+                    dryRun = true,
+                    operation = "UPDATE",
+                )
+            })
+            refusesBad("a root rewrite dry run with a blueprint sibling", siblingDry, "dup")
+            assertEquals("a root value is checked once: $siblingDry", 1, siblingDry.count { it.contains("ProbeBox.code") })
+            readOnRepo { assertNull("a dry run must not touch the live root", resolveNode(badCodeRootRef).getPropertyByName("label")) }
+
             // ── A handler's side effects never replace what the blueprint sets, only fill in the rest ──
             replacingEvents.clear()
             val replacingResp = runTool(rootToolset) {
@@ -5156,7 +5221,90 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 "restoring the blueprint's children must be reported: $replacingWarnings",
                 replacingWarnings.any { it.contains("'items' children") && it.contains("kept the blueprint's children") },
             )
+            assertTrue(
+                "the warning must say what differed: $replacingWarnings",
+                replacingWarnings.any { it.contains("kept the blueprint's children") && it.contains("the handler wrote 'handlerItem', the blueprint has 'bpItem'") },
+            )
             fun itemsOf(ref: String) = readOnRepo { resolveNode(ref).children.filter { it.containmentLink?.name == "items" }.map { it.name } }
+            // D214: a blueprint that spells out exactly what the handler writes is restored without a warning.
+            val sameAsHandlerResp = runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "BoxReplacingSame" }],
+                        "children": [{ "role": "items", "nodes": [{
+                            "concept": "$probeItemFqn",
+                            "properties": [{ "name": "name", "value": "handlerItem" }]
+                        }] }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                )
+            }
+            val sameAsHandlerWarnings = warningsOf(sameAsHandlerResp)
+            assertTrue("children equal to the handler's must not warn: $sameAsHandlerWarnings", sameAsHandlerWarnings.none { it.contains("kept the blueprint's children") })
+            val sameAsHandlerRef = JsonParser.parseString(sameAsHandlerResp).asJsonObject.getAsJsonObject("data").get("reference").asString
+            assertEquals(listOf("handlerItem"), itemsOf(sameAsHandlerRef))
+            // A child that differs only in a reference is still reported, naming the link.
+            val refDiffWarnings = warningsOf(runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "BoxReplacingRefDiff" }],
+                        "children": [{ "role": "items", "nodes": [{
+                            "concept": "$probeItemFqn",
+                            "properties": [{ "name": "name", "value": "handlerItem" }],
+                            "references": [{ "role": "itemRef", "target": "TargetB" }]
+                        }] }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                )
+            })
+            // Both sides hold the same unresolved by-name target: equal, so no warning.
+            val unresolvedWarnings = warningsOf(runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "BoxReplacingUnresolved" }],
+                        "children": [{ "role": "items", "nodes": [{
+                            "concept": "$probeItemFqn",
+                            "properties": [{ "name": "name", "value": "handlerItem" }],
+                            "references": [{ "role": "itemRef", "target": "NoSuchTarget" }]
+                        }] }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                )
+            })
+            assertTrue("the same unresolved target must not warn: $unresolvedWarnings", unresolvedWarnings.none { it.contains("kept the blueprint's children") })
+            // A static reference is its target pointer: the same missing node is equal, another one is not.
+            fun staticWarnings(boxName: String, missingId: String) = warningsOf(runTool(rootToolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    sampleModelRef,
+                    JsonOrText("""{
+                        "concept": "$probeBoxFqn",
+                        "properties": [{ "name": "name", "value": "$boxName" }],
+                        "children": [{ "role": "items", "nodes": [{
+                            "concept": "$probeItemFqn",
+                            "properties": [{ "name": "name", "value": "handlerItem" }],
+                            "references": [{ "role": "itemRef", "targetReference": "$sampleModelRef/$missingId" }]
+                        }] }],
+                        "references": [{ "role": "replacingRef", "target": "TargetA" }]
+                    }"""),
+                )
+            })
+            val sameStatic = staticWarnings("BoxReplacingStaticSame", "4242424242")
+            assertTrue("the same missing static target must not warn: $sameStatic", sameStatic.none { it.contains("kept the blueprint's children") })
+            val otherStatic = staticWarnings("BoxReplacingStaticOther", "4343434343")
+            assertTrue(
+                "another missing static target must warn and show the pointers: $otherStatic",
+                otherStatic.any { it.contains("kept the blueprint's children") && it.contains(".itemRef:") && it.contains("4242424242") && it.contains("4343434343") },
+            )
+            assertTrue(
+                "a differing reference must be reported: $refDiffWarnings",
+                refDiffWarnings.any { it.contains("kept the blueprint's children") && it.contains(".itemRef: the handler points it to unset") },
+            )
             assertEquals("the blueprint's items must survive the handler", listOf("bpItem"), itemsOf(replacingBoxRef))
             readOnRepo {
                 val box = resolveNode(replacingBoxRef)
