@@ -1929,11 +1929,22 @@
       <node id="4652592318748337069" at="428,80,429,41" concept="13" />
       <node id="410698761440030073" at="432,51,433,32" concept="6" />
       <node id="4652592318748337076" at="437,0,438,0" concept="11" trace="isChangeConflicted#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Z" />
-      <node id="6554863966409791462" at="440,36,441,43" concept="13" />
-      <node id="6554863966409791462" at="442,5,443,16" concept="13" />
-      <node id="4298732947452168367" at="446,36,447,43" concept="13" />
-      <node id="4298732947452168367" at="448,5,449,16" concept="13" />
-      <node id="4652592318748335691" at="453,0,454,0" concept="16" trace="BaseCommentAttribute$nv" />
+      <node id="3738431593996136405" at="439,39,440,32" concept="13" />
+      <node id="3738431593996136412" at="443,0,444,0" concept="7" trace="myMessage" />
+      <node id="3738431593996136416" at="444,0,445,0" concept="7" trace="myHash" />
+      <node id="8624187630933580740" at="445,53,446,26" concept="6" />
+      <node id="8624187630933580745" at="446,26,447,60" concept="12" />
+      <node id="8624187630933580749" at="447,60,448,69" concept="6" />
+      <node id="8624187630933580758" at="448,69,449,56" concept="6" />
+      <node id="8624187630933580767" at="449,56,450,57" concept="6" />
+      <node id="8624187630933580776" at="450,57,451,68" concept="6" />
+      <node id="3738431593996136532" at="454,27,455,20" concept="13" />
+      <node id="3738431593996136541" at="458,41,459,93" concept="13" />
+      <node id="6554863966409791462" at="463,36,464,43" concept="13" />
+      <node id="6554863966409791462" at="465,5,466,16" concept="13" />
+      <node id="4298732947452168367" at="469,36,470,43" concept="13" />
+      <node id="4298732947452168367" at="471,5,472,16" concept="13" />
+      <node id="4652592318748335691" at="476,0,477,0" concept="16" trace="BaseCommentAttribute$nv" />
       <node id="4652592318748336218" at="46,0,48,0" concept="7" trace="myChange" />
       <node id="4652592318748336221" at="48,0,50,0" concept="7" trace="myConflictsChecker" />
       <node id="2317011900305754444" at="52,0,54,0" concept="7" trace="myAttributedNode" />
@@ -1963,8 +1974,9 @@
       <node id="1380652609230077197" at="401,0,404,5" concept="10" />
       <node id="1380652609230381937" at="404,5,407,5" concept="10" />
       <node id="410698761440030069" at="432,0,435,0" concept="11" trace="setHighlighted#(Z)V" />
-      <node id="6554863966409791462" at="439,74,442,5" concept="10" />
-      <node id="4298732947452168367" at="445,76,448,5" concept="10" />
+      <node id="3738431593996136403" at="439,0,442,0" concept="11" trace="getDeduplicationKey#()Ljava/lang/Object;" />
+      <node id="6554863966409791462" at="462,74,465,5" concept="10" />
+      <node id="4298732947452168367" at="468,76,471,5" concept="10" />
       <node id="299679819112598577" at="70,0,74,0" concept="11" trace="showInGutter#()Z" />
       <node id="4652592318748335705" at="74,0,78,0" concept="11" trace="getColor#()Ljava/awt/Color;" />
       <node id="4652592318748336261" at="87,0,91,0" concept="11" trace="isBackground#()Z" />
@@ -1981,6 +1993,8 @@
       <node id="1380652609231997698" at="414,20,418,5" concept="10" />
       <node id="4652592318748337051" at="422,0,426,0" concept="11" trace="getStart#(Ljetbrains/mps/openapi/editor/EditorComponent;)I" />
       <node id="4652592318748337063" at="427,0,431,0" concept="11" trace="getHeight#(Ljetbrains/mps/openapi/editor/EditorComponent;)I" />
+      <node id="3738431593996136529" at="453,0,457,0" concept="11" trace="hashCode#()I" />
+      <node id="3738431593996136536" at="457,0,461,0" concept="11" trace="equals#(Ljava/lang/Object;)Z" />
       <node id="3539913489347420475" at="143,95,148,9" concept="10" />
       <node id="1317516399976554650" at="169,0,174,0" concept="11" trace="getCell#(Ljetbrains/mps/nodeEditor/EditorComponent;)Ljetbrains/mps/openapi/editor/cells/EditorCell;" />
       <node id="4652592318748336483" at="202,89,207,9" concept="10" />
@@ -1988,11 +2002,12 @@
       <node id="7161108487733758950" at="131,49,137,7" concept="10" />
       <node id="4652592318748336387" at="190,52,196,5" concept="10" />
       <node id="3193797411386184795" at="337,65,343,7" concept="10" />
-      <node id="6554863966409791462" at="439,0,445,0" concept="17" trace="check_myu41h_a0a0e0e0v#(Lorg/jetbrains/mps/openapi/model/SNode;)Lorg/jetbrains/mps/openapi/model/SNodeId;" />
-      <node id="4298732947452168367" at="445,0,451,0" concept="17" trace="check_myu41h_a0a0a0j0e0v#(Lorg/jetbrains/mps/openapi/model/SNode;)Lorg/jetbrains/mps/openapi/model/SNodeId;" />
+      <node id="6554863966409791462" at="462,0,468,0" concept="17" trace="check_myu41h_a0a0e0e0v#(Lorg/jetbrains/mps/openapi/model/SNode;)Lorg/jetbrains/mps/openapi/model/SNodeId;" />
+      <node id="4298732947452168367" at="468,0,474,0" concept="17" trace="check_myu41h_a0a0a0j0e0v#(Lorg/jetbrains/mps/openapi/model/SNode;)Lorg/jetbrains/mps/openapi/model/SNodeId;" />
       <node id="8012732545792479441" at="114,0,121,7" concept="10" />
       <node id="4652592318748336642" at="225,25,232,5" concept="10" />
       <node id="4652592318748336952" at="374,13,382,5" concept="10" />
+      <node id="3738431593996136420" at="445,0,453,0" concept="3" trace="MessageKey#(Ljetbrains/mps/vcs/diff/ui/common/ChangeEditorMessage;)V" />
       <node id="4944912455110326367" at="213,0,222,0" concept="17" trace="drawHorizontalLine#(Ljava/awt/Graphics;Ljetbrains/mps/openapi/editor/cells/EditorCell_Collection;Ljetbrains/mps/openapi/editor/cells/EditorCell;)V" />
       <node id="1380652609231997674" at="412,0,421,0" concept="17" trace="getCellBounds#(Ljetbrains/mps/openapi/editor/cells/EditorCell;)Ljetbrains/mps/baseLanguage/tuples/runtime/Tuples/_0;" />
       <node id="4652592318748336226" at="55,0,65,0" concept="3" trace="ChangeEditorMessage#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/errors/messageTargets/MessageTarget;Ljetbrains/mps/openapi/editor/message/EditorMessageOwner;Ljetbrains/mps/vcs/diff/changes/ModelChange;Ljetbrains/mps/vcs/diff/ui/common/ChangeEditorMessage/ConflictChecker;Z)V" />
@@ -2068,8 +2083,11 @@
       <scope id="4652592318748337076" at="437,0,438,0">
         <var name="change" id="4652592318748337080" />
       </scope>
-      <scope id="6554863966409791462" at="440,36,441,43" />
-      <scope id="4298732947452168367" at="446,36,447,43" />
+      <scope id="3738431593996136404" at="439,39,440,32" />
+      <scope id="3738431593996136531" at="454,27,455,20" />
+      <scope id="3738431593996136540" at="458,41,459,93" />
+      <scope id="6554863966409791462" at="463,36,464,43" />
+      <scope id="4298732947452168367" at="469,36,470,43" />
       <scope id="8012732545793158579" at="99,57,101,13" />
       <scope id="4944912455110648435" at="157,93,159,92" />
       <scope id="3071480288541905630" at="180,140,182,31">
@@ -2110,6 +2128,7 @@
       <scope id="410698761440030069" at="432,0,435,0">
         <var name="highlighted" id="410698761440030077" />
       </scope>
+      <scope id="3738431593996136403" at="439,0,442,0" />
       <scope id="299679819112598577" at="70,0,74,0" />
       <scope id="4652592318748335705" at="74,0,78,0" />
       <scope id="4652592318748336261" at="87,0,91,0" />
@@ -2126,8 +2145,12 @@
       <scope id="4652592318748337063" at="427,0,431,0">
         <var name="component" id="4652592318748337066" />
       </scope>
-      <scope id="6554863966409791462" at="439,74,443,16" />
-      <scope id="4298732947452168367" at="445,76,449,16" />
+      <scope id="3738431593996136529" at="453,0,457,0" />
+      <scope id="3738431593996136536" at="457,0,461,0">
+        <var name="other" id="3738431593996136538" />
+      </scope>
+      <scope id="6554863966409791462" at="462,74,466,16" />
+      <scope id="4298732947452168367" at="468,76,472,16" />
       <scope id="4652592318748336317" at="155,64,160,9">
         <var name="dmt" id="4944912455110394519" />
       </scope>
@@ -2142,10 +2165,13 @@
       </scope>
       <scope id="5867320353744002958" at="280,27,286,28" />
       <scope id="4652592318748336840" at="337,65,343,7" />
-      <scope id="6554863966409791462" at="439,0,445,0">
+      <scope id="8624187630933580784" at="445,53,451,68">
+        <var name="hash" id="8624187630933580744" />
+      </scope>
+      <scope id="6554863966409791462" at="462,0,468,0">
         <var name="checkedDotOperand" id="6554863966409791462" />
       </scope>
-      <scope id="4298732947452168367" at="445,0,451,0">
+      <scope id="4298732947452168367" at="468,0,474,0">
         <var name="checkedDotOperand" id="4298732947452168367" />
       </scope>
       <scope id="4652592318748336555" at="213,121,220,78">
@@ -2159,6 +2185,9 @@
       </scope>
       <scope id="4652592318748336229" at="55,177,63,140" />
       <scope id="6255120839142955602" at="176,73,184,17" />
+      <scope id="3738431593996136420" at="445,0,453,0">
+        <var name="message" id="3738431593996136422" />
+      </scope>
       <scope id="4652592318748336376" at="187,78,196,5">
         <var name="parent" id="4652592318748336382" />
       </scope>
@@ -2284,11 +2313,12 @@
         <var name="editor" id="5867320353744000860" />
       </scope>
       <unit id="4652592318748337075" at="436,0,439,0" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$ConflictChecker" />
-      <unit id="4652592318748335691" at="452,0,455,0" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$CONCEPTS" />
+      <unit id="4652592318748335691" at="475,0,478,0" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$CONCEPTS" />
+      <unit id="3738431593996136410" at="442,0,462,0" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$MessageKey" />
       <unit id="5867320353744002956" at="250,23,320,13" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$1$1$1" />
       <unit id="5867320353744002956" at="248,19,322,9" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$1$1" />
       <unit id="5867320353744002956" at="246,41,325,5" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage$1" />
-      <unit id="4652592318748335691" at="44,0,456,0" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage" />
+      <unit id="4652592318748335691" at="44,0,479,0" name="jetbrains.mps.vcs.diff.ui.common.ChangeEditorMessage" />
     </file>
   </root>
   <root nodeRef="r:07568eb8-30c0-4bb3-9dcb-50ee4b8de59a(jetbrains.mps.vcs.diff.ui.common)/4652592318748337083">

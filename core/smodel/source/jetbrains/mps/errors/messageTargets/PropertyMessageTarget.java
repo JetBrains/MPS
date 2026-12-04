@@ -47,4 +47,9 @@ public final class PropertyMessageTarget implements MessageTarget {
     return errorTarget instanceof PropertyMessageTarget &&
       ((PropertyMessageTarget) errorTarget).myProperty.equals(myProperty);
   }
+
+  @Override
+  public int sameAsHashCode() {
+    return myProperty.hashCode();
+  }
 }

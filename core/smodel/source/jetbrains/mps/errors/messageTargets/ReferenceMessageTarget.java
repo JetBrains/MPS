@@ -46,4 +46,9 @@ public final class ReferenceMessageTarget implements MessageTarget {
     return errorTarget instanceof ReferenceMessageTarget
       && ((ReferenceMessageTarget) errorTarget).myRole.equals(myRole);
   }
+
+  @Override
+  public int sameAsHashCode() {
+    return myRole.hashCode();
+  }
 }

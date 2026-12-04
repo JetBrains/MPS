@@ -54,4 +54,9 @@ public final class DeletedNodeMessageTarget implements MessageTarget {
     return errorTarget instanceof DeletedNodeMessageTarget && Objects.equals(((DeletedNodeMessageTarget) errorTarget).myLink, myLink)
            && myNextChildIndex == ((DeletedNodeMessageTarget) errorTarget).myNextChildIndex;
   }
+
+  @Override
+  public int sameAsHashCode() {
+    return 31 * myLink.hashCode() + myNextChildIndex;
+  }
 }

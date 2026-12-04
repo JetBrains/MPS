@@ -30,6 +30,7 @@ import org.jetbrains.mps.openapi.module.ModelAccess;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -231,6 +232,47 @@ public class NodeHighlightManager implements EditorMessageOwner {
         invalidateMessagesCaches();
       }
     }
+  }
+
+  /**
+   * Replaces the complete message set for one owner without invoking {@link SimpleEditorMessage#sameAs(SimpleEditorMessage)}.
+   * The caller must supply semantically distinct messages belonging to {@code owner}; messages from other owners are retained
+   * without comparing them to the replacement. Messages without a node are ignored. The collection is copied before use.
+   * Updates the message indexes together and requests one editor refresh after releasing the message lock.
+   *
+   * @throws IllegalArgumentException if a replacement message belongs to another owner
+   */
+  public void replaceMessages(EditorMessageOwner owner, Collection<? extends SimpleEditorMessage> messages) {
+    List<? extends SimpleEditorMessage> replacement = new ArrayList<>(messages);
+    for (SimpleEditorMessage message : replacement) {
+      if (message.getOwner() != owner) {
+        throw new IllegalArgumentException("Replacement message belongs to another owner");
+      }
+    }
+    synchronized (myMessagesLock) {
+      Set<SimpleEditorMessage> previous = myOwnerToMessages.remove(owner);
+      if (previous != null) {
+        for (SimpleEditorMessage message : previous) {
+          myMessages.remove(message);
+          myMessagesToNodes.clearFirst(message);
+        }
+      }
+      List<SimpleEditorMessage> gutterMessages = new ArrayList<>();
+      for (SimpleEditorMessage message : replacement) {
+        if (message.getNode() == null) {
+          continue;
+        }
+        addMessage(message);
+        if (myEditor.hasUI() && message.showInGutter()) {
+          gutterMessages.add(message);
+        }
+      }
+      if (myEditor.hasUI()) {
+        myEditor.getMessagesGutter().replaceMessages(owner, gutterMessages);
+      }
+      invalidateMessagesCaches();
+    }
+    repaintAndRebuildEditorMessages();
   }
 
   public boolean clearForOwner(EditorMessageOwner owner) {
