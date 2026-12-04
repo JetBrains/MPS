@@ -10,23 +10,27 @@ import java.util.List;
 import org.jetbrains.mps.openapi.module.SModule;
 import java.util.HashMap;
 import org.jetbrains.mps.openapi.language.SLanguage;
-import jetbrains.mps.lang.migration.runtime.base.MigrationModuleUtil;
-import java.util.ArrayList;
-import jetbrains.mps.project.Project;
-import jetbrains.mps.internal.collections.runtime.SetSequence;
 import jetbrains.mps.lang.migration.runtime.base.MigrationScript;
+import jetbrains.mps.lang.migration.runtime.base.MigrationModuleUtil;
+import jetbrains.mps.lang.migration.runtime.base.MigrationAspectDescriptor;
+import java.util.ArrayList;
+import jetbrains.mps.internal.collections.runtime.SetSequence;
+import java.util.Collection;
 import org.jetbrains.annotations.NotNull;
 import jetbrains.mps.internal.collections.runtime.Sequence;
 import org.jetbrains.mps.openapi.module.SModuleReference;
 import java.util.Set;
 import java.util.HashSet;
 import jetbrains.mps.internal.collections.runtime.NotNullWhereFilter;
+import jetbrains.mps.project.Project;
 
 @GeneratedClass(nodeId = "1520098040411268050", model = "a5b1c28d-abeb-49a6-a58c-559039616d64/r:a9597bdf-0806-4a79-8ace-88240c6b9878(jetbrains.mps.migration.component/jetbrains.mps.ide.migration)")
 /*package*/ class MigrationScriptCollector {
   private final LanguageRegistry myLanguageRegistry;
   private final Map<MigrationScriptReference, List<SModule>> myGroupedByScript = new HashMap<>();
   private final Map<SLanguage, MigrationScriptReference[]> myLanguage2Scripts = new HashMap<>();
+  private final Map<SLanguage, MigrationScript[]> myAvailableScripts = new HashMap<>();
+  private final Map<SLanguage, List<SModule>> myLanguageUses = new HashMap<>();
   private final LangUseStats myLanguageStats;
 
   /*package*/ MigrationScriptCollector(LanguageRegistry languageRegistry) {
@@ -63,12 +67,23 @@ import jetbrains.mps.internal.collections.runtime.NotNullWhereFilter;
           langScripts[i] = new MigrationScriptReference(lang, i);
         }
         // alternatively, may keep a Pair<MSR,List>([]?) right in myLanguage2Scripts, to avoid extra myGroupedByScript map
+        MigrationScript[] available = new MigrationScript[actualLangVersion];
+        MigrationAspectDescriptor mad = lr.getAspect(MigrationAspectDescriptor.class);
+        if (mad != null) {
+          for (int i = 0; i < actualLangVersion; i++) {
+            // quiet lookup, no 'Could not load migration script' for legitimately removed ones
+            available[i] = mad.getScript(i);
+          }
+        }
+        myAvailableScripts.put(lang, available);
+        myLanguageUses.put(lang, new ArrayList<SModule>());
         myLanguage2Scripts.put(lang, langScripts);
       }
       // if by any chance we face -1 (unknown), assume it's the very first one. Alternatively, may stick to lr.getVersion(), instead
       final int engagedVer = Math.max(recordedVersions.get(lang), 0);
 
       myLanguageStats.reportUse(lang, module, engagedVer);
+      myLanguageUses.get(lang).add(module);
 
       for (int i = engagedVer; i < langScripts.length; i++) {
         List<SModule> v = myGroupedByScript.get(langScripts[i]);
@@ -82,13 +97,24 @@ import jetbrains.mps.internal.collections.runtime.NotNullWhereFilter;
     // XXX I wonder if I shall report any missing RT here, e.g. if a module uses non-deployed language?
   }
 
-  /*package*/ void reportInto(ModuleMigrationSequence mseq, Project mpsProject) {
+  /*package*/ void reportInto(ModuleMigrationSequence mseq) {
     for (MigrationScriptReference sr : SetSequence.fromSet(myGroupedByScript.keySet())) {
-      MigrationScript ms = MigrationScriptReference.resolve(myLanguageRegistry, sr);
+      MigrationScript ms = myAvailableScripts.get(sr.getLanguage())[sr.getFromVersion()];
       if (ms != null) {
         mseq.record(ms.getReference(), new AppliedLanguageScript(ms, myGroupedByScript.get(sr)), ms.executeAfter());
       } else {
         mseq.record(sr, new AppliedLanguageScript(sr, myGroupedByScript.get(sr)), null);
+      }
+    }
+  }
+
+  /*package*/ void reportAvailableInto(Collection<AppliedScript> result) {
+    for (Map.Entry<SLanguage, MigrationScript[]> e : myAvailableScripts.entrySet()) {
+      List<SModule> modules = myLanguageUses.get(e.getKey());
+      for (MigrationScript ms : e.getValue()) {
+        if (ms != null) {
+          result.add(new AppliedLanguageScript(ms, modules));
+        }
       }
     }
   }
