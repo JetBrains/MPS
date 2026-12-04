@@ -1,4 +1,4 @@
-# Phase 8 — YouTrack Completion Comment
+# Phase 9 — YouTrack Completion Comment
 
 Before asking for approval, prepare and show the proposed comment using this template. Post it via `add_issue_comment` only after the user agrees the issue is resolved and explicitly approves this draft:
 
@@ -24,7 +24,7 @@ For an additional fix or backport, use this opening instead:
 Additional fix for <short issue symptom> in branch `<branch-name>` (targeting <MPS version>).
 ```
 
-The `Review` line is optional; summarize only if useful. The full review history must already have been presented to the user during Phases 3 and 6. The `Co-Authored-By` trailer is required for YouTrack comments (see `.agents/tools.md`).
+The `Review` line is optional; summarize only if useful. The full review history must already have been presented to the user during Phases 4 and 7. The `Co-Authored-By` trailer is required for YouTrack comments (see `.agents/tools.md`).
 
 Remind the user to:
 - Open a PR / code review
