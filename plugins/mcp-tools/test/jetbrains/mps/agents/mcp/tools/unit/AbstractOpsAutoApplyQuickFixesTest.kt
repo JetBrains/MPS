@@ -107,6 +107,28 @@ class AbstractOpsAutoApplyQuickFixesTest {
     }
 
     @Test
+    fun `a fix on the never-auto-apply list is skipped with its reason, not executed`() {
+        val fix = StubFix("rotate the tree")
+        val skipping = object : AbstractOps() {
+            override val neverAutoApplyQuickFixes: Map<String, String> = mapOf(fix.javaClass.name to "can change the meaning")
+            fun run(problems: Collection<NodeReportItem>, repo: SRepository) = autoApplyQuickFixes(problems, repo).let {
+                Triple(it.applied, it.failed, it.skipped)
+            }
+        }
+        val (applied, failed, skipped) = skipping.run(listOf(StubItem(listOf(fix))), repo)
+
+        assertTrue("nothing may be applied: $applied", applied.isEmpty())
+        assertTrue(failed.isEmpty())
+        assertEquals(listOf("rotate the tree: can change the meaning"), skipped)
+        assertEquals(0, fix.executeCount)
+    }
+
+    @Test
+    fun `the BaseLanguage operation-priority fix is on the never-auto-apply list`() {
+        assertTrue(NEVER_AUTO_APPLY_QUICK_FIXES.containsKey("jetbrains.mps.baseLanguage.typesystem.BinaryExpressionPriority_QuickFix"))
+    }
+
+    @Test
     fun `non-auto-applicable fixes are not executed`() {
         val fix = StubFix("manual fix", autoApplicable = false)
         val (applied, failed) = ops.autoApplyForTest(listOf(StubItem(listOf(fix))), repo)

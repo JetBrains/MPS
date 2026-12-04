@@ -10,12 +10,12 @@ Release branches (e.g. `2025.1`, `2025.3`, etc.) - branches named with full rele
 * `<MPS_VERSION>/<user_name>/<topic>`, for example `261/vaclav/MPS-39848-short-topic`.
 * `user_name` is the current Git user name in lower case. Use the OS user name if the Git user name is not suitable.
 * `MPS_VERSION` is derived from the MPS version number: `2026.1` -> `261`, `2026.2` -> `262`, `2026.3` -> `263`. The last digit is only allowed to be `1`, `2`, or `3`.
-* When branching off `master`, use the MPS version that follows the greatest available release branch. For example, use `271` for work after release branch `2026.3`. Confirm the prefix against TeamCity `mps.idea.platform.number` when the `teamcity` CLI is available (see `.agents/tools.md`); do not assume which version `master` currently holds.
+* - When branching off `master`, use the MPS version that follows the greatest numbered release branch, which represents the upcoming release. `master` represents the release after that. For example, with upcoming release branch `2026.3`, use `271` for work off `master`. Confirm the prefix against TeamCity `mps.idea.platform.number` when the `teamcity` CLI is available (see `.agents/tools.md`); do not assume which version `master` currently holds.
 * When branching off a feature branch that already follows `<MPS_VERSION>/<user_name>/<topic>`, use the same `MPS_VERSION`.
 
 ## Branching
 
-Branches named with a full release version, such as `2024.3`, represent release branches of past or upcoming releases.
+Branches named with a full release version, such as `2024.3`, represent release branches of past or upcoming releases. The greatest numbered release branch represents the upcoming release; `master` represents the release after it. For example, if `2026.2` is the latest released version (`262/...`), `2026.3` is the upcoming release (`263/...`) and `master` is the follow-up version (`271/...`).
 
 Derive a new branch of the current `master` or the current release branch in order to make changes.
 
@@ -28,7 +28,7 @@ If the current HEAD already carries commits you must build on (a topic branch ah
 release), branch off HEAD instead — `git checkout -b <name>` with no base — and record the actual
 base commit, because fetching or checking the release branch out would discard that work.
 
-Before deriving a branch, check the current branch and recent local and remote release branches. If the task is tied to a YouTrack fix version or a user-named release branch, use that release as the base. Otherwise use `master` unless the user says otherwise.
+Before deriving a branch, check the current branch and recent local and remote release branches. If the task is tied to a YouTrack fix version or a user-named release branch, use that release as the base. Otherwise use the greatest numbered release branch (the upcoming release) unless the user says otherwise.
 
 If the current branch already follows `<MPS_VERSION>/<user_name>/<topic>` and the task is a continuation of that work, stay on it. Create a new branch only when the user asks or when the task clearly requires isolating a new change.
 

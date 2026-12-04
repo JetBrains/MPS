@@ -73,49 +73,9 @@ Source: `testbench/testsolutions/jetbrains.mps.baseLanguage.methodReferences.tes
 
 ### Asserting a constraints violation
 
-A failing property validator, `canBeChild`, `canBeParent`, `canBeAncestor` or `canBeRoot` is an error report. Assert it with `has error`:
+Where a `has error` goes for each constraint kind (the ancestor and root cases are not what they seem), the vacuity trap, `expectedMessage` and `errorRef`, with a validator blueprint: `references/constraint-violations.md`.
 
-1. **Default: `NodeErrorCheckOperation` with no `errorRef`.** It passes when any error is reported on the annotated node. Annotate the node the checker reports on:
-   - a property violation goes on the node that owns the property;
-   - can-be-child goes on the child;
-   - can-be-parent goes on **the parent**;
-   - can-be-ancestor goes on **the ancestor**;
-   - can-be-root goes on the root.
-2. **Vacuity trap.** "Any error" also matches an unrelated one, such as a missing obligatory child or an unresolved reference. Make the snippet otherwise valid, then run `mps_mcp_check_root_node_problems` on the test root before you run the test. The only error on the annotated node must be the intended one.
-3. **To be precise, add `expectedMessage`.** This is an `ExpectedMessageContainer` whose `text` property holds the exact message the check printed, e.g. `Property constraint violation for the property "servings"`. An empty `text` matches any message. If the language has a feedback aspect, the text the test run sees can differ from what the IDE check prints: confirm it with a test run, or leave `expectedMessage` out.
-4. **Strict and rarely needed: `errorRef`.** Any `has error` with an `errorRef` passes only for an error reported by that rule, and `has constraints error` requires one. The `errorRef` is an `UnknownRuleReference`. Its `declaration` is the constraint **function** node (`propertyValidator`, `canBeChild`, …), not the `NodePropertyConstraint` or `ConceptConstraints` that holds it. Pointing at the container fails with `does not have the expected 'error' message ''`. The function's node id is the `SNodePointer` that the generated `source_gen/…/constraints/<Concept>_Constraints.java` passes to `setBreakingNode`, either directly or through a `…BreakingPoint` field. Use `errorRef` only to tell two rules on one node apart.
-
-A `TestNode` snippet whose `Recipe` breaks a `servings` property validator. It has a valid step, so the validator's error is the only one:
-
-```json
-{
-  "concept": "jetbrains.mps.lang.test.structure.TestNode",
-  "children": [{ "role": "nodeToCheck", "nodes": [{
-    "concept": "mcp.study.recipes.structure.Recipe",
-    "properties": [{ "name": "name", "value": "ZeroServings" }, { "name": "servings", "value": "0" }],
-    "children": [
-      { "role": "steps", "nodes": [{ "concept": "mcp.study.recipes.structure.Step",
-          "properties": [{ "name": "text", "value": "Mix" }, { "name": "minutes", "value": "5" }] }] },
-      { "role": "smodelAttribute", "nodes": [{
-          "concept": "jetbrains.mps.lang.test.structure.NodeOperationsContainer",
-          "children": [{ "role": "nodeOperations", "nodes": [{
-            "concept": "jetbrains.mps.lang.test.structure.NodeErrorCheckOperation",
-            "children": [{ "role": "expectedMessage", "nodes": [{
-              "concept": "jetbrains.mps.lang.test.structure.ExpectedMessageContainer",
-              "properties": [{ "name": "text", "value": "Property constraint violation for the property \"servings\"" }] }] }]
-          }] }] }] }
-    ]
-  }] }]
-}
-```
-
-The strict variant adds an `errorRef` child to the same operation:
-
-```json
-{ "role": "errorRef", "nodes": [{
-    "concept": "jetbrains.mps.lang.test.structure.UnknownRuleReference",
-    "references": [{ "role": "declaration", "target": "<constraint-function-node-ref>" }] }] }
-```
+A test method calls a `NodesTestCase` utility method as `this.m()`, and a `SimpleNodeTest` has no `visibility`: see `references/utility-methods.md`.
 
 ## Labelled-node assertions in test methods
 

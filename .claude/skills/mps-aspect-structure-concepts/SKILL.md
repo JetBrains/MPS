@@ -113,6 +113,24 @@ a *smart alias* of the form `pre<{role}>post`, which MPS's editor honours (thoug
 `IS_SMART_REFERENCE` on the wrapper: expect `isSmartReference: true` and
 `characteristicReferenceName` naming its single reference role.
 
+## Constrained data types
+
+A `ConstrainedDataTypeDeclaration` is a string data type restricted by a regular expression, used as a property's
+type. No `mps_mcp_alter_structure` operation creates one; insert it as a root of the structure model:
+
+```json
+{ "concept": "jetbrains.mps.lang.structure.structure.ConstrainedDataTypeDeclaration",
+  "properties": [ { "name": "name", "value": "GateCode" }, { "name": "constraint", "value": "[A-Z][0-9]{1,2}" } ] }
+```
+
+- `constraint` holds the regular expression, which must match the whole value; `datatypeId` is filled in on insert.
+- Give a property this type by name or by the declaration's node ref: `UPDATE_CONCEPT_PROPERTY` `dataType` (both
+  forms live-checked), or `CREATE_CONCEPTS` `properties[].type` (documented in `references/structure-operation-api/create-concepts.md`).
+- A value that does not match is a check error on the node, `Property constraint violation for the property "<name>"`.
+  An unset (empty) value is not checked. `mps_mcp_update_node` `SET PROPERTY` and blueprints store a non-matching value
+  anyway; only the check finds it.
+- Rebuild the language (`MAKE` `rebuild: true`) after adding the type, as after any structure change.
+
 ## Attributes (Annotations)
 
 Attributes let one language attach extra children, references, or property data to nodes of a concept it does **not** own — without editing or subclassing that concept. The host carries a universal `smodelAttribute` child slot (`0..n`, every `BaseConcept` has it); the attribute's own declaration says where it may attach. Used heavily for cross-cutting concerns: generator macros (`NodeMacro`/`PropertyMacro`/`ReferenceMacro`), documentation/description comments, requirement traces, error suppression.

@@ -309,6 +309,9 @@
     `classes/…/skills` against `resources/…/skills`, and after the first install `grep` the
     remedy's text in the scenario project's installed copy. Build the whole project, then restart
     MPS through `mps_control.sh` so the capture's call log and log path survive (round 48 §4).
+    Recurred 2026-12-01 in the S43 rehearsals: `mps-quotations` was fixed in `resources/` and passed
+    `McpContractAndSkillsTestSuite` (which reads `resources/`), but `classes/` dated from 2026-11-19, so
+    rehearsal 1 and `S43-opus-2` ran the pre-fix catalog under an unchanged `skillsSha256`.
 47. **A worker that reads the MPS sources is telling you where the docs are silent.** In the
     2026-11-01 editor-dynamics probe (`../reports/assessments/editor-dynamics.md`) opus workers on a
     from-sources MPS read the checkout's runtime and generated code 22–37 times per run before the
@@ -375,3 +378,43 @@
     proved S40a's "the Ant run regenerates first"; with `useMakeTask` the zip even carried the classes the MPS under
     test had compiled. → Gate such a claim with an observer replay of the worker's own command on a copy with the
     generated folders deleted (S40a criterion 5), not with a fixture change that alters what the worker sees.
+
+## From the S41 rehearsals (2026-11-30; opus and sonnet medium, n=2)
+
+55. **Inside the open project, deleting generated files and re-making does not regenerate them, and the make still says
+    `success`.** S41's planned provenance check deleted the two `.conf` files and rebuilt the language and the solution.
+    Five MAKEs in four attempts, including a model-scoped rebuild that kept a transient model, all answered success
+    and wrote nothing (D169). A TextGen exception is also only an `ERROR` entry under `success:true` (D170). → Prove
+    that MPS wrote an output from the call log, the output mtimes against the MAKE windows, and a scan for hand
+    writes (S41 criterion 3). Read MAKE `details`, not only `success`. A replay belongs on a fresh copy (lesson 54).
+    Also export `RUNS` on the same line as every `run_worker.sh` launch: without it, `S41-sonnet-1` wrote to the default
+    `runs/` and found no call log there (`serverLines 0`), and its slice had to be rebuilt by hand.
+56. **A make-order criterion must follow what MPS builds, not the module names in the call.** S44 draft 3 asked for a
+    MAKE "covering the module that owns the last write", so a template write needed a MAKE naming
+    `mcp.study.orm.generator`. `S44-sonnet-1` did what the prompt said ("make the language"): its MAKE of
+    `mcp.study.orm` alone regenerated and recompiled the generator (`QueriesGenerated.java` in that make's window).
+    The draft criterion therefore failed a correct run. Also, after a generator change, an incremental consumer make
+    answers "Nothing to make" (D195): only a make that ran counts as fresh output. → Define coverage by what a make
+    actually builds (a language make covers its owned generators), check it against the files' mtimes, and state
+    in the prompt any make the criterion needs.
+57. **Criteria written from the reference solution inherit its incidental shape.** S45 draft 3 asked for "exactly one
+    error" in each negative test event and for a `kind` check in `getScope`, because the walk's solution had both.
+    The prompt asked for neither. `S45-sonnet-1` refused early birds at two depths in its rule-c event (both
+    annotated) and returned the perks for every kind, and failed a run whose 11 tests and both hidden probes passed.
+    → Before freezing, read each gate against the prompt sentence it enforces. Turn a count into "only that rule's
+    errors, each annotated", and put an idiom the criteria check (here `parent scope` for other kinds) into the prompt,
+    or keep it recorded only. Also: with no other reference kind in the language, no probe can see a missing kind
+    check, so only a mechanism read catches it.
+
+## From round 54 (2026-12-04; S1, S3, S5, S6, S9, S28, S42, S43, S45, opus medium, n=1)
+
+58. **A product change to what a write or a print stores is also a change to every study fixture built on it.** The
+    D204/D205 default flip made `insert_root_node_from_json` refuse invalid property values. The S45 hidden probe A
+    stores `gate` `z9` and `A100` on purpose, and its key expects the 2 errors those values cause. On the branch it
+    showed 0 errors. Only the evaluator's second try with `runConstraintHandlers:false` kept a correct run from
+    failing (A21). The S5 fixture recipe injects four invalid values the same way and would silently lose them on a
+    rebuild. Round 53's D70 re-pin of S39 was the same kind of event. → When a product change alters what a write
+    stores or a print shows, before the round grep `fixtures/inputs/*/` (probe scripts, `probe-answer.md`,
+    `FIXTURE.log`, `PROBLEMS.log`, pins) for writes that rely on the old behaviour. Run each hidden probe once on a
+    reference copy against the branch. Put the opt-out, or the new expectation, into the probe and its key, not into
+    the evaluator's judgement.

@@ -65,3 +65,15 @@ editor shows this as `<Money>` (the concept alias).
   ]
 }
 ```
+
+## References inside the quotation
+
+A reference from one quoted node to another node of the same quotation is rebuilt for every result (checked live, MPS 2026.1): the generated code creates both nodes, then points the new referring node at the new target. No antiquotation is needed. For example:
+
+```
+<String label = "";
+label = label + "!";
+>
+```
+
+Here both `label` uses are `VariableReference`s to the quoted declaration. In each built `StatementList` they refer to that list's own declaration, not to the quotation in the source model. In a JSON blueprint, give the target by name (`"target": "label"`); it resolves to the quoted declaration. (Checked with a `return` that refers to a quoted local; this example follows the same generated code but was not run.) A reference to a node outside the quotation that should vary at runtime needs a reference antiquotation (`references/antiquotation-reference.md`).

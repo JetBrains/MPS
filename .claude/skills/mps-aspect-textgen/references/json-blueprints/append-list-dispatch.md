@@ -1,6 +1,6 @@
 ## `append $list{node.content} ;` — list dispatch
 
-`CollectionAppendPart` whose `list` is an `SLinkListAccess` (the multi-child containment role). Omit the optional `separator` child for no separator:
+`CollectionAppendPart` whose `list` is an `SLinkListAccess` (the multi-child containment role). There is no separator child: for a separator, add the properties `withSeparator` `"true"` and `separator` (the text, e.g. `", "`) to the `CollectionAppendPart`. Without them, the elements are not separated:
 
 ```json
 {
