@@ -2046,6 +2046,31 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `a refused constrained string value names its data type and pattern in the warning`() {
+        // D212: the warning interpolated the SDataType object (`SConstrainedStringDatatypeAdapter@15b9c99a`).
+        val ref = createConceptRoot("ConstrainedTypeRefusal")
+        val (property, datatype, pattern, bad) = readOnRepo {
+            val node = resolveNode(ref)
+            node.concept.properties.firstNotNullOfOrNull { p ->
+                val type = p.type as? SConstrainedStringDatatypeAdapter ?: return@firstNotNullOfOrNull null
+                val regex = type.pattern ?: return@firstNotNullOfOrNull null
+                listOf("@@ not valid @@", " ", "#", "9-9-9").firstOrNull { !type.isInstanceOf(it) }
+                    ?.let { listOf(p.name, type.name, regex.pattern(), it) }
+            }
+        } ?: error("test precondition: ConceptDeclaration declares a constrained string property with a pattern")
+        val response = runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(ref, property, bad)))
+        }
+        val envelope = JsonParser.parseString(response).asJsonObject
+        assertTrue("expected ok envelope: $response", envelope.get("ok").asBoolean)
+        val row = parseRowObject(envelope.getAsJsonArray("data").get(0))
+        val warnings = row.getAsJsonArray("warnings")?.map { it.asString }.orEmpty()
+        val refusal = warnings.singleOrNull { it.contains("is not a valid") } ?: error("expected one refusal warning: $warnings")
+        assertFalse("the data type must not print as an object: $refusal", refusal.contains("@") && refusal.contains("Adapter"))
+        assertTrue("the warning names the data type and its pattern: $refusal", refusal.contains("is not a valid $datatype (pattern $pattern)"))
+    }
+
+    @Test
     fun `a printout carrying a defaulted enum property is still accepted as a blueprint`() {
         // Round-trip guard for the flag above: the mutation tools consume printouts, and the
         // default literal's name is a value the property writer accepts.
@@ -4811,7 +4836,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                     runConstraintHandlers = true,
                 )
             })
-            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid") && it.contains("kept the previous value") })
+            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid integer") && it.contains("kept the previous value") })
             assertTrue("an unparseable integer must not reach the setter: $boxPropCalls", boxPropCalls.isEmpty())
             readOnRepo {
                 assertNull("an unparseable integer must not be stored", resolveNode(boxRef).getPropertyByName("count"))

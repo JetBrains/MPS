@@ -52,6 +52,7 @@ import jetbrains.mps.smodel.adapter.ids.SPropertyId
 import jetbrains.mps.smodel.adapter.ids.SReferenceLinkId
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory
 import jetbrains.mps.smodel.adapter.structure.types.InvalidDataType
+import jetbrains.mps.smodel.adapter.structure.types.SConstrainedStringDatatypeAdapter
 import jetbrains.mps.smodel.adapter.structure.types.SPrimitiveTypes
 import jetbrains.mps.smodel.constraints.ModelConstraints
 import jetbrains.mps.smodel.language.ConceptRegistry
@@ -65,9 +66,11 @@ import org.jetbrains.mps.openapi.language.SAbstractConcept
 import org.jetbrains.mps.openapi.language.SConcept
 import org.jetbrains.mps.openapi.language.SConceptFeature
 import org.jetbrains.mps.openapi.language.SContainmentLink
+import org.jetbrains.mps.openapi.language.SDataType
 import org.jetbrains.mps.openapi.language.SEnumeration
 import org.jetbrains.mps.openapi.language.SInterfaceConcept
 import org.jetbrains.mps.openapi.language.SLanguage
+import org.jetbrains.mps.openapi.language.SNamedElement
 import org.jetbrains.mps.openapi.language.SProperty
 import org.jetbrains.mps.openapi.language.SReferenceLink
 import org.jetbrains.mps.openapi.language.SType
@@ -2916,7 +2919,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 val name = literal.name ?: literal.presentation
                 if (literal.presentation != null && literal.presentation != name) "$name (\"${literal.presentation}\")" else "$name"
             } ?: ""
-            return "Property $feature value $shown is not a valid ${type}$allowed"
+            return "Property $feature value $shown is not a valid ${describeDataType(type)}$allowed"
         }
         val descriptor = ConceptRegistryUtil.getConstraintsDescriptor(node.concept).getProperty(sProperty) ?: return null
         val checked = if (value == null && type.isInstanceOf("")) "" else value
@@ -2927,6 +2930,20 @@ abstract class AbstractNodeOps : AbstractOps() {
             return "Property $feature validator threw ${describeHandlerException(e)} for value $shown"
         }
         return if (accepted) null else "Property $feature value $shown was rejected by its constraint validator"
+    }
+
+    /**
+     * [type] as a reader names it: a constrained string type as its declaration name plus its pattern
+     * (`GateCode (pattern [A-Z][0-9]{1,2})`), an enumeration by name, a primitive type as its
+     * `toString` (`string`, `integer`, `boolean`). The adapters' own `toString` is `Object`'s (D212).
+     */
+    private fun describeDataType(type: SDataType): String = when (type) {
+        is SConstrainedStringDatatypeAdapter -> {
+            val name = type.name ?: "constrained string"
+            type.pattern?.pattern()?.let { "$name (pattern $it)" } ?: name
+        }
+        is SNamedElement -> type.name ?: type.toString()
+        else -> type.toString()
     }
 
     private fun warnIfPropertyValueDiffers(
