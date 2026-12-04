@@ -1,6 +1,6 @@
 # S45 done criteria — Ticket rules: placement, property, default-concept and reference constraints
 
-**Status: draft 5, 2026-12-04, not frozen** (prompt sha256 `d76f7932aa6e2e7403a1032741f34aaaca2b0f8200c8b4b71381968ff0dcfb2c`).
+**Status: frozen 2026-12-04** (draft 5; prompt sha256 `d76f7932aa6e2e7403a1032741f34aaaca2b0f8200c8b4b71381968ff0dcfb2c`).
 Draft 5 adds the `Winter Fest` sample (prompt step 3, criterion 5): a backstage pass written with `limit` -5 and a
 highlight with no caption, whose stored values only the rule-e setter and the rule-i set handler can produce. It
 makes a worker rely on handlers that the MCP write tools now run by default (D204, D205), the gap round 54 left
@@ -12,8 +12,12 @@ models by verdict.
   D212, catalog with D213, probe A with A21; MPS restarted, harness project only): `S45-opus-1` PASS 6/6, 66 MPS calls,
   0 failed, 6.7 min, $4.40. `Winter Fest` as one blueprint insert after the language make, handlers on by default:
   the setter stored `limit` 0 (warning `reads as '0' after running its constraint setter with '-5'`) and the set
-  handler filled the caption `crew`; no worker write of either value. Probe A Q6 = 2 as keyed. Not yet frozen: a
-  sonnet run is outstanding. The criterion fails only an opt-out or a write before the make (by design).
+  handler filled the caption `crew`; no worker write of either value. Probe A Q6 = 2 as keyed. The criterion fails
+  only an opt-out or a write before the make (by design).
+  - `S45-sonnet-1` (freeze run, `archive/runs/r56-s45-freeze`, same catalog `899d29d7…`): PASS 6/6, 51 MPS calls, 4
+    failed and recovered, 6.0 min, $2.20. `Winter Fest` by the same route as opus (one insert after the rebuild make,
+    handlers on, values read back). `RulesTest` dry-run with the default, then inserted with the opt-out (D213 fix
+    followed); its dry run showed no refusal (D215). Both models pass draft 5 the same way: frozen.
 - **Rehearsal 2** (2026-12-02, `runs-s45`, effort medium, draft-4 prompt, `skillsSha256 941828e5…`, MPS restarted
   before each run, harness project only): both PASS 6/6, 0 observer notes.
   - `S45-opus-2`: 66 MPS calls, 0 failed, 6.9 min, $4.65. `getScope` with the kind check and `parent scope`;
