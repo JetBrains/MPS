@@ -165,7 +165,7 @@ RUNS=$HOME/MPSProjects/mcp-study/runs
 6. **Runs** — ONE scratch project open at a time (see lessons: shared module repository leaks across
    projects; S10 honours this by being sequential — it closes one project before opening the next).
    Restart MPS before a cell whose fixture language an earlier cell already loaded in the current
-   process — any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37 on `recipes*`, S23/S24 on `flows-gen`, S2/S8 on `statechart` — and always before S11, S12,
+   process — any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37 on `recipes*`, S23/S24 on `flows-gen`, S2/S8 on `statechart`, S26/S45 on `tickets` — and always before S11, S12,
    S13 and S16 (`shutdown` → `start` harness → `wait` → SMOKE; launch with `ISOLATION=per-shared-fixture-restart`, recorded per run
    beside `mpsPid`; lessons 40, 42). A read-only cell (S9) may precede a language-changing one in the
    same process; synthesized cells (S1, S10) need no restart.
@@ -269,7 +269,10 @@ normally at 20 on the same session), so its prompt is now **frozen**.
 
 ## Writing done criteria
 Observer-checkable with read-only tools only (the one exception: an observer MAKE between two
-evaluator passes, when a check needs a built language — S8 criterion 3, A8); list the exact tool
+evaluator passes, when a check needs a built language — S8 criterion 3, A8). Do not gate on
+deleting generated files inside the open project and re-running an MCP MAKE: in S41 no MAKE rewrote
+them (D169, cause open). An Ant replay on a fresh copy (lesson 54, S40a) is still fine, and S41
+criterion 3 proves provenance from the call log instead. List the exact tool
 per check; accept equivalent modelling explicitly (e.g. 0..n references as smart-reference
 wrapper concepts); say which checker messages count as errors vs warnings. Known quirk: enum
 default literal prints as `""`.

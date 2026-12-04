@@ -1098,7 +1098,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         `info` items (advice such as `It's recommended to use string type`) never make an answer unclean: every verdict and report groups those of the checked scope in `details.infoMessages` (`[{severity, message, count, node, moreNodes?, quickFixIds?}]`, at most 5, `moreInfoMessages` when cut; not counted toward `maxInlineBytes`), including those a report also prints on the nodes it lists. `quickFixIds` (up to 3) are the fixes on `node`: apply one with `mps_mcp_apply_intention(nodeReference=node, intentionId=<id>)`.
         A **model reference is exhaustive and is the preferred scope**: it validates the model itself (imports, used languages, devkits) AND runs the full checker stack on every root, so there is no need to follow up with a per-root check. Both the clean and the problem answer carry `details.scope:"model"` and `details.rootsChecked:<N>` stating the coverage; the problem report is the model object plus a `roots` array, one entry per root with problems (`root`, `name`, `concept`, `errors`, `warnings`, and `nodes`/`tree` per `onlyNodesWithProblems`). Pass `perRoot=true` to get `data` as one line per root instead — `[{root, name, concept, errors, warnings}]` for every root, clean ones included — which replaces N single-root calls with one. A row with problems adds `messages`, its distinct problem texts `[{severity, message, count, node, nodes?, moreNodes?, hasQuickFixes?}]` (capped at `details.messagesPerRow`, with `moreMessages` when cut); `nodes` lists the distinct nodes of a message reported on more than one (capped at `details.nodesPerMessage`) and `moreNodes` counts the distinct nodes not listed in `node`/`nodes`, so there is no need to re-check a root to read the texts or find the nodes. Re-check one only to list its quick fixes; model-level problems are in `details.modelProblems`.
         A **module reference or module name** checks the module itself and every model it owns (a language's generators included, stub and `@descriptor` models excluded) in one call, with `details.scope:"module"`, `modulesChecked`, `modelsChecked` and `rootsChecked` — do not follow a clean module with per-model checks. Module-level warnings are listed in `details.moduleProblems` but do not make the module unclean. Problems come back as the module object with a `models` array of model reports; `perRoot=true` gives `[{model, name, rootsChecked, errors, warnings}]` per model. A row with problems adds `messages`, its distinct problem texts `[{severity, message, count, node?, nodes?, moreNodes?, hasQuickFixes?}]` (`nodes` and `moreNodes` as for a model), so there is no need to re-check a model or root to read them or find their nodes; model-level error/warning problems are merged into their model's row, whereas at model scope they go to `details.modelProblems`. A sweep that would run too long stops early with `details.truncated` and `details.modelsNotChecked`.
-        `onlyNodesWithProblems=true` (default) yields a flat list of nodes with problems; `onlyNodesWithProblems=false` returns the full subtree with `problems` arrays attached to every level. Each problem may carry a `quickFixes` array (`id`, `description`, `autoApplicable`); apply one with `mps_mcp_apply_intention(nodeReference=<the node's reference>, intentionId=<id>)`. A typesystem, constraints or scope problem may also carry `rules: [{rule, ruleReference, statement}]` — the rule root that reported it (and the reporting node inside it) first, then the rules a type inequality was nested in. Subtrees the typesystem checkers skip (marked `IDontApplyTypesystemRules`) or the constraints, scope and target-concept checkers skip (`ISkipConstraintsChecking`) — e.g. commented-out code — are counted as `uncheckedSubtrees` in `details` and in each root or model summary; a clean verdict then says so in `warnings`. Set `autoApplyQuickFixes=true` to run every problem (`info` items included) carrying exactly one auto-applicable fix within the given node's subtree (node/root branch only) before returning the final report; applied fixes' descriptions appear in `details.appliedQuickFixes`; fixes that threw during execution appear in `details.failedQuickFixes`. Note: applied fixes may write outside the target model; only the target model is saved automatically. As in the MPS editor, a problem that an `ISuppressErrors` node suppresses (the problem node, an ancestor, or an attribute of either: a `SuppressErrorsAnnotation`, the `before`/`result` trees of an `EditorTestCase`, template macros) is not reported; by default that covers constraints, typesystem and cardinality problems, not unresolved references, and lang.test's `has error`/`has warning` annotations never hide the problems they expect. Besides the standard structure/constraints/typesystem checkers, this also decodes the encoded feature ids on attribute nodes — `PropertyAttribute.propertyId` (used by `PropertyMacro`) and `LinkAttribute.linkId` (used by `ReferenceMacro`) — and flags a malformed, blank, or non-resolving id here instead of letting it surface only as an opaque generation-time error. See `mps-mcp-workflow/references/analysis-tools.md` for the output schema.
+        `onlyNodesWithProblems=true` (default) yields a flat list of nodes with problems; `onlyNodesWithProblems=false` returns the full subtree with `problems` arrays attached to every level. Each problem may carry a `quickFixes` array (`id`, `description`, `autoApplicable`); apply one with `mps_mcp_apply_intention(nodeReference=<the node's reference>, intentionId=<id>)`. A typesystem, constraints or scope problem may also carry `rules: [{rule, ruleReference, statement}]` — the rule root that reported it (and the reporting node inside it) first, then the rules a type inequality was nested in. Subtrees the typesystem checkers skip (marked `IDontApplyTypesystemRules`) or the constraints, scope and target-concept checkers skip (`ISkipConstraintsChecking`) — e.g. commented-out code — are counted as `uncheckedSubtrees` in `details` and in each root or model summary; a clean verdict then says so in `warnings`. Set `autoApplyQuickFixes=true` to run every problem (`info` items included) carrying exactly one auto-applicable fix within the given node's subtree (node/root branch only) before returning the final report; applied fixes' descriptions appear in `details.appliedQuickFixes`; fixes that threw during execution appear in `details.failedQuickFixes`; an auto-applicable fix that can change the code's meaning (BaseLanguage's "Fix syntax tree operation priorities", which rotates an expression tree) is not applied and appears with its reason in `details.skippedQuickFixes`. Note: applied fixes may write outside the target model; only the target model is saved automatically. As in the MPS editor, a problem that an `ISuppressErrors` node suppresses (the problem node, an ancestor, or an attribute of either: a `SuppressErrorsAnnotation`, the `before`/`result` trees of an `EditorTestCase`, template macros) is not reported; by default that covers constraints, typesystem and cardinality problems, not unresolved references, and lang.test's `has error`/`has warning` annotations never hide the problems they expect. Besides the standard structure/constraints/typesystem checkers, this also decodes the encoded feature ids on attribute nodes — `PropertyAttribute.propertyId` (used by `PropertyMacro`) and `LinkAttribute.linkId` (used by `ReferenceMacro`) — and flags a malformed, blank, or non-resolving id here instead of letting it surface only as an opaque generation-time error. See `mps-mcp-workflow/references/analysis-tools.md` for the output schema.
     """
     )
     suspend fun mps_mcp_check_root_node_problems(
@@ -1209,6 +1209,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 if (freshNode == null || freshRoot == null) {
                     val detailsMap = mutableMapOf<String, Any?>("appliedQuickFixes" to result.applied)
                     if (result.failed.isNotEmpty()) detailsMap["failedQuickFixes"] = result.failed
+                    if (result.skipped.isNotEmpty()) detailsMap["skippedQuickFixes"] = result.skipped
                     return okJson(
                         JsonPrimitive("node no longer exists after applied quick fixes — re-run the check on the containing root"),
                         warnings = nodeScopeWarnings,
@@ -1218,6 +1219,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 problems = runRootCheckers(mpsProject, freshRoot, repo)
                 val detailsMap = mutableMapOf<String, Any?>("appliedQuickFixes" to result.applied)
                 if (result.failed.isNotEmpty()) detailsMap["failedQuickFixes"] = result.failed
+                if (result.skipped.isNotEmpty()) detailsMap["skippedQuickFixes"] = result.skipped
                 detailsMap
             } else {
                 mutableMapOf()
@@ -1709,10 +1711,10 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
           Returns the parent's info envelope for both a replacement and a deletion (`childJson` omitted or null), with `fixReferences` on a replacement. `data.reference` is the parent, not the new child; the replaced child's reference is stale.
 
         SET × PROPERTY — Set or delete properties on a batch of nodes. The value `propertyValue = null` DELETES the property.
-          properties: list of triplets [nodeReference, propertyName, propertyValue]. Returns a JSON array with one result per triplet. Encoded ids carried inside a property value (e.g. a `PropertyMacro.propertyId`) are NOT validated when set — a malformed, blank, or non-resolving id is accepted silently and surfaces only via `mps_mcp_check_root_node_problems`.
+          properties: list of triplets [nodeReference, propertyName, propertyValue]. Returns a JSON array with one result per triplet. By default (`runConstraintHandlers=true`), a value is checked like editor input (the property's data type, then its constraint validator) and written through its constraint setter; a value that fails is not written: the row stays ok, the previous value is kept, and a warning says why. A deletion (`null`) is validated as an emptied editor cell, so a property whose validator refuses an empty value keeps it. Pass `runConstraintHandlers=false` to store the value raw (enum literals still go through the setter). Encoded ids carried inside a property value (e.g. a `PropertyMacro.propertyId`) are NOT validated when set — a malformed, blank, or non-resolving id is accepted silently and surfaces only via `mps_mcp_check_root_node_problems`.
 
         SET × REFERENCE — Set or delete references on a batch of nodes. The value `targetNodeRefOrName = null` DELETES the reference.
-          references: list of triplets [nodeReference, referenceRole, targetNodeRefOrName]. `targetNodeRefOrName` accepts a persistent node reference (`r:...`) or a plain name. A plain name is resolved within the reference role's search scope (the same resolution the blueprint-insert tools perform); for a role that declares no custom scope this spans the whole model plus its imports, so a name that matches **no** in-scope node — or **more than one** (an ambiguous name, e.g. two same-named nodes in different roots of one model) — fails with `NOT_FOUND` (the error states which) and the previous reference value is preserved, so it never leaves a dangling reference. Pass a persistent `r:` reference to bind a specific or ambiguous target. When a name required scope resolution, the per-item envelope carries a `fixReferences` summary. Do NOT use MPS XML short IDs copied from `.mps` files. A reference role does not accept a `c:` concept ref; pass the concept declaration's persistent node reference (`r:...`) or plain name instead. Returns a JSON array with one result per triplet. See `mps-mcp-workflow/references/reference-formats.md`.
+          references: list of triplets [nodeReference, referenceRole, targetNodeRefOrName]. `targetNodeRefOrName` accepts a persistent node reference (`r:...`) or a plain name. A plain name is resolved within the reference role's search scope (the same resolution the blueprint-insert tools perform); for a role that declares no custom scope this spans the whole model plus its imports, so a name that matches **no** in-scope node — or **more than one** (an ambiguous name, e.g. two same-named nodes in different roots of one model) — fails with `NOT_FOUND` (the error states which) and the previous reference value is preserved, so it never leaves a dangling reference. Pass a persistent `r:` reference to bind a specific or ambiguous target. When a name required scope resolution, the per-item envelope carries a `fixReferences` summary. By default (`runConstraintHandlers=true`), the link's referent set handler runs as in the editor (`validate`/`keepsReference`, the write, `onReferenceSet`); if `validate` returns false, the previous target is kept, `onReferenceSet` is skipped, and the rejection is reported in `warnings`. Pass `runConstraintHandlers=false` to store the target directly without the handler (a field the handler copies must then be written explicitly). Do NOT use MPS XML short IDs copied from `.mps` files. A reference role does not accept a `c:` concept ref; pass the concept declaration's persistent node reference (`r:...`) or plain name instead. Returns a JSON array with one result per triplet. See `mps-mcp-workflow/references/reference-formats.md`.
 
         ADD × PROPERTY and ADD × REFERENCE are not valid combinations and return an error.
 
@@ -1733,6 +1735,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY") properties: List<List<String?>>? = null,
         @McpDescription("Batch triplets [nodeRef, referenceRole, targetNodeRefOrName] for SET REFERENCE") references: List<List<String?>>? = null,
         @McpDescription("ADD CHILD only: `summary` for `{added, nodes:[{name, reference, concept}], fixReferences}`, `full` (the default for a single child) for the complete node-info envelope with `index`.") responseDetail: String? = null,
+        @McpDescription("Optional, default true: on SET PROPERTY, SET REFERENCE and ADD/SET CHILD blueprints, run property validators, property setters and referent set handlers as the editor does (a value that fails its data type or validator is not written; a rejected `validate`/`keepsReference` keeps the previous target and skips `onReferenceSet`; both are reported in `warnings`; on blueprints the handlers run first, so a value or child the blueprint sets wins over a handler's change, and a target that does not resolve is stored without `onReferenceSet`, with a warning). Scopes and placement rules are still checked only by `mps_mcp_check_root_node_problems`. Pass false to store values and targets as given. Ignored on child deletion; on an ADD/SET CHILD `dryRun`, only the data type and validator checks run on the blueprint's property values (would-be refusals are listed in `warnings`, no setter or handler runs).") runConstraintHandlers: Boolean = true,
     ): String {
         // Study D28: both selectors default to blank so a call that omits one still reaches this
         // body. As required parameters they were rejected by the platform with "No argument is
@@ -1750,7 +1753,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         if (kind.isBlank()) return McpCallOutcomes.record(missingUpdateNodeSelector(operation, kind))
         val k = resolveOperationOrNull<NodeUpdateKind>(kind)
             ?: return McpCallOutcomes.record(unknownOperation<NodeUpdateKind>(kind))
-        return mps_mcp_update_node(op, k, nodeReference, childRole, position, childJson?.text, childNodeRef, dryRun, properties, references, responseDetail)
+        return mps_mcp_update_node(op, k, nodeReference, childRole, position, childJson?.text, childNodeRef, dryRun, properties, references, responseDetail, runConstraintHandlers)
     }
 
     /**
@@ -1770,6 +1773,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         properties: List<List<String?>>? = null,
         references: List<List<String?>>? = null,
         responseDetail: String? = null,
+        runConstraintHandlers: Boolean = true,
     ): String {
         return when (kind) {
             NodeUpdateKind.CHILD -> when (operation) {
@@ -1787,7 +1791,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         operation = "ADD CHILD",
                     )?.let { return it }
                     rejectUnknownTopLevelParameters("mps_mcp_update_node")?.let { return it }
-                    update_node_child(nodeReference, childRole, childJson, null, position, dryRun, responseDetail)
+                    update_node_child(nodeReference, childRole, childJson, null, position, dryRun, responseDetail, runConstraintHandlers)
                 }
                 NodeUpdateOperation.SET -> {
                     rejectMissingParameters(
@@ -1799,7 +1803,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         operation = "SET CHILD",
                     )?.let { return it }
                     rejectUnknownTopLevelParameters("mps_mcp_update_node")?.let { return it }
-                    update_node_child(null, null, childJson, childNodeRef, null, dryRun)
+                    update_node_child(null, null, childJson, childNodeRef, null, dryRun, runConstraintHandlers = runConstraintHandlers)
                 }
             }
             NodeUpdateKind.PROPERTY -> when (operation) {
@@ -1822,7 +1826,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                             when {
                                 nodeRef.isNullOrEmpty() -> errJson("nodeReference (triplet[0]) must not be null or empty")
                                 propName.isNullOrEmpty() -> errJson("propertyName (triplet[1]) must not be null or empty")
-                                else -> update_node_property(nodeRef, propName, triplet[2])
+                                else -> update_node_property(nodeRef, propName, triplet[2], runConstraintHandlers)
                             }
                         } else {
                             errJson("Invalid property triplet: expected at least 3 elements", McpErrorCode.INVALID_REQUEST)
@@ -1861,7 +1865,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                             when {
                                 nodeRef.isNullOrEmpty() -> errJson("nodeReference (triplet[0]) must not be null or empty")
                                 refRole.isNullOrEmpty() -> errJson("referenceRole (triplet[1]) must not be null or empty")
-                                else -> update_node_reference(nodeRef, refRole, triplet[2])
+                                else -> update_node_reference(nodeRef, refRole, triplet[2], runConstraintHandlers)
                             }
                         } else {
                             errJson("Invalid reference triplet: expected at least 3 elements", McpErrorCode.INVALID_REQUEST)
@@ -1936,21 +1940,28 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         childToReplaceOrDeleteRef: String?,
         position: Int?,
         dryRun: Boolean = false,
-        responseDetail: String? = null
+        responseDetail: String? = null,
+        runConstraintHandlers: Boolean = true,
     ): String = withMpsProject("Updating MPS node child") { mpsProject ->
         val actualJson = readNodeJsonOrFile(childJson, dryRun)
-        update_node_child(mpsProject, nodeReference, childRole, actualJson, childToReplaceOrDeleteRef, position, dryRun, responseDetail)
+        update_node_child(mpsProject, nodeReference, childRole, actualJson, childToReplaceOrDeleteRef, position, dryRun, responseDetail, runConstraintHandlers)
     }
 
     private suspend fun update_node_reference(
         nodeReference: String,
         referenceRole: String,
-        targetNodeRefStr: String?
+        targetNodeRefStr: String?,
+        runConstraintHandlers: Boolean = true,
     ): String = withMpsProject("Updating MPS node reference '$referenceRole'") { mpsProject ->
-        update_node_reference(mpsProject, nodeReference, referenceRole, targetNodeRefStr)
+        update_node_reference(mpsProject, nodeReference, referenceRole, targetNodeRefStr, runConstraintHandlers)
     }
 
-    private suspend fun update_node_property(nodeReference: String, propertyName: String, propertyValue: String?): String {
+    private suspend fun update_node_property(
+        nodeReference: String,
+        propertyName: String,
+        propertyValue: String?,
+        runConstraintHandlers: Boolean = true,
+    ): String {
         return withMpsProject("Updating MPS node property '$propertyName'") { mpsProject ->
             executeShortCommandOnEdt(mpsProject) {
                 val (node, model, console) = when (val r = resolveEditableNodeAllowingConsole(mpsProject, nodeReference)) {
@@ -1964,9 +1975,10 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                     ?: gate.staleFeature(node.concept, StructureDeclarations.FeatureKind.PROPERTY, propertyName, "parameter propertyName", NODE_EDIT_NOT_BUILT)?.let { throw it }
                     ?: return@executeShortCommandOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
 
-                setProperty(node, sProperty, propertyValue)
+                val warnings = mutableListOf<String>()
+                setProperty(node, sProperty, propertyValue, runConstraintHandlers = runConstraintHandlers, warnings = warnings, validateDeletion = true)
                 val warn = persistOrRefreshConsole(model, console)
-                okJson(nodeInfoJsonObject(node, mpsProject), warnings = listOfNotNull(warn))
+                okJson(nodeInfoJsonObject(node, mpsProject), warnings = warnings + listOfNotNull(warn))
             }
         }
     }

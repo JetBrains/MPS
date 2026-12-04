@@ -72,7 +72,7 @@ mps_mcp_module_dependency(operation="ADD", moduleName="<language>",
                           targetModule="jetbrains.mps.baseLanguage", scope="Generation Target")
 ```
 
-The `.mpl` serializes it with the `generate-into` scope, here for an XML-emitting language:
+The `.mpl` serializes it with the `generate-into` scope, here `core.xml` (optional: no runtime):
 
 ```xml
 <dependency reexport="false" scope="generate-into">

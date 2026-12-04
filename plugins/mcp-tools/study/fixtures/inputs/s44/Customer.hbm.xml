@@ -1,0 +1,15 @@
+<?xml version = "1.0" encoding = "UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC '-//Hibernate/Hibernate Mapping DTD 3.0//EN' 'http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd'>
+<!-- generated from Customer, do not edit -->
+<hibernate-mapping>
+  <class name="Customer" table="CUSTOMERS">
+    <comment>Buyers &amp; their &lt;billing> data</comment>
+    <id name="id" column="customer_id" type="long">
+      <generator class="native" />
+    </id>
+    <property name="name" column="full_name" type="string" length="80" not-null="true" />
+    <property name="email" column="email" type="string" length="120" />
+    <property name="credit" column="credit" type="big_decimal" />
+  </class>
+  <query name="byCity"><![CDATA[from Customer c where c.city = :city and c.credit < :limit]]></query>
+</hibernate-mapping>

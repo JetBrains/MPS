@@ -1,6 +1,6 @@
 # XML JSON Blueprint Patterns
 
-Copy-paste blueprints for `mps_mcp_insert_root_node_from_json`, `mps_mcp_update_node`. All concepts qualified under `jetbrains.mps.core.xml.structure` unless noted.
+Copy-paste blueprints for `mps_mcp_insert_root_node_from_json`, `mps_mcp_update_node`. All concepts qualified under `jetbrains.mps.core.xml.structure` unless noted. The "Represents" snippets show the XML a parser reads; for the exact bytes the text gen writes (spacing in the declaration, line breaks, escaping), see `references/text-output.md`.
 
 ## Pattern 1 — Minimal XmlFile (no prolog)
 
@@ -83,11 +83,13 @@ Represents:
 }
 ```
 
+The text gen writes `<?xml version = "1.0" encoding = "UTF-8"?>`. To put a second prolog item (a DOCTYPE, a comment) on its own line, add an empty `XmlWhitespace` (`{ "concept": "jetbrains.mps.core.xml.structure.XmlWhitespace" }`) between the two items in `elements`; without it they share one line.
+
 ## Pattern 3 — DOCTYPE declaration in prolog
 
-Represents:
+Represents (the text gen writes the ids in single quotes):
 ```xml
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<!DOCTYPE html PUBLIC '-//W3C//DTD HTML 4.01//EN' 'http://www.w3.org/TR/html4/strict.dtd'>
 ```
 
 ```json
@@ -112,10 +114,13 @@ Represents:
 
 ## Pattern 4 — Comment in prolog
 
+The lines are written one after another with **no separator**, and `<!--` / `-->` add no space. The blueprint below
+is written `<!--line one     line two-->`, all on one line. For `<!-- text -->`, use one line whose text is
+`" text "`.
+
 Represents:
 ```xml
-<!-- line one
-     line two -->
+<!--line one     line two-->
 ```
 
 ```json
@@ -232,14 +237,13 @@ value="hello &amp; world"
 }
 ```
 
+This three-part form is right when the value mixes literal text and entity references. For an ordinary value, one `XmlTextValue` with the text `hello & world` writes the same `hello &amp; world`, because the text gen escapes `&`. Two adjacent `XmlTextValue` parts would write a newline and tabs between them.
+
 ## Pattern 7 — CDATA section and text content
 
-Represents:
+Written as one line, because a non-empty first text run and a CDATA section start no new line:
 ```xml
-<script>
-  plain text
-  <![CDATA[if (a < b) { return; }]]>
-</script>
+<script>  plain text<![CDATA[if (a < b) { return; }]]></script>
 ```
 
 ```json
@@ -264,6 +268,8 @@ Represents:
 }
 ```
 
+The leading spaces of `"  plain text"` are written as they are; do not put layout into `XmlText.value`, because where the text gen breaks lines it indents by itself. The `XmlText` is escaped (`<` → `&lt;`), the `XmlCDATA` is written raw.
+
 ## Pattern 8 — Processing instruction in content
 
 Represents:
@@ -281,115 +287,8 @@ Represents:
 }
 ```
 
-## Pattern 9 — XmlFile as a generator root template
+## Patterns 9 and 10 — generator templates
 
-An `XmlFile` used as a root template in a generator carries:
-- A `RootTemplateAnnotation` (from `jetbrains.mps.lang.generator`) in its `smodelAttribute` child role, referencing the source concept.
-- Generator macros on inner nodes via their `smodelAttribute` child roles.
-
-The `name` property of the `XmlFile` is the template name (not the output filename — the output filename is determined by the TextGen/file generator configuration).
-
-```json
-{
-  "concept": "jetbrains.mps.core.xml.structure.XmlFile",
-  "properties": [{ "name": "name", "value": "map_MySourceConcept" }],
-  "children": [
-    {
-      "role": "smodelAttribute",
-      "nodes": [{
-        "concept": "jetbrains.mps.lang.generator.structure.RootTemplateAnnotation",
-        "references": [{
-          "role": "applicableConcept",
-          "target": "MySourceConcept",
-          "targetReference": "r:<model-ref>/<concept-id>"
-        }]
-      }]
-    },
-    {
-      "role": "document",
-      "nodes": [{
-        "concept": "jetbrains.mps.core.xml.structure.XmlDocument",
-        "children": [
-          {
-            "role": "rootElement",
-            "nodes": [{
-              "concept": "jetbrains.mps.core.xml.structure.XmlElement",
-              "properties": [{ "name": "tagName", "value": "placeholder-overridden-by-macro" }],
-              "children": [
-                {
-                  "role": "smodelAttribute",
-                  "nodes": [{
-                    "concept": "jetbrains.mps.lang.generator.structure.PropertyMacro",
-                    "properties": [
-                      { "name": "name_DebugInfo", "value": "tagName" },
-                      { "name": "propertyId", "value": "<language-uuid>/<concept-id>/<property-id>" }
-                    ],
-                    "children": [
-                      {
-                        "role": "propertyValueFunction",
-                        "nodes": [{
-                          "concept": "jetbrains.mps.lang.generator.structure.PropertyMacro_GetPropertyValue",
-                          "children": [
-                            {
-                              "role": "body",
-                              "nodes": [{
-                                "concept": "jetbrains.mps.baseLanguage.structure.StatementList",
-                                "children": [
-                                  {
-                                    "role": "statement",
-                                    "nodes": [{
-                                      "concept": "jetbrains.mps.baseLanguage.structure.ExpressionStatement",
-                                      "children": [
-                                        {
-                                          "role": "expression",
-                                          "nodes": [{ "concept": "jetbrains.mps.lang.smodel.structure.SPropertyAccess" }]
-                                        }
-                                      ]
-                                    }]
-                                  }
-                                ]
-                              }]
-                            }
-                          ]
-                        }]
-                      }
-                    ]
-                  }]
-                },
-                {
-                  "role": "content",
-                  "nodes": [{
-                    "concept": "jetbrains.mps.core.xml.structure.XmlElement",
-                    "properties": [{ "name": "tagName", "value": "item" }],
-                    "children": [
-                      {
-                        "role": "smodelAttribute",
-                        "nodes": [
-                          {
-                            "concept": "jetbrains.mps.lang.generator.structure.LoopMacro",
-                            "children": [
-                              {
-                                "role": "sourceNodesQuery",
-                                "nodes": [{
-                                  "concept": "jetbrains.mps.lang.generator.structure.SourceSubstituteMacro_SourceNodesQuery"
-                                }]
-                              }
-                            ]
-                          },
-                          {
-                            "concept": "jetbrains.mps.lang.generator.structure.CopySrcNodeMacro"
-                          }
-                        ]
-                      }
-                    ]
-                  }]
-                }
-              ]
-            }]
-          }
-        ]
-      }]
-    }
-  ]
-}
-```
+A root template (`XmlFile` with a `RootTemplateAnnotation` and a name macro) and a reduction template (`XmlElement` with
+a `TemplateFragment`) are deep, so they are given as `blueprint.py` programs: see
+[generator-templates.md](generator-templates.md).

@@ -113,8 +113,9 @@ ids: restart between them, never open two `flows-gen` copies. S20/S21 mint fresh
   `patternReductionRule` path.
 - `CreateRootRule` outputs consumed by a later step; weaving into a created root — plan-shaped
   variants of what S22/S21 gate.
-- Non-Java cascades, TextGen, `jetbrains.mps.core.xml` output; runtime-solution split; generator
-  tests for the authored generators (S18 covers the framework).
+- Non-Java cascades, TextGen; runtime-solution split; generator tests for the authored generators
+  (S18 covers the framework). `jetbrains.mps.core.xml` output is covered by S44 since 2026-12-01 (an `XmlFile` root
+  template and XML reduction templates), and TextGen by S41, outside this generator family.
 
 ## Sizing (opus, estimated tool calls; round-0 data: A1 110, A3 154, A5 147, A4 218)
 

@@ -1,0 +1,13 @@
+<?xml version = "1.0" encoding = "UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC '-//Hibernate/Hibernate Mapping DTD 3.0//EN' 'http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd'>
+<!-- generated from Order, do not edit -->
+<hibernate-mapping>
+  <class name="Order" table="ORDERS">
+    <id name="id" column="order_id" type="long">
+      <generator class="native" />
+    </id>
+    <property name="number" column="order_no" type="string" length="20" not-null="true" />
+    <many-to-one name="customer" class="Customer" column="customer_id" />
+    <property name="total" column="total" type="big_decimal" not-null="true" />
+  </class>
+</hibernate-mapping>

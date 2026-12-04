@@ -57,6 +57,8 @@ When a `GeneratorTest` is wanted (first Critical Directive), write it and see it
 8. **Declare each output language as a Generation Target of the *language* (not the generator) before the MAKE.** For Java output: `mps_mcp_module_dependency(operation="ADD", moduleName="<language>", targetModule="jetbrains.mps.baseLanguage", scope="Generation Target")`; add one more per BaseLanguage extension or other language whose nodes the templates emit directly (e.g. `jetbrains.mps.baseLanguage.collections`), not for languages used only in macro queries. The `.mpl` serializes it as `scope="generate-into"`.
 
    Without it MAKE still succeeds, but consumers of the language miss the target's runtime modules, and the module check warns on the generator: "'<language>' must specify the language '…' as a generation target to include its runtime modules into compilation". A check before the language's first MAKE shows this warning even when the target is declared — ignore it until then. See `references/module-structure.md`.
+
+   The rule is about output languages that bring runtime modules (BaseLanguage and its extensions). An output language without runtime modules, such as `jetbrains.mps.core.xml`, needs none: the module check asks for none, and declaring it is harmless.
 9. `mps_mcp_alter_nodes MAKE` over the language and its generator, then observe a sandbox sample model (Critical Directive *Observe generation*): read your step's model and **the generated text** (see *Reading generator output* below), and `TRACE` whatever differs from what you expect (`references/debugging-misgeneration.md`). Then run the `GeneratorTest`s, if any exist.
 
 If MPS MCP tools are unavailable, do not hand-edit serialized `.mps` files unless explicitly asked — inspect only and report.
@@ -72,7 +74,12 @@ After a `MAKE`, generators write Java (and TextGen artifacts like `.xml`, `.scxm
 - `list_directory_tree` — browse the output directory.
 - `read_file` — read a specific generated file (output is line-capped; use its `max_lines`/`start_line` args for large files).
 
-**Staleness.** On-disk `source_gen/` reflects the *last* MAKE. Re-run `MAKE` before reading so the output matches the current model, otherwise you may read stale text.
+**Staleness.** On-disk `source_gen/` reflects the *last* MAKE that generated the model. Re-run `MAKE` before reading so the output matches the current model, otherwise you may read stale text.
+
+**After a generator change, remake consumers with `rebuild: true`.** A model is marked for generation only when the
+model itself changed: MPS compares its own hash and ignores the generators. So after you edit a template, a rule or
+a macro and MAKE the language, an incremental MAKE of a consumer answers `Nothing to make (all models and classes up
+to date)` with `success:true` and keeps the old output. Pass `"rebuild": true` on the consumer MAKE, and check the files' modification times.
 
 ## Testing a generator
 

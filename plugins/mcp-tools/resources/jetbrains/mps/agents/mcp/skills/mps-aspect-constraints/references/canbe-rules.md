@@ -73,15 +73,17 @@ Add this as the `canBeChild` child of the `ConceptConstraints` root.
 
 ## `ConstraintFunction_CanBeAnAncestor`: parameters
 
-The ancestor block concept is **`ConstraintFunction_CanBeAnAncestor`** (`jetbrains.mps.lang.constraints.structure.ConstraintFunction_CanBeAnAncestor`). It has **3 parameters** — notably fewer than `canBeChild` (no `parentNode` or `link`):
+The ancestor block concept is **`ConstraintFunction_CanBeAnAncestor`** (`jetbrains.mps.lang.constraints.structure.ConstraintFunction_CanBeAnAncestor`). It has **5 parameters** (its behavior's `getParameterConcepts`; the editor shows `(node, childNode, childConcept, parentNode, link)`):
 
-| Name | Notes |
-|---|---|
-| `node` | The candidate ancestor (the concept being constrained) |
-| `childNode` | The prospective descendant trying to attach below `node` |
-| `childConcept` | The concept of `childNode` |
+| Name | Concept (`jetbrains.mps.lang.constraints.structure.`) | Notes |
+|---|---|---|
+| `node` | `ConstraintsFunctionParameter_node` (note the extra `s`) | The candidate ancestor (the concept being constrained), at any depth above the descendant |
+| `childNode` | `ConstraintFunctionParameter_childNode` | The descendant being placed below `node`; may be null when it is yet to be created |
+| `childConcept` | `ConstraintFunctionParameter_childConcept` | The concept of `childNode` |
+| `parentNode` | `ConstraintFunctionParameter_parentNode` | The descendant's direct parent, which may be `node` itself or a node between them |
+| `link` | `ConstraintFunctionParameter_link` | The containment link between `parentNode` and the descendant |
 
-Verify exact parameter concept FQNs with `mps_mcp_search_concepts(["ConstraintFunctionParameter"])` — all `canBeAnAncestor` parameters use the same `ConstraintFunctionParameter_*` family as `canBeChild` (e.g. `ConstraintFunctionParameter_childNode`, `ConstraintFunctionParameter_childConcept`), except `node`, which uses `ConstraintsFunctionParameter_node` (note the extra `s`).
+The rule is asked for every descendant of `node`, not only its children, so `node`'s own properties can decide (e.g. `!(node.free && childConcept.isSubConceptOf(EarlyBird))`). A refusal is reported **on the descendant**, with the message `Node '<parentNode>' cannot be ancestor of node '<descendant>'`: it names the direct parent, not `node`. Assert it in a test on the descendant: open only `references/constraint-violations.md` in the `mps-tests` skill root after loading that companion skill from the same origin.
 
 **Pattern: restrict by descendant concept** — allow the annotated concept as ancestor only when the descendant is a specific type or subtype:
 
@@ -116,6 +118,8 @@ The root block concept is **`ConstraintFunction_CanBeARoot`** (`jetbrains.mps.la
 
 | Name | Notes |
 |---|---|
-| `model` | The `SModel` in which the concept is about to become a root |
+| `model` | The `SModel` in which the concept is about to become a root; concept `jetbrains.mps.lang.sharedConcepts.structure.ConceptFunctionParameter_model` |
 
-Typical use: limit a concept to appear as root only in models of a specific language or module. Access the model's language via `model.language` or its name via `model.modelName`.
+Typical use: limit a concept to appear as root only in models of a specific name, language or module. The model's name is `model.name` (`jetbrains.mps.lang.smodel.structure.Model_GetLongNameOperation`; the long name, without the `@stereotype`), so `!model.name.endsWith(".archive")` is a `DotExpression` over that operation with a `String.endsWith` `InstanceMethodCallOperation`.
+
+A refused root is reported on the root as `The concept '<concept FQN>' cannot be root`. The MCP write tools do not refuse to create it. A `has error` in a `NodesTestCase` cannot assert it, because a `TestNode`'s node is not a root: prove the rule with a root in a real model.
