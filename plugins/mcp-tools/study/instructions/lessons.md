@@ -405,3 +405,16 @@
     errors, each annotated", and put an idiom the criteria check (here `parent scope` for other kinds) into the prompt,
     or keep it recorded only. Also: with no other reference kind in the language, no probe can see a missing kind
     check, so only a mechanism read catches it.
+
+## From round 54 (2026-12-04; S1, S3, S5, S6, S9, S28, S42, S43, S45, opus medium, n=1)
+
+58. **A product change to what a write or a print stores is also a change to every study fixture built on it.** The
+    D204/D205 default flip made `insert_root_node_from_json` refuse invalid property values. The S45 hidden probe A
+    stores `gate` `z9` and `A100` on purpose, and its key expects the 2 errors those values cause. On the branch it
+    showed 0 errors. Only the evaluator's second try with `runConstraintHandlers:false` kept a correct run from
+    failing (A21). The S5 fixture recipe injects four invalid values the same way and would silently lose them on a
+    rebuild. Round 53's D70 re-pin of S39 was the same kind of event. → When a product change alters what a write
+    stores or a print shows, before the round grep `fixtures/inputs/*/` (probe scripts, `probe-answer.md`,
+    `FIXTURE.log`, `PROBLEMS.log`, pins) for writes that rely on the old behaviour. Run each hidden probe once on a
+    reference copy against the branch. Put the opt-out, or the new expectation, into the probe and its key, not into
+    the evaluator's judgement.
