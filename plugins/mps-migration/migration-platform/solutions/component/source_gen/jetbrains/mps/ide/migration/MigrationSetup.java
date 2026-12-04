@@ -22,6 +22,7 @@ import java.util.Collection;
 public class MigrationSetup {
   private final List<ProjectMigration> myProjectMigrations = ListSequence.fromList(new ArrayList<>());
   private final List<AppliedScript> myModuleMigrations = ListSequence.fromList(new ArrayList<>());
+  private final List<AppliedScript> myAvailableModuleMigrations = ListSequence.fromList(new ArrayList<>());
   private final List<SModuleReference> myModulesWithWrongVersions = ListSequence.fromList(new ArrayList<>());
   private boolean myBrokenDepsOfProjectModules;
   private boolean myNeedImportVersionUpdate;
@@ -51,9 +52,10 @@ public class MigrationSetup {
       rsc.fillFor(module);
     }
     ModuleMigrationSequence moduleMigrations = new ModuleMigrationSequence();
-    msc.reportInto(moduleMigrations, mpsProject);
+    msc.reportInto(moduleMigrations);
     rsc.reportInto(moduleMigrations, mpsProject);
     ListSequence.fromList(myModuleMigrations).addSequence(ListSequence.fromList(moduleMigrations.toList()));
+    msc.reportAvailableInto(myAvailableModuleMigrations);
 
     // FIXME MigrationScriptCollector walks hierarchy of LR, and can report missing LR. 
     //      Guess, we'd better track broken LR hierarchy in addition to broken deps/imports, and have it as an extra value to check here
@@ -92,6 +94,14 @@ public class MigrationSetup {
    */
   public Collection<AppliedScript> getModuleMigrations() {
     return myModuleMigrations;
+  }
+
+  /**
+   * all deployed migration scripts of languages used in configured modules, each paired with every module that uses the language,
+   * regardless of the recorded language version. Unordered, for checks only (e.g. pre-update check), not for execution.
+   */
+  public Collection<AppliedScript> getAvailableModuleMigrations() {
+    return myAvailableModuleMigrations;
   }
 
   public boolean isMigrationRequired() {
