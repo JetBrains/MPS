@@ -13,4 +13,4 @@ Use the issue's Affected/Fix versions and current project branch as evidence, no
 >
 > Please confirm one target. If several Fix versions are listed, which should be fixed first? I will treat the others as separate backports requiring their own validation.
 
-Wait for the user's explicit answer. Do not ask for target confirmation again in the branch-naming reference; present branch/base/fix-version details together at the Phase 3 authorization gate.
+Wait for the user's explicit answer. Do not ask for target confirmation again in the branch-naming reference; present branch/base/fix-version details together at the Phase 4 authorization gate.

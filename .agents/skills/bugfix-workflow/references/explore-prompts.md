@@ -1,4 +1,4 @@
-# Phase 2 — Parallel Explore Agent Prompts
+# Phase 3 — Parallel Explore Agent Prompts
 
 When independent Explore agents are available, launch 2–3 focused MPS investigations:
 
@@ -6,7 +6,7 @@ When independent Explore agents are available, launch 2–3 focused MPS investig
 - **Similar handling**: “Find analogous cases and existing error handling for issue `<issue-id>`. Return relevant files, line ranges, and the invariant or pattern they establish.”
 - **Test coverage**: “Find tests covering this subsystem or path. Return test files, method names, and identify the smallest useful regression-test location.”
 
-Read every source file returned and synthesize the findings; agent summaries are not a substitute for inspecting the code. During analysis, identify and describe a possible regression test only. Do not add or edit a test before the Phase 3 implementation authorization. After authorization, add the test and, where practical, run it before the production fix to demonstrate the failing baseline.
+Read every source file returned and synthesize the findings; agent summaries are not a substitute for inspecting the code. The analysis itself does not add or edit tests: if the user asked for reproduction tests, they already exist from Phase 2 — give their location and failure output to the Explore agents; otherwise only identify and describe a possible test. Test cases covering the fix are written in Phase 6, after the Phase 4 authorization.
 
 Only when platform behavior is needed and the platform source checkout has been version-matched using `platform-sources.md`, launch a separate Explore agent:
 
