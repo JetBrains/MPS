@@ -32,6 +32,8 @@ NodeBuilderInitPart — abstract; two concrete subtypes:
 
 > **Deprecated:** `NodeBuilderInitLink.expression` (cardinality 0..1) was deprecated in 2019.2. Use `initValue` with a `NodeBuilderExpression` instead.
 
+For a multiple role (`NodeBuilderList` or one `# expr` of a sequence), a reference link, typed property values and required links, open `references/light-quotation-values.md`.
+
 ## JSON blueprint — pattern
 
 ```json

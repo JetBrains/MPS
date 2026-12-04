@@ -1,6 +1,8 @@
 ## ReferentSetHandler: side effects on reference assignment
 
-`ConstraintFunction_ReferentSetHandler` fires when the user picks a new referent for a reference (from completion, drag-and-drop, or programmatic `node.setReferent`). Unlike the scope (which filters what is *available*), the set handler controls *what gets stored* and may perform **side effects** — blocking the assignment, copying properties from the new referent to the referrer, or triggering auto-rename.
+`ConstraintFunction_ReferentSetHandler` fires when a reference is set through `SNodeAccessUtil.setReferenceTarget`: the user picking a new referent (completion, drag-and-drop), smodel code such as `ref.perk = target` (`SLinkOperations.setTarget`), and the MCP write tools by default (`mps_mcp_update_node` `SET REFERENCE` and blueprint `references`). Passing `runConstraintHandlers=false` to them stores the target directly and does **not** fire it, so a field the handler would copy stays as it was unless the same write sets it. In a blueprint, a property or child role the blueprint sets wins over what the handler writes there; the handler fills in what the blueprint leaves out. Unlike the scope (which filters what is *available*), the set handler reacts to the new target with **side effects** — copying properties from the new referent to the referrer, or triggering auto-rename.
+
+**Order.** `SNodeAccessUtilImpl.setReferenceTargetImpl` first asks the reference descriptor's `validate`, then sets the reference, and only then runs the handler (`onReferenceSet`). So the reference already points at `newReferentNode` while the body runs, and the handler cannot block or undo the set; a `validate` that answers false skips both the set and the handler. MCP reference writes keep this order and call `validate` once. They honor a false `validate` the same way (keeping the previous target or leaving a new node's link unset, and skipping `onReferenceSet`) and surface the rejection in `warnings` — pass `runConstraintHandlers=false` to bypass it and store the target directly. A target that does not resolve is stored without calling `onReferenceSet`, so the handler is never told `newReferentNode = null` for a link that is not cleared; a `null` there always means the link was cleared. A handler that sets its own link again gets a plain write, as in the editor.
 
 The set handler is the `referentSetHandler` child of `NodeReferentConstraint` (alongside `searchScopeFactory`).
 
@@ -9,7 +11,7 @@ The set handler is the `referentSetHandler` child of `NodeReferentConstraint` (a
 | Name | Concept FQN | What it is |
 |---|---|---|
 | `referenceNode` | `jetbrains.mps.lang.constraints.structure.ConstraintFunctionParameter_referenceNode` (stable c-ref: `c:3f4bc5f5-c6c1-4a28-8b10-c83066ffa4a1/1163200647017`) | The node that holds the reference (the referrer) |
-| `oldReferentNode` | (no separate c-ref documented; verify with `mps_mcp_get_concept_details`) | The previously set target — allows diffing old vs new to decide what side effects to apply |
+| `oldReferentNode` | `jetbrains.mps.lang.constraints.structure.ConstraintFunctionParameter_oldReferentNode` (c-ref `c:3f4bc5f5-c6c1-4a28-8b10-c83066ffa4a1/1163202694127`) | The previously set target, `null` on the first set — allows diffing old vs new to decide what side effects to apply |
 | `newReferentNode` | `jetbrains.mps.lang.constraints.structure.ConstraintFunctionParameter_newReferentNode` (stable c-ref: `c:3f4bc5f5-c6c1-4a28-8b10-c83066ffa4a1/1163202640154`) | The node the user just picked as the new target |
 
 The handler body returns `void`; the trailing statement need not be an expression.
@@ -29,16 +31,7 @@ The handler body returns `void`; the trailing statement need not be an expressio
    referenceNode.isVoid = newReferentNode:Routine.isVoid;
    ```
 
-3. **`keeps original reference`** — aborts the assignment and preserves the existing reference. Use as a guard when the handler must conditionally reject a pick:
-
-   ```
-   if (!someCondition) {
-     keeps original reference;
-   }
-   referenceNode.name = newReferentNode:TargetConcept.name;
-   ```
-
-   Concept: `jetbrains.mps.lang.constraints.structure.KeepOriginalReferenceStatement`. Valid only inside a `ConstraintFunction_ReferentSetHandler` body.
+`NodeReferentConstraint` also has an optional `keepsReference` child, `ConstraintFunction_RefSetHandlerKeepsReference` (alias `keeps reference`, "whether reference set handler keeps original reference"). Without it the editor shows `keeps original reference <true>` and the reference is set (live-checked). What a function there changes was not live-checked; do not use it to reject a pick without testing it. There is no `keeps original reference;` statement concept.
 
 **Minimal blueprint** (the `referentSetHandler` child of `NodeReferentConstraint`):
 
@@ -54,3 +47,17 @@ The handler body returns `void`; the trailing statement need not be an expressio
 ```
 
 Add as the `referentSetHandler` child of the enclosing `NodeReferentConstraint`.
+
+**Typed access in the body.** `oldReferentNode` and `newReferentNode` are `node<>`-typed, so a property read needs a cast: `newReferentNode:Perk.name` is an `SNodeTypeCastExpression` whose `conceptArgument` child is a `RefConcept_Reference` (not a `concept` reference, which is a deprecated link), followed by an `SPropertyAccess`. `referenceNode` is typed by the constrained concept, so `referenceNode.caption` needs no cast.
+
+**Live-checked shape** (caption follows the target unless the user changed it):
+
+```
+referent set handler (referenceNode, oldReferentNode, newReferentNode)->void {
+  if (newReferentNode != null && (referenceNode.caption.isEmpty || oldReferentNode != null && referenceNode.caption.equals(oldReferentNode:Perk.name))) {
+    referenceNode.caption = newReferentNode:Perk.name;
+  }
+}
+```
+
+Here `referenceNode.perk` is already `newReferentNode` inside the body (the reference is set first), and `ref.perk == target` holds afterwards.

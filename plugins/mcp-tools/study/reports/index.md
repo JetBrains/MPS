@@ -41,6 +41,7 @@ One hotspot file per written-up round. Gaps are named below; they are not implie
 | 51 | [`hotspot/round-51.md`](hotspot/round-51.md) |
 | 52 | [`hotspot/round-52.md`](hotspot/round-52.md) |
 | 53 | [`hotspot/round-53.md`](hotspot/round-53.md) |
+| 54 | [`hotspot/round-54.md`](hotspot/round-54.md) |
 
 No committed hotspot file for rounds: 7, 27, 28, 29, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 46, 47.
 
@@ -69,4 +70,5 @@ Other reports:
 - [`assessments/editor-dynamics.md`](assessments/editor-dynamics.md) — editor-dynamics probe E1–E4, skill correction, S30–S35 origin, opus and sonnet rehearsal, test-first rule (2026-11-01)
 - [`assessments/editor-hints.md`](assessments/editor-hints.md) — editor-hints probe H1–H3, the new hints references, S38a/S38b origin, walks and opus rehearsal (2026-11-09)
 - [`assessments/build-language.md`](assessments/build-language.md) — S40a/S40b (`mps-build-language`: Kaja plugin, standalone Kaja IDE) rehearsed in variant G with opus and sonnet, 4/4 PASS, clean-room replay, frozen; re-measure after the D145–D147 fixes, 4/4 PASS, D148 found (2026-11-24)
+- [`assessments/textgen.md`](assessments/textgen.md) — G1 closed by S41 (`mps-aspect-textgen`: gateway DSL, TextGen only), design walk, skill corrections D164–D168, two rehearsals with opus and sonnet, 4/4 PASS, frozen; D169/D170 open (2026-11-30)
 - [`audits/2026-10-23-consistency.md`](audits/2026-10-23-consistency.md)

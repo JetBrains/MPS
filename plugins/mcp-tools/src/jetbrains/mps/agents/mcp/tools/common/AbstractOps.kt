@@ -115,6 +115,7 @@ import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import org.jetbrains.mps.openapi.util.Consumer
 import org.jetbrains.mps.openapi.util.ProgressMonitor
 import jetbrains.mps.util.Computable
+import jetbrains.mps.util.SNodeOperations
 import jetbrains.mps.vfs.IFile
 import jetbrains.mps.vfs.VFSManager
 import java.io.File
@@ -201,6 +202,7 @@ abstract class AbstractOps : McpToolset {
         protected const val MAX_PROBLEM_NODES_PER_MESSAGE: Int = 5
         protected const val MAX_INFO_QUICK_FIX_IDS: Int = 3
         protected const val MAX_PROBLEM_MESSAGE_CHARS: Int = 300
+        protected const val MAX_INTERNAL_ERROR_DETAIL_CHARS: Int = 500
 
         /**
          * Timeout for model operations; acts as a safety net for unexpected blocking (e.g. a
@@ -595,8 +597,64 @@ abstract class AbstractOps : McpToolset {
             is ToolInputJsonException -> invalidJson(e.message)
             else -> {
                 logger.warn("Unexpected failure in MCP tool: $activity", e)
-                errJson("Internal error while $activity", McpErrorCode.INTERNAL_ERROR)
+                errJson(
+                    internalErrorMessage(activity, e),
+                    McpErrorCode.INTERNAL_ERROR,
+                    internalErrorDetails(e),
+                )
             }
+        }
+    }
+
+    /**
+     * Client-visible text for an unexpected failure: the exception's simple class name plus its
+     * message folded onto one line and capped at [MAX_INTERNAL_ERROR_DETAIL_CHARS]. A wrapper with
+     * no message of its own (e.g. `InvocationTargetException`) names its root cause instead, so the
+     * client still learns what failed. The raw message goes to the MCP client and may carry node ids
+     * or file paths; the full stack trace is only logged.
+     */
+    private fun internalErrorMessage(activity: String, e: Throwable): String {
+        val type = exceptionTypeName(e)
+        val own = normalizedExceptionMessage(e)
+        if (own != null) {
+            return "Internal error while $activity ($type: ${truncateProblemMessage(own, MAX_INTERNAL_ERROR_DETAIL_CHARS)})"
+        }
+        val cause = rootCause(e) ?: return "Internal error while $activity ($type)"
+        val causeType = exceptionTypeName(cause)
+        val causeMessage = normalizedExceptionMessage(cause)
+            ?: return "Internal error while $activity ($type, caused by $causeType)"
+        val detail = truncateProblemMessage(causeMessage, MAX_INTERNAL_ERROR_DETAIL_CHARS)
+        return "Internal error while $activity ($type, caused by $causeType: $detail)"
+    }
+
+    /** `details` for an INTERNAL_ERROR: the exception's FQN and, when it has one, its root cause's FQN. */
+    private fun internalErrorDetails(e: Throwable): Map<String, Any?> {
+        val cause = rootCause(e) ?: return mapOf("exception" to e.javaClass.name)
+        return mapOf("exception" to e.javaClass.name, "rootCause" to cause.javaClass.name)
+    }
+
+    private fun exceptionTypeName(e: Throwable): String = e.javaClass.simpleName.ifBlank { e.javaClass.name }
+
+    private fun normalizedExceptionMessage(e: Throwable): String? = e.message
+        ?.lineSequence()
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.joinToString(" ")
+        ?.takeIf { it.isNotEmpty() }
+
+    /**
+     * The deepest distinct cause of [e], or null when it has none. Stops on a cause cycle as a cheap
+     * guard; the platform logger called first in [toolFailure] does not, so a cycle is not testable here.
+     */
+    private fun rootCause(e: Throwable): Throwable? {
+        val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Throwable, Boolean>())
+        seen.add(e)
+        var current = e.cause ?: return null
+        if (!seen.add(current)) return null
+        while (true) {
+            val next = current.cause ?: return current
+            if (!seen.add(next)) return current
+            current = next
         }
     }
 
@@ -2215,7 +2273,8 @@ abstract class AbstractOps : McpToolset {
                 JsonObject().apply { addProperty("role", link.name) }
             }
             if (link !in declaredReferenceLinks) refObj.addProperty("declared", false)
-            val targetNode = ref.targetNode
+            // Silently: a broken reference is reported here as `target: null`, not in idea.log.
+            val targetNode = SNodeOperations.getTargetNodeSilently(ref)
             if (targetNode != null) {
                 refObj.addProperty("target", targetNode.name ?: targetNode.presentation)
                 refObj.addProperty("targetReference", PersistenceFacade.getInstance().asString(targetNode.reference))
@@ -3342,8 +3401,11 @@ abstract class AbstractOps : McpToolset {
             addProperty("warnings", counts.warnings)
         }
 
-    /** Result of [autoApplyQuickFixes]: fixes applied and fixes that threw on execution. */
-    protected data class AutoApplyResult(val applied: List<String>, val failed: List<String>)
+    /**
+     * Result of [autoApplyQuickFixes]: fixes applied, fixes that threw on execution, and auto-applicable fixes
+     * that were deliberately not applied (see [NEVER_AUTO_APPLY_QUICK_FIXES]), each with the reason.
+     */
+    protected data class AutoApplyResult(val applied: List<String>, val failed: List<String>, val skipped: List<String> = emptyList())
 
     /**
      * Applies every auto-applicable quick-fix in [problems], adapted from
@@ -3371,9 +3433,14 @@ abstract class AbstractOps : McpToolset {
      * There is deliberately no per-fix verification that the problem disappeared; auto-applicability
      * is the language author's contract and a follow-up re-check reports ground truth.
      */
+    /** Quick-fix id → reason for fixes [autoApplyQuickFixes] never applies; overridable for tests. */
+    protected open val neverAutoApplyQuickFixes: Map<String, String>
+        get() = NEVER_AUTO_APPLY_QUICK_FIXES
+
     protected fun autoApplyQuickFixes(problems: Collection<NodeReportItem>, repo: SRepository): AutoApplyResult {
         // Each worklist entry: (source item for liveness check, fix, display description).
         val worklist = ArrayList<Triple<NodeReportItem, QuickFixBase, String>>()
+        val skipped = ArrayList<String>()
         for (item in problems) {
             val auto = try {
                 QuickFixReportItem.FLAVOUR_QUICKFIX.getAutoApplicable(item)
@@ -3392,6 +3459,11 @@ abstract class AbstractOps : McpToolset {
             // "<ERROR>: <FQN>" placeholder a description-less fix returns never leaks into
             // details.appliedQuickFixes; fall back to the fix class name when it sanitizes to null.
             val desc = sanitizeQuickFixDescription(rawDesc) ?: auto.javaClass.simpleName
+            val neverReason = neverAutoApplyQuickFixes[quickFixId(auto)]
+            if (neverReason != null) {
+                skipped.add("${desc.removeSuffix(".")}: $neverReason")
+                continue
+            }
             worklist.add(Triple(item, auto, desc))
         }
 
@@ -3420,7 +3492,7 @@ abstract class AbstractOps : McpToolset {
                 break
             }
         }
-        return AutoApplyResult(applied, failed)
+        return AutoApplyResult(applied, failed, skipped)
     }
 
     protected fun modelWithProblemsToJson(model: SModel, problems: List<ModelReportItem>, currentProject: MPSProject? = null): String {
@@ -4917,6 +4989,18 @@ abstract class AbstractOps : McpToolset {
     }
 
     /**
+     * Why a new make cannot start now, or null: a make session is open (anyone's), an MCP make holds
+     * [HeadlessMigrations.mcpMakeRunning] (also before and after its session), or a `run_migrations`
+     * APPLY runs. Shared by [performMake] and the console run, whose make the console starts itself.
+     */
+    internal fun makeBusyReason(makeServiceComponent: MakeServiceComponent?): String? = when {
+        makeServiceComponent?.isSessionActive == true || HeadlessMigrations.mcpMakeRunning.get() ->
+            "Another make session is already active"
+        HeadlessMigrations.applyRunning.get() -> "a run_migrations APPLY is running"
+        else -> null
+    }
+
+    /**
      * Performs a make operation on the given models.
      * This is a shared utility used by multiple MCP tools.
      */
@@ -4935,12 +5019,7 @@ abstract class AbstractOps : McpToolset {
             val makeService = makeServiceComponent.get()
                 ?: return MakeResult(false, "No active make service", runtimeReady = false)
 
-            if (makeService.isSessionActive || HeadlessMigrations.mcpMakeRunning.get()) {
-                return MakeResult(false, "Another make session is already active", runtimeReady = false)
-            }
-            if (HeadlessMigrations.applyRunning.get()) {
-                return MakeResult(false, "a run_migrations APPLY is running", runtimeReady = false)
-            }
+            makeBusyReason(makeServiceComponent)?.let { return MakeResult(false, it, runtimeReady = false) }
 
             val messages = Collections.synchronizedList(mutableListOf<MakeMessage>())
             val makeMonitor = coroutineProgressMonitor()
@@ -5622,3 +5701,15 @@ abstract class AbstractOps : McpToolset {
             null
         }
 }
+
+/**
+ * Quick fixes that `autoApplyQuickFixes` never applies, by quick-fix id ([AbstractOps.quickFixId]), with the reason
+ * reported in `details.skippedQuickFixes`. They are marked auto-applicable by their language, but they can change what
+ * the code means when the tree was written on purpose, as an agent's blueprint is (study defect D175). They stay
+ * listed and can still be applied explicitly with `mps_mcp_apply_intention`.
+ */
+internal val NEVER_AUTO_APPLY_QUICK_FIXES: Map<String, String> = mapOf(
+    "jetbrains.mps.baseLanguage.typesystem.BinaryExpressionPriority_QuickFix" to
+        "not applied: it rotates the expression tree to match the printed text and can change its meaning " +
+        "(a + (b + c) on strings becomes concatenation); wrap the nested operand in a ParenthesizedExpression instead",
+)

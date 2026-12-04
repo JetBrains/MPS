@@ -2232,7 +2232,11 @@ class AbstractOpsPropertyProblemsTest {
         ).asJsonObject
 
         assertEquals("INTERNAL_ERROR", obj.get("code").asString)
-        assertEquals("Internal error while running test tool", obj.get("error").asString)
+        assertEquals(
+            "Internal error while running test tool (IllegalArgumentException: Some validation message mentioning json and not found)",
+            obj.get("error").asString,
+        )
+        assertEquals("java.lang.IllegalArgumentException", obj.getAsJsonObject("details").get("exception").asString)
     }
 
     @Test
@@ -2602,8 +2606,9 @@ class AbstractOpsPropertyProblemsTest {
         ).asJsonObject
 
         assertFalse(obj.get("ok").asBoolean)
-        assertEquals("Internal error while running test tool", obj.get("error").asString)
+        assertEquals("Internal error while running test tool (RuntimeException)", obj.get("error").asString)
         assertEquals("INTERNAL_ERROR", obj.get("code").asString)
+        assertEquals("java.lang.RuntimeException", obj.getAsJsonObject("details").get("exception").asString)
     }
 
     @Test
@@ -2613,8 +2618,93 @@ class AbstractOpsPropertyProblemsTest {
         ).asJsonObject
 
         assertFalse(obj.get("ok").asBoolean)
-        assertEquals("Internal error while running test tool", obj.get("error").asString)
+        assertEquals("Internal error while running test tool (RuntimeException)", obj.get("error").asString)
         assertEquals("INTERNAL_ERROR", obj.get("code").asString)
+        assertEquals("java.lang.RuntimeException", obj.getAsJsonObject("details").get("exception").asString)
+        assertFalse("no cause, so no rootCause detail", obj.getAsJsonObject("details").has("rootCause"))
+    }
+
+    @Test
+    fun unexpectedFailureWithoutOwnMessageNamesTheRootCause() {
+        val root = IllegalStateException("Can't cast node\n  to ClassifierMember")
+        val wrapped = java.lang.reflect.InvocationTargetException(RuntimeException(null, root))
+        val obj = JsonParser.parseString(ops.toolFailureForTest("parsing Java", wrapped)).asJsonObject
+
+        assertEquals("INTERNAL_ERROR", obj.get("code").asString)
+        assertEquals(
+            "Internal error while parsing Java (InvocationTargetException, caused by IllegalStateException: Can't cast node to ClassifierMember)",
+            obj.get("error").asString,
+        )
+        val details = obj.getAsJsonObject("details")
+        assertEquals("java.lang.reflect.InvocationTargetException", details.get("exception").asString)
+        assertEquals("java.lang.IllegalStateException", details.get("rootCause").asString)
+    }
+
+    @Test
+    fun unexpectedFailureNamesRootCauseClassWhenNoMessageAnywhere() {
+        val wrapped = java.lang.reflect.InvocationTargetException(UnsupportedOperationException())
+        val obj = JsonParser.parseString(ops.toolFailureForTest("parsing Java", wrapped)).asJsonObject
+
+        assertEquals(
+            "Internal error while parsing Java (InvocationTargetException, caused by UnsupportedOperationException)",
+            obj.get("error").asString,
+        )
+        assertEquals("java.lang.UnsupportedOperationException", obj.getAsJsonObject("details").get("rootCause").asString)
+    }
+
+    @Test
+    fun unexpectedFailureKeepsOwnMessageWhenItHasOne() {
+        // No cause-cycle case here: the platform logger in toolFailure loops forever on a cycle
+        // (ExceptionUtil.causeAndSuppressed) before the message is built.
+        val own = JsonParser.parseString(
+            ops.toolFailureForTest("parsing Java", IllegalStateException("outer", IllegalArgumentException("inner")))
+        ).asJsonObject
+        assertEquals("Internal error while parsing Java (IllegalStateException: outer)", own.get("error").asString)
+        assertEquals("java.lang.IllegalArgumentException", own.getAsJsonObject("details").get("rootCause").asString)
+    }
+
+    @Test
+    fun unexpectedFailureNormalizesMultilineMessageAndFallsBackForAnonymousExceptionClass() {
+        val multiline = JsonParser.parseString(
+            ops.toolFailureForTest(
+                "parsing Java",
+                IllegalStateException("  Can't cast node\n\n\tto ClassifierMember  \n"),
+            )
+        ).asJsonObject
+
+        assertEquals("INTERNAL_ERROR", multiline.get("code").asString)
+        assertEquals(
+            "Internal error while parsing Java (IllegalStateException: Can't cast node to ClassifierMember)",
+            multiline.get("error").asString,
+        )
+        assertEquals("java.lang.IllegalStateException", multiline.getAsJsonObject("details").get("exception").asString)
+
+        val anonymous = object : RuntimeException("   \n\t  ") {}
+        val anonObj = JsonParser.parseString(
+            ops.toolFailureForTest("parsing Java", anonymous)
+        ).asJsonObject
+
+        assertEquals("INTERNAL_ERROR", anonObj.get("code").asString)
+        assertEquals("Internal error while parsing Java (${anonymous.javaClass.name})", anonObj.get("error").asString)
+        assertEquals(anonymous.javaClass.name, anonObj.getAsJsonObject("details").get("exception").asString)
+    }
+
+    @Test
+    fun unexpectedFailureTruncatesOverlongExceptionMessage() {
+        val longMessage = "x".repeat(700)
+        val obj = JsonParser.parseString(
+            ops.toolFailureForTest("parsing Java", IllegalStateException(longMessage))
+        ).asJsonObject
+
+        assertEquals("INTERNAL_ERROR", obj.get("code").asString)
+        val errorText = obj.get("error").asString
+        val prefix = "Internal error while parsing Java (IllegalStateException: "
+        assertTrue("expected prefix '$prefix', got: $errorText", errorText.startsWith(prefix))
+        assertTrue("expected closing paren, got: $errorText", errorText.endsWith(")"))
+        val detail = errorText.removePrefix(prefix).removeSuffix(")")
+        assertEquals(500, detail.length)
+        assertTrue("truncated detail must end with ellipsis: $detail", detail.endsWith("…"))
+        assertEquals("java.lang.IllegalStateException", obj.getAsJsonObject("details").get("exception").asString)
     }
 
     @Test

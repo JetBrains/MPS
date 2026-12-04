@@ -15,7 +15,12 @@ import jetbrains.mps.smodel.SNodeUtil
 import jetbrains.mps.smodel.adapter.MetaAdapterByDeclaration
 import jetbrains.mps.smodel.adapter.ids.MetaIdHelper
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory
+import jetbrains.mps.smodel.language.ConceptRegistry
 import jetbrains.mps.smodel.language.LanguageRegistry
+import jetbrains.mps.smodel.runtime.CheckingNodeContext
+import jetbrains.mps.smodel.runtime.base.BaseConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.base.BasePropertyConstraintsDescriptor
+import jetbrains.mps.smodel.runtime.impl.BasicInitContext
 import org.jetbrains.mps.openapi.language.SConcept
 import org.jetbrains.mps.openapi.model.EditableSModel
 import org.jetbrains.mps.openapi.model.SNode
@@ -852,6 +857,124 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             assertTrue("failed create_root_node must delete the attached root: ${target.rootNodes.toList()}", target.rootNodes.none())
             val imported = (target as SModelInternal).importedLanguageIds().map { it.qualifiedName }.toSet()
             assertFalse("failed create_root_node must undo auto-imported dataFlow language: $imported", "jetbrains.mps.lang.dataFlow" in imported)
+        }
+    }
+
+    @Test
+    fun `create_root_node writes a raw name before the compulsory-reference placeholders and a handled one after them`() {
+        val created = expectOk(runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{
+                    "structureModelRef": "$structureModelRef",
+                    "make": true,
+                    "conceptsJson": [ { "name": "ProbeLinked", "rootable": true,
+                        "implements": "jetbrains.mps.lang.core.structure.INamedConcept",
+                        "references": [ { "role": "anchor", "target": "ProbeLinked", "optional": false } ] } ]
+                }""",
+            )
+        })
+        assertEquals("probe language must build cleanly: $created", "success", created.get("makeStatus").asString)
+        val probeFqn = "${language.moduleName}.structure.ProbeLinked"
+        val target = createModel(createSolution(), "test.linkedprobe${System.nanoTime()}")
+        fun nameSeenByPlaceholder(name: String, runConstraintHandlers: Boolean): List<String?> {
+            val seen = mutableListOf<String?>()
+            executeCommand {
+                toolset.createRootNodeInModel(
+                    mpsProject = myProject,
+                    model = target as EditableSModel,
+                    concept = probeFqn,
+                    conceptReference = null,
+                    name = name,
+                    runConstraintHandlers = runConstraintHandlers,
+                ) { root, _ ->
+                    seen += root.getProperty(SNodeUtil.property_INamedConcept_name)
+                    null
+                }
+            }
+            return seen
+        }
+
+        assertEquals("a raw name must be in place when the placeholder scope is asked", listOf<String?>("RawName"), nameSeenByPlaceholder("RawName", runConstraintHandlers = false))
+        assertEquals("a handled name must be written after the placeholders", listOf<String?>(null), nameSeenByPlaceholder("HandledName", runConstraintHandlers = true))
+        readOnRepo {
+            assertEquals(setOf("RawName", "HandledName"), target.rootNodes.map { it.getProperty(SNodeUtil.property_INamedConcept_name) }.toSet())
+        }
+    }
+
+    @Test
+    fun `create_root_node runs the name validator and setter unless runConstraintHandlers is false`() {
+        val created = expectOk(runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{
+                    "structureModelRef": "$structureModelRef",
+                    "make": true,
+                    "conceptsJson": [ { "name": "ProbeNamed", "rootable": true,
+                        "implements": "jetbrains.mps.lang.core.structure.INamedConcept",
+                        "properties": [ { "name": "derived", "type": "string" } ] } ]
+                }""",
+            )
+        })
+        assertEquals("probe language must build cleanly: $created", "success", created.get("makeStatus").asString)
+        val probeConcept = deployedConcept("ProbeNamed")
+        val probeFqn = "${language.moduleName}.structure.ProbeNamed"
+        val nameProperty = SNodeUtil.property_INamedConcept_name
+        val derived = probeConcept.properties.single { it.name == "derived" }
+        val setterCalls = mutableListOf<String?>()
+        val registry = ConceptRegistry.getInstance().constraintsRegistry
+        val descriptor = object : BaseConstraintsDescriptor(probeConcept, BasicInitContext(registry)) {
+            init {
+                record(object : BasePropertyConstraintsDescriptor(nameProperty, this, false, true, true) {
+                    override fun validateValue(node: SNode, value: Any?, checkingNodeContext: CheckingNodeContext?): Boolean =
+                        (value as? String)?.startsWith("bad") != true
+                    override fun setPropertyValue(node: SNode, value: Any?) {
+                        setterCalls += value as? String
+                        node.setProperty(nameProperty, value as? String)
+                        node.setProperty(derived, "from:$value")
+                    }
+                })
+            }
+        }
+        val target = createModel(createSolution(), "test.namedprobe${System.nanoTime()}")
+        fun create(name: String, runConstraintHandlers: Boolean = true): Pair<SNode, List<String>> {
+            val response = runTool(toolset) {
+                it.mps_mcp_create_root_node(modelRefOf(target), concept = probeFqn, name = name, runConstraintHandlers = runConstraintHandlers)
+            }
+            val obj = JsonParser.parseString(response).asJsonObject
+            assertTrue("expected ok envelope: $response", obj.get("ok").asBoolean)
+            val warnings = obj.getAsJsonArray("warnings")?.map { it.asString } ?: emptyList()
+            return resolveNodeRef(obj.getAsJsonObject("data").get("reference").asString) to warnings
+        }
+
+        withConstraintsDescriptors(probeConcept to descriptor) {
+            val (good, goodWarnings) = create("Good")
+            readOnRepo {
+                assertEquals("Good", good.getProperty(nameProperty))
+                assertEquals("the name setter must run", "from:Good", good.getProperty(derived))
+            }
+            assertEquals(listOf<String?>("Good"), setterCalls)
+            assertTrue("an accepted name adds no warning: $goodWarnings", goodWarnings.none { it.contains("ProbeNamed.name") })
+
+            setterCalls.clear()
+            val (bad, badWarnings) = create("badName")
+            readOnRepo {
+                assertNull("a name the validator refuses must not be stored", bad.getProperty(nameProperty))
+                assertNull(bad.getProperty(derived))
+            }
+            assertTrue("a refused name must not reach the setter: $setterCalls", setterCalls.isEmpty())
+            assertTrue(
+                "expected the validator rejection in warnings: $badWarnings",
+                badWarnings.any { it.contains("'ProbeNamed.name' value 'badName' was rejected by its constraint validator") },
+            )
+
+            val (raw, rawWarnings) = create("badName", runConstraintHandlers = false)
+            readOnRepo {
+                assertEquals("runConstraintHandlers=false must store the name as given", "badName", raw.getProperty(nameProperty))
+                assertNull("runConstraintHandlers=false must skip the setter", raw.getProperty(derived))
+            }
+            assertTrue("runConstraintHandlers=false must skip the setter: $setterCalls", setterCalls.isEmpty())
+            assertTrue("runConstraintHandlers=false must not validate: $rawWarnings", rawWarnings.none { it.contains("ProbeNamed.name") })
         }
     }
 
@@ -2270,6 +2393,243 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             }
         ).asJsonObject
         assertTrue("concept:null with valid conceptReference must succeed cleanly: $nullConceptWithRef", nullConceptWithRef.get("ok").asBoolean)
+    }
+
+    // ── runConstraintHandlers (D204 / D205) ───────────────────────────────────────────────
+
+    @Test
+    fun `insert_root_node_from_json and update_root_node_from_json run constraint handlers unless runConstraintHandlers is false`() {
+        val alphaRef = createConceptRoot("RootAlpha")
+        val betaRef = createConceptRoot("RootBeta")
+        val tsModelRef = readOnRepo {
+            val tsModel = language.models.single { it.name.longName.endsWith(".typesystem") }
+            PersistenceFacade.getInstance().asString(tsModel.reference)
+        }
+
+        fun inferenceRuleJson(target: String, name: String): String = """{
+            "concept": "jetbrains.mps.lang.typesystem.structure.InferenceRule",
+            "properties": [{ "name": "name", "value": "$name" }],
+            "children": [{
+                "role": "applicableNode",
+                "nodes": [{
+                    "concept": "jetbrains.mps.lang.typesystem.structure.ConceptReference",
+                    "references": [{ "role": "concept", "target": "$target" }]
+                }]
+            }]
+        }"""
+
+        // 1. insert_root_node_from_json with runConstraintHandlers = false: skips the referent set handler.
+        val rawInsert = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(tsModelRef, JsonOrText(inferenceRuleJson(alphaRef, "ManualRule")), runConstraintHandlers = false)
+            }
+        )
+        val rawRuleRef = rawInsert.get("reference").asString
+        assertEquals("ManualRule", rawInsert.get("name").asString)
+        readOnRepo {
+            val child = resolveNodeRef(rawRuleRef).children.single { it.containmentLink?.name == "applicableNode" }
+            assertNull("a raw blueprint insert must skip the referent set handler", child.name)
+        }
+
+        // 2. Default insert (by name): fires the handler after attach + resolve. The handler fills in
+        // the ConceptReference name the blueprint leaves out; the rule name the blueprint sets wins
+        // over the handler's "typeof_RootAlpha".
+        val handledInsert = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    tsModelRef,
+                    JsonOrText(inferenceRuleJson("RootAlpha", "ManualRule2")),
+                )
+            }
+        )
+        val handledRuleRef = handledInsert.get("reference").asString
+        assertEquals("the blueprint's rule name must win over the handler's", "ManualRule2", handledInsert.get("name").asString)
+        readOnRepo {
+            val rule = resolveNodeRef(handledRuleRef)
+            val child = rule.children.single { it.containmentLink?.name == "applicableNode" }
+            assertEquals("the handler must fill in the name the blueprint leaves out", "rootAlpha", child.name)
+            assertEquals("ManualRule2", rule.name)
+        }
+        // Without a name in the blueprint, the handler's rule name stands.
+        val unnamedRule = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    tsModelRef,
+                    JsonOrText("""{
+                        "concept": "jetbrains.mps.lang.typesystem.structure.InferenceRule",
+                        "children": [{
+                            "role": "applicableNode",
+                            "nodes": [{
+                                "concept": "jetbrains.mps.lang.typesystem.structure.ConceptReference",
+                                "references": [{ "role": "concept", "target": "RootAlpha" }]
+                            }]
+                        }]
+                    }"""),
+                )
+            }
+        )
+        assertEquals("typeof_RootAlpha", unnamedRule.get("name").asString)
+
+        // 3. update_root_node_from_json with runConstraintHandlers = false vs true.
+        val rawUpdate = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_update_root_node_from_json(
+                    rawRuleRef,
+                    JsonOrText(inferenceRuleJson(betaRef, "KeepManual")),
+                    operation = "UPDATE",
+                    runConstraintHandlers = false,
+                )
+            }
+        )
+        assertEquals("KeepManual", rawUpdate.get("name").asString)
+        readOnRepo {
+            val child = resolveNodeRef(rawRuleRef).children.single { it.containmentLink?.name == "applicableNode" }
+            assertNull(child.name)
+        }
+
+        val handledUpdate = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_update_root_node_from_json(
+                    rawRuleRef,
+                    JsonOrText(inferenceRuleJson("RootBeta", "KeepManual")),
+                    operation = "UPDATE",
+                )
+            }
+        )
+        assertEquals("the blueprint's rule name must win over the handler's", "KeepManual", handledUpdate.get("name").asString)
+        readOnRepo {
+            val rule = resolveNodeRef(rawRuleRef)
+            val child = rule.children.single { it.containmentLink?.name == "applicableNode" }
+            assertEquals("rootBeta", child.name)
+            assertEquals("KeepManual", rule.name)
+        }
+
+        // 4. Property setter on insert and update (ClassConcept.isStatic = false -> nonStatic = true).
+        val sol = createSolution()
+        val blModel = createModel(sol, "${sol.moduleName}.bl")
+        val blModelRef = PersistenceFacade.getInstance().asString(blModel.reference)
+        val classBlueprint = """{
+            "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept",
+            "properties": [
+                { "name": "name", "value": "BlueprintSetterClass" },
+                { "name": "isStatic", "value": "false" }
+            ]
+        }"""
+
+        val rawCls = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(blModelRef, JsonOrText(classBlueprint), runConstraintHandlers = false)
+            }
+        )
+        val rawClsRef = rawCls.get("reference").asString
+        readOnRepo {
+            val nonStaticProp = resolveNodeRef(rawClsRef).concept.properties.single { it.name == "nonStatic" }
+            assertNull("a raw insert must skip the property setter", resolveNodeRef(rawClsRef).getProperty(nonStaticProp))
+        }
+
+        val handledCls = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(blModelRef, JsonOrText(classBlueprint))
+            }
+        )
+        val handledClsRef = handledCls.get("reference").asString
+        readOnRepo {
+            val nonStaticProp = resolveNodeRef(handledClsRef).concept.properties.single { it.name == "nonStatic" }
+            assertEquals("true", resolveNodeRef(handledClsRef).getProperty(nonStaticProp))
+        }
+
+        expectOk(
+            runTool(toolset) {
+                it.mps_mcp_update_root_node_from_json(rawClsRef, JsonOrText(classBlueprint), operation = "UPDATE", runConstraintHandlers = true)
+            }
+        )
+        readOnRepo {
+            val nonStaticProp = resolveNodeRef(rawClsRef).concept.properties.single { it.name == "nonStatic" }
+            assertEquals("true", resolveNodeRef(rawClsRef).getProperty(nonStaticProp))
+        }
+
+        // 5. Rewriting a ClassConcept that already has nonStatic=true with isStatic=false (omitting nonStatic)
+        // must keep nonStatic=true: omitted-property clears run before staged setters.
+        expectOk(
+            runTool(toolset) {
+                it.mps_mcp_update_root_node_from_json(rawClsRef, JsonOrText(classBlueprint), operation = "UPDATE", runConstraintHandlers = true)
+            }
+        )
+        readOnRepo {
+            val nonStaticProp = resolveNodeRef(rawClsRef).concept.properties.single { it.name == "nonStatic" }
+            assertEquals("omitted clear must not wipe nonStatic written by IsStatic_PD", "true", resolveNodeRef(rawClsRef).getProperty(nonStaticProp))
+        }
+
+        // 6. isDefault:true on insert with runConstraintHandlers=true: an already-unset default boolean
+        // does not spuriously fire IsStatic_PD, while a factory-initialized boolean (ResourceVariable.isFinal)
+        // is cleared back to unset.
+        val defaultIsStaticCls = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    blModelRef,
+                    JsonOrText("""{
+                        "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept",
+                        "properties": [
+                            { "name": "name", "value": "DefaultIsStaticClass" },
+                            { "name": "isStatic", "value": "false", "isDefault": true }
+                        ]
+                    }"""),
+                    runConstraintHandlers = true,
+                )
+            }
+        ).get("reference").asString
+        readOnRepo {
+            val nonStaticProp = resolveNodeRef(defaultIsStaticCls).concept.properties.single { it.name == "nonStatic" }
+            assertNull("already-unset isDefault:true property must not fire IsStatic_PD", resolveNodeRef(defaultIsStaticCls).getProperty(nonStaticProp))
+        }
+
+        val resourceDefaultResp = expectOk(
+            runTool(toolset) {
+                it.mps_mcp_insert_root_node_from_json(
+                    blModelRef,
+                    JsonOrText("""{
+                        "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept",
+                        "properties": [{ "name": "name", "value": "ResourceDefaultHolder" }],
+                        "children": [{
+                            "role": "member",
+                            "nodes": [{
+                                "concept": "jetbrains.mps.baseLanguage.structure.InstanceMethodDeclaration",
+                                "properties": [{ "name": "name", "value": "m" }],
+                                "children": [{
+                                    "role": "body",
+                                    "nodes": [{
+                                        "concept": "jetbrains.mps.baseLanguage.structure.StatementList",
+                                        "children": [{
+                                            "role": "statement",
+                                            "nodes": [{
+                                                "concept": "jetbrains.mps.baseLanguage.structure.TryUniversalStatement",
+                                                "children": [{
+                                                    "role": "resource",
+                                                    "nodes": [{
+                                                        "concept": "jetbrains.mps.baseLanguage.structure.ResourceVariable",
+                                                        "properties": [
+                                                            { "name": "name", "value": "r" },
+                                                            { "name": "isFinal", "value": "false", "isDefault": true }
+                                                        ]
+                                                    }]
+                                                }]
+                                            }]
+                                        }]
+                                    }]
+                                }]
+                            }]
+                        }]
+                    }"""),
+                    runConstraintHandlers = true,
+                )
+            }
+        ).get("reference").asString
+        readOnRepo {
+            val rv = jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations.getNodeDescendants(
+                resolveNodeRef(resourceDefaultResp), null, false, arrayOf()
+            ).single { it.concept.name == "ResourceVariable" }
+            assertNull("isDefault:true must clear constructor-set isFinal even with runConstraintHandlers=true", rv.getPropertyByName("isFinal"))
+        }
     }
 
 }

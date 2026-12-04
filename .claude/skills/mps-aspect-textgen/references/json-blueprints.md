@@ -11,6 +11,7 @@ One file per section, each self-contained. Read only the files for your job, and
 | `append $list{node.content} ;` — list dispatch | `references/json-blueprints/append-list-dispatch.md` |
 | `with indent { ... }` from `IfStatement_TextGen` | `references/json-blueprints/with-indent.md` |
 | `increase depth` / `decrease depth` from `BlockStatement_TextGen` | `references/json-blueprints/increase-decrease-depth.md` |
-| `withIndent` flag on a `NodeAppendPart` (from `ClassConcept_TextGen`) | `references/json-blueprints/withindent-flag.md` |
-| Validated concept reference (from xml textgen) | `references/json-blueprints/validated-concept-reference.md` |
+| `withIndent` flag on an append part (not BaseLanguage's `visibility with indent`, which is an operation) | `references/json-blueprints/withindent-flag.md` |
+| Validated concept reference (TextGen concepts, roles and properties) | `references/json-blueprints/validated-concept-reference.md` |
 | Minimal file-generating-concept blueprint | `references/json-blueprints/minimal-file-generating-concept.md` |
+| A base-component operation and its `OperationCall` part | `references/json-blueprints/operation-and-call.md` |

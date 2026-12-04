@@ -10,6 +10,10 @@ internal object BaseLanguageMeta {
     private val coreLanguageId = 0xceab519525ea4f22uL.toLong()
     private val coreStructureModelId = 0x9b92103b95ca8c0cuL.toLong()
 
+    internal val classifierMemberConcept = MetaAdapterFactory.getInterfaceConcept(
+        baseLanguageId, baseLanguageStructureModelId, 0x112574373bdL,
+        "jetbrains.mps.baseLanguage.structure.ClassifierMember"
+    )
     internal val iYetUnresolvedConcept = MetaAdapterFactory.getInterfaceConcept(
         baseLanguageId, baseLanguageStructureModelId, 0x70ea1dc4c5721865L,
         "jetbrains.mps.baseLanguage.structure.IYetUnresolved"

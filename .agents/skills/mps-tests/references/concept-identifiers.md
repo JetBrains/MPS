@@ -21,7 +21,7 @@
 | `NodeWarningCheckOperation` (`has warning`) | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/1215511704609` | |
 | `NodeConstraintsWarningCheckOperation` (`has constraints warning`; requires `warningRef`) | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/8333855927564208813` | |
 | `NodeInfoCheckOperation` (`has info`) | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/2153278993334166130` | |
-| `UnknownRuleReference` (`errorRef` of an error check) | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/7691029917083831655` | `declaration` → the constraint function node; see `references/nodes-test-case.md` |
+| `UnknownRuleReference` (`errorRef` of an error check) | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/7691029917083831655` | `declaration` → the constraint function node; see `references/constraint-violations.md` |
 | `NodeTypeCheckOperation` (`has type`) | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/1215526290564` | |
 | `NodeTypeSystemErrorCheckOperation` | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/428590876651279930` | |
 | `CheckNodeForErrorMessagesOperation` | `c:8585453e-6bfb-4d80-98de-b16074f1d86c/1215607067978` | |

@@ -687,7 +687,11 @@ class NodeFactoryOnBlueprintPathIntegrationTest : McpIntegrationTestBase() {
         val response = addChild(refCellRef, "editorComponent", iec)
         expectOk(response)
 
-        assertEquals("the blueprint's readOnly must win over the node's own factory: $response", "false", propertyCellReadOnly(rootRef))
+        // The write goes through the property setter, which stores a false boolean implicitly (unset).
+        assertTrue(
+            "the blueprint's readOnly must win over the node's own factory: $response",
+            propertyCellReadOnly(rootRef) in setOf(null, "false"),
+        )
     }
 
     // ── a dry run never attaches to the live target ──────────────────────────────────────
