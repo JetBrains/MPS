@@ -14,7 +14,7 @@ done
 
 If no checkout is found, ask: **“Platform sources seem necessary for this investigation, but I couldn't find a checkout among the usual sibling directories. What is their exact path?”** Do not guess other paths. If a candidate exists, probe it using IDEA MCP with the candidate's absolute path as `projectPath`, for example `search_symbol(q="com.intellij.openapi.project.Project", projectPath="<platform-path>")`. Distinguish an MCP/project-access error from a symbol-not-found result; if the candidate is not open in IDEA, ask: **“I found platform sources at `<platform-path>`, but they are not available through IDEA MCP. Please open that exact project in IDEA with the MCP plugin enabled.”** Then retry the same probe. A path on disk alone does not establish IDEA MCP access.
 
-If the platform need becomes clear during RCA, pause and perform these same location and access checks. If no version-matched source can be made available, ask once whether to wait or proceed with explicitly limited MPS-only analysis. Do not repeat this question in Phase 2.
+If the platform need becomes clear during RCA, pause and perform these same location and access checks. If no version-matched source can be made available, ask once whether to wait or proceed with explicitly limited MPS-only analysis. Do not repeat this question in Phase 3.
 
 ## Check version alignment
 
