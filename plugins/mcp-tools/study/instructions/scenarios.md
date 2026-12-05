@@ -90,6 +90,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S45 | Ticket rules on the `tickets` language: a constrained data type `GateCode`, an interface `ILimited` and a `Bundle` perk, then `canBeChild` / `canBeParent` / `canBeAncestor` / `canBeRoot`, a setter written once on the interface, a getter-only property, `defaultConcreteConcept`, an `inherited` scope from `Event.getScope` (kind check, `parent scope`), and a referent set handler; each proven in a `RulesTest` NodesTestCase (`has error`, `ScopesTest`, test methods) or, for `canBeRoot`, an archive sample; two hidden probes; draft 5 (frozen 2026-12-04, opus and sonnet PASS) adds the `Winter Fest` sample, whose `limit` 0 and caption only the setter and the set handler can store through the default writes (D204, D205). |
 | S46 | Perk behavior on the `tickets` language: an interface `IBadged`, an abstract `saving`, a virtual `summary` overridden in two sub-concepts through plain `super`, a virtual static `kind` called on `concept/C/` and `node.concept`, a static `totalSaving` called from `Event.priceFor`, an interface default `badge` overridden through `super<IBadged>`, `getPresentation` overridden once, constructors on three levels, and two sandbox perks whose values only the constructors may supply; proven by a `PerksTest` NodesTestCase and a hidden Console probe. Drafted 2026-12-05 for G10; rehearsal: opus 66, sonnet 72 MPS calls, both PASS; frozen 2026-12-05 as a regression cell. |
 | S47 | Five read-only questions on four small languages (`venues`, `outdoor` extending it, `festival` extending `outdoor`, `signage` used but not extended): the transitive extended languages, the concepts an inherited and an interface-typed child role allow, assignability to an interface through the super-concept chain, a concept's interface closure and where four inherited properties are declared, and the two planted missing extensions with their severities (an error for a super-concept, a module warning for an implemented interface). Models and modules must not change. Drafted 2026-12-05 for G6; rehearsal: opus 11, sonnet 11 MPS calls, both PASS; frozen 2026-12-05 as a regression and cost cell. |
+| S48 | Dataflow builders for two new BaseLanguage statements of the `control` language: `loop { }` (an `AbstractLoopStatement` left only by `break` / `return`) and `when { c -> { } } otherwise { }` (clauses plus an optional `otherwise`), so that BaseLanguage's unreachable / uninitialized / unused-assignment / missing-return checks are right on a sandbox class, proven by a `NodesTestCase` with `has error` annotations and `CheckNodeForErrorMessagesOperation`; hidden Console probe on the engine's verdicts. |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -837,6 +838,27 @@ PASS (11 MPS calls, $1.00), sonnet PASS (11, $0.51), both by the same route. **F
 `GET_ASSIGNABLE_REFERENCES`, editor or generator extension across languages, `specializedLink`, marker interfaces, or
 superfluous-extends warnings.
 
+**S48 — dataflow builders for new statements.** Drafted, walked and frozen 2026-12-05 for coverage gap G11 from live walks (fixture
+built through MPS MCP, reference builders, eight discrimination variants, a review round). Fixture: `control` (built for
+this cell, [`../fixtures/inputs/s48/FIXTURE.md`](../fixtures/inputs/s48/FIXTURE.md); own module ids). Mutates the
+project: a `mcp.study.control.dataFlow` aspect model with two or three `DataFlowBuilderDeclaration`s, and the test
+solution `mcp.study.control.tests`. Forces the `dataFlow` aspect id, a builder for concepts that have none anywhere on
+their super-concept chain (their subtrees are otherwise invisible, D226), a loop-back `jump before node` in
+`EmitMayBeUnreachable`, a loop with no exit edge but `break`, a clause builder that skips its body with `ifjump after
+node` and leaves the statement with a may-be-unreachable `jump after node.parent`, a `foreach` over a child list in a
+builder body, and a dataflow `NodesTestCase` whose `CheckNodeForErrorMessagesOperation` fails on unannotated problems
+(D227). Criterion 4 pins the sandbox's exact problems (each wrong variant but one changes them); criterion 2 is a hidden
+Console probe (`../fixtures/inputs/s48/`) that reads the engine's verdicts with `PRINT_PROGRAM` on six cases the prompt
+never shows. Run to verify: `mps-aspect-dataflow` (`SKILL.md`, `json-patterns/*`, `baselanguage-builder-index.md`,
+`rules-and-pitfalls.md`, `setup-and-engine.md`), `mps-tests` (`nodes-test-case.md`). Also seen: `mps-run-configurations`,
+`mps_mcp_query_dataflow` `PRINT_PROGRAM`. The walk's findings were filed as D226–D229; D226, D227 and D229 were fixed
+before the rehearsal and re-measured by it. Rehearsal (effort medium): opus PASS (44 MPS calls, $2.35), sonnet PASS (34,
+$1.08); sonnet's first loop builder lacked `EmitMayBeUnreachable` and the sandbox check showed it. The cell does not
+separate the models except by cost. **Frozen 2026-12-05** (prompt sha256 `d4825109…`). Builds its language: restart
+MPS before every run. Does not cover custom analyzers
+(`jetbrains.mps.lang.dataFlow.analyzers`), `IBuilderMode`, `EmitTryFinallyStatement`, `read`/`write` emitted by a new
+language, constant conditions, or `continue` in a new loop.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -859,7 +881,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-aspect-actions` | frozen 2026-11-01: S30 (`NodeFactory` with `sampleNode` and `index`, `PasteWrapper`), S31 (`PastePostProcessor`), S33 records a cross-concept `NodeFactory` (a hand copy also passes) | | `CopyPreProcessor` (recorded only) |
 | `mps-aspect-constraints` | S1 (property validator + a scope that excludes the referrer), S2 (non-blank property rule), S45 (frozen 2026-12-02: the four `canBe*` blocks, a setter once on an interface, a getter-only property, `defaultConcreteConcept`, an inherited scope from `ScopeProvider.getScope`, a referent set handler) | | S5 repairs instances; it does not author a rule |
 | `mps-aspect-typesystem` | S1 (warning on a property value; non-typesystem checking), S11 (querying the compiled typesystem, its Common-Path step 0), S12 (authoring a subtyping rule and checking it on a scratch sandbox, steps 4 and 9) | | no cell authors inference or replacement rules; S12 authors one subtyping rule |
-| `mps-aspect-dataflow` | S13 (fixing two builders: a label position and a guard), S16 (the same with a position bug that reads as correct) | | no cell authors a builder for a new concept, a custom analyzer, or a builder mode |
+| `mps-aspect-dataflow` | S13 (fixing two builders: a label position and a guard), S16 (the same with a position bug that reads as correct), S48 (builders for two new statements: a loop left only by `break`/`return`, a clause-based branch; the no-builder-hides-the-subtree rule) | | no cell authors a custom analyzer or a builder mode (G28) |
 | `mps-aspect-behavior` | S1 (one method), S6 (parser body and JSON AST of the same method), S46 (abstract, virtual, static and virtual static methods with overrides, plain `super` and `super<Interface>`, an interface default method, `getPresentation`, constructors on three levels and on MCP writes) | S45 (`ScopeProvider.getScope` override with a kind check and `parent scope`) | |
 | `mps-aspect-intentions` | S2, S38a (explicit editor hints from `execute`, a description that reads editor state) | | |
 | `mps-aspect-migrations` | S4 (a required child filled by a migration), S25–S29 (`language-evolution.md`: classification, published vs local, deprecation, declarative moves, conversion with `check()`, Console route, unknown status) | | apply half needs the D48 `MigrationTrigger` change; see S4 above |
@@ -877,7 +899,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-language-modularity` | S38b (`references/extension.md`: a different look for host concepts is hinted editors only) | | |
 | `mps-language-inheritance` | S47 (extended languages followed transitively, assignable concepts for inherited and interface-typed roles, `IS_SUBCONCEPT_OF`, `GET_ALL_SUPERCONCEPTS`, inherited feature origin, the extension rule with its error and module warning) | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`) | behavior-method inheritance is S46's |
 | `mps-dsl-memory` | S8 | | |
-| `mps-tests` | S7 (NodesTestCase, one typing editor test), S45 (constraints `has error` placement per rule kind, `ScopesTest`, test methods that drive setters and set handlers; `canBeRoot` proven outside the test case), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a) | | — |
+| `mps-tests` | S7 (NodesTestCase, one typing editor test), S45 (constraints `has error` placement per rule kind, `ScopesTest`, test methods that drive setters and set handlers; `canBeRoot` proven outside the test case), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a); S48 (dataflow `has error` annotations on BaseLanguage code, `CheckNodeForErrorMessagesOperation` for unannotated problems) | | — |
 | `mps-collections-and-closures` | S42 (frozen 2026-12-01): sequence operations, `sortBy`/`alsoSortBy`, comparator `sort`, `FunctionType` parameters and return values, maps, `yield`/`skip`/`stop`, a recursive closure through `invoke`, closure arguments of method calls | S9 (Console queries), S20–S24 (generator queries) | SAM conversion, `downcast`, sequence initializers, sorted collections (no cell) |
 | `mps-quotations` | S43 (frozen 2026-12-01): heavy quotations with all four antiquotation kinds (property incl. integer and enum, child, list, reference), placeholders, `featureId` ids, a BaseLanguage quotation with an internal reference, light quotations (`NodeBuilderList`, `# expr`, typed values), copy semantics, constructors not run | | `ModelNodeInitializer`, `ConvertToNodeBuilder`, quotations in typesystem / intentions / generator code (no cell) |
 | `mps-aspect-textgen` | S41 (frozen 2026-11-30) | | attributes, binary write, `found error`, `filePath`, `encoding`, base-component `extends`, root sub-concept units, TextGen behind a generator (no cell) |
@@ -896,7 +918,7 @@ skill whose **Run** column is not S1 or S3.
 | reference formats, dry-run name warnings | S3, S1 | S5 | |
 | `check_root_node_problems`, quick fixes | S5 | S1, S3 (end-of-task check only) | |
 | type queries (`mps_mcp_query_types`, `GET_TYPE`, `GET_EXPECTED_TYPE`, `references/analysis-tools/type-queries.md`) and `uncheckedSubtrees` | S11 (read-only), S12 (before and after a rule change) | | |
-| dataflow queries (`mps_mcp_query_dataflow`, `references/analysis-tools/dataflow-queries.md`) | S16 (`PRINT_PROGRAM`), S14 (`REACHING_WRITES` / `REACHING_READS`, read-only) | S13 | builder failures, custom analyzers (no cell) |
+| dataflow queries (`mps_mcp_query_dataflow`, `references/analysis-tools/dataflow-queries.md`) | S16 (`PRINT_PROGRAM`), S14 (`REACHING_WRITES` / `REACHING_READS`, read-only) | S13, S48 | builder failures, custom analyzers (no cell) |
 | `print_node` / concept-details shape | S8 (a wrong reading is shipped), S5 (repair against a print) | S1, S2, S6 | |
 | `scripts/mps_dump.py` | | S8, S6, S7, S1 (workers use it to orient; the prompt does not require it) | |
 | discovery of an unknown project (H4) | S2, S8 | | |
@@ -907,7 +929,7 @@ skill whose **Run** column is not S1 or S3.
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
 an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
-[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G9, G11–G20, G22–G27; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47).
+[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G9, G12–G20, G22–G28; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47, G11 by S48).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
 - `mps-ide-plugin`
@@ -924,7 +946,7 @@ an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, in
    language; S15's worker rebuilds it). S11 and S12 each need a restart before them, and an MPS
    that has not loaded the Expressions sample. A read-only cell (S9) may precede a language-changing one in the same process; S8
    may not, because its evaluation MAKEs the language (A8). S1 and S10 are synthesized and do not
-   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample). S14 needs
+   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so does S48 (it builds `control`). S14 needs
    no restart. S10 runs last, and only when it is in the list.
 4. Read the cell's caveats before calling a FAIL a regression (S4/D48, S9 session state).
 5. The live catalog is what the run measures: `run_worker.sh` installs it and records

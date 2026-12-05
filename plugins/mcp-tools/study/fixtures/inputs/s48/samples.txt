@@ -1,0 +1,77 @@
+
+public class Samples {
+
+  public static int firstPositive(int[] xs)  {
+    int i = 0;
+    loop {
+      if (xs[i] > 0) { return xs[i]; }
+      i = i + 1;
+    }
+  }
+
+  public static int countdown(int n)  {
+    int steps;
+    loop {
+      steps = n;
+      if (n <= 0) { break; }
+      n = n - 1;
+    }
+    return steps;
+  }
+
+  public static int spin(int n)  {
+    loop {
+      n = n + 1;
+    }
+    return n;
+  }
+
+  public static int once(int a)  {
+    loop {
+      a = a * 2;
+      break;
+    }
+    return a;
+  }
+
+  public static int pick(int a)  {
+    int r;
+    when {
+      a > 0 -> {
+        r = 1;
+      }
+      a < 0 -> {
+        r = -1;
+      }
+    } otherwise {
+      <no otherwise>
+    }
+    return r;
+  }
+
+  public static int sign(int a)  {
+    int r;
+    when {
+      a > 0 -> {
+        r = 1;
+      }
+      a < 0 -> {
+        r = -1;
+      }
+    } otherwise {
+      r = 0;
+    }
+    return r;
+  }
+
+  public static String name(int a)  {
+    int b = a % 10;
+    when {
+      b == 1 -> {
+        return "one";
+      }
+    } otherwise {
+      return "many";
+    }
+  }
+}
