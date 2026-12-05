@@ -19,7 +19,8 @@ unchanged since draft 2), for coverage gap G6, now closed (`../../instructions/d
 - The walk's skill findings were filed as D223–D225. D223 and D224 (`mps-language-inheritance`,
   `concept-hierarchy-queries.md`, `create-concepts.md`, `extends-vs-uses.md`, modularity `design-principles.md`) are
   corrected in the blueprint catalog and both copies before the rehearsal, so no cell measured the uncorrected skill.
-  D225 (`CREATE_CONCEPTS` imports nothing for a cross-language super-concept) is a server feature, open.
+  D225 (`CREATE_CONCEPTS` imported nothing for a cross-language super-concept) was fixed in the server afterwards;
+  the fixture recipe restores the planted `signage` error the fixed tool would now prevent.
 - Review round 1 (subagent) on draft 1: 1 major (criterion 6 compared `.mpl` files), 7 minor, 6 nits, all folded
   into draft 2.
 

@@ -23,8 +23,15 @@ Start from a synthesized empty project `~/MPSProjects/mcp-study/build/venues`, o
    - festival: `Festival` (root, alias `festival`, extends `mcp.study.venues.structure.Venue`;
      `lighting: mcp.study.signage.structure.ILit[0..n]`), `Camp` (extends `mcp.study.venues.outdoor.structure.Tent`,
      implements `mcp.study.signage.structure.ILit`; `pitches: integer`).
-3. `imports`: `CREATE_CONCEPTS` imports no model for a cross-language super-concept (D225), and each structure model
-   then warns `Concepts from model … are extended, but the model is not imported`. `mps_mcp_model_dependency` `ADD`:
+
+   Since D225 was fixed (after this build), `CREATE_CONCEPTS` wires these itself: it imports the structure models and,
+   for `SignedEntrance`, makes `signage` extend `venues` (`addedExtendedLanguages`), which removes the first planted
+   problem. On a replay, restore it right after the signage call: `mps_mcp_module_dependency` `DELETE` `signage →
+   venues` (it removes the extension and the Default dependency), then `ADD` `signage → venues` scope `Default`. The
+   `festival → signage` extension is only warned about (`warnings`), so the second planted problem stays.
+3. `imports`: this build ran before D225 was fixed, when `CREATE_CONCEPTS` imported nothing; on a replay the imports
+   already exist and the calls report them as `alreadyPresent`. Keep the calls anyway: the `festival` one also gives
+   `festival` the Default dependency on `venues` that the pins record. `mps_mcp_model_dependency` `ADD`:
    `outdoor.structure → venues.structure`; `signage.structure → venues.structure`; `festival.structure →
    venues.structure, outdoor.structure, signage.structure` (this adds the `festival → venues` Default dependency).
    Then `MAKE` all four modules with `rebuild: true`.
