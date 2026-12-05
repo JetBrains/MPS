@@ -33,6 +33,7 @@ Files live in `~/MPSProjects/mcp-study/fixtures/`, not in git. An empty project 
 | `shifts` | `f5e15bf37f5c80301c80c824327419ff1d641db3614b8a02f2a5bde8bba3bc35` | 2026-10-31 |
 | `statechart` | `d9dd23be9843b99d2487caae16601648290062c2b042eebc545a83fe21c7820e` | file date not separately documented |
 | `tickets` | `6d45a25cb5c7c85fed139a08f9de89322b1e99c385bafa8fa49a02c1921e732b` | 2026-10-31 |
+| `venues` | `04c960578e54743b9ff5e0935e7cde2df4badfdf6dc3428c146684b4c5b2819e` | 2026-12-05 (S47; four languages with two planted extension problems, recipe `inputs/s47/FIXTURE.md`; MPS 261.25134 from sources) |
 
 The current `statechart` file is the copy shared by the later `fixtures-r8` and `fixtures-r12` archives. The older `fixtures-r6` copy differed and was not promoted; it remains under `archive/fixtures/r6/`.
 

@@ -89,6 +89,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S44 | Entity mappings: a greenfield entity DSL whose generator writes one Hibernate `*.hbm.xml` per entity through `jetbrains.mps.core.xml` — an `XmlFile` root template whose `name` macro is the output file name, a prolog with the declaration, a public DOCTYPE and a computed comment on their own lines (empty `XmlWhitespace`), `$COPY_SRCL$` over members with one reduction rule per member concept (`TemplateFragment`), `$IF$` on optional attributes and an element, a reference read in a macro, short empty elements, a CDATA query, and the text gen's own escaping; checked by a hidden parsed-XML comparison (`compare_xml.py`). Drafted 2026-12-01 for G5; the walk's 13 findings were fixed in the skills first (D186–D198); rehearsal 1: opus and sonnet both PASS with 24 MPS calls; frozen 2026-12-01 as a regression cell. |
 | S45 | Ticket rules on the `tickets` language: a constrained data type `GateCode`, an interface `ILimited` and a `Bundle` perk, then `canBeChild` / `canBeParent` / `canBeAncestor` / `canBeRoot`, a setter written once on the interface, a getter-only property, `defaultConcreteConcept`, an `inherited` scope from `Event.getScope` (kind check, `parent scope`), and a referent set handler; each proven in a `RulesTest` NodesTestCase (`has error`, `ScopesTest`, test methods) or, for `canBeRoot`, an archive sample; two hidden probes; draft 5 (frozen 2026-12-04, opus and sonnet PASS) adds the `Winter Fest` sample, whose `limit` 0 and caption only the setter and the set handler can store through the default writes (D204, D205). |
 | S46 | Perk behavior on the `tickets` language: an interface `IBadged`, an abstract `saving`, a virtual `summary` overridden in two sub-concepts through plain `super`, a virtual static `kind` called on `concept/C/` and `node.concept`, a static `totalSaving` called from `Event.priceFor`, an interface default `badge` overridden through `super<IBadged>`, `getPresentation` overridden once, constructors on three levels, and two sandbox perks whose values only the constructors may supply; proven by a `PerksTest` NodesTestCase and a hidden Console probe. Drafted 2026-12-05 for G10; rehearsal: opus 66, sonnet 72 MPS calls, both PASS; frozen 2026-12-05 as a regression cell. |
+| S47 | Five read-only questions on four small languages (`venues`, `outdoor` extending it, `festival` extending `outdoor`, `signage` used but not extended): the transitive extended languages, the concepts an inherited and an interface-typed child role allow, assignability to an interface through the super-concept chain, a concept's interface closure and where four inherited properties are declared, and the two planted missing extensions with their severities (an error for a super-concept, a module warning for an implemented interface). Models and modules must not change. Drafted 2026-12-05 for G6; rehearsal: opus 11, sonnet 11 MPS calls, both PASS; frozen 2026-12-05 as a regression and cost cell. |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -816,6 +817,26 @@ PASS (72, $1.90), both by the same route. The cell does not separate the models 
 (prompt sha256 `f5857be1…`). Does not cover `final`, visibility, `thisConcept`,
 `SuperConceptExpression`, `LocalBehaviorMethodCall`, or behavior calls from other aspects.
 
+**S47 — inheritance questions, read-only.** Drafted 2026-12-05 for coverage gap G6 from a live walk (fixture built and
+answer key read through MPS MCP, two review rounds). Fixture: `venues` (built for this cell,
+[`../fixtures/inputs/s47/FIXTURE.md`](../fixtures/inputs/s47/FIXTURE.md); own module ids, no restart family). Must not
+modify models or modules. Forces `extendedLanguages` followed transitively (`get_project_structure` with
+`includeDependencies`), `GET_ASSIGNABLE_CONCEPTS` for an inherited child role and for an interface-typed one,
+`IS_SUBCONCEPT_OF` through a super-concept's interface, `GET_ALL_SUPERCONCEPTS` with an interface extending an
+interface, the declaring concept of inherited properties (`featureId` / `sourceNode`), and the language-extension rule
+with its two severities: a super-concept from a language not extended is an error on the concept, an implemented
+interface only a module warning that a module check reports under `details.moduleProblems` of a `no problems found`
+answer. Criterion 6 compares the 20 model files by sha256 (`../fixtures/inputs/s47/mps-sha256.txt`, copied next to the
+scratch) and re-reads the module structure and checks. Run to verify: `mps-language-inheritance` (`SKILL.md`),
+`mps-aspect-structure-concepts` (`concept-hierarchy-queries.md`). Also seen: `mps-mcp-workflow` (module checks,
+`moduleProblems`). The walk's findings were filed as D223–D225; D223/D224 were fixed before the rehearsal, so no cell
+measured the uncorrected skill. Every answer is readable from tool output, so the cell is a regression and cost cell,
+not a discriminator; read P0 (skill loaded) and P1–P5 in `done_criteria.md`. Rehearsal (draft 2, effort medium): opus
+PASS (11 MPS calls, $1.00), sonnet PASS (11, $0.51), both by the same route. **Frozen 2026-12-05** (prompt sha256
+`5d1c2826…`). Does not cover behavior-method inheritance (S46), `LIST_CONCEPT_ASPECTS includeInherited`,
+`GET_ASSIGNABLE_REFERENCES`, editor or generator extension across languages, `specializedLink`, marker interfaces, or
+superfluous-extends warnings.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -832,7 +853,7 @@ skill whose **Run** column is not S1 or S3.
 | Skill or topic | Run | Also seen | Not this |
 |---|---|---|---|
 | `mps-language-aspects-overview` | S1 | | |
-| `mps-aspect-structure-concepts` | S1 (create concepts, enums, children, refs), S45 (a `ConstrainedDataTypeDeclaration`, an interface concept implemented by existing concepts), S2 (add a child to an existing concept), S4 (rename, cardinality, new concept), S25 and S29 (the published directive: never tighten or delete in place), S28 (local: tighten in place, delete once empty) | | S3 only consumes the language |
+| `mps-aspect-structure-concepts` | S1 (create concepts, enums, children, refs), S45 (a `ConstrainedDataTypeDeclaration`, an interface concept implemented by existing concepts), S2 (add a child to an existing concept), S4 (rename, cardinality, new concept), S25 and S29 (the published directive: never tighten or delete in place), S28 (local: tighten in place, delete once empty), S47 (the hierarchy queries in `concept-hierarchy-queries.md`, read-only) | | S3 only consumes the language |
 | `mps-aspect-editor` | S1 (an editor per concept, not a scaffold), S2 (change an existing cell model); frozen 2026-11-01: S30 (components, style sheet, show-if, separator, placeholder, accessor, inspector), S31 (model access, punctuation, matching label, query style), S32 (inspector), S33 (component override), S35 (query style on a corpus editor); S38a (hint container, hinted editor + inspected layout, fixed and computed `addHints`), S38b (super-concept hinted editor, next-editor decorator and landing rule, `removeHints`, hinted override, two-hint editors, cross-language hint) | S25–S28 (editor switched to the replacement) | menus, keymaps, action maps: see the next row |
 | `mps-aspect-editor-menus-and-keymaps` | frozen 2026-11-01: S30 (substitute Action, keyword menu with Super, RIGHT wrap, paste), S31 (keymap, ReferenceScope + pattern Action, postfix hints, select-all), S32 (side transform, include + `location`, Parameterized on a property cell, keymap), S33 (contributions, `everyModel` keymap), S34 (diagnosing six planted traps), S35 (named substitute menu via an alias cell, LEFT transform, context assistant) | S26 (hiding with an empty default `SubstituteMenu`) | `CompletionStyling`, menu adapters, `CellActionMapImport` (see `../scenarios/coverage/editor.md`) |
 | `mps-aspect-actions` | frozen 2026-11-01: S30 (`NodeFactory` with `sampleNode` and `index`, `PasteWrapper`), S31 (`PastePostProcessor`), S33 records a cross-concept `NodeFactory` (a hand copy also passes) | | `CopyPreProcessor` (recorded only) |
@@ -854,7 +875,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-model-manipulation` | S1 (checking rule, behavior, constraint code), S6 (behavior bodies; a whole method is one deep print), S37 (a node known at design time: `node-ptr/…/`, `references/link-and-concept-literals.md`) | | |
 | `mps-language-analysis` | S2 (find the concept to extend), S8 (explore a project you have not seen), S5 (find every problem), S11 (type questions via `mps_mcp_query_types`) | S1, S6, S7, S17 (`get_concept_details` / `shape`) | |
 | `mps-language-modularity` | S38b (`references/extension.md`: a different look for host concepts is hinted editors only) | | |
-| `mps-language-inheritance` | | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`) | |
+| `mps-language-inheritance` | S47 (extended languages followed transitively, assignable concepts for inherited and interface-typed roles, `IS_SUBCONCEPT_OF`, `GET_ALL_SUPERCONCEPTS`, inherited feature origin, the extension rule with its error and module warning) | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`) | behavior-method inheritance is S46's |
 | `mps-dsl-memory` | S8 | | |
 | `mps-tests` | S7 (NodesTestCase, one typing editor test), S45 (constraints `has error` placement per rule kind, `ScopesTest`, test methods that drive setters and set handlers; `canBeRoot` proven outside the test case), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a) | | — |
 | `mps-collections-and-closures` | S42 (frozen 2026-12-01): sequence operations, `sortBy`/`alsoSortBy`, comparator `sort`, `FunctionType` parameters and return values, maps, `yield`/`skip`/`stop`, a recursive closure through `invoke`, closure arguments of method calls | S9 (Console queries), S20–S24 (generator queries) | SAM conversion, `downcast`, sequence initializers, sorted collections (no cell) |
@@ -886,10 +907,9 @@ skill whose **Run** column is not S1 or S3.
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
 an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
-[`defects.md`](defects.md) "Coverage gaps" (G4, G6, G7, G9, G11–G20, G22–G27; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46).
+[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G9, G11–G20, G22–G27; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
-- `mps-language-inheritance` (S6 and S7 sometimes walk superconcepts because `shape` omits them; that is not a cell for this skill)
 - `mps-ide-plugin`
 - `mps-distribution-build`
 - non-MPS skills (`bugfix-workflow`, `actions`, `commits`, …)
