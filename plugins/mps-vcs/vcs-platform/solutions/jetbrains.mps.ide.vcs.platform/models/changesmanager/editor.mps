@@ -246,6 +246,7 @@
         <child id="1081773367580" name="leftExpression" index="3uHU7B" />
       </concept>
       <concept id="1214918800624" name="jetbrains.mps.baseLanguage.structure.PostfixIncrementExpression" flags="nn" index="3uNrnE" />
+      <concept id="7024111702304501416" name="jetbrains.mps.baseLanguage.structure.OrAssignmentExpression" flags="nn" index="3vZ8r8" />
       <concept id="8276990574909231788" name="jetbrains.mps.baseLanguage.structure.FinallyClause" flags="ng" index="1wplmZ">
         <child id="8276990574909234106" name="finallyBody" index="1wplMD" />
       </concept>
@@ -395,10 +396,10 @@
       <concept id="1160600644654" name="jetbrains.mps.baseLanguage.collections.structure.ListCreatorWithInit" flags="nn" index="Tc6Ow" />
       <concept id="1160612413312" name="jetbrains.mps.baseLanguage.collections.structure.AddElementOperation" flags="nn" index="TSZUe" />
       <concept id="1160666733551" name="jetbrains.mps.baseLanguage.collections.structure.AddAllElementsOperation" flags="nn" index="X8dFx" />
+      <concept id="1240216724530" name="jetbrains.mps.baseLanguage.collections.structure.LinkedHashMapCreator" flags="nn" index="32Fmki" />
       <concept id="1162935959151" name="jetbrains.mps.baseLanguage.collections.structure.GetSizeOperation" flags="nn" index="34oBXx" />
       <concept id="1175845471038" name="jetbrains.mps.baseLanguage.collections.structure.ReverseOperation" flags="nn" index="35Qw8J" />
       <concept id="1201792049884" name="jetbrains.mps.baseLanguage.collections.structure.TranslateOperation" flags="nn" index="3goQfb" />
-      <concept id="1173946412755" name="jetbrains.mps.baseLanguage.collections.structure.RemoveAllElementsOperation" flags="nn" index="1kEaZ2" />
       <concept id="1201872418428" name="jetbrains.mps.baseLanguage.collections.structure.GetKeysOperation" flags="nn" index="3lbrtF" />
       <concept id="7775192435301616820" name="jetbrains.mps.baseLanguage.collections.structure.ToStreamOperation" flags="ng" index="1l$wjB" />
       <concept id="1197683403723" name="jetbrains.mps.baseLanguage.collections.structure.MapType" flags="in" index="3rvAFt">
@@ -425,6 +426,9 @@
         <child id="1197932525128" name="key" index="3ElVtu" />
       </concept>
       <concept id="1522217801069359738" name="jetbrains.mps.baseLanguage.collections.structure.ReduceLeftOperation" flags="nn" index="1MCZdW" />
+      <concept id="1228228912534" name="jetbrains.mps.baseLanguage.collections.structure.DowncastExpression" flags="nn" index="3S9uib">
+        <child id="1228228959951" name="expression" index="3S9DZi" />
+      </concept>
       <concept id="1178894719932" name="jetbrains.mps.baseLanguage.collections.structure.DistinctOperation" flags="nn" index="1VAtEI" />
     </language>
   </registry>
@@ -1255,71 +1259,9 @@
                                         </node>
                                       </node>
                                     </node>
-                                    <node concept="1HWtB8" id="1KUoCipvEcm" role="3cqZAp">
-                                      <node concept="37vLTw" id="2BHiRxeuyO$" role="1HWFw0">
-                                        <ref role="3cqZAo" node="9ee6OG4zHS" resolve="myChangesMessages" />
-                                      </node>
-                                      <node concept="3clFbS" id="1KUoCipvEco" role="1HWHxc">
-                                        <node concept="3clFbF" id="1KUoCipvEcp" role="3cqZAp">
-                                          <node concept="2OqwBi" id="1KUoCipvEcr" role="3clFbG">
-                                            <node concept="2OqwBi" id="1KUoCipvEcs" role="2Oq$k0">
-                                              <node concept="37vLTw" id="2BHiRxeuHsp" role="2Oq$k0">
-                                                <ref role="3cqZAo" node="9ee6OG4zHS" resolve="myChangesMessages" />
-                                              </node>
-                                              <node concept="T8wYR" id="1KUoCipvEcu" role="2OqNvi" />
-                                            </node>
-                                            <node concept="2es0OD" id="1KUoCipvEcw" role="2OqNvi">
-                                              <node concept="1bVj0M" id="1KUoCipvEcx" role="23t8la">
-                                                <node concept="3clFbS" id="1KUoCipvEcy" role="1bW5cS">
-                                                  <node concept="3clFbF" id="1KUoCipvEcz" role="3cqZAp">
-                                                    <node concept="2OqwBi" id="1KUoCipvEc$" role="3clFbG">
-                                                      <node concept="37vLTw" id="2BHiRxgmxKK" role="2Oq$k0">
-                                                        <ref role="3cqZAo" node="5W7E4fV0XL0" resolve="messages" />
-                                                      </node>
-                                                      <node concept="2es0OD" id="1KUoCipvEcB" role="2OqNvi">
-                                                        <node concept="1bVj0M" id="1KUoCipvEcC" role="23t8la">
-                                                          <node concept="3clFbS" id="1KUoCipvEcD" role="1bW5cS">
-                                                            <node concept="3clFbF" id="1KUoCipvEcE" role="3cqZAp">
-                                                              <node concept="2OqwBi" id="1KUoCipvEcF" role="3clFbG">
-                                                                <node concept="1rXfSq" id="4hiugqyzi9A" role="2Oq$k0">
-                                                                  <ref role="37wK5l" node="5zpsdFy5CrA" resolve="getHighlightManager" />
-                                                                </node>
-                                                                <node concept="liA8E" id="1KUoCipvEcH" role="2OqNvi">
-                                                                  <ref role="37wK5l" to="exr9:~NodeHighlightManager.mark(jetbrains.mps.openapi.editor.message.SimpleEditorMessage)" resolve="mark" />
-                                                                  <node concept="37vLTw" id="2BHiRxgm7rX" role="37wK5m">
-                                                                    <ref role="3cqZAo" node="5W7E4fV0XKY" resolve="m" />
-                                                                  </node>
-                                                                </node>
-                                                              </node>
-                                                            </node>
-                                                          </node>
-                                                          <node concept="gl6BB" id="5W7E4fV0XKY" role="1bW2Oz">
-                                                            <property role="TrG5h" value="m" />
-                                                            <node concept="2jxLKc" id="5W7E4fV0XKZ" role="1tU5fm" />
-                                                          </node>
-                                                        </node>
-                                                      </node>
-                                                    </node>
-                                                  </node>
-                                                </node>
-                                                <node concept="gl6BB" id="5W7E4fV0XL0" role="1bW2Oz">
-                                                  <property role="TrG5h" value="messages" />
-                                                  <node concept="2jxLKc" id="5W7E4fV0XL1" role="1tU5fm" />
-                                                </node>
-                                              </node>
-                                            </node>
-                                          </node>
-                                        </node>
-                                      </node>
-                                    </node>
-                                    <node concept="3clFbF" id="1KUoCipvEcQ" role="3cqZAp">
-                                      <node concept="2OqwBi" id="1KUoCipvEcR" role="3clFbG">
-                                        <node concept="1rXfSq" id="4hiugqyz8Qr" role="2Oq$k0">
-                                          <ref role="37wK5l" node="5zpsdFy5CrA" resolve="getHighlightManager" />
-                                        </node>
-                                        <node concept="liA8E" id="1KUoCipvEcU" role="2OqNvi">
-                                          <ref role="37wK5l" to="exr9:~NodeHighlightManager.repaintAndRebuildEditorMessages()" resolve="repaintAndRebuildEditorMessages" />
-                                        </node>
+                                    <node concept="3clFbF" id="3fx$VD9gY1L" role="3cqZAp">
+                                      <node concept="1rXfSq" id="3fx$VD9gY1M" role="3clFbG">
+                                        <ref role="37wK5l" node="3fx$VD9fXQK" resolve="updateMessages" />
                                       </node>
                                     </node>
                                     <node concept="3clFbF" id="1KUoCipvEcV" role="3cqZAp">
@@ -2285,39 +2227,10 @@
       <node concept="3uibUv" id="5zpsdFy5Cbf" role="1zkMxy">
         <ref role="3uigEE" to="lcr:5R2TaPUKrqT" resolve="CurrentDifferenceAdapter" />
       </node>
-      <node concept="312cEg" id="v7AJWA4buN" role="jymVt">
-        <property role="TrG5h" value="myAddedMessages" />
-        <property role="3TUv4t" value="true" />
-        <node concept="3Tm6S6" id="v7AJWA4buO" role="1B3o_S" />
-        <node concept="_YKpA" id="v7AJWA4bX_" role="1tU5fm">
-          <node concept="3uibUv" id="v7AJWA4bXB" role="_ZDj9">
-            <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
-          </node>
-        </node>
-        <node concept="2ShNRf" id="v7AJWA4bXD" role="33vP2m">
-          <node concept="Tc6Ow" id="v7AJWA4bXE" role="2ShVmc">
-            <node concept="3uibUv" id="v7AJWA4bXF" role="HW$YZ">
-              <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
-            </node>
-          </node>
-        </node>
-      </node>
-      <node concept="312cEg" id="v7AJWA4bXG" role="jymVt">
-        <property role="TrG5h" value="myRemovedMessages" />
-        <property role="3TUv4t" value="true" />
-        <node concept="3Tm6S6" id="v7AJWA4bXH" role="1B3o_S" />
-        <node concept="_YKpA" id="v7AJWA4bXI" role="1tU5fm">
-          <node concept="3uibUv" id="v7AJWA4bXJ" role="_ZDj9">
-            <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
-          </node>
-        </node>
-        <node concept="2ShNRf" id="v7AJWA4bXK" role="33vP2m">
-          <node concept="Tc6Ow" id="v7AJWA4bXL" role="2ShVmc">
-            <node concept="3uibUv" id="v7AJWA4bXM" role="HW$YZ">
-              <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
-            </node>
-          </node>
-        </node>
+      <node concept="312cEg" id="3fx$VD9geGZ" role="jymVt">
+        <property role="TrG5h" value="myMessagesChanged" />
+        <node concept="10P_77" id="3fx$VD9geH1" role="1tU5fm" />
+        <node concept="3Tm6S6" id="3fx$VD9geH2" role="1B3o_S" />
       </node>
       <node concept="2tJIrI" id="4henvQNwh5i" role="jymVt" />
       <node concept="3clFbW" id="5zpsdFy5Cbb" role="jymVt">
@@ -2340,43 +2253,21 @@
             <ref role="2AI5Lk" to="mhfm:~NotNull" resolve="NotNull" />
           </node>
         </node>
-        <node concept="3clFbS" id="3Mnkyd_$E88" role="3clF47">
-          <node concept="3cpWs8" id="v7AJWA4bXU" role="3cqZAp">
-            <node concept="3cpWsn" id="v7AJWA4bXV" role="3cpWs9">
-              <property role="TrG5h" value="messages" />
-              <node concept="_YKpA" id="v7AJWA4bXW" role="1tU5fm">
-                <node concept="3uibUv" id="v7AJWA4bXX" role="_ZDj9">
-                  <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
-                </node>
+        <node concept="3clFbS" id="3fx$VD9hyox" role="3clF47">
+          <node concept="3clFbF" id="3fx$VD9hyom" role="3cqZAp">
+            <node concept="3vZ8r8" id="3fx$VD9hyon" role="3clFbG">
+              <node concept="37vLTw" id="3fx$VD9hyoo" role="37vLTJ">
+                <ref role="3cqZAo" node="3fx$VD9geGZ" resolve="myMessagesChanged" />
               </node>
-              <node concept="1rXfSq" id="4hiugqyyWdz" role="33vP2m">
-                <ref role="37wK5l" node="5zpsdFy5Cpg" resolve="createMessages" />
-                <node concept="37vLTw" id="2BHiRxgmG5T" role="37wK5m">
-                  <ref role="3cqZAo" node="3Mnkyd_$E86" resolve="change" />
-                </node>
-              </node>
-            </node>
-          </node>
-          <node concept="3clFbF" id="Ny5pAszB4s" role="3cqZAp">
-            <node concept="2OqwBi" id="Ny5pAszB4w" role="3clFbG">
-              <node concept="37vLTw" id="2BHiRxeudFL" role="2Oq$k0">
-                <ref role="3cqZAo" node="v7AJWA4bXG" resolve="myRemovedMessages" />
-              </node>
-              <node concept="1kEaZ2" id="v7AJWA4bY1" role="2OqNvi">
-                <node concept="37vLTw" id="3GM_nagTBem" role="25WWJ7">
-                  <ref role="3cqZAo" node="v7AJWA4bXV" resolve="messages" />
-                </node>
-              </node>
-            </node>
-          </node>
-          <node concept="3clFbF" id="PH5JSZXqdO" role="3cqZAp">
-            <node concept="2OqwBi" id="7MduFaKE7bw" role="3clFbG">
-              <node concept="37vLTw" id="2BHiRxeui1B" role="2Oq$k0">
-                <ref role="3cqZAo" node="v7AJWA4buN" resolve="myAddedMessages" />
-              </node>
-              <node concept="X8dFx" id="v7AJWA4bY4" role="2OqNvi">
-                <node concept="37vLTw" id="3GM_nagTyUv" role="25WWJ7">
-                  <ref role="3cqZAo" node="v7AJWA4bXV" resolve="messages" />
+              <node concept="3fqX7Q" id="3fx$VD9hyop" role="37vLTx">
+                <node concept="2OqwBi" id="7uJhfkqeVvn" role="3fr31v">
+                  <node concept="1rXfSq" id="3fx$VD9hyos" role="2Oq$k0">
+                    <ref role="37wK5l" node="5zpsdFy5Cpg" resolve="createMessages" />
+                    <node concept="37vLTw" id="3fx$VD9hyot" role="37wK5m">
+                      <ref role="3cqZAo" node="3Mnkyd_$E86" resolve="change" />
+                    </node>
+                  </node>
+                  <node concept="1v1jN8" id="7uJhfkqeYY9" role="2OqNvi" />
                 </node>
               </node>
             </node>
@@ -2401,43 +2292,21 @@
             <ref role="2AI5Lk" to="mhfm:~NotNull" resolve="NotNull" />
           </node>
         </node>
-        <node concept="3clFbS" id="3Mnkyd_$E8o" role="3clF47">
-          <node concept="3cpWs8" id="v7AJWA4bY7" role="3cqZAp">
-            <node concept="3cpWsn" id="v7AJWA4bY8" role="3cpWs9">
-              <property role="TrG5h" value="messages" />
-              <node concept="_YKpA" id="v7AJWA4bY9" role="1tU5fm">
-                <node concept="3uibUv" id="v7AJWA4bYa" role="_ZDj9">
-                  <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
-                </node>
+        <node concept="3clFbS" id="3fx$VD9hHU2" role="3clF47">
+          <node concept="3clFbF" id="3fx$VD9hHTR" role="3cqZAp">
+            <node concept="3vZ8r8" id="3fx$VD9hHTS" role="3clFbG">
+              <node concept="37vLTw" id="3fx$VD9hHTT" role="37vLTJ">
+                <ref role="3cqZAo" node="3fx$VD9geGZ" resolve="myMessagesChanged" />
               </node>
-              <node concept="1rXfSq" id="4hiugqyyKvc" role="33vP2m">
-                <ref role="37wK5l" node="5zpsdFy5CsP" resolve="removeMessages" />
-                <node concept="37vLTw" id="2BHiRxgm9hw" role="37wK5m">
-                  <ref role="3cqZAo" node="3Mnkyd_$E8m" resolve="change" />
-                </node>
-              </node>
-            </node>
-          </node>
-          <node concept="3clFbF" id="v7AJWA4bYd" role="3cqZAp">
-            <node concept="2OqwBi" id="v7AJWA4bYe" role="3clFbG">
-              <node concept="37vLTw" id="2BHiRxeuDQZ" role="2Oq$k0">
-                <ref role="3cqZAo" node="v7AJWA4bXG" resolve="myRemovedMessages" />
-              </node>
-              <node concept="X8dFx" id="v7AJWA4bYn" role="2OqNvi">
-                <node concept="37vLTw" id="3GM_nagT_xe" role="25WWJ7">
-                  <ref role="3cqZAo" node="v7AJWA4bY8" resolve="messages" />
-                </node>
-              </node>
-            </node>
-          </node>
-          <node concept="3clFbF" id="v7AJWA4bYi" role="3cqZAp">
-            <node concept="2OqwBi" id="v7AJWA4bYj" role="3clFbG">
-              <node concept="37vLTw" id="2BHiRxeul7C" role="2Oq$k0">
-                <ref role="3cqZAo" node="v7AJWA4buN" resolve="myAddedMessages" />
-              </node>
-              <node concept="1kEaZ2" id="v7AJWA4bYp" role="2OqNvi">
-                <node concept="37vLTw" id="3GM_nagTBNb" role="25WWJ7">
-                  <ref role="3cqZAo" node="v7AJWA4bY8" resolve="messages" />
+              <node concept="3fqX7Q" id="3fx$VD9hHTU" role="37vLTx">
+                <node concept="2OqwBi" id="7uJhfkqe$L9" role="3fr31v">
+                  <node concept="1rXfSq" id="3fx$VD9hHTX" role="2Oq$k0">
+                    <ref role="37wK5l" node="5zpsdFy5CsP" resolve="removeMessages" />
+                    <node concept="37vLTw" id="3fx$VD9hHTY" role="37wK5m">
+                      <ref role="3cqZAo" node="3Mnkyd_$E8m" resolve="change" />
+                    </node>
+                  </node>
+                  <node concept="1v1jN8" id="7uJhfkqeD0a" role="2OqNvi" />
                 </node>
               </node>
             </node>
@@ -2468,62 +2337,13 @@
             </node>
           </node>
           <node concept="3clFbJ" id="PH5JSZXqnk" role="3cqZAp">
+            <node concept="37vLTw" id="3fx$VD9hmuq" role="3clFbw">
+              <ref role="3cqZAo" node="3fx$VD9geGZ" resolve="myMessagesChanged" />
+            </node>
             <node concept="3clFbS" id="PH5JSZXqnl" role="3clFbx">
-              <node concept="3cpWs8" id="7MduFaKE7d0" role="3cqZAp">
-                <node concept="3cpWsn" id="7MduFaKE7d1" role="3cpWs9">
-                  <property role="TrG5h" value="nodeHighlightManager" />
-                  <node concept="3uibUv" id="7MduFaKE7d2" role="1tU5fm">
-                    <ref role="3uigEE" to="exr9:~NodeHighlightManager" resolve="NodeHighlightManager" />
-                  </node>
-                  <node concept="1rXfSq" id="4hiugqyzcMm" role="33vP2m">
-                    <ref role="37wK5l" node="5zpsdFy5CrA" resolve="getHighlightManager" />
-                  </node>
-                </node>
-              </node>
-              <node concept="2Gpval" id="PH5JSZXqyg" role="3cqZAp">
-                <node concept="2GrKxI" id="PH5JSZXqyh" role="2Gsz3X">
-                  <property role="TrG5h" value="removedMessage" />
-                </node>
-                <node concept="37vLTw" id="2BHiRxeudBc" role="2GsD0m">
-                  <ref role="3cqZAo" node="v7AJWA4bXG" resolve="myRemovedMessages" />
-                </node>
-                <node concept="3clFbS" id="PH5JSZXqyl" role="2LFqv$">
-                  <node concept="3clFbF" id="PH5JSZXqBy" role="3cqZAp">
-                    <node concept="2OqwBi" id="PH5JSZXrQh" role="3clFbG">
-                      <node concept="37vLTw" id="3GM_nagTAdn" role="2Oq$k0">
-                        <ref role="3cqZAo" node="7MduFaKE7d1" resolve="nodeHighlightManager" />
-                      </node>
-                      <node concept="liA8E" id="PH5JSZXrZ0" role="2OqNvi">
-                        <ref role="37wK5l" to="exr9:~NodeHighlightManager.unmark(jetbrains.mps.openapi.editor.message.SimpleEditorMessage)" resolve="unmark" />
-                        <node concept="2GrUjf" id="PH5JSZXs17" role="37wK5m">
-                          <ref role="2Gs0qQ" node="PH5JSZXqyh" resolve="removedMessage" />
-                        </node>
-                      </node>
-                    </node>
-                  </node>
-                </node>
-              </node>
-              <node concept="2Gpval" id="PH5JSZXqyr" role="3cqZAp">
-                <node concept="2GrKxI" id="PH5JSZXqys" role="2Gsz3X">
-                  <property role="TrG5h" value="addedMessage" />
-                </node>
-                <node concept="37vLTw" id="2BHiRxeuVfB" role="2GsD0m">
-                  <ref role="3cqZAo" node="v7AJWA4buN" resolve="myAddedMessages" />
-                </node>
-                <node concept="3clFbS" id="PH5JSZXqyw" role="2LFqv$">
-                  <node concept="3clFbF" id="PH5JSZXs5p" role="3cqZAp">
-                    <node concept="2OqwBi" id="PH5JSZXs93" role="3clFbG">
-                      <node concept="37vLTw" id="3GM_nagT$SN" role="2Oq$k0">
-                        <ref role="3cqZAo" node="7MduFaKE7d1" resolve="nodeHighlightManager" />
-                      </node>
-                      <node concept="liA8E" id="PH5JSZXs9O" role="2OqNvi">
-                        <ref role="37wK5l" to="exr9:~NodeHighlightManager.mark(jetbrains.mps.openapi.editor.message.SimpleEditorMessage)" resolve="mark" />
-                        <node concept="2GrUjf" id="PH5JSZXsgb" role="37wK5m">
-                          <ref role="2Gs0qQ" node="PH5JSZXqys" resolve="addedMessage" />
-                        </node>
-                      </node>
-                    </node>
-                  </node>
+              <node concept="3clFbF" id="3fx$VD9hmut" role="3cqZAp">
+                <node concept="1rXfSq" id="3fx$VD9hmuu" role="3clFbG">
+                  <ref role="37wK5l" node="3fx$VD9fXQK" resolve="updateMessages" />
                 </node>
               </node>
               <node concept="3clFbF" id="7FLRXY0Gpg8" role="3cqZAp">
@@ -2536,48 +2356,12 @@
                   </node>
                 </node>
               </node>
-              <node concept="3clFbF" id="PH5JSZXskw" role="3cqZAp">
-                <node concept="2OqwBi" id="PH5JSZXsoa" role="3clFbG">
-                  <node concept="37vLTw" id="3GM_nagT_QI" role="2Oq$k0">
-                    <ref role="3cqZAo" node="7MduFaKE7d1" resolve="nodeHighlightManager" />
+              <node concept="3clFbF" id="3fx$VD9hmuB" role="3cqZAp">
+                <node concept="37vLTI" id="3fx$VD9hmuC" role="3clFbG">
+                  <node concept="37vLTw" id="3fx$VD9hmuD" role="37vLTJ">
+                    <ref role="3cqZAo" node="3fx$VD9geGZ" resolve="myMessagesChanged" />
                   </node>
-                  <node concept="liA8E" id="PH5JSZXsoV" role="2OqNvi">
-                    <ref role="37wK5l" to="exr9:~NodeHighlightManager.repaintAndRebuildEditorMessages()" resolve="repaintAndRebuildEditorMessages" />
-                  </node>
-                </node>
-              </node>
-              <node concept="3clFbF" id="2269xq9AZg4" role="3cqZAp">
-                <node concept="2OqwBi" id="7MduFaKE7bB" role="3clFbG">
-                  <node concept="37vLTw" id="2BHiRxeuG_G" role="2Oq$k0">
-                    <ref role="3cqZAo" node="v7AJWA4buN" resolve="myAddedMessages" />
-                  </node>
-                  <node concept="2Kehj3" id="7MduFaKE7bF" role="2OqNvi" />
-                </node>
-              </node>
-              <node concept="3clFbF" id="2269xq9AZfW" role="3cqZAp">
-                <node concept="2OqwBi" id="7MduFaKE7bG" role="3clFbG">
-                  <node concept="37vLTw" id="2BHiRxeuvMT" role="2Oq$k0">
-                    <ref role="3cqZAo" node="v7AJWA4bXG" resolve="myRemovedMessages" />
-                  </node>
-                  <node concept="2Kehj3" id="7MduFaKE7bK" role="2OqNvi" />
-                </node>
-              </node>
-            </node>
-            <node concept="22lmx$" id="PH5JSZXqt8" role="3clFbw">
-              <node concept="3fqX7Q" id="PH5JSZXqtS" role="3uHU7w">
-                <node concept="2OqwBi" id="2n8eZQFdJ9b" role="3fr31v">
-                  <node concept="37vLTw" id="2BHiRxeuwyQ" role="2Oq$k0">
-                    <ref role="3cqZAo" node="v7AJWA4bXG" resolve="myRemovedMessages" />
-                  </node>
-                  <node concept="1v1jN8" id="2n8eZQFdJ9f" role="2OqNvi" />
-                </node>
-              </node>
-              <node concept="3fqX7Q" id="PH5JSZXqsp" role="3uHU7B">
-                <node concept="2OqwBi" id="2n8eZQFdJ96" role="3fr31v">
-                  <node concept="37vLTw" id="2BHiRxeuE0R" role="2Oq$k0">
-                    <ref role="3cqZAo" node="v7AJWA4buN" resolve="myAddedMessages" />
-                  </node>
-                  <node concept="1v1jN8" id="2n8eZQFdJ9a" role="2OqNvi" />
+                  <node concept="3clFbT" id="3fx$VD9hmuE" role="37vLTx" />
                 </node>
               </node>
             </node>
@@ -2587,6 +2371,110 @@
           <ref role="2AI5Lk" to="wyt6:~Override" resolve="Override" />
         </node>
       </node>
+    </node>
+    <node concept="3clFb_" id="3fx$VD9fXQK" role="jymVt">
+      <property role="TrG5h" value="updateMessages" />
+      <node concept="3clFbS" id="3fx$VD9fXQL" role="3clF47">
+        <node concept="3cpWs8" id="3fx$VD9fXQN" role="3cqZAp">
+          <node concept="3cpWsn" id="3fx$VD9fXQM" role="3cpWs9">
+            <property role="TrG5h" value="uniqueMessages" />
+            <node concept="3rvAFt" id="7uJhfkqg_Dg" role="1tU5fm">
+              <node concept="3uibUv" id="7uJhfkqg_Dh" role="3rvQeY">
+                <ref role="3uigEE" to="wyt6:~Object" resolve="Object" />
+              </node>
+              <node concept="3uibUv" id="7uJhfkqg_Di" role="3rvSg0">
+                <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
+              </node>
+            </node>
+            <node concept="2ShNRf" id="3fx$VD9fXTf" role="33vP2m">
+              <node concept="32Fmki" id="7uJhfkqgDcj" role="2ShVmc">
+                <node concept="3uibUv" id="7uJhfkqgDck" role="3rHrn6">
+                  <ref role="3uigEE" to="wyt6:~Object" resolve="Object" />
+                </node>
+                <node concept="3uibUv" id="7uJhfkqgDcl" role="3rHtpV">
+                  <ref role="3uigEE" to="hdhb:42hl10VH9Tb" resolve="ChangeEditorMessage" />
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="1HWtB8" id="3fx$VD9fXQU" role="3cqZAp">
+          <node concept="37vLTw" id="3fx$VD9fXRn" role="1HWFw0">
+            <ref role="3cqZAo" node="9ee6OG4zHS" resolve="myChangesMessages" />
+          </node>
+          <node concept="3clFbS" id="3fx$VD9fXQW" role="1HWHxc">
+            <node concept="2Gpval" id="7uJhfkqgsgA" role="3cqZAp">
+              <node concept="3clFbS" id="3fx$VD9fXQZ" role="2LFqv$">
+                <node concept="2Gpval" id="7uJhfkqgcY3" role="3cqZAp">
+                  <node concept="3clFbS" id="3fx$VD9fXR2" role="2LFqv$">
+                    <node concept="3clFbF" id="3fx$VD9fXR3" role="3cqZAp">
+                      <node concept="2OqwBi" id="3fx$VD9fY1V" role="3clFbG">
+                        <node concept="3S9uib" id="7uJhfkqgG5M" role="2Oq$k0">
+                          <node concept="37vLTw" id="7uJhfkqgG5N" role="3S9DZi">
+                            <ref role="3cqZAo" node="3fx$VD9fXQM" resolve="uniqueMessages" />
+                          </node>
+                        </node>
+                        <node concept="liA8E" id="3fx$VD9fY1W" role="2OqNvi">
+                          <ref role="37wK5l" to="33ny:~Map.putIfAbsent(java.lang.Object,java.lang.Object)" resolve="putIfAbsent" />
+                          <node concept="2OqwBi" id="3fx$VD9fY6w" role="37wK5m">
+                            <node concept="2GrUjf" id="7uJhfkqgcYX" role="2Oq$k0">
+                              <ref role="2Gs0qQ" node="7uJhfkqgcYV" resolve="message" />
+                            </node>
+                            <node concept="liA8E" id="3fx$VD9fY6x" role="2OqNvi">
+                              <ref role="37wK5l" to="hdhb:3fx$VD9faZj" resolve="getDeduplicationKey" />
+                            </node>
+                          </node>
+                          <node concept="2GrUjf" id="7uJhfkqgcYZ" role="37wK5m">
+                            <ref role="2Gs0qQ" node="7uJhfkqgcYV" resolve="message" />
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                  </node>
+                  <node concept="2GrUjf" id="7uJhfkqgshW" role="2GsD0m">
+                    <ref role="2Gs0qQ" node="7uJhfkqgshU" resolve="messages" />
+                  </node>
+                  <node concept="2GrKxI" id="7uJhfkqgcYV" role="2Gsz3X">
+                    <property role="TrG5h" value="message" />
+                  </node>
+                </node>
+              </node>
+              <node concept="2OqwBi" id="7uJhfkqfhmu" role="2GsD0m">
+                <node concept="37vLTw" id="3fx$VD9fXRh" role="2Oq$k0">
+                  <ref role="3cqZAo" node="9ee6OG4zHS" resolve="myChangesMessages" />
+                </node>
+                <node concept="T8wYR" id="7uJhfkqfkF1" role="2OqNvi" />
+              </node>
+              <node concept="2GrKxI" id="7uJhfkqgshU" role="2Gsz3X">
+                <property role="TrG5h" value="messages" />
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbF" id="3fx$VD9iUHZ" role="3cqZAp">
+          <node concept="2OqwBi" id="3fx$VD9iUIK" role="3clFbG">
+            <node concept="1rXfSq" id="3fx$VD9iUI1" role="2Oq$k0">
+              <ref role="37wK5l" node="5zpsdFy5CrA" resolve="getHighlightManager" />
+            </node>
+            <node concept="liA8E" id="3fx$VD9iUIL" role="2OqNvi">
+              <ref role="37wK5l" to="exr9:~NodeHighlightManager.replaceMessages(jetbrains.mps.openapi.editor.message.EditorMessageOwner,java.util.Collection)" resolve="replaceMessages" />
+              <node concept="Xjq3P" id="3fx$VD9iUIM" role="37wK5m" />
+              <node concept="2OqwBi" id="3fx$VD9iUMB" role="37wK5m">
+                <node concept="3S9uib" id="7uJhfkqgJ$p" role="2Oq$k0">
+                  <node concept="37vLTw" id="7uJhfkqgJ$q" role="3S9DZi">
+                    <ref role="3cqZAo" node="3fx$VD9fXQM" resolve="uniqueMessages" />
+                  </node>
+                </node>
+                <node concept="liA8E" id="3fx$VD9iUMC" role="2OqNvi">
+                  <ref role="37wK5l" to="33ny:~Map.values()" resolve="values" />
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="3Tm6S6" id="3fx$VD9fXRt" role="1B3o_S" />
+      <node concept="3cqZAl" id="3fx$VD9fXRu" role="3clF45" />
     </node>
   </node>
   <node concept="312cEu" id="K9wxfKEuYQ">

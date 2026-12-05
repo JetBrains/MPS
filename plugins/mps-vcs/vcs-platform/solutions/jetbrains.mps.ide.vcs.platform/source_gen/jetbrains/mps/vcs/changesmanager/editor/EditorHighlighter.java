@@ -21,7 +21,6 @@ import org.jetbrains.mps.openapi.model.SModel;
 import org.jetbrains.mps.openapi.model.EditableSModel;
 import jetbrains.mps.vcs.diff.ChangeSet;
 import jetbrains.mps.internal.collections.runtime.ListSequence;
-import jetbrains.mps.internal.collections.runtime.Sequence;
 import jetbrains.mps.ide.ThreadUtils;
 import jetbrains.mps.baseLanguage.closures.runtime.Wrappers;
 import jetbrains.mps.vcs.diff.changes.AddRootChange;
@@ -34,6 +33,8 @@ import org.jetbrains.annotations.Nullable;
 import jetbrains.mps.nodeEditor.NodeHighlightManager;
 import jetbrains.mps.nodeEditor.leftHighlighter.LeftEditorHighlighter;
 import jetbrains.mps.vcs.changesmanager.CurrentDifferenceAdapter;
+import java.util.LinkedHashMap;
+import jetbrains.mps.internal.collections.runtime.Sequence;
 
 @GeneratedClass(nodeId = "6402272430682173534", model = "r:06e50ed3-c893-4772-ba4a-878fc9de01d0(jetbrains.mps.vcs.changesmanager.editor)")
 public class EditorHighlighter implements EditorMessageOwner {
@@ -70,10 +71,7 @@ public class EditorHighlighter implements EditorMessageOwner {
             if (changeSet != null) {
               ListSequence.fromList(changeSet.getModelChanges()).where((c) -> editedNode.getContainingRoot().getNodeId().equals(c.getRootId())).visitAll((c) -> createMessages(c));
             }
-            synchronized (myChangesMessages) {
-              Sequence.fromIterable(MapSequence.fromMap(myChangesMessages).values()).visitAll((messages) -> ListSequence.fromList(messages).visitAll((m) -> getHighlightManager().mark(m)));
-            }
-            getHighlightManager().repaintAndRebuildEditorMessages();
+            updateMessages();
             ThreadUtils.runInUIThreadNoWait(() -> {
               if (myDisposed) {
                 return;
@@ -180,24 +178,19 @@ public class EditorHighlighter implements EditorMessageOwner {
   }
 
   public class MyCurrentDifferenceListener extends CurrentDifferenceAdapter {
-    private final List<ChangeEditorMessage> myAddedMessages = ListSequence.fromList(new ArrayList<ChangeEditorMessage>());
-    private final List<ChangeEditorMessage> myRemovedMessages = ListSequence.fromList(new ArrayList<ChangeEditorMessage>());
+    private boolean myMessagesChanged;
 
     public MyCurrentDifferenceListener() {
     }
 
     @Override
     public void changeAdded(@NotNull ModelChange change) {
-      List<ChangeEditorMessage> messages = createMessages(change);
-      ListSequence.fromList(myRemovedMessages).removeSequence(ListSequence.fromList(messages));
-      ListSequence.fromList(myAddedMessages).addSequence(ListSequence.fromList(messages));
+      myMessagesChanged |= !(ListSequence.fromList(createMessages(change)).isEmpty());
     }
 
     @Override
     public void changeRemoved(@NotNull ModelChange change) {
-      List<ChangeEditorMessage> messages = removeMessages(change);
-      ListSequence.fromList(myRemovedMessages).addSequence(ListSequence.fromList(messages));
-      ListSequence.fromList(myAddedMessages).removeSequence(ListSequence.fromList(messages));
+      myMessagesChanged |= !(ListSequence.fromList(removeMessages(change)).isEmpty());
     }
 
     @Override
@@ -205,20 +198,23 @@ public class EditorHighlighter implements EditorMessageOwner {
       if (myEditorComponent.isDisposed()) {
         return;
       }
-      if (!(ListSequence.fromList(myAddedMessages).isEmpty()) || !(ListSequence.fromList(myRemovedMessages).isEmpty())) {
-        NodeHighlightManager nodeHighlightManager = getHighlightManager();
-        for (ChangeEditorMessage removedMessage : ListSequence.fromList(myRemovedMessages)) {
-          nodeHighlightManager.unmark(removedMessage);
-        }
-        for (ChangeEditorMessage addedMessage : ListSequence.fromList(myAddedMessages)) {
-          nodeHighlightManager.mark(addedMessage);
-        }
-        check_urq9my_a3a1a9w(myStripsPainter);
-        nodeHighlightManager.repaintAndRebuildEditorMessages();
-        ListSequence.fromList(myAddedMessages).clear();
-        ListSequence.fromList(myRemovedMessages).clear();
+      if (myMessagesChanged) {
+        updateMessages();
+        check_urq9my_a1a1a8w(myStripsPainter);
+        myMessagesChanged = false;
       }
     }
+  }
+  private void updateMessages() {
+    Map<Object, ChangeEditorMessage> uniqueMessages = MapSequence.fromMap(new LinkedHashMap<Object, ChangeEditorMessage>(16, (float) 0.75, false));
+    synchronized (myChangesMessages) {
+      for (List<ChangeEditorMessage> messages : Sequence.fromIterable(MapSequence.fromMap(myChangesMessages).values())) {
+        for (ChangeEditorMessage message : ListSequence.fromList(messages)) {
+          uniqueMessages.putIfAbsent(message.getDeduplicationKey(), message);
+        }
+      }
+    }
+    getHighlightManager().replaceMessages(this, uniqueMessages.values());
   }
   private static ChangeSet check_urq9my_a0a61(CurrentDifference checkedDotOperand) {
     if (null != checkedDotOperand) {
@@ -226,7 +222,7 @@ public class EditorHighlighter implements EditorMessageOwner {
     }
     return null;
   }
-  private static void check_urq9my_a3a1a9w(ChangeStripsPainter checkedDotOperand) {
+  private static void check_urq9my_a1a1a8w(ChangeStripsPainter checkedDotOperand) {
     if (null != checkedDotOperand) {
       checkedDotOperand.relayout();
     }

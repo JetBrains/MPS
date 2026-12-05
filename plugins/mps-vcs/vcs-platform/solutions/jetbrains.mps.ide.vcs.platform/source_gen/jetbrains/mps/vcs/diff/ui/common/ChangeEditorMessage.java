@@ -436,6 +436,29 @@ __switch__:
   public interface ConflictChecker {
     boolean isChangeConflicted(ModelChange change);
   }
+  public Object getDeduplicationKey() {
+    return new MessageKey(this);
+  }
+  private static final class MessageKey {
+    private final ChangeEditorMessage myMessage;
+    private final int myHash;
+    private MessageKey(ChangeEditorMessage message) {
+      myMessage = message;
+      int hash = System.identityHashCode(message.getNode());
+      hash = 31 * hash + System.identityHashCode(message.getOwner());
+      hash = 31 * hash + message.getStatus().hashCode();
+      hash = 31 * hash + message.getMessage().hashCode();
+      myHash = 31 * hash + message.myMessageTarget.sameAsHashCode();
+    }
+    @Override
+    public int hashCode() {
+      return myHash;
+    }
+    @Override
+    public boolean equals(Object other) {
+      return other instanceof MessageKey && myMessage.sameAs(((MessageKey) other).myMessage);
+    }
+  }
   private static SNodeId check_myu41h_a0a0e0e0v(SNode checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getNodeId();

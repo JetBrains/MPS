@@ -543,257 +543,249 @@
   </root>
   <root nodeRef="r:06e50ed3-c893-4772-ba4a-878fc9de01d0(jetbrains.mps.vcs.changesmanager.editor)/6402272430682173534">
     <file name="EditorHighlighter.java">
-      <node id="6402272430682173535" at="40,0,41,0" concept="6" trace="myEditorComponent" />
-      <node id="166132277801270136" at="41,0,42,0" concept="6" trace="myChangesMessages" />
-      <node id="6402272430682178240" at="42,0,43,0" concept="6" trace="myCurrentDifference" />
-      <node id="867367425399300671" at="43,0,44,0" concept="6" trace="myStripsPainter" />
-      <node id="6402272430682173538" at="44,0,45,0" concept="6" trace="myListener" />
-      <node id="6402272430682178227" at="45,0,46,0" concept="6" trace="myDisposedLock" />
-      <node id="6402272430682178233" at="46,0,47,0" concept="6" trace="myDisposed" />
-      <node id="76450717690085773" at="47,108,48,40" concept="5" />
-      <node id="166132277801288837" at="48,40,49,0" concept="14" />
-      <node id="3249499558394941730" at="50,84,51,82" concept="11" />
-      <node id="2034046503361618589" at="54,27,55,19" concept="12" />
-      <node id="2034046503361618591" at="56,11,57,146" concept="11" />
-      <node id="2034046503361618601" at="58,35,59,19" concept="12" />
-      <node id="2034046503361618617" at="60,11,61,53" concept="11" />
-      <node id="2034046503361618636" at="62,73,63,126" concept="5" />
-      <node id="2034046503361618647" at="63,126,64,59" concept="5" />
-      <node id="2034046503361618655" at="66,35,67,49" concept="5" />
-      <node id="2034046503361618662" at="67,49,68,0" concept="14" />
-      <node id="2034046503361618663" at="68,0,69,69" concept="11" />
-      <node id="2034046503361618673" at="70,36,71,179" concept="5" />
-      <node id="2034046503361618713" at="73,46,74,188" concept="5" />
-      <node id="2034046503361618742" at="75,13,76,68" concept="5" />
-      <node id="5672680763655783844" at="78,31,79,23" concept="12" />
-      <node id="2034046503361618751" at="80,15,81,80" concept="5" />
-      <node id="2034046503361618758" at="81,80,82,98" concept="5" />
-      <node id="5361749208022543286" at="82,98,83,93" concept="13" />
-      <node id="2034046503361618771" at="84,15,85,66" concept="5" />
-      <node id="6402272430682179191" at="91,78,92,109" concept="11" />
-      <node id="3249499558394986538" at="93,45,94,84" concept="11" />
-      <node id="2034046503361623136" at="95,49,96,142" concept="11" />
-      <node id="2034046503361623144" at="97,33,98,17" concept="12" />
-      <node id="422571825852011711" at="99,9,100,45" concept="11" />
-      <node id="2034046503361623166" at="100,45,101,165" concept="5" />
-      <node id="1859306244559451397" at="104,33,105,83" concept="5" />
-      <node id="6402272430682179280" at="108,71,109,75" concept="12" />
-      <node id="6402272430682179288" at="110,7,111,73" concept="5" />
-      <node id="6402272430682179250" at="112,5,113,26" concept="12" />
-      <node id="6402272430682179401" at="116,38,117,94" concept="11" />
-      <node id="6402272430682179419" at="118,129,119,75" concept="12" />
-      <node id="6402272430682179466" at="120,7,121,63" concept="5" />
-      <node id="6402272430682179476" at="121,63,122,22" concept="12" />
-      <node id="3315113396745470092" at="127,73,128,105" concept="11" />
-      <node id="3315113396746135522" at="129,38,130,74" concept="5" />
-      <node id="3315113396746270804" at="132,33,133,37" concept="12" />
-      <node id="8105973113510304734" at="134,5,135,76" concept="11" />
-      <node id="8105973113510304742" at="135,76,136,151" concept="5" />
-      <node id="3315113396745761672" at="136,151,137,26" concept="12" />
-      <node id="3315113396745989382" at="140,75,141,41" concept="11" />
-      <node id="3315113396745989388" at="141,41,142,136" concept="12" />
-      <node id="2034046503361584021" at="146,35,147,24" concept="5" />
-      <node id="2034046503361584030" at="149,42,150,148" concept="5" />
-      <node id="2034046503361584045" at="151,9,152,50" concept="5" />
-      <node id="2034046503361584052" at="153,38,154,79" concept="5" />
-      <node id="2034046503361584057" at="154,79,155,36" concept="5" />
-      <node id="2034046503361584070" at="158,42,159,67" concept="5" />
-      <node id="2034046503361584075" at="159,67,160,28" concept="5" />
-      <node id="867367425399296133" at="166,40,167,51" concept="12" />
-      <node id="2052504288806110301" at="169,54,170,27" concept="12" />
-      <node id="867367425399245516" at="172,52,173,29" concept="12" />
-      <node id="6402272430682179307" at="175,58,176,51" concept="12" />
-      <node id="867367425399236954" at="178,64,179,56" concept="12" />
-      <node id="560587099276883891" at="183,0,184,0" concept="6" trace="myAddedMessages" />
-      <node id="560587099276885868" at="184,0,185,0" concept="6" trace="myRemovedMessages" />
-      <node id="560587099276885882" at="190,58,191,66" concept="11" />
-      <node id="928328222692503836" at="191,66,192,95" concept="5" />
-      <node id="967454776205091700" at="192,95,193,90" concept="5" />
-      <node id="560587099276885895" at="197,60,198,66" concept="11" />
-      <node id="560587099276885901" at="198,66,199,92" concept="5" />
-      <node id="560587099276885906" at="199,92,200,93" concept="5" />
-      <node id="6036449513096942954" at="205,43,206,15" concept="12" />
-      <node id="8974964540305863488" at="208,121,209,74" concept="11" />
-      <node id="967454776205093346" at="210,93,211,54" concept="5" />
-      <node id="967454776205099353" at="213,89,214,50" concept="5" />
-      <node id="8859108093044298760" at="215,9,216,46" concept="5" />
-      <node id="967454776205100320" at="216,46,217,63" concept="5" />
-      <node id="2343602534332756996" at="217,63,218,55" concept="5" />
-      <node id="2343602534332756988" at="218,55,219,57" concept="5" />
-      <node id="9216758901194588266" at="224,36,225,46" concept="12" />
-      <node id="9216758901194588266" at="226,5,227,16" concept="12" />
-      <node id="7198651372200353460" at="230,36,231,35" concept="5" />
-      <node id="7198651372200353460" at="232,5,233,0" concept="14" />
-      <node id="6402272430682178251" at="186,0,188,0" concept="3" trace="MyCurrentDifferenceListener#()V" />
-      <node id="2034046503361618587" at="53,39,56,11" concept="9" />
-      <node id="2034046503361618599" at="57,146,60,11" concept="9" />
-      <node id="2034046503361618670" at="69,69,72,13" concept="9" />
-      <node id="2034046503361618710" at="72,13,75,13" concept="18" />
-      <node id="5672680763655783840" at="77,51,80,15" concept="9" />
-      <node id="2034046503361623142" at="96,142,99,9" concept="9" />
-      <node id="1859306244559451388" at="103,5,106,5" concept="9" />
-      <node id="6402272430682179261" at="107,38,110,7" concept="9" />
-      <node id="6402272430682179410" at="117,94,120,7" concept="9" />
-      <node id="867367425399245543" at="128,105,131,5" concept="18" />
-      <node id="3315113396746210083" at="131,5,134,5" concept="9" />
-      <node id="2034046503361584027" at="148,11,151,9" concept="18" />
-      <node id="2052504288806110296" at="169,0,172,0" concept="10" trace="getStripsPainter#()Ljetbrains/mps/vcs/changesmanager/editor/ChangeStripsPainter;" />
-      <node id="867367425399245514" at="172,0,175,0" concept="10" trace="getEditorComponent#()Ljetbrains/mps/nodeEditor/EditorComponent;" />
-      <node id="6402272430682179302" at="175,0,178,0" concept="10" trace="getHighlightManager#()Ljetbrains/mps/nodeEditor/NodeHighlightManager;" />
-      <node id="867367425399236949" at="178,0,181,0" concept="10" trace="getLeftEditorHighlighter#()Ljetbrains/mps/nodeEditor/leftHighlighter/LeftEditorHighlighter;" />
-      <node id="6036449513096933731" at="204,40,207,7" concept="9" />
-      <node id="967454776205093008" at="209,74,212,9" concept="8" />
-      <node id="967454776205093019" at="212,9,215,9" concept="8" />
-      <node id="9216758901194588266" at="223,84,226,5" concept="9" />
-      <node id="7198651372200353460" at="229,83,232,5" concept="9" />
-      <node id="2034046503361618624" at="61,53,65,11" concept="9" />
-      <node id="3315113396745989379" at="140,0,144,0" concept="16" trace="changeNodeIsDeleted#(Ljetbrains/mps/vcs/diff/ui/common/ChangeEditorMessage;)Z" />
-      <node id="2034046503361584050" at="152,50,156,9" concept="9" />
-      <node id="2034046503361584065" at="157,17,161,9" concept="9" />
-      <node id="867367425399296128" at="165,0,169,0" concept="10" trace="getChangeSet#()Ljetbrains/mps/vcs/diff/ChangeSet;" />
-      <node id="6402272430682179257" at="106,5,112,5" concept="18" />
-      <node id="4366048675740426755" at="189,0,195,0" concept="10" trace="changeAdded#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)V" />
-      <node id="4366048675740426771" at="196,0,202,0" concept="10" trace="changeRemoved#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)V" />
-      <node id="9216758901194588266" at="223,0,229,0" concept="16" trace="check_urq9my_a0a61#(Ljetbrains/mps/vcs/changesmanager/CurrentDifference;)Ljetbrains/mps/vcs/diff/ChangeSet;" />
-      <node id="7198651372200353460" at="229,0,235,0" concept="16" trace="check_urq9my_a3a1a9w#(Ljetbrains/mps/vcs/changesmanager/editor/ChangeStripsPainter;)V" />
-      <node id="2034046503361618747" at="76,68,84,15" concept="5" />
-      <node id="2034046503361623127" at="94,84,102,9" concept="5" />
-      <node id="6402272430682179391" at="115,72,123,5" concept="18" />
-      <node id="6402272430682179381" at="115,0,125,0" concept="10" trace="removeMessages#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Ljava/util/List;" />
-      <node id="3688511235932108471" at="92,109,103,5" concept="9" />
-      <node id="867367425399245532" at="126,0,139,0" concept="10" trace="getMessages#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Ljava/util/List;" />
-      <node id="967454776205092308" at="207,7,220,7" concept="9" />
-      <node id="2034046503361584025" at="147,24,162,7" concept="19" />
-      <node id="2034046503361584018" at="145,25,163,5" concept="18" />
-      <node id="560587099276885915" at="203,0,222,0" concept="10" trace="changeUpdateFinished#()V" />
-      <node id="6402272430682179479" at="145,0,165,0" concept="10" trace="dispose#()V" />
-      <node id="2034046503361618653" at="65,11,86,11" concept="9" />
-      <node id="6402272430682179152" at="91,0,115,0" concept="10" trace="createMessages#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Ljava/util/List;" />
-      <node id="2034046503361618582" at="52,49,87,9" concept="18" />
-      <node id="2034046503361618574" at="51,82,88,9" concept="5" />
-      <node id="1998524321632141950" at="49,0,89,7" concept="5" />
-      <node id="6402272430682173542" at="47,0,91,0" concept="3" trace="EditorHighlighter#(Lcom/intellij/openapi/project/Project;Ljetbrains/mps/nodeEditor/EditorComponent;)V" />
-      <scope id="6402272430682178254" at="186,42,186,42" />
-      <scope id="2034046503361618588" at="54,27,55,19" />
-      <scope id="2034046503361618600" at="58,35,59,19" />
-      <scope id="2034046503361618672" at="70,36,71,179" />
-      <scope id="2034046503361618712" at="73,46,74,188" />
-      <scope id="5672680763655783843" at="78,31,79,23" />
-      <scope id="2034046503361623143" at="97,33,98,17" />
-      <scope id="1859306244559451389" at="104,33,105,83" />
-      <scope id="6402272430682179263" at="108,71,109,75" />
-      <scope id="6402272430682179411" at="118,129,119,75" />
-      <scope id="867367425399245545" at="129,38,130,74" />
-      <scope id="3315113396746210085" at="132,33,133,37" />
-      <scope id="2034046503361584029" at="149,42,150,148" />
-      <scope id="867367425399296131" at="166,40,167,51" />
-      <scope id="2052504288806110299" at="169,54,170,27" />
-      <scope id="867367425399245515" at="172,52,173,29" />
-      <scope id="6402272430682179305" at="175,58,176,51" />
-      <scope id="867367425399236952" at="178,64,179,56" />
-      <scope id="6036449513096933733" at="205,43,206,15" />
-      <scope id="967454776205093013" at="210,93,211,54" />
-      <scope id="967454776205093024" at="213,89,214,50" />
-      <scope id="9216758901194588266" at="224,36,225,46" />
-      <scope id="7198651372200353460" at="230,36,231,35" />
-      <scope id="2034046503361618634" at="62,73,64,59" />
-      <scope id="3315113396745989381" at="140,75,142,136">
+      <node id="6402272430682173535" at="41,0,42,0" concept="6" trace="myEditorComponent" />
+      <node id="166132277801270136" at="42,0,43,0" concept="6" trace="myChangesMessages" />
+      <node id="6402272430682178240" at="43,0,44,0" concept="6" trace="myCurrentDifference" />
+      <node id="867367425399300671" at="44,0,45,0" concept="6" trace="myStripsPainter" />
+      <node id="6402272430682173538" at="45,0,46,0" concept="6" trace="myListener" />
+      <node id="6402272430682178227" at="46,0,47,0" concept="6" trace="myDisposedLock" />
+      <node id="6402272430682178233" at="47,0,48,0" concept="6" trace="myDisposed" />
+      <node id="76450717690085773" at="48,108,49,40" concept="5" />
+      <node id="166132277801288837" at="49,40,50,0" concept="14" />
+      <node id="3249499558394941730" at="51,84,52,82" concept="11" />
+      <node id="2034046503361618589" at="55,27,56,19" concept="12" />
+      <node id="2034046503361618591" at="57,11,58,146" concept="11" />
+      <node id="2034046503361618601" at="59,35,60,19" concept="12" />
+      <node id="2034046503361618617" at="61,11,62,53" concept="11" />
+      <node id="2034046503361618636" at="63,73,64,126" concept="5" />
+      <node id="2034046503361618647" at="64,126,65,59" concept="5" />
+      <node id="2034046503361618655" at="67,35,68,49" concept="5" />
+      <node id="2034046503361618662" at="68,49,69,0" concept="14" />
+      <node id="2034046503361618663" at="69,0,70,69" concept="11" />
+      <node id="2034046503361618673" at="71,36,72,179" concept="5" />
+      <node id="3738431593996607601" at="73,13,74,29" concept="5" />
+      <node id="5672680763655783844" at="76,31,77,23" concept="12" />
+      <node id="2034046503361618751" at="78,15,79,80" concept="5" />
+      <node id="2034046503361618758" at="79,80,80,98" concept="5" />
+      <node id="5361749208022543286" at="80,98,81,93" concept="13" />
+      <node id="2034046503361618771" at="82,15,83,66" concept="5" />
+      <node id="6402272430682179191" at="89,78,90,109" concept="11" />
+      <node id="3249499558394986538" at="91,45,92,84" concept="11" />
+      <node id="2034046503361623136" at="93,49,94,142" concept="11" />
+      <node id="2034046503361623144" at="95,33,96,17" concept="12" />
+      <node id="422571825852011711" at="97,9,98,45" concept="11" />
+      <node id="2034046503361623166" at="98,45,99,165" concept="5" />
+      <node id="1859306244559451397" at="102,33,103,83" concept="5" />
+      <node id="6402272430682179280" at="106,71,107,75" concept="12" />
+      <node id="6402272430682179288" at="108,7,109,73" concept="5" />
+      <node id="6402272430682179250" at="110,5,111,26" concept="12" />
+      <node id="6402272430682179401" at="114,38,115,94" concept="11" />
+      <node id="6402272430682179419" at="116,129,117,75" concept="12" />
+      <node id="6402272430682179466" at="118,7,119,63" concept="5" />
+      <node id="6402272430682179476" at="119,63,120,22" concept="12" />
+      <node id="3315113396745470092" at="125,73,126,105" concept="11" />
+      <node id="3315113396746135522" at="127,38,128,74" concept="5" />
+      <node id="3315113396746270804" at="130,33,131,37" concept="12" />
+      <node id="8105973113510304734" at="132,5,133,76" concept="11" />
+      <node id="8105973113510304742" at="133,76,134,151" concept="5" />
+      <node id="3315113396745761672" at="134,151,135,26" concept="12" />
+      <node id="3315113396745989382" at="138,75,139,41" concept="11" />
+      <node id="3315113396745989388" at="139,41,140,136" concept="12" />
+      <node id="2034046503361584021" at="144,35,145,24" concept="5" />
+      <node id="2034046503361584030" at="147,42,148,148" concept="5" />
+      <node id="2034046503361584045" at="149,9,150,50" concept="5" />
+      <node id="2034046503361584052" at="151,38,152,79" concept="5" />
+      <node id="2034046503361584057" at="152,79,153,36" concept="5" />
+      <node id="2034046503361584070" at="156,42,157,67" concept="5" />
+      <node id="2034046503361584075" at="157,67,158,28" concept="5" />
+      <node id="867367425399296133" at="164,40,165,51" concept="12" />
+      <node id="2052504288806110301" at="167,54,168,27" concept="12" />
+      <node id="867367425399245516" at="170,52,171,29" concept="12" />
+      <node id="6402272430682179307" at="173,58,174,51" concept="12" />
+      <node id="867367425399236954" at="176,64,177,56" concept="12" />
+      <node id="3738431593996413759" at="181,0,182,0" concept="6" trace="myMessagesChanged" />
+      <node id="3738431593996756502" at="187,58,188,86" concept="5" />
+      <node id="3738431593996803703" at="192,60,193,86" concept="5" />
+      <node id="6036449513096942954" at="198,43,199,15" concept="12" />
+      <node id="3738431593996707741" at="201,30,202,25" concept="5" />
+      <node id="8859108093044298760" at="202,25,203,46" concept="5" />
+      <node id="3738431593996707751" at="203,46,204,34" concept="5" />
+      <node id="3738431593996344755" at="208,33,209,147" concept="11" />
+      <node id="3738431593996344771" at="212,77,213,77" concept="5" />
+      <node id="3738431593997118335" at="216,5,217,73" concept="5" />
+      <node id="9216758901194588266" at="220,36,221,46" concept="12" />
+      <node id="9216758901194588266" at="222,5,223,16" concept="12" />
+      <node id="7198651372200353460" at="226,36,227,35" concept="5" />
+      <node id="7198651372200353460" at="228,5,229,0" concept="14" />
+      <node id="6402272430682178251" at="183,0,185,0" concept="3" trace="MyCurrentDifferenceListener#()V" />
+      <node id="2034046503361618587" at="54,39,57,11" concept="9" />
+      <node id="2034046503361618599" at="58,146,61,11" concept="9" />
+      <node id="2034046503361618670" at="70,69,73,13" concept="9" />
+      <node id="5672680763655783840" at="75,51,78,15" concept="9" />
+      <node id="2034046503361623142" at="94,142,97,9" concept="9" />
+      <node id="1859306244559451388" at="101,5,104,5" concept="9" />
+      <node id="6402272430682179261" at="105,38,108,7" concept="9" />
+      <node id="6402272430682179410" at="115,94,118,7" concept="9" />
+      <node id="867367425399245543" at="126,105,129,5" concept="18" />
+      <node id="3315113396746210083" at="129,5,132,5" concept="9" />
+      <node id="2034046503361584027" at="146,11,149,9" concept="18" />
+      <node id="2052504288806110296" at="167,0,170,0" concept="10" trace="getStripsPainter#()Ljetbrains/mps/vcs/changesmanager/editor/ChangeStripsPainter;" />
+      <node id="867367425399245514" at="170,0,173,0" concept="10" trace="getEditorComponent#()Ljetbrains/mps/nodeEditor/EditorComponent;" />
+      <node id="6402272430682179302" at="173,0,176,0" concept="10" trace="getHighlightManager#()Ljetbrains/mps/nodeEditor/NodeHighlightManager;" />
+      <node id="867367425399236949" at="176,0,179,0" concept="10" trace="getLeftEditorHighlighter#()Ljetbrains/mps/nodeEditor/leftHighlighter/LeftEditorHighlighter;" />
+      <node id="6036449513096933731" at="197,40,200,7" concept="9" />
+      <node id="8624187630935920515" at="211,121,214,9" concept="8" />
+      <node id="9216758901194588266" at="219,84,222,5" concept="9" />
+      <node id="7198651372200353460" at="225,83,228,5" concept="9" />
+      <node id="2034046503361618624" at="62,53,66,11" concept="9" />
+      <node id="3315113396745989379" at="138,0,142,0" concept="16" trace="changeNodeIsDeleted#(Ljetbrains/mps/vcs/diff/ui/common/ChangeEditorMessage;)Z" />
+      <node id="2034046503361584050" at="150,50,154,9" concept="9" />
+      <node id="2034046503361584065" at="155,17,159,9" concept="9" />
+      <node id="867367425399296128" at="163,0,167,0" concept="10" trace="getChangeSet#()Ljetbrains/mps/vcs/diff/ChangeSet;" />
+      <node id="4366048675740426755" at="186,0,190,0" concept="10" trace="changeAdded#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)V" />
+      <node id="4366048675740426771" at="191,0,195,0" concept="10" trace="changeRemoved#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)V" />
+      <node id="967454776205092308" at="200,7,205,7" concept="9" />
+      <node id="8624187630935983142" at="210,38,215,7" concept="8" />
+      <node id="6402272430682179257" at="104,5,110,5" concept="18" />
+      <node id="9216758901194588266" at="219,0,225,0" concept="16" trace="check_urq9my_a0a61#(Ljetbrains/mps/vcs/changesmanager/CurrentDifference;)Ljetbrains/mps/vcs/diff/ChangeSet;" />
+      <node id="7198651372200353460" at="225,0,231,0" concept="16" trace="check_urq9my_a1a1a8w#(Ljetbrains/mps/vcs/changesmanager/editor/ChangeStripsPainter;)V" />
+      <node id="3738431593996344762" at="209,147,216,5" concept="18" />
+      <node id="2034046503361618747" at="74,29,82,15" concept="5" />
+      <node id="2034046503361623127" at="92,84,100,9" concept="5" />
+      <node id="6402272430682179391" at="113,72,121,5" concept="18" />
+      <node id="6402272430682179381" at="113,0,123,0" concept="10" trace="removeMessages#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Ljava/util/List;" />
+      <node id="3688511235932108471" at="90,109,101,5" concept="9" />
+      <node id="560587099276885915" at="196,0,207,0" concept="10" trace="changeUpdateFinished#()V" />
+      <node id="3738431593996344752" at="208,0,219,0" concept="10" trace="updateMessages#()V" />
+      <node id="867367425399245532" at="124,0,137,0" concept="10" trace="getMessages#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Ljava/util/List;" />
+      <node id="2034046503361584025" at="145,24,160,7" concept="19" />
+      <node id="2034046503361618653" at="66,11,84,11" concept="9" />
+      <node id="2034046503361584018" at="143,25,161,5" concept="18" />
+      <node id="6402272430682179479" at="143,0,163,0" concept="10" trace="dispose#()V" />
+      <node id="6402272430682179152" at="89,0,113,0" concept="10" trace="createMessages#(Ljetbrains/mps/vcs/diff/changes/ModelChange;)Ljava/util/List;" />
+      <node id="2034046503361618582" at="53,49,85,9" concept="18" />
+      <node id="2034046503361618574" at="52,82,86,9" concept="5" />
+      <node id="1998524321632141950" at="50,0,87,7" concept="5" />
+      <node id="6402272430682173542" at="48,0,89,0" concept="3" trace="EditorHighlighter#(Lcom/intellij/openapi/project/Project;Ljetbrains/mps/nodeEditor/EditorComponent;)V" />
+      <scope id="6402272430682178254" at="183,42,183,42" />
+      <scope id="2034046503361618588" at="55,27,56,19" />
+      <scope id="2034046503361618600" at="59,35,60,19" />
+      <scope id="2034046503361618672" at="71,36,72,179" />
+      <scope id="5672680763655783843" at="76,31,77,23" />
+      <scope id="2034046503361623143" at="95,33,96,17" />
+      <scope id="1859306244559451389" at="102,33,103,83" />
+      <scope id="6402272430682179263" at="106,71,107,75" />
+      <scope id="6402272430682179411" at="116,129,117,75" />
+      <scope id="867367425399245545" at="127,38,128,74" />
+      <scope id="3315113396746210085" at="130,33,131,37" />
+      <scope id="2034046503361584029" at="147,42,148,148" />
+      <scope id="867367425399296131" at="164,40,165,51" />
+      <scope id="2052504288806110299" at="167,54,168,27" />
+      <scope id="867367425399245515" at="170,52,171,29" />
+      <scope id="6402272430682179305" at="173,58,174,51" />
+      <scope id="867367425399236952" at="176,64,177,56" />
+      <scope id="3738431593996756513" at="187,58,188,86" />
+      <scope id="3738431593996803714" at="192,60,193,86" />
+      <scope id="6036449513096933733" at="198,43,199,15" />
+      <scope id="3738431593996344770" at="212,77,213,77" />
+      <scope id="9216758901194588266" at="220,36,221,46" />
+      <scope id="7198651372200353460" at="226,36,227,35" />
+      <scope id="2034046503361618634" at="63,73,65,59" />
+      <scope id="3315113396745989381" at="138,75,140,136">
         <var name="changeNode" id="3315113396745989383" />
       </scope>
-      <scope id="2034046503361584051" at="153,38,155,36" />
-      <scope id="2034046503361584069" at="158,42,160,28" />
-      <scope id="6402272430682178251" at="186,0,188,0" />
-      <scope id="2052504288806110296" at="169,0,172,0" />
-      <scope id="867367425399245514" at="172,0,175,0" />
-      <scope id="6402272430682179302" at="175,0,178,0" />
-      <scope id="867367425399236949" at="178,0,181,0" />
-      <scope id="4366048675740426760" at="190,58,193,90">
-        <var name="messages" id="560587099276885883" />
+      <scope id="2034046503361584051" at="151,38,153,36" />
+      <scope id="2034046503361584069" at="156,42,158,28" />
+      <scope id="6402272430682178251" at="183,0,185,0" />
+      <scope id="2052504288806110296" at="167,0,170,0" />
+      <scope id="867367425399245514" at="170,0,173,0" />
+      <scope id="6402272430682179302" at="173,0,176,0" />
+      <scope id="867367425399236949" at="176,0,179,0" />
+      <scope id="967454776205092309" at="201,30,204,34" />
+      <scope id="3738431593996344767" at="211,121,214,9" />
+      <scope id="8624187630935920515" at="211,121,214,9">
+        <var name="message" id="8624187630935920571" />
       </scope>
-      <scope id="4366048675740426776" at="197,60,200,93">
-        <var name="messages" id="560587099276885896" />
-      </scope>
-      <scope id="967454776205093008" at="209,74,212,9">
-        <var name="removedMessage" id="967454776205093009" />
-      </scope>
-      <scope id="967454776205093019" at="212,9,215,9">
-        <var name="addedMessage" id="967454776205093020" />
-      </scope>
-      <scope id="6402272430682179259" at="107,38,111,73" />
-      <scope id="3315113396745989379" at="140,0,144,0">
+      <scope id="6402272430682179259" at="105,38,109,73" />
+      <scope id="3315113396745989379" at="138,0,142,0">
         <var name="message" id="3315113396745989408" />
       </scope>
-      <scope id="2034046503361584064" at="157,17,161,9" />
-      <scope id="867367425399296128" at="165,0,169,0" />
-      <scope id="9216758901194588266" at="223,84,227,16" />
-      <scope id="7198651372200353460" at="229,83,233,0" />
-      <scope id="2034046503361618750" at="77,51,83,93" />
-      <scope id="2034046503361623132" at="95,49,101,165">
+      <scope id="2034046503361584064" at="155,17,159,9" />
+      <scope id="867367425399296128" at="163,0,167,0" />
+      <scope id="4366048675740426755" at="186,0,190,0">
+        <var name="change" id="4366048675740426758" />
+      </scope>
+      <scope id="4366048675740426771" at="191,0,195,0">
+        <var name="change" id="4366048675740426774" />
+      </scope>
+      <scope id="9216758901194588266" at="219,84,223,16" />
+      <scope id="7198651372200353460" at="225,83,229,0" />
+      <scope id="3738431593996344764" at="210,38,215,7" />
+      <scope id="8624187630935983142" at="210,38,215,7">
+        <var name="messages" id="8624187630935983226" />
+      </scope>
+      <scope id="2034046503361618750" at="75,51,81,93" />
+      <scope id="2034046503361623132" at="93,49,99,165">
         <var name="editedNode" id="2034046503361623137" />
         <var name="model" id="422571825852011712" />
       </scope>
-      <scope id="6402272430682179393" at="116,38,122,22">
+      <scope id="6402272430682179393" at="114,38,120,22">
         <var name="messages" id="6402272430682179402" />
       </scope>
-      <scope id="4366048675740426755" at="189,0,195,0">
-        <var name="change" id="4366048675740426758" />
-      </scope>
-      <scope id="4366048675740426771" at="196,0,202,0">
-        <var name="change" id="4366048675740426774" />
-      </scope>
-      <scope id="9216758901194588266" at="223,0,229,0">
+      <scope id="9216758901194588266" at="219,0,225,0">
         <var name="checkedDotOperand" id="9216758901194588266" />
       </scope>
-      <scope id="7198651372200353460" at="229,0,235,0">
+      <scope id="7198651372200353460" at="225,0,231,0">
         <var name="checkedDotOperand" id="7198651372200353460" />
       </scope>
-      <scope id="6402272430682179384" at="115,72,123,5" />
-      <scope id="2034046503361584026" at="148,11,156,9" />
-      <scope id="3688511235932108472" at="93,45,102,9">
+      <scope id="6402272430682179384" at="113,72,121,5" />
+      <scope id="2034046503361584026" at="146,11,154,9" />
+      <scope id="560587099276885918" at="197,40,205,7" />
+      <scope id="3688511235932108472" at="91,45,100,9">
         <var name="repo" id="3249499558394986539" />
       </scope>
-      <scope id="6402272430682179381" at="115,0,125,0">
+      <scope id="3738431593996344753" at="208,33,217,73">
+        <var name="uniqueMessages" id="3738431593996344754" />
+      </scope>
+      <scope id="6402272430682179381" at="113,0,123,0">
         <var name="change" id="6402272430682179389" />
       </scope>
-      <scope id="867367425399245535" at="127,73,137,26">
+      <scope id="867367425399245535" at="125,73,135,26">
         <var name="messages" id="3315113396745470095" />
         <var name="repo" id="8105973113510304735" />
       </scope>
-      <scope id="967454776205092309" at="208,121,219,57">
-        <var name="nodeHighlightManager" id="8974964540305863489" />
-      </scope>
-      <scope id="867367425399245532" at="126,0,139,0">
+      <scope id="560587099276885915" at="196,0,207,0" />
+      <scope id="3738431593996344752" at="208,0,219,0" />
+      <scope id="867367425399245532" at="124,0,137,0">
         <var name="change" id="867367425399245538" />
       </scope>
-      <scope id="2034046503361584020" at="146,35,162,7" />
-      <scope id="560587099276885918" at="204,40,220,7" />
-      <scope id="6402272430682179482" at="145,25,163,5" />
-      <scope id="2034046503361618654" at="66,35,85,66">
+      <scope id="2034046503361618654" at="67,35,83,66">
         <var name="changeSet" id="2034046503361618664" />
       </scope>
-      <scope id="560587099276885915" at="203,0,222,0" />
-      <scope id="6402272430682179479" at="145,0,165,0" />
-      <scope id="6402272430682179155" at="91,78,113,26">
+      <scope id="2034046503361584020" at="144,35,160,7" />
+      <scope id="6402272430682179482" at="143,25,161,5" />
+      <scope id="6402272430682179479" at="143,0,163,0" />
+      <scope id="6402272430682179155" at="89,78,111,26">
         <var name="messages" id="6402272430682179192" />
       </scope>
-      <scope id="6402272430682179152" at="91,0,115,0">
+      <scope id="6402272430682179152" at="89,0,113,0">
         <var name="change" id="6402272430682179160" />
       </scope>
-      <scope id="2034046503361618585" at="53,39,86,11">
+      <scope id="2034046503361618585" at="54,39,84,11">
         <var name="editedNode" id="2034046503361618592" />
         <var name="model" id="2034046503361618618" />
       </scope>
-      <scope id="2034046503361618581" at="52,49,87,9" />
-      <scope id="1998524321632141958" at="50,84,88,9">
+      <scope id="2034046503361618581" at="53,49,85,9" />
+      <scope id="1998524321632141958" at="51,84,86,9">
         <var name="repo" id="3249499558394941731" />
       </scope>
-      <scope id="6402272430682173551" at="47,108,89,7" />
-      <scope id="6402272430682173542" at="47,0,91,0">
+      <scope id="6402272430682173551" at="48,108,87,7" />
+      <scope id="6402272430682173542" at="48,0,89,0">
         <var name="editorComponent" id="6402272430682173546" />
         <var name="project" id="6402272430682173543" />
       </scope>
-      <unit id="6402272430682178249" at="182,0,223,0" name="jetbrains.mps.vcs.changesmanager.editor.EditorHighlighter$MyCurrentDifferenceListener" />
-      <unit id="6402272430682173534" at="38,0,236,0" name="jetbrains.mps.vcs.changesmanager.editor.EditorHighlighter" />
+      <unit id="6402272430682178249" at="180,0,208,0" name="jetbrains.mps.vcs.changesmanager.editor.EditorHighlighter$MyCurrentDifferenceListener" />
+      <unit id="6402272430682173534" at="39,0,232,0" name="jetbrains.mps.vcs.changesmanager.editor.EditorHighlighter" />
     </file>
   </root>
   <root nodeRef="r:06e50ed3-c893-4772-ba4a-878fc9de01d0(jetbrains.mps.vcs.changesmanager.editor)/6402272430682179765">

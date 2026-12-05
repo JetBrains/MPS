@@ -36,4 +36,14 @@ public interface MessageTarget {
   String getRole();
 
   boolean sameAs(MessageTarget messageTarget);
+
+  /**
+   * Returns a hash code consistent with {@link #sameAs(MessageTarget)}.
+   * Equivalent targets must return the same hash code.
+   * The default preserves compatibility with implementations that only provide {@code sameAs};
+   * override it to improve hash distribution.
+   */
+  default int sameAsHashCode() {
+    return 0;
+  }
 }

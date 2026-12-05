@@ -52,6 +52,7 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -323,6 +324,12 @@ public class MessagesGutter extends ButtonlessScrollBarUI.Transparent implements
     }
     updateGutterMarks();
     return removedAnything;
+  }
+
+  void replaceMessages(EditorMessageOwner owner, Collection<? extends SimpleEditorMessage> messages) {
+    myMessages.removeIf(message -> message.getOwner() == owner);
+    myMessages.addAll(messages);
+    updateGutterMarks();
   }
 
   public void dispose() {

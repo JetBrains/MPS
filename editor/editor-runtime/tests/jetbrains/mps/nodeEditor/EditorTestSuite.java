@@ -46,6 +46,7 @@ import org.junit.runners.Suite;
     OverflowLayoutTest.class,
     ComponentCellTest.class,
     ContainerTests.class,
+    NodeHighlightManagerTest.class,
     EditorSettingsTest.class,
     GetContributionsInLanguagesTest.class,
     CellCompareTests.class,
