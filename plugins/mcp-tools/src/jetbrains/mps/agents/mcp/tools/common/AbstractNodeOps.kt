@@ -1794,10 +1794,28 @@ abstract class AbstractNodeOps : AbstractOps() {
         ensureReferenceDependencies(model, target.reference, target)
     }
 
+    /**
+     * True when [model] already sees [targetModelRef] without a new import: the model itself, a
+     * direct import, or an accessory model of a used language, which the IDE does not import either
+     * (`ModelDependencyUpdate` counts accessory models as imported; see [accessoryModelsOfUsedLanguages]).
+     */
+    private fun isVisibleWithoutImport(
+        model: SModel,
+        targetModelRef: SModelReference,
+        implicitImports: Lazy<Set<SModelReference>> = implicitImportsOf(model),
+    ): Boolean {
+        if (model.reference == targetModelRef) return true
+        if ((model as? SModelInternal)?.modelImports?.contains(targetModelRef) == true) return true
+        return targetModelRef in implicitImports.value
+    }
+
+    /** The models [model] sees through its used languages (their accessory models), computed on first use. */
+    private fun implicitImportsOf(model: SModel): Lazy<Set<SModelReference>> = lazy { accessoryModelsOfUsedLanguages(model) }
+
     private fun ensureReferenceDependencies(model: SModel, targetRef: SNodeReference, targetNode: SNode) {
         val targetModelRef = targetRef.modelReference ?: return
         val editableModel = model as? SModelInternal ?: return
-        if (editableModel.modelImports.contains(targetModelRef)) return
+        if (isVisibleWithoutImport(model, targetModelRef)) return
         editableModel.addModelImport(targetModelRef)
 
         val targetModule = targetNode.model?.module ?: return
@@ -2927,11 +2945,13 @@ abstract class AbstractNodeOps : AbstractOps() {
         // Auto-add model imports and module dependencies for newly-resolved references
         val sourceModel = node.model
         if (sourceModel is SModelInternal) {
+            // Computed once, on first need: adding imports does not change the used languages.
+            val implicitImports = implicitImportsOf(sourceModel)
             for (i in allRefs.indices) {
                 if (srcNodes[i] to refLinks[i] in deferredLinks) continue
                 val targetAfter = srcNodes[i].getReference(refLinks[i])?.let { SNodeOperations.getTargetNodeSilently(it) } ?: continue
                 val targetModelRef = targetAfter.model?.reference ?: continue
-                if (!sourceModel.modelImports.contains(targetModelRef)) {
+                if (!isVisibleWithoutImport(sourceModel, targetModelRef, implicitImports)) {
                     sourceModel.addModelImport(targetModelRef)
                     val targetModule = targetAfter.model?.module
                     val currentModule = sourceModel.module

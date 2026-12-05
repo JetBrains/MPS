@@ -10,6 +10,8 @@ import jetbrains.mps.project.Solution
 import jetbrains.mps.project.modules.LanguageProducer
 import jetbrains.mps.project.structure.modules.Dependency
 import jetbrains.mps.smodel.Language
+import jetbrains.mps.smodel.adapter.MetaAdapterByDeclaration
+import jetbrains.mps.smodel.ModelImports
 import jetbrains.mps.smodel.SModelInternal
 import jetbrains.mps.smodel.SModelStereotype
 import jetbrains.mps.smodel.SNodeUtil
@@ -2893,6 +2895,58 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val spilled = okEnvelope(runTool(toolset) { it.mps_mcp_check_root_node_problems(host.rootRef, maxInlineBytes = 1) })
         assertTrue("maxInlineBytes=1 spills data to a file: $spilled", spilled.get("data").asString.endsWith(".json"))
         stringTypeHint(spilled.getAsJsonObject("details"))
+    }
+
+    @Test
+    fun `a reference into an accessory model of a used language adds no import or dependency`() {
+        // D234: the IDE treats a used language's accessory models as imported (ModelDependencyUpdate),
+        // so a reference into one needs no model import and no module dependency on the language.
+        val provider = freshLanguage()
+        val library = createModel(provider, "${provider.moduleName}.library")
+        val plain = createModel(provider, "${provider.moduleName}.plain")
+        fun insertConcept(model: SModel, name: String): String = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                modelRefOf(model),
+                JsonOrText("""{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "$name" }] }"""),
+            )
+        }).get("reference").asString
+        val sharedRef = insertConcept(library, "Shared")
+        val otherRef = insertConcept(plain, "Unshared")
+        executeCommand {
+            val descriptor = provider.moduleDescriptor
+            descriptor.accessoryModels.add(library.reference)
+            provider.setModuleDescriptor(descriptor)
+            ModelImports(structureModel).addUsedLanguage(MetaAdapterByDeclaration.getLanguage(provider))
+        }
+        fun imports(model: SModel): Boolean = readOnRepo { (structureModel as SModelInternal).modelImports.contains(model.reference) }
+        fun dependsOnProvider(): Boolean = readOnRepo { language.moduleDescriptor.dependencies.any { it.moduleRef == provider.moduleReference } }
+
+        // SET REFERENCE with a persistent target (ensureReferenceDependencies).
+        val derivedRef = createConceptRoot("AccessoryDerived")
+        okEnvelope(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(derivedRef, "extends", sharedRef)))
+        })
+        assertEquals("Shared", readOnRepo { resolveNode(derivedRef).references.single { it.link.name == "extends" }.targetNode?.name })
+        assertFalse("an accessory model of a used language must not be imported", imports(library))
+        assertFalse("nor may the module gain a dependency on that language", dependsOnProvider())
+
+        // A blueprint reference resolved by the insert (performFixReferences).
+        expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText("""{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "AccessoryDerived2" }], "references": [{ "role": "extends", "target": "$sharedRef" }] }"""),
+            )
+        })
+        assertFalse("a blueprint reference into the accessory model must not import it", imports(library))
+        assertFalse(dependsOnProvider())
+
+        // Control: a model of the same language that is not an accessory model is imported as before.
+        val controlRef = createConceptRoot("PlainDerived")
+        okEnvelope(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(controlRef, "extends", otherRef)))
+        })
+        assertTrue("a plain model must still be imported", imports(plain))
+        assertTrue("and its module added as a dependency", dependsOnProvider())
     }
 
     private fun freshLanguage(withGenerator: Boolean = false): Language {
