@@ -24,7 +24,9 @@ module up by name (`roots(C).findFirst(… name …)`, `repo.getModule(…)` ove
 
 Not covered: identities computed at run time (a model the user picked, a node's own `.model`), Java
 classes, methods and fields (ordinary BaseLanguage references), generator templates (macros and mapping
-labels), and Java written outside a model.
+labels), Java written outside a model, and a one-off MPS Console command that an agent runs once and does not
+keep, such as the descriptor edit in `references/descriptor-console-edits.md` in the `mps-aspect-accessories` skill root after loading that companion skill from the same origin.
+Such a command may use the `reference` strings a tool printed, because the Java parser cannot produce the literals.
 
 ## Resolve only when the callee needs the loaded object
 

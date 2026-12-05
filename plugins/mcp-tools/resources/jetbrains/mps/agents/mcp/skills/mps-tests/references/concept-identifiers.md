@@ -73,7 +73,7 @@ Language ids: `jetbrains.mps.lang.test.generator` → `68015e26-cc4d-49db-8715-b
 
 | Concept | Purpose |
 |---|---|
-| `BTestCase` | Annotation that turns a `ClassConcept` into a JUnit test class |
+| `BTestCase` | Root concept (extends `ClassConcept`) for a JUnit test class; tests in `testMethodList` |
 | `TestMethod` | `@Test`-equivalent method |
 | `BeforeTest` | `@Before` setup |
 | `AssertTrue` / `AssertFalse` | Boolean assertions |

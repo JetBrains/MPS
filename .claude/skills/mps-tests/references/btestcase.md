@@ -1,6 +1,26 @@
 # `BTestCase` (Plain JUnit)
 
-For testing hand-written runtime/library code, write a regular `ClassConcept` and **annotate it with `BTestCase`** (intention: *Make Test Case* on a class). Inside, methods marked `TestMethod` (or `BeforeTest`/`AfterTest`) compile to JUnit `@Test` / `@Before` / `@After` methods.
+For testing hand-written runtime/library code (a runtime solution's helper class, for instance), write a `BTestCase` root. `BTestCase` is a rootable concept that extends BaseLanguage's `ClassConcept`; it is not an annotation on a class. Its `testCaseName` names the test (the root, and the generated JUnit class, are named `<testCaseName>_Test`), and its `testMethodList` (`TestMethodList`) holds the `TestMethod`s. Each `TestMethod` has a `methodName` (the generated JUnit method is `test_<methodName>`), a `returnType` (`VoidType`) and a `body`. `beforeTest` / `afterTest` are the `@Before` / `@After` methods. Ordinary members (fields, helper methods) go into the inherited `ClassConcept` roles.
+
+The test model imports the model of the class under test (`mps_mcp_model_dependency`, which also adds the module dependency). Insert the root with `mps_mcp_insert_root_node_from_json`; it adds `jetbrains.mps.baseLanguage.unitTest` and `jetbrains.mps.baseLanguage` as used languages.
+
+```json
+{"concept": "jetbrains.mps.baseLanguage.unitTest.structure.BTestCase",
+ "properties": [{"name": "testCaseName", "value": "Prices"}],
+ "children": [{"role": "testMethodList", "nodes": [{"concept": "jetbrains.mps.baseLanguage.unitTest.structure.TestMethodList",
+   "children": [{"role": "testMethod", "nodes": [{"concept": "jetbrains.mps.baseLanguage.unitTest.structure.TestMethod",
+     "properties": [{"name": "methodName", "value": "wholeEuros"}],
+     "children": [
+       {"role": "returnType", "nodes": [{"concept": "jetbrains.mps.baseLanguage.structure.VoidType"}]},
+       {"role": "body", "nodes": [{"concept": "jetbrains.mps.baseLanguage.structure.StatementList", "children": [{"role": "statement", "nodes": [
+         {"concept": "jetbrains.mps.baseLanguage.unitTest.structure.AssertEquals", "children": [
+           {"role": "expected", "nodes": [{"concept": "jetbrains.mps.baseLanguage.structure.StringLiteral", "properties": [{"name": "value", "value": "2.00 EUR"}]}]},
+           {"role": "actual", "nodes": [{"concept": "jetbrains.mps.baseLanguage.structure.StaticMethodCall",
+             "references": [{"role": "classConcept", "target": "<class ref>"}, {"role": "baseMethodDeclaration", "target": "<method ref>"}],
+             "children": [{"role": "actualArgument", "nodes": [{"concept": "jetbrains.mps.baseLanguage.structure.IntegerConstant", "properties": [{"name": "value", "value": "200"}]}]}]}]}]}]}]}]}]}]}]}]}]}
+```
+
+The nesting is deep: generate the blueprint with `mps-node-editing`'s `scripts/blueprint.py` rather than writing it by hand. Run it like any test model: make the test solution, `mps_mcp_create_run_configuration(modelReference=<test model>)`, then execute the configuration (`mps-run-configurations`). The output lists `test_<methodName>` per method, and a passing run exits with code 0.
 
 ## Assertion concepts
 
@@ -14,7 +34,7 @@ All live in `jetbrains.mps.baseLanguage.unitTest.structure`:
 
 ## Examples
 
-`testbench/testsolutions/collections_unittest/models/*.mps`.
+In the MPS sources, the models of the solution under `testbench/testsolutions/collections_unittest/` (read them with `mps_mcp_get_compact_project_structure`, never as `.mps` text).
 
 These tests run as ordinary JUnit; they do **not** need a `@tests` model stereotype, but most projects keep them in one for consistency.
 
@@ -25,7 +45,8 @@ These tests run as ordinary JUnit; they do **not** need a `@tests` model stereot
 
 | Concept | Purpose |
 |---|---|
-| `BTestCase` | Annotation that turns a `ClassConcept` into a JUnit test class |
+| `BTestCase` | Root concept (extends `ClassConcept`) for a JUnit test class `<testCaseName>_Test`; `testMethodList` holds the tests |
+| `TestMethodList` | The `testMethodList` child of a `BTestCase` |
 | `TestMethod` | `@Test`-equivalent method |
 | `BeforeTest` | `@Before` setup |
 | `AssertTrue` / `AssertFalse` | Boolean assertions |
