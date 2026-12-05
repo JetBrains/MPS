@@ -26,6 +26,8 @@ Parameters:
 
 "Inside the system temp directory" means the **JVM system temp directory** (`java.io.tmpdir`): `$TMPDIR` on macOS/Linux (on macOS a per-user `/var/folders/...` path; `/tmp` is also accepted) and `%TEMP%` on Windows. A leading `$TMPDIR` or `%TEMP%` is expanded by the server. Shell: `f="$TMPDIR/concepts-$$.json"`.
 
+**Another language's concept as `extends`, `implements` or `extendedInterfaces`** is set by reference only: the call imports neither its structure model nor its language. After the call, import that structure model with `mps_mcp_model_dependency` `ADD` (otherwise the structure model warns `Concepts from model <m> are extended, but the model is not imported`), and, unless the language is `jetbrains.mps.lang.core` or already extended directly or through an extended language, make this language extend it with `mps_mcp_module_dependency` `ADD`, scope `Extends` (the rule, its error and its warning are in `mps-language-inheritance`). A child or reference `target` in another language needs the model import and a module dependency, not an extension.
+
 For children and references, the `target` field accepts:
 * Simple name of a concept being created in this operation (e.g., `"MyNewConcept"`)
 * Fully qualified name of an existing concept (e.g., `"jetbrains.mps.lang.core.structure.BaseConcept"`)
