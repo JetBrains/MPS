@@ -20,7 +20,7 @@ one lands in whichever copy the repository holds, see "Build history").
    `loop { %body% }`, `when { %clauses% } otherwise { %otherwise% }` (clauses one per line, indented),
    `%condition% -> { %body% }`; `MAKE` `rebuild: true`. The cell-model ids are hard-coded in the script and change on
    a rebuild.
-4. `parse control-samples.java`: `parse_java_and_insert` of the class `Samples` into `mcp.study.control.sandbox`, with
+4. `parse control-samples.java.txt`: `parse_java_and_insert` of the class `Samples` into `mcp.study.control.sandbox`, with
    `while (true)` standing for `loop` and `if / else if / else` for `when`.
 5. `convert <Samples ref> [methods]`: each `while (true)` becomes a `LoopStatement` (added at the same index, the
    while's body moved into it, the while deleted); in `pick`, `sign` and `name` each top-level `if` chain becomes a
@@ -40,7 +40,7 @@ The first build parsed an older `Samples` (`spin` ended in `n = 0;`, `name` had 
 because the first `convert` did not know the parser's nested `else if`. Then `spin` was replaced (so its after-state
 has one error and no doubled warning) and `name` was replaced (so a missing `WhenClause` builder shows on the
 sandbox: `b` is read only in the clause condition). The first `name` replacement was issued while a walk copy was open
-next to the build and went into the walk copy; it was repeated with the build open alone. `control-samples.java` is
+next to the build and went into the walk copy; it was repeated with the build open alone. `control-samples.java.txt` is
 now the final source, so a replay needs only steps 1–6 with no `method` phase.
 
 ## Pins
