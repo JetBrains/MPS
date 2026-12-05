@@ -47,6 +47,8 @@ The `baseMethodDeclaration` reference typically points to the declaration in the
 
 To forward to the inherited implementation of a method from a specific super-concept or behavior-interface, write `super<Qualifier>.method(args)`. The qualifier disambiguates which inherited `method` to invoke (important when multiple interfaces declare same-named methods). Typical uses: an overriding method's else-branch returns the default behavior, or a specialised path still needs the generic one.
 
+Plain `super.method(args)` (a `SuperNodeExpression` with no `superConcept`) is typed as the **extended** super-concept, so it sees that concept's methods, the ones it inherits from its own super-concepts and interfaces included (in an interface's behavior, the first extended interface). It does not see an interface that the current concept implements itself: for such an interface's method, for example its default body, plain `super` reports `The reference  method():… (baseMethodDeclaration) is out of search scope`, and the call must name the interface, `super<Interface>.method(args)`. Either way `baseMethodDeclaration` points at the declaration being called. Do not write `super.m()` through `mps_mcp_parse_java_and_insert`: the parser produces BaseLanguage's `SuperMethodCall`, which does not work in a behavior.
+
 ### Verbatim example — `Stateful_Behavior.getScope`
 
 ```

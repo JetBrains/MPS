@@ -5,8 +5,9 @@
 ## Triggers
 
 - `add new initialized()` / `set new initialized()` (from `jetbrains.mps.lang.actions` / `jetbrains.mps.lang.smodel`)
-- `new node<C>()` (direct creation in behavior/generator code)
+- `new node<C>()` and `add new(C)` (direct creation in behavior, test or Console code)
 - Intentions that use the initialized variants
+- Every node an MCP write creates: `mps_mcp_insert_root_node_from_json`, `mps_mcp_update_node` `ADD`/`SET` `CHILD`, `mps_mcp_create_root_node` and Console blueprint inserts. The constructors run first, then the blueprint's values: a property the blueprint omits keeps the constructor's value, and one it sets wins. What runs is the language's last build, so make the language before writing nodes that should get the new defaults, and do not write the defaults yourself.
 
 ## Does NOT fire
 
@@ -22,7 +23,7 @@ When the constructor body runs, the node has **not** been attached to the model 
 - instantiate mandatory children
 - register the node with some runtime structure (only if registration does not require parent/model context)
 
-Constructors are **not** inherited — each concept in the hierarchy has at most one. Each concept defines its own constructor independently; at node-creation time MPS locates all concepts in the inheritance chain that have a constructor and runs them in ancestor-first order. Constructors are independent blocks — no `super()` call is needed or possible, and they do not chain or invoke each other automatically.
+Constructors are **not** inherited — each concept in the hierarchy has at most one. Each concept defines its own constructor independently; at node-creation time MPS locates all concepts in the inheritance chain that have a constructor and runs them in ancestor-first order. Constructors are independent blocks — no `super()` call is needed or possible, and they do not chain or invoke each other automatically. So a default that every sub-concept shares belongs in the super-concept's constructor, written once: an abstract `Shape`'s constructor that sets `name` runs for a new `Circle` and a new `Square` too, before their own constructors (checked live on such a hierarchy, MPS 2026.1).
 
 Inside a constructor body, `this` is a `ThisNodeExpression` typed as the owning node. Property assignments go through `DotExpression { this, SPropertyAccess(<prop>) } = <value>`. Child seeding goes through `DotExpression { DotExpression { this, SLinkListAccess(<role>) }, LinkList_AddNewChildOperation(<concept>) }`.
 
