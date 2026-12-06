@@ -454,7 +454,7 @@ class MPSModelMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Creates a new, empty MPS model in the given module. Returns the model info envelope (`name`, `reference`, `moduleReference`, `isReadOnly`).
+        Creates a new, empty MPS model in the given module. Returns the model info envelope (`name`, `module`, `reference`, `readOnly`, `present`). A model of that name already in the module is not created again: the call fails with `INVALID_REQUEST` and `details.existingModel`, its reference (also for a name that differs only in case where the file system ignores case).
         Language aspect models use the qualified name form `<langModule>.<aspectId>` (case-sensitive, no stereotype, e.g. `myLang.textGen`); generator/genplan/tests/descriptor models use `name@stereotype` (e.g. `myTests@tests`). See the `mps-mcp-workflow` skill's `aspect-model-stereotypes.md` for the full table.
         For recognized language aspect models, the tool auto-populates the aspect's default used languages, used devkits, and model imports (mirroring the MPS "New Aspect Model" action). Body-specific extras (e.g. `jetbrains.mps.lang.smodel`, `closures`, `collections` used inside method bodies) are NOT added automatically — the caller adds those via `mps_mcp_model_used_language` / `mps_mcp_model_dependency` as needed.
     """
@@ -475,8 +475,42 @@ class MPSModelMcpToolset : AbstractNodeOps() {
                 return@executeShortCommandOnEdt errJson(it, McpErrorCode.INVALID_REQUEST)
             }
             val modelNameObj = SModelName(modelName)
+            // D248: an existing model and a module without a usable model root both used to answer
+            // "No suitable model root found", which sent the caller looking at model roots.
+            module.models.firstOrNull { it.name == modelNameObj }?.let { existing ->
+                val existingRef = PersistenceFacade.getInstance().asString(existing.reference)
+                return@executeShortCommandOnEdt errJson(
+                    "Model '$modelName' already exists in module '${module.moduleName}' ($existingRef); use it instead of creating it",
+                    McpErrorCode.INVALID_REQUEST,
+                    mapOf("existingModel" to existingRef),
+                )
+            }
             val root = module.modelRoots.find { it.canCreateModel(modelNameObj) }
-                ?: return@executeShortCommandOnEdt errJson("No suitable model root found in module '$moduleName' to create model '$modelName'", McpErrorCode.INVALID_REQUEST)
+            if (root == null) {
+                if (module.modelRoots.none { it.canCreateModels() }) {
+                    return@executeShortCommandOnEdt errJson(
+                        "Module '${module.moduleName}' has no model root that can create models (it has none, the module is " +
+                            "read-only, or its roots are stub roots or have no source root); create model '$modelName' in another module",
+                        McpErrorCode.INVALID_REQUEST,
+                    )
+                }
+                // Normally the data source exists. A model whose name differs only in case owns it on a
+                // case-insensitive file system (aspect ids are case-sensitive: `textGen`, not `textgen`).
+                module.models.firstOrNull { it.name.value.equals(modelName, ignoreCase = true) }?.let { twin ->
+                    val twinRef = PersistenceFacade.getInstance().asString(twin.reference)
+                    return@executeShortCommandOnEdt errJson(
+                        "Model '${twin.name.value}' ($twinRef) in module '${module.moduleName}' differs from '$modelName' only in " +
+                            "case, and their files collide on this file system; use that model, or pick another name",
+                        McpErrorCode.INVALID_REQUEST,
+                        mapOf("existingModel" to twinRef),
+                    )
+                }
+                return@executeShortCommandOnEdt errJson(
+                    "Module '${module.moduleName}' has no model '$modelName' loaded, but the file for it already exists under " +
+                        "the module's model root; run `mps_mcp_reload_all` to load that file, or pick another name",
+                    McpErrorCode.INVALID_REQUEST,
+                )
+            }
             val model = root.createModel(modelNameObj)
                 ?: return@executeShortCommandOnEdt errJson("Failed to create model", McpErrorCode.INVALID_REQUEST)
             if (model is EditableSModel) {

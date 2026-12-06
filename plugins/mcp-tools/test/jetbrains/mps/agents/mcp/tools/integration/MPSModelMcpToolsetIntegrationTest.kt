@@ -6,6 +6,8 @@ import jetbrains.mps.agents.mcp.tools.common.*
 import com.google.gson.JsonParser
 import jetbrains.mps.agents.mcp.tools.languages.BaseLanguageMeta
 import jetbrains.mps.extapi.model.GeneratableSModel
+import jetbrains.mps.extapi.persistence.SourceRootKinds
+import jetbrains.mps.persistence.DefaultModelRoot
 import jetbrains.mps.project.AbstractModule
 import jetbrains.mps.project.DevKit
 import jetbrains.mps.project.structure.modules.DevkitDescriptor
@@ -31,6 +33,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
+import java.nio.file.Paths
 import java.util.UUID
 import kotlinx.serialization.json.JsonPrimitive as McpJsonPrimitive
 
@@ -70,6 +74,86 @@ class MPSModelMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         readOnRepo {
             val match = solution.models.singleOrNull { it.name.longName == newModelName }
             assertNotNull("created model must be registered with its module: $response", match)
+        }
+    }
+
+    @Test
+    fun `create_model on an existing model names that model instead of the model roots`() {
+        // D248: a second create of the same model answered "No suitable model root found in module …".
+        val solution = createSolution()
+        val solutionName = solution.moduleName!!
+        val modelName = "test.model${System.nanoTime()}"
+        val created = expectOk(runTool(toolset) { it.mps_mcp_create_model(solutionName, modelName) })
+
+        val envelope = JsonParser.parseString(runTool(toolset) { it.mps_mcp_create_model(solutionName, modelName) }).asJsonObject
+        assertFalse("expected error envelope: $envelope", envelope.get("ok").asBoolean)
+        assertEquals("INVALID_REQUEST", envelope.get("code").asString)
+        val err = envelope.get("error").asString
+        assertTrue("the error must say the model exists: $err", err.contains("already exists"))
+        assertFalse("and must not blame the model roots: $err", err.contains("No suitable model root"))
+        assertEquals(created.get("reference").asString, envelope.getAsJsonObject("details").get("existingModel").asString)
+        readOnRepo { assertEquals(1, solution.models.count { it.name.longName == modelName }) }
+    }
+
+    @Test
+    fun `create_model in a module without a model root says so`() {
+        // D248: a devkit has no model root; the old answer was the same "No suitable model root found".
+        val devkitName = "test.model.dk${System.nanoTime()}"
+        expectOk(runTool(MPSModuleMcpToolset()) {
+            it.mps_mcp_create_module("devkit", devkitName, freshPathInProject(devkitName), null, null, false, false, false)
+        })
+        val err = expectErr(runTool(toolset) { it.mps_mcp_create_model(devkitName, "test.model${System.nanoTime()}") })
+        assertTrue("the error must say the module has no usable model root: $err", err.contains("has no model root that can create models"))
+    }
+
+    @Test
+    fun `create_model over a stray model file says the model file exists, not that a model root is missing`() {
+        // D248: canCreateModel also fails when the model's file exists but no model of that name is loaded.
+        val solution = createSolution()
+        val modelName = "test.model${System.nanoTime()}"
+        // ModelFileCalculator resolves the model file through the same (deprecated, still the only) path.
+        @Suppress("DEPRECATION")
+        val sourceRoot = readOnRepo {
+            (solution.modelRoots.first() as DefaultModelRoot).getSourceRoots(SourceRootKinds.SOURCES).first().absolutePath
+        }
+        val stray = sourceRoot.findChild("$modelName.mps")
+        var created = false
+        executeCommand { sourceRoot.mkdirs(); created = stray.createNewFile() }
+        assertTrue("could not create $stray", created)
+        try {
+            val err = expectErr(runTool(toolset) { it.mps_mcp_create_model(solution.moduleName!!, modelName) })
+            assertTrue("the error must name the existing file: $err", err.contains("the file for it already exists"))
+            assertFalse("and must not advise deleting it: $err", err.contains("delete"))
+        } finally {
+            executeCommand { stray.deleteIfExists() }
+        }
+    }
+
+    @Test
+    fun `create_model with a name differing only in case points at the existing model when the file system ignores case`() {
+        // D248 review: `myLang.textgen` next to `myLang.textGen` collides on macOS and Windows.
+        val solution = createSolution()
+        val modelName = "test.Model${System.nanoTime()}"
+        val created = expectOk(runTool(toolset) { it.mps_mcp_create_model(solution.moduleName!!, modelName) })
+        val other = modelName.lowercase()
+        // Probe the volume of the solution's own source root, where the model files would collide.
+        @Suppress("DEPRECATION")
+        val sourceDir = readOnRepo {
+            (solution.modelRoots.first() as DefaultModelRoot).getSourceRoots(SourceRootKinds.SOURCES).first().absolutePath.path
+        }
+        val probe = Files.createFile(Paths.get(sourceDir, "CaseProbe${System.nanoTime()}.tmp"))
+        val caseInsensitive = try {
+            Files.exists(probe.resolveSibling(probe.fileName.toString().lowercase()))
+        } finally {
+            Files.deleteIfExists(probe)
+        }
+        val envelope = JsonParser.parseString(runTool(toolset) { it.mps_mcp_create_model(solution.moduleName!!, other) }).asJsonObject
+        if (caseInsensitive) {
+            assertFalse("expected error envelope: $envelope", envelope.get("ok").asBoolean)
+            assertTrue("the error must name the case-only twin: $envelope", envelope.get("error").asString.contains("differs from '$other' only in case"))
+            assertEquals(created.get("reference").asString, envelope.getAsJsonObject("details").get("existingModel").asString)
+        } else {
+            assertTrue("a case-sensitive file system creates the second model: $envelope", envelope.get("ok").asBoolean)
         }
     }
 
