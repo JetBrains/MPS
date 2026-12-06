@@ -22,6 +22,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.mps.openapi.module.SModuleReference
+import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import java.util.concurrent.atomic.AtomicReference
 
 // MCP tool methods use snake_case names because they are part of the public MCP protocol
@@ -41,7 +42,7 @@ class MPSMigrationMcpToolset : AbstractOps() {
     @McpDescription("""
         Lists or applies the pending migrations of the MPS project without the Migration Assistant wizard — the headless engine of the Ant `migrate` task. `operation`:
         - CHECK (default): read-only. Returns `pendingModuleMigrations` (`[{script, reference, kind, owner, fromVersion, toVersion, scriptPresent, affectedModules}]`; `kind` is `language` or `refactoring`, `owner` the migrated language or refactored module), `pendingProjectMigrations` (`[{description, cleanup}]`), `modulesToUpdateVersions`, `wouldForceSaveModules`, `blockers`, `runtimeProblems` (languages whose scripts cannot be offered yet: not deployed, or runtime older than the descriptor; reported, not blocking) and `nothingToDo`.
-        - APPLY: runs the wizard's steps. When anything is pending it first force-saves every project module and rewrites the descriptor versions of every migrateable module (`wouldForceSaveModules` in CHECK says how many — hundreds of files on a large project), then runs cleanup, project and language migrations in dependency order and the post-check, and saves. Returns `planned` (the CHECK block), `status` (`FINISHED`, `FINISHED_WITH_ERRORS` or `NOTHING_TO_DO`), `applied` (`[{module, script, kind, owner, fromVersion, stampBefore, stampAfter}]`), `projectMigrationsRun`, `versionsUpdated`, `remaining` (pending counts after the run), `savedRepository`, `modelsUnloaded`, and with FINISHED_WITH_ERRORS `error` (`{shortMessage, message, canIgnore, problemCount, problems:[{message, path, pathKind}]}`). A non-empty `blockers` (a make session running, a project migrated by a newer MPS) makes APPLY an INVALID_REQUEST naming each blocker, as does another APPLY already running; an open modal dialog makes it MODAL_BLOCKED before anything is written.
+        - APPLY: runs the wizard's steps. When anything is pending it first force-saves every project module and rewrites the descriptor versions of every migrateable module (`wouldForceSaveModules` in CHECK says how many — hundreds of files on a large project), then runs cleanup, project and language migrations in dependency order and the post-check, and saves. Returns `planned` (the CHECK block), `status` (`FINISHED`, `FINISHED_WITH_ERRORS` or `NOTHING_TO_DO`), `applied` (`[{module, script, kind, owner, fromVersion, stampBefore, stampAfter}]`), `projectMigrationsRun`, `versionsUpdated`, `remaining` (pending counts after the run: `scope` is `project`, or `modules` when `modules` was given, and then `outsideScope` `{pendingModuleMigrations, modulesToUpdateVersions, modules}` counts what the project still has pending outside the scope; run CHECK without `modules` to list it), `savedRepository`, `modelsUnloaded`, and with FINISHED_WITH_ERRORS `error` (`{shortMessage, message, canIgnore, problemCount, problems:[{message, path, pathKind}]}`). A non-empty `blockers` (a make session running, a project migrated by a newer MPS) makes APPLY an INVALID_REQUEST naming each blocker, as does another APPLY already running; an open modal dialog makes it MODAL_BLOCKED before anything is written.
         A new script of a language is only offered after the language is rebuilt and reloaded (`mps_mcp_alter_nodes` MAKE answering `runtimeReady:true`, which then reports `migrationsPending`). While an agent drives the project the wizard does not open on its own; MPS shows a "Migration required" balloon instead. APPLY can take minutes and has no modal timeout of its own. See `mps-aspect-migrations/references/run-migrations.md`.
     """)
     suspend fun mps_mcp_run_migrations(
@@ -69,12 +70,40 @@ class MPSMigrationMcpToolset : AbstractOps() {
         val warnings = if (scope == null) emptyList() else listOf(
             "`modules` restricts which modules' language migrations and descriptor versions are checked. " +
                 "Project migrations stay project-wide, and once anything is pending APPLY force-saves every " +
-                "project module and updates the descriptor versions of every migrateable one."
+                "project module and updates the descriptor versions of every migrateable one. The pending counts " +
+                "cover the listed modules only (APPLY's `remaining.outsideScope` counts the rest); CHECK without " +
+                "`modules` lists the whole project."
         )
         when (op) {
             MigrationOperation.CHECK -> okJson(planJson(plan), warnings)
             MigrationOperation.APPLY -> apply(mpsProject, scope, plan, haltOnPrecheckFailure, haltOnDependencyError, warnings)
         }
+    }
+
+    /** What is still pending after an APPLY: in its scope, and project-wide when the run was scoped. */
+    private class Remaining(val inScope: HeadlessMigrations.Plan, val project: HeadlessMigrations.Plan?)
+
+    /**
+     * The `remaining` block. `scope` says what the counts cover; a scoped run adds `outsideScope`, the
+     * pending module migrations and version updates of project modules the run left out.
+     */
+    private fun remainingJson(remaining: Remaining, scope: List<SModuleReference>?): JsonObject = jsonObject {
+        val inScope = remaining.inScope
+        addProperty("scope", if (scope == null) "project" else "modules")
+        addProperty("pendingModuleMigrations", inScope.pendingModuleMigrations.size)
+        addProperty("pendingProjectMigrations", inScope.pendingProjectMigrations.size)
+        addProperty("modulesToUpdateVersions", inScope.modulesToUpdateVersions.size)
+        val project = remaining.project ?: return@jsonObject
+        val facade = PersistenceFacade.getInstance()
+        val scopeNames = scope.orEmpty().map { it.moduleName ?: facade.asString(it) }.toSet()
+        val scripts = project.pendingModuleMigrations.filter { row -> row.affectedModules.any { it !in scopeNames } }
+        val versionUpdates = project.modulesToUpdateVersions.filter { it !in scopeNames }
+        val modules = (scripts.flatMap { it.affectedModules } + versionUpdates).filter { it !in scopeNames }.toSortedSet()
+        add("outsideScope", jsonObject {
+            addProperty("pendingModuleMigrations", scripts.size)
+            addProperty("modulesToUpdateVersions", versionUpdates.size)
+            add("modules", JsonArray().apply { modules.forEach { add(it) } })
+        })
     }
 
     private suspend fun apply(
@@ -132,9 +161,16 @@ class MPSMigrationMcpToolset : AbstractOps() {
                 // Everything is written by now. A failure to recount must not turn the answer into an error,
                 // or the caller would believe nothing was migrated. No timeout: after the trigger unloads
                 // every model, the recount reloads them, which takes long on a large project.
+                // A scoped run also recounts the whole project, so the answer can say what the scope
+                // left pending elsewhere (D252: a scoped 0 was read as "nothing pending in the project").
                 val remaining = try {
                     withContext(Dispatchers.Default) {
-                        mpsProject.modelAccess.computeReadAction { HeadlessMigrations.plan(mpsProject, scope) }
+                        mpsProject.modelAccess.computeReadAction {
+                            Remaining(
+                                HeadlessMigrations.plan(mpsProject, scope),
+                                scope?.let { HeadlessMigrations.plan(mpsProject, null) },
+                            )
+                        }
                     }
                 } catch (e: Exception) {
                     rethrowIfCancellation(e)
@@ -174,11 +210,7 @@ class MPSMigrationMcpToolset : AbstractOps() {
             add("projectMigrationsRun", projectMigrationsJson(outcome.projectMigrationsRun))
             addProperty("versionsUpdated", outcome.versionsUpdated)
             if (remaining != null) {
-                add("remaining", jsonObject {
-                    addProperty("pendingModuleMigrations", remaining.pendingModuleMigrations.size)
-                    addProperty("pendingProjectMigrations", remaining.pendingProjectMigrations.size)
-                    addProperty("modulesToUpdateVersions", remaining.modulesToUpdateVersions.size)
-                })
+                add("remaining", remainingJson(remaining, scope))
             }
             outcome.error?.let { error ->
                 add("error", jsonObject {

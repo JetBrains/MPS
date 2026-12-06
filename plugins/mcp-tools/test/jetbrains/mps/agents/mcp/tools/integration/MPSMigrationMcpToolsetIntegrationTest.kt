@@ -214,8 +214,11 @@ class MPSMigrationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         }
     }
 
-    @Test
-    fun `a language migration is listed, filtered by modules, applied and then gone`() {
+    /**
+     * Gives the fixture language a `PureMigrationScript` from version 0 and raises it to version 1;
+     * returns the language name and the language. Build it with [makeDeployed].
+     */
+    private fun languageWithScriptFromZero(): Pair<String, SLanguage> {
         val languageName = readOnRepo { language.moduleName!! }
         val migrationModelRef = expectOk(runTool(MPSModelMcpToolset()) {
             it.mps_mcp_create_model(languageName, "$languageName.migration")
@@ -231,15 +234,27 @@ class MPSMigrationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         })
         executeCommand { language.setLanguageVersion(1) }
         val slanguage = readOnRepo { MetaAdapterByDeclaration.getLanguage(language) }
-        val (consumer, consumerModel) = solutionUsing(slanguage, importVersion = 0, recorded = 0)
-        val bystander = createSolution()
+        return languageName to slanguage
+    }
 
+    /** MAKE of [languageName]; skips the test when the language was not built and deployed. */
+    private fun makeDeployed(languageName: String): JsonObject {
         val make = expectOk(runTool(MPSNodeMcpToolset()) {
             it.mps_mcp_alter_nodes(MPSAlterOperation.MAKE, """{ "modules": ["$languageName"], "rebuild": true }""")
         })
         // The make service is not guaranteed to deploy a fresh language in every test environment
         // (see AbstractOpsMakeTest); without a deployed runtime there is no script to migrate with.
         assumeTrue("the language was not built and deployed: $make", make.get("success").asBoolean && make.get("runtimeReady").asBoolean)
+        return make
+    }
+
+    @Test
+    fun `a language migration is listed, filtered by modules, applied and then gone`() {
+        val (languageName, slanguage) = languageWithScriptFromZero()
+        val (consumer, consumerModel) = solutionUsing(slanguage, importVersion = 0, recorded = 0)
+        val bystander = createSolution()
+
+        val make = makeDeployed(languageName)
         assertEquals("MAKE must announce the pending script: $make", 1, make.get("migrationsPending").asInt)
         assertTrue(make.get("migrationsHint").asString.contains("mps_mcp_run_migrations"))
 
@@ -264,11 +279,36 @@ class MPSMigrationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         assertEquals(consumer.moduleName, row.get("module").asString)
         assertEquals(0, row.get("stampBefore").asInt)
         assertEquals(1, row.get("stampAfter").asInt)
-        assertEquals(0, apply.getAsJsonObject("remaining").get("pendingModuleMigrations").asInt)
+        val remaining = apply.getAsJsonObject("remaining")
+        assertEquals(0, remaining.get("pendingModuleMigrations").asInt)
+        assertEquals("an unscoped run counts the project: $remaining", "project", remaining.get("scope").asString)
+        assertFalse("an unscoped run has no outside: $remaining", remaining.has("outsideScope"))
         assertEquals(1, readOnRepo { consumer.moduleDescriptor.languageVersions[slanguage] })
         assertEquals(1, readOnRepo { (consumerModel as SModelInternal).getLanguageImportVersion(slanguage) })
 
         assertEquals(0, expectOk(runMigrations("CHECK")).getAsJsonArray("pendingModuleMigrations").size())
+    }
+
+    @Test
+    fun `a scoped APPLY says its remaining counts are scoped and names what is pending outside`() {
+        val (languageName, slanguage) = languageWithScriptFromZero()
+        val (inScope, _) = solutionUsing(slanguage, importVersion = 0, recorded = 0)
+        val (outside, _) = solutionUsing(slanguage, importVersion = 0, recorded = 0)
+        makeDeployed(languageName)
+
+        val response = runMigrations("APPLY", """["${inScope.moduleName}"]""")
+        val apply = expectOk(response)
+        assertEquals("FINISHED", apply.get("status").asString)
+        assertEquals(listOf(inScope.moduleName), apply.getAsJsonArray("applied").map { it.asJsonObject.get("module").asString })
+        val remaining = apply.getAsJsonObject("remaining")
+        assertEquals("modules", remaining.get("scope").asString)
+        assertEquals("nothing is left in the scope: $remaining", 0, remaining.get("pendingModuleMigrations").asInt)
+        val outsideScope = remaining.getAsJsonObject("outsideScope")
+        assertNotNull("a scoped run must count what it left out (D252): $remaining", outsideScope)
+        assertEquals("the left-out module still has the script pending: $remaining", 1, outsideScope.get("pendingModuleMigrations").asInt)
+        assertEquals(listOf(outside.moduleName), strings(outsideScope, "modules"))
+        assertTrue("the scoped warning must point at the outside counts: $response", warningsOf(response).contains("outsideScope"))
+        assertEquals(0, readOnRepo { outside.moduleDescriptor.languageVersions[slanguage] })
     }
 
     @Test

@@ -46,6 +46,46 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
             executable.descriptor.presentation
         }
 
+    /**
+     * The error of an intention whose `execute` threw (D251). The old text always added "This
+     * intention may require an open editor UI", which sent agents after an editor when the
+     * intention's own code had failed (an Enhancement Script updater on a null property, a bundled
+     * migration intention's @NotNull check). The hint is kept only when the failure points at the
+     * editor: a [java.awt.HeadlessException], an exception thrown in editor or UI code, or a message
+     * naming the editor API (`getSelectedCell()` returning null). A `MIGRATION` intention (an
+     * Enhancement Script) never needs an editor, so it never gets the hint. Otherwise the message
+     * names where the exception was thrown, and the declaration to inspect.
+     */
+    internal fun intentionFailureMessage(intentionId: String, kind: String?, declaration: String?, e: Throwable): String {
+        // A bounded walk: a cause chain can loop back on itself.
+        val chain = generateSequence(e) { it.cause.takeIf { c -> c !== it } }.take(20).toList()
+        val cause = chain.last()
+        val thrownAt = cause.stackTrace.firstOrNull()
+        val editorRelated = kind != "MIGRATION" && (
+            chain.any { it is java.awt.HeadlessException } ||
+                (thrownAt != null && EDITOR_PACKAGES.any { thrownAt.className.startsWith(it) }) ||
+                EDITOR_API_NAMES.any { name -> (cause.message ?: "").contains(name) }
+            )
+        val text = StringBuilder("Failed to execute intention '$intentionId': ${e.message ?: e.javaClass.name}. ")
+        if (editorRelated) {
+            text.append("The failure is in the editor: this intention may need an open editor UI. ")
+        } else {
+            thrownAt?.let { text.append("Thrown at ${it.className}.${it.methodName}:${it.lineNumber}; ") }
+            text.append("the intention's own code failed (or code it calls), not a missing editor")
+            declaration?.let { text.append(" — inspect its declaration $it with mps_mcp_print_node") }
+            text.append(". ")
+        }
+        text.append("The model may be partially modified; re-run mps_mcp_check_root_node_problems or undo in the IDE.")
+        return text.toString()
+    }
+
+    private val EDITOR_PACKAGES = listOf(
+        "java.awt.", "javax.swing.", "com.intellij.openapi.editor.", "com.intellij.openapi.ui.",
+        "jetbrains.mps.nodeEditor.", "jetbrains.mps.openapi.editor.", "jetbrains.mps.editor.",
+    )
+
+    private val EDITOR_API_NAMES = listOf("EditorContext", "EditorCell", "EditorComponent", "getSelectedCell")
+
     /** Result of [selectCandidate]: a single winner, all-identical first-match, or genuinely different entries. */
     internal sealed class CandidateChoice<T> {
         class One<T>(val value: T) : CandidateChoice<T>()
@@ -211,7 +251,7 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Applies one intention or quick-fix — an entry from mps_mcp_list_node_intentions, or a `quickFixes` entry from mps_mcp_check_root_node_problems — on a node, headlessly, inside an undoable command. Pass `nodeReference` = the entry's `targetNode` (for quick-fixes from the check report, the problem node's `reference`) and `intentionId` = the entry's `id`; the intention runs with the caret on that node, so an `execute` that reads the editor's selected node sees `targetNode`, not the descendant the entry was listed from. `description` disambiguates when several instances share the id (parameterized intentions, repeated fixes); `problemMessage` pins a quick-fix to a specific problem on the node. The intention path is tried first (matching disabled intentions by id, as intended), then the quick-fix path. On success returns `{applied, type, description, targetNode, problems:{before,after}}` with error/warning counts; an unknown id yields NOT_FOUND with a hint to re-list. Note: the applied intention/fix may write outside the target model; only the target model is saved automatically. See mps-mcp-workflow/references/analysis-tools.md.
+        Applies one intention or quick-fix — an entry from mps_mcp_list_node_intentions, or a `quickFixes` entry from mps_mcp_check_root_node_problems — on a node, headlessly, inside an undoable command. Pass `nodeReference` = the entry's `targetNode` (for quick-fixes from the check report, the problem node's `reference`) and `intentionId` = the entry's `id`; the intention runs with the caret on that node, so an `execute` that reads the editor's selected node sees `targetNode`, not the descendant the entry was listed from. `description` disambiguates when several instances share the id (parameterized intentions, repeated fixes); `problemMessage` pins a quick-fix to a specific problem on the node. The intention path is tried first (matching disabled intentions by id, as intended), then the quick-fix path. On success returns `{applied, type, description, targetNode, problems:{before,after}}` with error/warning counts; an unknown id yields NOT_FOUND with a hint to re-list; an `execute` that throws yields INTERNAL_ERROR naming the exception, where it was thrown and the declaration (an open editor is suggested only for a failure in editor code, never for a MIGRATION intention). Note: the applied intention/fix may write outside the target model; only the target model is saved automatically. See mps-mcp-workflow/references/analysis-tools.md.
     """
     )
     suspend fun mps_mcp_apply_intention(
@@ -347,10 +387,14 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
                         executable.execute(node, ctx)
                     } catch (e: Exception) {
                         rethrowIfCancellation(e)
+                        val descriptor = executable.descriptor
                         return@withHeadlessEditor ApplyOutcome.ExecError(
-                            "Failed to execute intention '$intentionId': ${e.message ?: e.javaClass.name}. " +
-                                "This intention may require an open editor UI. " +
-                                "The model may be partially modified; re-run mps_mcp_check_root_node_problems or undo in the IDE.",
+                            intentionFailureMessage(
+                                intentionId,
+                                descriptor.kind.name,
+                                descriptor.intentionNodeReference?.let { asRef(it) },
+                                e,
+                            ),
                         )
                     }
                     ApplyOutcome.Applied("intention", desc, warning = warn)
