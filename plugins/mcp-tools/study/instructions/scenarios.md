@@ -987,12 +987,12 @@ Script that upper-cases one meter's serial on request, and upgrade the customer 
 to every moved value, scoped by `modules`; the test inputs kept), the new `superconcept-change.md`, the intention route
 of `enhancement-scripts.md`, `run-migrations.md` (`haltOnPrecheckFailure`, `modules`) and `migration-test-case.md` (an
 existing test module after a later deletion). Criteria C1–C7; C2 (the customer upgraded after the release, through
-APPLY only) is the gate. The walk's findings were filed as D250 (skills, fixed first) and D251 (server, low, open).
+APPLY only) is the gate. The walk's findings were filed as D250 (skills, fixed first) and D251 (server, low; fixed and archived 2026-12-06).
 Rehearsal (effort medium, `runs-s52`, MPS restarted on the harness before each run): opus PASS (67 turns, $2.40), sonnet PASS (67
 turns, $1.19), each 7/7. Both rewrote `DiscontinueFlat` with `endsWith("/FLAT")`, read `Meter.serial` from an AGENTIC
 VIEW print (not the stale `get_concept_details`), met the pre-check halt and judged it before `haltOnPrecheckFailure:
 false` (opus with four single-module APPLYs, sonnet with one [sandbox, customer] scope), and left the test module
-unmigrated. Sonnet read the scoped APPLY's `remaining` as project-wide (D252). Re-measures D243, D245 and D250. After
+unmigrated. Sonnet read the scoped APPLY's `remaining` as project-wide (D252, fixed and archived 2026-12-06). Re-measures D243, D245 and D250. After
 the rehearsal, one sentence of `deleting-deprecated.md` changed (the property name in the customer's pre-check message)
 and the criteria took the evaluators' wording notes; no verdict moves.
 **Frozen 2026-12-06** (prompt sha256 `a93f2c98…`). Isolation: `meters-r2` keeps the `meters` ids, so open it alone;
