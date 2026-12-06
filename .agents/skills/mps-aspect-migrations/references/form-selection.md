@@ -18,7 +18,7 @@ The language version is **derived, never chosen**: when migration scripts exist,
 |---|---|
 | `MigrationScript` (`lang.migration`) | **Done for you.** The concept is an `AutoInitDSLClass`; creating it through a factory-running path fires a factory that sets `fromVersion` to the language's current version and bumps `languageVersion` by 1. Nothing else to do. |
 | `PureMigrationScript` (`lang.migration`) | **Also done for you**, the same way. It has a node factory (root `MigrationUnit_factories` in the migration language's `actions` model) that sets `fromVersion` and bumps `languageVersion` by 1, exactly like `MigrationScript`. |
-| Enhancement Script (`lang.script`) | Not version-gated this way; see the bottom of this file. |
+| Enhancement Script (`lang.script`) | Not version-gated: nothing runs it on upgrade; see the bottom of this file. |
 
 Both forms only bump through a **factory-running path**: `mps_mcp_insert_root_node_from_json`, `mps_mcp_create_root_node`, the IDE's New root, and `replace with new initialized` in model code. Paths that skip the factory — `dryRun`; copies (`mps_mcp_alter_nodes` `COPY_NODE`, copy/paste, `.copy`); `SNodeBuilder` / quotations / plain `new node<>()` / `add new root`; `update_root_node_from_json` on an existing root — create a script with no `fromVersion` bump. Replacing a versioned migration unit (a `sampleNode`) makes the factory inherit that unit's `fromVersion` instead of bumping. The IDE's rename/move refactorings still create `PureMigrationScript`s with their own single bump, same as before.
 
@@ -39,7 +39,7 @@ Traps, in the order agents hit them:
 - **`languageVersion` ≠ `usedLanguages[].version`.** The latter (also called the `languageVersions` / `dependencyVersions` stamps) records which version of some *other* language a client module was last migrated against. `SYNC_VERSION` deliberately does not touch those — refreshing them would mark the migration you just wrote as already applied everywhere.
 - **A descriptor-only change is invisible to the migration executor.** `MigrationScriptCollector` reads the version from the *generated* `LanguageRuntime`, not the descriptor. `SYNC_VERSION` returns `runtimeStale: true` plus a `runtimeRecoveryAction` whenever the two disagree; until you `MAKE` the language module, the migration will simply never be offered. The factory's own bump has the same property — it writes the descriptor, so the make is still required.
 
-Enhancement scripts (`lang.script`) live in models named `<language>.scripts` and are run separately, not version-gated in the same way — they can be applied on demand or as migration steps.
+Enhancement scripts (`lang.script`) live in models named `<language>.scripts`. They run only on demand, from the IDE's Scripts dialog or, for a part with `showAsIntention`, per node as an intention; their `type` property does not make them run on upgrade: [enhancement-scripts.md](enhancement-scripts.md).
 
 ## When to use which form
 
@@ -52,7 +52,7 @@ Enhancement scripts (`lang.script`) live in models named `<language>.scripts` an
 | Complex programmatic transformation (compute new values, conditional logic) | `MigrationScript` with BL `execute()` body |
 | Data must flow between scripts (one computes, another uses) | `MigrationScript` with `ProducedAnnotationDataDeclaration`/`AnnotationDataDependency` + `putData`/`getData` |
 | Instance-level update tied to a language version bump (fill a new required child, compute a value), applied by `mps_mcp_run_migrations` | `MigrationScript` with an `execute()` sweep: three writes, see [migration-script-body.md](migration-script-body.md) § Per-instance sweep |
-| On-demand instance-level update of properties/children/references, not version-gated | `lang.script` Enhancement Script with `MigrationScriptPart_Instance` |
+| On-demand instance-level update of properties/children/references, not version-gated | For a user to run: a `lang.script` Enhancement Script with `MigrationScriptPart_Instance` (IDE Scripts dialog, or per node as an intention when the part has `showAsIntention`). For a sweep you run yourself: a Console command (`mps-console` skill) |
 | Extract a new interface from a classifier | `lang.script` Enhancement Script with `ExtractInterfaceMigration` |
 
 ## Model naming and location

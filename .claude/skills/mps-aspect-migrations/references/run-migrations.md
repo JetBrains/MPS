@@ -58,6 +58,6 @@ APPLY runs the wizard's steps: force-save, descriptor version update, cleanup mi
 
 `FINISHED_WITH_ERRORS` is still an `ok` answer, and the run has already written by then: its errors come from the gates and migrations, which run after the force-save and the version update. Read `status` and `error` before assuming the migration went through, then CHECK again to see what is left.
 
-`haltOnPrecheckFailure` (default `true`) stops on pre-check problems, `haltOnDependencyError` (default `true`) on a dependency that is not migrated yet; with `false` the problem is only logged and the run continues.
+`haltOnPrecheckFailure` (default `true`) stops on pre-check problems, `haltOnDependencyError` (default `true`) on a dependency that is not migrated yet; with `false` the problem is only logged and the run continues. Ignore pre-check problems only when each one is a `does not belong to the concept` for a value of a deleted element that a pending script moves by id (a customer who skipped a release): [deleting-deprecated.md](deleting-deprecated.md). `false` is the wizard's "Ignore and Continue".
 
 After APPLY, verify with `mps_mcp_check_root_node_problems` on the migrated roots; a migrated module records the new version in its descriptor's `usedLanguages[].version`.

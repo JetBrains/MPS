@@ -6,7 +6,7 @@ Open this file when iterating over concept instances on demand (not version-gate
 
 **Language ref**: `l:0eddeefa-c2d6-4437-bc2c-de50fd4ce470:jetbrains.mps.lang.script`
 
-Enhancement scripts operate on instances of concepts — they iterate over all instances of a given concept and apply an updater function to each. They are not version-gated in the same way as `lang.migration` scripts; instead they are listed in the "Scripts" aspect and can run as migration actions or on-demand enhancements.
+Enhancement scripts operate on instances of concepts — they iterate over all instances of a given concept and apply an updater function to each. They are not version-gated: nothing runs them on upgrade. The IDE runs them on a scope from its **Scripts** dialog and tool window (`RunMigrationScripts_Action`), which a headless agent cannot drive. A `MigrationScriptPart_Instance` with `showAsIntention` is also offered as an intention on each instance of exactly its concept (not subconcepts; `IntentionsManager` wraps it), so `mps_mcp_list_node_intentions` / `mps_mcp_apply_intention` reach it one node at a time (from source, not walked). For an on-demand update of many nodes, write a Console command (`#instances(C).forEach(...)`, `mps-console` skill) instead; for one that must run on upgrade, a `lang.migration` script.
 
 Migration scripts in `lang.script` live in models named `<language>.scripts`.
 
@@ -23,7 +23,7 @@ Do not confuse with `MigrationScript` from `lang.migration`.
 |---|---|---|
 | `name` | string | identifier |
 | `title` | string | human-readable display name |
-| `type` | `ScriptType` enum | `enhancement` (on-demand) or `migration` (version-gated) |
+| `type` | `ScriptType` enum | `enhancement` or `migration`; informational, the generator does not read it (from source) |
 | `toBuild` | — | whether to build before running |
 
 **Children**:
