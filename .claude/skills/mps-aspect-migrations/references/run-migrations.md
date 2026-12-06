@@ -42,7 +42,7 @@ Not blockers: the rest of the project can still be migrated, but these languages
 
 ## APPLY
 
-APPLY runs the wizard's steps: force-save, descriptor version update, cleanup migrations, the missing-script / not-migrated-dependency / pre-check gates, project migrations, language migrations in dependency order, post-check, save. It can take minutes, has no modal timeout of its own, and cannot be cancelled once it has started writing. With nothing pending it returns `status: "NOTHING_TO_DO"` and writes nothing.
+APPLY runs the wizard's steps: force-save, descriptor version update, cleanup migrations, the missing-script / not-migrated-dependency / pre-check gates, project migrations, language migrations in the order `CHECK` lists them (see [form-selection.md](form-selection.md) § Ordering migrations), post-check, save. It can take minutes, has no modal timeout of its own, and cannot be cancelled once it has started writing. With nothing pending it returns `status: "NOTHING_TO_DO"` and writes nothing.
 
 | field | meaning |
 |---|---|

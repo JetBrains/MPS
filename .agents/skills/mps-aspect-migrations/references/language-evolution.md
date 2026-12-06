@@ -55,7 +55,7 @@ Pick the form by what happens to the values:
     {"role":"specialization","nodes":[{"concept":"jetbrains.mps.lang.migration.structure.MoveContainmentLink"}]}]}]}]}
   ```
 
-  Use `MoveReferenceLink` for a reference (verified) and `MoveProperty` for a property. `MoveConcept` changes only the concept of the instances and keeps their ids, so references to them still resolve. Features inherited from a common superconcept keep their ids too. For each feature the new concept declares itself, add one more part, as MPS's `MigrateInterfaceMethods` (`jetbrains.mps.baseLanguage.jdk8.migration`) does with `MoveConcept` plus `MoveReferenceLink`. Verified: `MoveConcept` plus one `MoveProperty` per own property replaces a concept with its values, node ids and incoming references intact. A move can neither convert a value nor fill an empty mandatory role.
+  Use `MoveReferenceLink` for a reference (verified) and `MoveProperty` for a property. `MoveConcept` changes only the concept of the instances and keeps their ids, so references to them still resolve. Features inherited from a common superconcept keep their ids too. For each feature the new concept declares itself, add one more part, as MPS's `MigrateInterfaceMethods` (`jetbrains.mps.baseLanguage.jdk8.migration`) does with `MoveConcept` plus `MoveReferenceLink`. Verified: `MoveConcept` plus one `MoveProperty` per own property replaces a concept with its values, node ids and incoming references intact, and one `MoveProperty` per subconcept pulls a property up into their superconcept. A move can neither convert a value nor fill an empty mandatory role.
 - **Values must be converted, computed or filled in.** Use a `MigrationScript`; its factory adds `execute`, a `check` placeholder and `isRerunnable : true`. `execute()` sweeps the instances, writes the replacement and clears the deprecated element; build it with [migration-script-body.md](migration-script-body.md) § Per-instance sweep. Then give it a `check()` that reports the nodes still holding the deprecated element: [check-method.md](check-method.md). When such a script replaces a concept (a move is enough when the values carry over unchanged), it gives the new node the old node's id, so that references to it keep resolving; the MPS migrations documentation does the same. Iterate over a copy (`.toList`) because the loop replaces the nodes it visits. A verified `execute()`, where the comment marks the spot for any conversion:
 
   ```
@@ -71,7 +71,7 @@ Pick the form by what happens to the values:
 
   Real examples to `print_node` (`PLAIN TEXT`): `MigrateHelpURL` `r:33eabb60-7192-4d12-ba46-11dacf966b3e(jetbrains.mps.lang.structure.migration)/1780177113170754287` and `LightQuotation_InitLinkExpression` `r:7ad1a8ce-e70e-4057-a779-4c8aa59d70d0(jetbrains.mps.lang.quotation.migration)/1595412875169273734`.
 
-Then follow the skill's workflow: `SYNC_VERSION`, `MAKE`, then `mps_mcp_run_migrations` `CHECK` and `APPLY`. Last, check the migrated models. A `MigrationTestCase` (`mps-tests` skill) can pin the script's behavior down.
+Then follow the skill's workflow: `SYNC_VERSION`, `MAKE`, `mps_mcp_run_migrations` `CHECK` and `APPLY`, then check the migrated models. A `MigrationTestCase` (`mps-tests` skill) pins the scripts down. Another language's script that reads the moved values needs an `execute after`: [form-selection.md](form-selection.md) § Ordering migrations.
 
 ## 4b. Local language: a Console command
 

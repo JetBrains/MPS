@@ -6,7 +6,7 @@ When a language definition changes (concept renamed, moved, split, removed, or m
 2. Sets `fromVersion` on the script to the version it migrates **from** — i.e. the language's version *before* this step.
 3. Bumps the language's version by one.
 
-MPS applies all scripts whose `fromVersion` matches the stored version of the user's model, in dependency order, then increments the stored version.
+MPS applies all scripts whose `fromVersion` matches the stored version of the user's model, then increments the stored version. The order of the scripts is in § Ordering migrations below.
 
 ## Reading and writing the language version
 
@@ -74,6 +74,23 @@ For a `.scripts` model:
 
 ## Ordering migrations
 
-In `PureMigrationScript`: add `OrderDependency` children under `executeAfter`, each with `script` reference → another `IMigrationUnit`.
+How MPS orders the pending scripts (`ModuleMigrationSequence`, `MigrationScriptCollector`; `CHECK` and `APPLY` with the same `modules` scope use the same list):
 
-In `MigrationScript`: add an `ExecuteAfterDeclaration` member under `member` role, with `OrderDependency` children in its `dependencies` role.
+- **One language:** by `fromVersion`. An `OrderDependency` on a script of the same language never helps. One on the script itself or on a later script of that language blocks the script: the module is skipped.
+- **Two languages:** in no defined order. Without a dependency the order comes from a hash of the language ids, the versions and the number of pending scripts. Either language can come first, and the order can differ between projects. A project where the order happens to be right proves nothing.
+- **A dependency on another language's script** puts the script no earlier than right after that script. Name the *last* script of the other language whose result you read. If you name an earlier one, a later script of that language can still run after yours.
+- **Later scripts of your language:** a script whose dependency is not met yet waits, but your later scripts do not wait for it. They run first and fail on the module's version stamp, and the module is skipped. Give every later script the same `execute after`, including scripts added in later releases, because a customer can skip a release and have both pending. The dependency costs nothing for a customer past that script.
+
+Declare a dependency whenever a script reads what another language's script writes. For example, language `catalog` replaces its concept `Item` by `Product` with a `MoveConcept`. In the same release, language `orders` has a script that visits `model.nodes(Product)`. If the `orders` script runs first, the nodes are still `Item`s, so it finds none and changes nothing, with no error. An unset `integer` read the same way gives a silent `0`. Verified on two languages, one copying a value that the other moved: without the dependency the copy ran first and stored zeros. With it the order was right, and `CHECK` listed the scripts in the order `APPLY` ran them. Read that list before you apply.
+
+- **`MigrationScript`:** its factory leaves a `MemberPlaceholder` with caption `<no execute after>` as a `member`. Replace it with `mps_mcp_update_node` `SET` `CHILD` (`childNodeRef` = the placeholder). The `ExecuteAfterDeclaration` has no `decl` reference:
+
+  ```json
+  {"concept":"jetbrains.mps.lang.migration.structure.ExecuteAfterDeclaration","children":[{"role":"dependencies","nodes":[
+    {"concept":"jetbrains.mps.lang.migration.structure.OrderDependency","references":[{"role":"script","target":"<the other language's script root ref>"}]}]}]}
+  ```
+
+  The write adds the import of the other language's `migration` model.
+- **`PureMigrationScript`:** add the same `OrderDependency` nodes as children in its `executeAfter` role.
+
+Then `MAKE` the language (`rebuild=true`), as after any script change. An MPS example to `print_node`: `MigratePropertyPatternVariables` in `jetbrains.mps.lang.generator.generationContext.migration` runs after `MigrateEnumProperties` of `jetbrains.mps.lang.structure`.
