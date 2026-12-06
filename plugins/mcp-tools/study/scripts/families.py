@@ -160,6 +160,13 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   MG_migration_test_writes         accepted node writes holding a MigrationTestCase (name or concept id; per write)
   MG_generate_output_calls         accepted apply_intention GenerateOutput_Intention calls (a MigrationTestCase's
                                    "Generate Output from Input")
+  MG_customer_node_writes          accepted node writes (any GENERATOR_WRITES tool, root inserts included; dry runs
+                                   and console-mode parses excluded) naming the in-project customer of S52 (module or
+                                   model by name, the model uuid or module id)
+  MG_enhancement_scripts           lang.script MigrationScript roots created by accepted root inserts (qualified name,
+                                   language id, or the short name in a .scripts model; MG_class_scripts skips them)
+  MG_script_intention_applies      accepted apply_intention calls of an Enhancement Script part
+                                   (<lang>.scripts.<Name>_MigrationScript$<n>)
 
 Check scope (A9): the result's `details.scope` (`model` / `module`) when present; otherwise the
 input (`nodeReference`, or a legacy `reference`): a `modelReference` or a `r:…(…)` model ref is a
@@ -319,7 +326,8 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "MG_sync_version", "MG_runtime_stale_hits", "MG_run_check", "MG_run_apply", "MG_apply_with_errors",
         "MG_console_runs", "MG_console_write_cmds", "MG_sandbox_node_writes", "MG_find_instances",
         "MG_mps_migration_dumps", "MG_publication_probe", "MG_execute_after_writes", "MG_migration_test_writes",
-        "MG_generate_output_calls", "GT_red_runs_before_fix",
+        "MG_generate_output_calls", "MG_customer_node_writes", "MG_enhancement_scripts",
+        "MG_script_intention_applies", "GT_red_runs_before_fix",
         "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes"]
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
@@ -387,6 +395,13 @@ MIGRATION_LANG = "90746344-04fd-4286-97d5-b46ae6a81709/"
 PURE_SCRIPT = re.compile(r"(?:^|\.)PureMigrationScript$|" + MIGRATION_LANG + r"7431903976166443707\b")
 CLASS_SCRIPT = re.compile(r"lang\.migration\.structure\.MigrationScript$|^MigrationScript$|" + MIGRATION_LANG +
                           r"8352104482584315555\b")
+# a lang.script (Enhancement Script) root: qualified name or language id; the short name only in a .scripts model
+ENHANCEMENT_SCRIPT = re.compile(r"lang\.script\.structure\.MigrationScript$|0eddeefa-c2d6-4437-bc2c-de50fd4ce470/")
+SCRIPTS_MODEL = re.compile(r"\.scripts(?:\)|$)")
+SCRIPT_INTENTION = re.compile(r"\.scripts\.[^.]+_MigrationScript\$\d+$")
+# S52's in-project customer (fixtures/inputs/s52/FIXTURE.md pins)
+CUSTOMER_TARGET = re.compile(r"\bmcp\.study\.meters\.customer\b|62e2d26d-c4cf-4d7a-9089-4d22cfb636af|"
+                             r"48ae3fd0-ad33-421e-90e7-77bc6966c2fe")
 MOVE_PARTS = {"MG_move_child": re.compile(r"\bMoveContainmentLink\b"), "MG_move_ref": re.compile(r"\bMoveReferenceLink\b"),
               "MG_move_prop": re.compile(r"\bMoveProperty\b"), "MG_move_concept": re.compile(r"\bMoveConcept\b")}
 CHECK_METHOD = re.compile(r"2016543223706277481\b")  # the check() MethodDescriptor in jetbrains.mps.lang.migration.methods
@@ -735,14 +750,14 @@ def plan_roots_inserted(text):
                re.search(r"(?:^|\.)Plan$|" + PLAN_LANG + r"1820634577908471803\b", str(r.get("concept") or "")))
 
 
-def roots_of_concept(text, pattern):
-    """The number of top-level objects of a root-insert blueprint whose concept matches `pattern`."""
+def root_concepts(text):
+    """The concepts of the top-level objects of a root-insert blueprint."""
     try:
         blueprint = json.loads(text)
     except (ValueError, TypeError):
-        return 0
+        return []
     roots = blueprint if isinstance(blueprint, list) else [blueprint]
-    return sum(1 for r in roots if isinstance(r, dict) and pattern.search(str(r.get("concept") or "")))
+    return [str(r.get("concept") or "") for r in roots if isinstance(r, dict)]
 
 
 def short_concept(ref):
@@ -1006,6 +1021,8 @@ def migration_columns(f, n, inp, r, err, operation, written, written_files, role
         f["MG_deprecate_calls"] += 1
     if n == "mps_mcp_apply_intention" and ok_call and str(inp.get("intentionId") or "").endswith("GenerateOutput_Intention"):
         f["MG_generate_output_calls"] += 1
+    if n == "mps_mcp_apply_intention" and ok_call and SCRIPT_INTENTION.search(str(inp.get("intentionId") or "")):
+        f["MG_script_intention_applies"] += 1
     if written is not None:
         if ok_call:
             if DEPRECATED_ANNOTATION.search(written):
@@ -1028,21 +1045,30 @@ def migration_columns(f, n, inp, r, err, operation, written, written_files, role
                 f["MG_virtual_package_writes"] += 1
             if n != "mps_mcp_insert_root_node_from_json" and SANDBOX_NODE.search(json.dumps(inp) + json.dumps(p)):
                 f["MG_sandbox_node_writes"] += 1
+            console_parse = n == "mps_mcp_parse_java_and_insert" and \
+                str((p.get("insert") or {}).get("mode") if isinstance(p.get("insert"), dict) else "").lower() == "console"
+            if not console_parse and not is_true(inp.get("dryRun")) and not is_true(p.get("dryRun")) and \
+                    CUSTOMER_TARGET.search(json.dumps(inp) + json.dumps(p)):
+                f["MG_customer_node_writes"] += 1
         if "SubstituteMenu_Default" in written:
             f["MG_substitute_menu_legacy"] += 1
     if ok_call and n in ROOT_INSERTS:
         if n == "mps_mcp_create_root_node":
-            concept = str(inp.get("conceptReference") or inp.get("concept") or "")
-            f["MG_pure_scripts"] += 1 if PURE_SCRIPT.search(concept) else 0
-            f["MG_class_scripts"] += 1 if CLASS_SCRIPT.search(concept) else 0
+            concepts = [str(inp.get("conceptReference") or inp.get("concept") or "")]
         else:
             blueprint = inp.get("json")
             if isinstance(blueprint, str) and blueprint.strip().startswith("/"):
                 blueprint = read_blueprint_file(blueprint.strip(), written_files)
             elif not isinstance(blueprint, str):
                 blueprint = json.dumps(blueprint)
-            f["MG_pure_scripts"] += roots_of_concept(blueprint, PURE_SCRIPT)
-            f["MG_class_scripts"] += roots_of_concept(blueprint, CLASS_SCRIPT)
+            concepts = root_concepts(blueprint)
+        scripts_model = bool(SCRIPTS_MODEL.search(str(inp.get("modelReference") or "")))
+        for concept in concepts:
+            f["MG_pure_scripts"] += 1 if PURE_SCRIPT.search(concept) else 0
+            if ENHANCEMENT_SCRIPT.search(concept) or (scripts_model and concept == "MigrationScript"):
+                f["MG_enhancement_scripts"] += 1
+            elif CLASS_SCRIPT.search(concept):
+                f["MG_class_scripts"] += 1
     if n == "mps_mcp_update_root_node_from_json" and operation == "DELETE" and STRUCTURE_NODE.search(str(inp.get("nodeReference") or "")):
         f["MG_structure_deletes"] += 1
     if n == "mps_mcp_update_node" and operation == "SET" and str(inp.get("kind") or "").upper() == "CHILD" and \

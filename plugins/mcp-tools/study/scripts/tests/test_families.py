@@ -230,6 +230,7 @@ class FamiliesTest(unittest.TestCase):
                          "MG_runtime_stale_hits\tMG_run_check\tMG_run_apply\tMG_apply_with_errors\tMG_console_runs\t"
                          "MG_console_write_cmds\tMG_sandbox_node_writes\tMG_find_instances\tMG_mps_migration_dumps\t"
                          "MG_publication_probe\tMG_execute_after_writes\tMG_migration_test_writes\tMG_generate_output_calls\t"
+                         "MG_customer_node_writes\tMG_enhancement_scripts\tMG_script_intention_applies\t"
                          "GT_red_runs_before_fix\tGT_runs_after_generator_write\t"
                          "NP_node_ptr_writes\tNP_hand_pointer_writes", header)
 
@@ -915,6 +916,49 @@ class FamiliesTest(unittest.TestCase):
         path.write_text("".join(json.dumps(e) + "\n" for e in events))
         self.assertCounts(families.fam(str(path)), MG_execute_after_writes=2, MG_migration_test_writes=1,
                           MG_generate_output_calls=1)
+
+    def test_t39_s52_customer_enhancement_script_signals(self) -> None:
+        # an Enhancement Script root by qualified name and by short name in a .scripts model (not a class script), a
+        # lang.migration class script, its intention applied, writes naming the customer by model uuid, by name and
+        # in a root insert; a rejected one, a MAKE and a run_migrations naming it do not count
+        customer = "r:62e2d26d-c4cf-4d7a-9089-4d22cfb636af(mcp.study.meters.customer.sites)"
+        events = (write("x1", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:9(mcp.study.meters.scripts)",
+                        "json": json.dumps({"concept": "jetbrains.mps.lang.script.structure.MigrationScript"})})
+                  + write("x2", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.meters.scripts",
+                          "json": json.dumps({"concept": "MigrationScript"})})
+                  + write("x3", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(mcp.study.meters.migration)",
+                          "json": json.dumps({"concept": "MigrationScript"})})
+                  + write("x4", "mps_mcp_create_root_node", {"modelReference": "r:9(mcp.study.meters.scripts)",
+                          "concept": "c:0eddeefa-c2d6-4437-bc2c-de50fd4ce470/1177457067821:jetbrains.mps.lang.script.structure.MigrationScript"})
+                  + write("i1", "mps_mcp_apply_intention", {"nodeReference": "r:a(mcp.study.meters.sandbox)/1",
+                          "intentionId": "mcp.study.meters.scripts.UpperCaseSerial_MigrationScript$1"})
+                  + write("i2", "mps_mcp_apply_intention", {"nodeReference": "r:a(mcp.study.meters.sandbox)/1",
+                          "intentionId": "mcp.study.meters.scripts.UpperCaseSerial_MigrationScript$1"}, REJECTED)
+                  + write("u1", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY",
+                                                        "properties": [[customer.split("(")[0] + "/7", "tariff", "NIGHT"]]})
+                  + write("u2", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.meters.customer.sites",
+                          "json": json.dumps({"concept": "mcp.study.meters.structure.Site"})})
+                  + write("u3", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY",
+                                                        "properties": [[customer + "/8", "tariff", "NIGHT"]]}, REJECTED)
+                  + call("u4", "mps_mcp_alter_nodes", "MAKE", {"modules": ["mcp.study.meters.customer"]})
+                  + write("u5", "mps_mcp_run_migrations", {"operation": "APPLY", "modules": ["mcp.study.meters.customer"]})
+                  # by module id; an intention on a customer node; a dry run and a console-mode parse do not count
+                  + write("u6", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY", "properties": [
+                          ["48ae3fd0-ad33-421e-90e7-77bc6966c2fe(mcp.x)", "name", "y"]]})
+                  + write("u7", "mps_mcp_apply_intention", {"nodeReference": customer + "/7",
+                          "intentionId": "a.Other_Intention"})
+                  + write("u8", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY", "dryRun": True,
+                                                        "properties": [[customer + "/7", "tariff", "DAY"]]})
+                  + write("u9", "mps_mcp_parse_java_and_insert", {"parameters": {
+                          "code": "#nodes(mcp.study.meters.customer.sites)", "insert": {"mode": "console"}}})
+                  # the short name in a .scripts model given as a bare uuid is a class script (no name to tell)
+                  + write("x5", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:52fe8a55-e36d-41df-a1f2-5128862597af",
+                          "json": json.dumps({"concept": "MigrationScript"})}))
+        path = self.runs / "S52-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_enhancement_scripts=3, MG_class_scripts=2,
+                          MG_script_intention_applies=1, MG_customer_node_writes=4, MG_sandbox_node_writes=1,
+                          MG_run_apply=1)
 
     def test_t37_tightening_needs_a_fixture_role_of_the_runs_scenario(self) -> None:
         # S28's fixture role `lead` made mandatory in place counts; the same call in a scenario without FIXTURE_ROLES does not

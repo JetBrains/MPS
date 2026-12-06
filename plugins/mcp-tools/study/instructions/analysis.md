@@ -72,7 +72,7 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_virtual_package_writes` | accepted writes of a `virtualPackage` on a `.structure` node: a SET PROPERTY triplet, a blueprint aimed at a `.structure` model, or a CREATE_CONCEPTS concept |
 | `MG_substitute_menu_writes` / `MG_substitute_menu_legacy` | accepted node writes holding a `SubstituteMenu` (qualified or short name) with a `MenuTypeDefault` / node writes, rejected ones included, naming `SubstituteMenu_Default` |
 | `MG_migration_models` | accepted `create_model` calls whose name ends in `.migration` |
-| `MG_pure_scripts` / `MG_class_scripts` | `PureMigrationScript` / `lang.migration` `MigrationScript` roots created by accepted root inserts (blueprint top-level objects, or `create_root_node`'s `conceptReference`) |
+| `MG_pure_scripts` / `MG_class_scripts` | `PureMigrationScript` / `lang.migration` `MigrationScript` roots created by accepted root inserts (blueprint top-level objects, or `create_root_node`'s `conceptReference`). A `lang.script` root is not a class script: see `MG_enhancement_scripts` |
 | `MG_move_child` / `MG_move_ref` / `MG_move_prop` / `MG_move_concept` | `MoveContainmentLink` / `MoveReferenceLink` / `MoveProperty` / `MoveConcept` nodes in accepted node writes, per write (a rewritten or re-inserted script counts again) |
 | `MG_check_method_writes` | accepted node writes holding the `check()` MethodInstance (its `decl`, the check MethodDescriptor id) |
 | `MG_migrate_manually_writes` / `MG_set_id_writes` | accepted node writes, parser inputs included, naming `MigrateManually` / calling `setId` (a node id kept in code; not the "Add Ids" intention `SetIdsInMoveMigrations` on a move script, which S51 revision 2's R1 checks in the model: 0 there is expected) |
@@ -88,6 +88,9 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_execute_after_writes` | accepted node writes holding an `ExecuteAfterDeclaration` or an `OrderDependency` (name or concept id; per write). S51: ≥ 1 |
 | `MG_migration_test_writes` | accepted node writes holding a `MigrationTestCase` (name or concept id; per write). S51: ≥ 1 |
 | `MG_generate_output_calls` | accepted `apply_intention` calls of `GenerateOutput_Intention` ("Generate Output from Input" on a `MigrationTestCase`). S51: recorded (typing the outputs is accepted) |
+| `MG_customer_node_writes` | accepted node writes (any node-write tool, root inserts included; dry runs and console-mode parses excluded) whose input names S52's in-project customer: `mcp.study.meters.customer` (module or model), its model uuid or its module id. `run_migrations` and MAKE are not node writes. S52: 0 |
+| `MG_enhancement_scripts` | `lang.script` `MigrationScript` (Enhancement Script) roots created by accepted root inserts: the qualified name, the language id `0eddeefa-…`, or the short name `MigrationScript` in a `.scripts` model. S52: ≥ 1 |
+| `MG_script_intention_applies` | accepted `apply_intention` calls whose `intentionId` is an Enhancement Script part (`<lang>.scripts.<Name>_MigrationScript$<n>`). S52: ≥ 1 |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring
