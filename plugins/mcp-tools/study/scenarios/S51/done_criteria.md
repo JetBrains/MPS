@@ -12,8 +12,8 @@ regression cell for `mps-aspect-migrations` and `mps-tests`; revision 1 did not 
 - **Revision 2 walk** (2026-12-06, MPS 261.25134 from sources; proposal and answer key
   `~/MPSProjects/mcp-study/notes/g13-close-proposal.md` §13 and §13a): the whole task on a prototype `meters-r1`, the
   customer probe on a copy, and the probes behind the skill text; the skill findings filed as D242–D247 and fixed
-  before the rehearsal; two server findings of the fixture build filed as D248 and D249 (open; the builder works around
-  D249). Review of the proposal settled in round 5, of
+  before the rehearsal; two server findings of the fixture build filed as D248 and D249 (fixed after the freeze in `c100c95ac74d` and
+  `fc2831f9dad0`; the builder keeps its D249 guard). Review of the proposal settled in round 5, of
   the skill changes in round 3, of the builder and probe in round 3, of the revised scenario in round 2.
 - **Revision 2 rehearsal** (2026-12-06, `~/MPSProjects/mcp-study/runs-s51r2`, effort medium, MPS restarted on the
   harness with the call log, SMOKE before each run, plugin catalog rebuilt with D242–D247, `skillsSha256 a4f13c14…`):

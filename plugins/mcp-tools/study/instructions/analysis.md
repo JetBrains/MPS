@@ -75,7 +75,7 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_pure_scripts` / `MG_class_scripts` | `PureMigrationScript` / `lang.migration` `MigrationScript` roots created by accepted root inserts (blueprint top-level objects, or `create_root_node`'s `conceptReference`) |
 | `MG_move_child` / `MG_move_ref` / `MG_move_prop` / `MG_move_concept` | `MoveContainmentLink` / `MoveReferenceLink` / `MoveProperty` / `MoveConcept` nodes in accepted node writes, per write (a rewritten or re-inserted script counts again) |
 | `MG_check_method_writes` | accepted node writes holding the `check()` MethodInstance (its `decl`, the check MethodDescriptor id) |
-| `MG_migrate_manually_writes` / `MG_set_id_writes` | accepted node writes, parser inputs included, naming `MigrateManually` / calling `setId` |
+| `MG_migrate_manually_writes` / `MG_set_id_writes` | accepted node writes, parser inputs included, naming `MigrateManually` / calling `setId` (a node id kept in code; not the "Add Ids" intention `SetIdsInMoveMigrations` on a move script, which S51 revision 2's R1 checks in the model: 0 there is expected) |
 | `MG_sync_version` | `update_module` SYNC_VERSION calls |
 | `MG_runtime_stale_hits` | results carrying `runtimeStale: true` (one is expected: a SYNC_VERSION before the MAKE reports it by design; more mean a migration attempted on an unbuilt language) |
 | `MG_run_check` / `MG_run_apply` / `MG_apply_with_errors` | `run_migrations` CHECK calls (an absent operation is CHECK) / APPLY calls / APPLY answers with `FINISHED_WITH_ERRORS` |

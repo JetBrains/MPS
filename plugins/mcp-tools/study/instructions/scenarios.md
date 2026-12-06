@@ -966,7 +966,7 @@ revision 1's topics: `deleting-deprecated.md` (keep the release-1 script, set it
 `ReflectionNodeReference` before the delete), enum value writes (`mps-model-manipulation`), and the safe-change
 classification. Criteria R1–R4 beside 1–9; R2 is judged from the observer's probe (`probe_customer.py`: a copy of the
 run project with the customer registered, CHECK, APPLY with `haltOnPrecheckFailure: false`, a printout). The walk's
-findings were filed as D242–D249 (D242–D247 skills, fixed first; D248, D249 server; the builder works around D249).
+findings were filed as D242–D249 (D242–D247 skills, fixed first; D248, D249 server, fixed after the freeze; the builder keeps its D249 guard).
 Rehearsal (effort medium, `runs-s51r2`, MPS restarted on the harness before each run, the plugin catalog rebuilt
 with the fixes): opus PASS (88 turns, $3.61), sonnet PASS (104 turns, $1.96), each 9/9 + R 4/4. Both repaired
 `MoveAddress` with "Add Ids" and `MakeUndirect` before the delete, wrote a separate `FlatToNight`, created the test
