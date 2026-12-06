@@ -57,11 +57,11 @@ transcript shows (unlisted project path, MPS restart mid-run, call log off for p
 evidence gap. Lifecycle scenarios (`S10*`) are exempt both ways: they span several projects by
 design, and their server slice is kept only because the run meta lists `relatedProjects`.
 
-### Language-evolution columns (`MG_*`, S25–S29)
+### Language-evolution columns (`MG_*`, S25–S29 and S51)
 
 In `families.py` since 2026-10-31 (unit tests `test_t37_*`, pinned on the `runs-s25-s29` transcripts by
 `StudyTranscriptsS25S29Test`). Temp-file blueprints are read from `<run-id>-blueprints/` next to the transcript
-when present (copy them there before archiving a round: `$TMPDIR` is purged), else from the path. Each S25–S29 `done_criteria.md` states the expected values. Definitions:
+when present (copy them there before archiving a round: `$TMPDIR` is purged), else from the path. Each S25–S29 and S51 `done_criteria.md` states the expected values. Definitions:
 
 | Column | Counts |
 |---|---|

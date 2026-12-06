@@ -32,6 +32,8 @@ S40a/S40b (`mps-build-language`: an MPS plugin and a standalone IDE from the Kaj
 [`../reports/assessments/build-language.md`](../reports/assessments/build-language.md)) and are frozen since then as regression and
 cost cells; they need a `dist/` MPS and the revised build-language catalog
 ([`../scenarios/coverage/build-shared-criteria.md`](../scenarios/coverage/build-shared-criteria.md)). Variant P is not rehearsed.
+S41–S51 were each drafted for a coverage gap of [`defects.md`](defects.md) (the brief row names it), rehearsed with opus
+and sonnet, and frozen between 2026-11-30 and 2026-12-06; the dates are in each cell's narrative below.
 
 A pass means the worker met `done_criteria.md`. It is evidence about the skills that cell
 **forces**. It is weak evidence about skills it only happens to read.
@@ -90,7 +92,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S45 | Ticket rules on the `tickets` language: a constrained data type `GateCode`, an interface `ILimited` and a `Bundle` perk, then `canBeChild` / `canBeParent` / `canBeAncestor` / `canBeRoot`, a setter written once on the interface, a getter-only property, `defaultConcreteConcept`, an `inherited` scope from `Event.getScope` (kind check, `parent scope`), and a referent set handler; each proven in a `RulesTest` NodesTestCase (`has error`, `ScopesTest`, test methods) or, for `canBeRoot`, an archive sample; two hidden probes; draft 5 (frozen 2026-12-04, opus and sonnet PASS) adds the `Winter Fest` sample, whose `limit` 0 and caption only the setter and the set handler can store through the default writes (D204, D205). |
 | S46 | Perk behavior on the `tickets` language: an interface `IBadged`, an abstract `saving`, a virtual `summary` overridden in two sub-concepts through plain `super`, a virtual static `kind` called on `concept/C/` and `node.concept`, a static `totalSaving` called from `Event.priceFor`, an interface default `badge` overridden through `super<IBadged>`, `getPresentation` overridden once, constructors on three levels, and two sandbox perks whose values only the constructors may supply; proven by a `PerksTest` NodesTestCase and a hidden Console probe. Drafted 2026-12-05 for G10; rehearsal: opus 66, sonnet 72 MPS calls, both PASS; frozen 2026-12-05 as a regression cell. |
 | S47 | Five read-only questions on four small languages (`venues`, `outdoor` extending it, `festival` extending `outdoor`, `signage` used but not extended): the transitive extended languages, the concepts an inherited and an interface-typed child role allow, assignability to an interface through the super-concept chain, a concept's interface closure and where four inherited properties are declared, and the two planted missing extensions with their severities (an error for a super-concept, a module warning for an implemented interface). Models and modules must not change. Drafted 2026-12-05 for G6; rehearsal: opus 11, sonnet 11 MPS calls, both PASS; frozen 2026-12-05 as a regression and cost cell. |
-| S48 | Dataflow builders for two new BaseLanguage statements of the `control` language: `loop { }` (an `AbstractLoopStatement` left only by `break` / `return`) and `when { c -> { } } otherwise { }` (clauses plus an optional `otherwise`), so that BaseLanguage's unreachable / uninitialized / unused-assignment / missing-return checks are right on a sandbox class, proven by a `NodesTestCase` with `has error` annotations and `CheckNodeForErrorMessagesOperation`; hidden Console probe on the engine's verdicts. |
+| S48 | Dataflow builders for two new BaseLanguage statements of the `control` language: `loop { }` (an `AbstractLoopStatement` left only by `break` / `return`) and `when { c -> { } } otherwise { }` (clauses plus an optional `otherwise`), so that BaseLanguage's unreachable / uninitialized / unused-assignment / missing-return checks are right on a sandbox class, proven by a `NodesTestCase` with `has error` annotations and `CheckNodeForErrorMessagesOperation`; hidden Console probe on the engine's verdicts. Drafted 2026-12-05 for G11; rehearsal: opus 44, sonnet 34 MPS calls, both PASS; frozen 2026-12-05. |
 | S49 | Intentions on the `alerts2-unmute` language (the `alerts2` family): a parameterized `NotifyChannel` (one row per channel of the book not yet notified, a node-typed parameter) offered anywhere in an alert except inside its condition (a child filter), a surround-with `Parenthesize` for a selected expression (Ctrl+Alt+T), and the repair of a planted `UnmuteAlert` whose child filter admits only direct children; four editor tests (T7–T10, `invoke intention` with a `parameter`, `is intention applicable`, `invoke surround with intention` on a node selection), T10 red first; hidden Console probe on what Alt+Enter and Ctrl+Alt+T offer at 13 caret positions. Drafted 2026-12-05 for G12; rehearsal: opus 38, sonnet 46 MPS calls, both PASS; frozen 2026-12-05 as a regression cell. |
 | S50 | The recipes language ships a runtime and a pantry (`recipes-gen`): a runtime solution with `Timer.format` declared as the language's runtime (no MCP tool: one Console command through `LanguageDescriptor`), a generated `time()` that calls it with the total computed by the generator, an accessory model `pantry` ("do not generate", or the module check errors), a consumer `mcp.study.diner` with no dependency and no import whose recipes use the pantry, and a `BTestCase` for `Timer` run through a run configuration; hidden Console probe on the deployed runtime, the accessory models and the generated `time()` values. Drafted 2026-12-05 for G14 (and G18's `BTestCase`); rehearsal: opus 44, sonnet 41 MPS calls, both PASS; frozen 2026-12-05 as a regression cell. |
 | S51 | Two published languages upgraded together (`meters`): `reading` pulled up from `PowerMeter` and `WaterMeter` to `Meter` (deprecate, `_old`, a `PureMigrationScript` with two `MoveProperty` parts), a new `Bill.opening` filled on upgrade from the meter's new property by a billing `MigrationScript` that must `execute after` the meters move (the fixture's ids put billing first in MPS's hash order, so without it every opening becomes 0), and a `MigrationTestCase` `ReadingUpgrade` with inputs in the old shape, both scripts in order, generated outputs and a run; CHECK, APPLY on the sandbox. Drafted 2026-12-06 for G13 (pull-up, `OrderDependency`, `MigrationTestCase`) and G18; rehearsal: opus 58, sonnet 50 MPS calls, both PASS; frozen 2026-12-06 as a regression cell. |
@@ -138,7 +140,7 @@ Run to verify: `mps-node-editing` bulk path, `scripts/table_to_bulk_insert.py` (
 just the PASS), `mps-mcp-workflow` `references/bulk-creation.md`, reference wiring after insert.
 Does not author any aspect. A pass says nothing about structure, editor, or constraints docs.
 Hypotheses: H3 bulk, H6 refs, H1.
-Isolation: shares `mcp.study.recipes` with S4–S7, S9, S15, S17, S18, S19, S22, S36 and S37.
+Isolation: joins the `recipes*` set (step 3 of "If the request…" below).
 
 **S4 — refactor and migrate.** Fixture: a passing S1 project **with the sample Recipe and Cookbook
 roots kept** (`recipes-full`, not the stripped `recipes` tarball — the prompt requires existing
@@ -147,7 +149,7 @@ language and the samples.
 Forces a property rename, a cardinality change, a new required child concept, one migration
 script, and a language-version bump. The prompt also asks that the editors still show the
 recipes; the done criteria do not check the editor.
-Run to verify: `mps-aspect-migrations` (only cell), `mps-aspect-structure-concepts` for rename /
+Run to verify: `mps-aspect-migrations` (with S25–S29 and S51), `mps-aspect-structure-concepts` for rename /
 cardinality / new child.
 The apply half runs over `mps_mcp_run_migrations` (CHECK, then APPLY; D48). It needs the
 `MigrationTrigger` change of the D48 plan in the MPS build under test: without it the Migration
@@ -156,8 +158,8 @@ failed "migration applied" is then the tool gap, not a docs regression. `mps_con
 passes `-Dmps.migration.assistant.auto=false`, so the wizard cannot open before the worker's first
 call either.
 Hypotheses: H2, H5, H8.
-Isolation: same `mcp.study.recipes` module id as S3, S5, S6, S7, S9, S15, S17, S18, S19, S22, S36 and S37. Restart before this
-cell if any of those already loaded the language in this process (D80 includes S4).
+Isolation: joins the `recipes*` set (step 3 below). Restart before this cell if another cell of the set already
+loaded the language in this process (D80 includes S4).
 
 **S5 — repair a broken model.** Fixture: `recipes-broken` (`recipes-full` plus the 12 injections
 in `../fixtures/inputs/s5/PROBLEMS.md`). Mutates samples only; root count must stay the same unless the
@@ -182,7 +184,7 @@ the language (generator + behavior).
 Forces a root mapping rule that emits, per Recipe, a Java class in package `mcp.study.generated`
 with `PORTIONS` and `steps()`, a make of language and solution, and `Recipe.describe()` via
 `parse_java_and_insert` plus `describe2()` as a JSON AST. Both must check clean.
-Run to verify: `mps-aspect-generator` (only cell), `mps-aspect-behavior` for parsed bodies and
+Run to verify: `mps-aspect-generator` (with S15, S20–S24, S36 and S50), `mps-aspect-behavior` for parsed bodies and
 for a hand-written BaseLanguage AST, `mps-baselanguage`, `mps-model-manipulation`.
 Criterion 2 names the fixture's `<project>/solutions/mcp.study.kitchen/source_gen/...` path since A6.
 Hypotheses: H1, H2.
@@ -193,7 +195,7 @@ Forces an `@tests` model with three `NodesTestCase` roots (constraint error, typ
 `totalMinutes()` == 15) and one `EditorTestCase`, then a JUnit run configuration executed through
 the MCP run-configuration tool. The observer re-runs it: 4 tests, 0 failures.
 Run to verify: `mps-tests` (NodesTestCase and one typing editor test; editor actions, undo, clipboard and
-applicability are S17's; generator tests are S18's), `mps-run-configurations` (with S17 and S18).
+applicability are S17's; generator tests are S18's), `mps-run-configurations` (one of many cells; **By skill** lists them).
 Known gap, not a docs miss by itself, when the cell was written: the tool took one root, so four roots
 became four configurations (D53, fixed and archived 2026-10-07: one live model configuration now). The editor-test caret check compares the annotated node, `cellId` and
 `selectionStart`/`selectionEnd`, never `caretPosition`/`isLastPosition`. In `before` the caret alone places it unless the selection is non-empty
@@ -224,12 +226,11 @@ Ingredients remain). Must not modify models.
 Forces two Console commands (`#instances`, then a `where` + `select`), history including
 responses, recall of the first command into the input, and printing that input as PLAIN TEXT and
 as JSON.
-Run to verify: `mps-console` (only cell).
+Run to verify: `mps-console` (the read-only cell; S28 and S50 write through the Console).
 Console history and the current input are session state. Evaluate before the project is closed;
 after a close the evidence is gone.
 Hypotheses: H1, H7.
-Isolation: shares the recipes module id with S3–S7, S15, S17, S18, S19, S22, S36 and S37. May precede a language-changing
-cell in the same process.
+Isolation: joins the `recipes*` set (step 3 below). May precede a language-changing cell in the same process.
 
 **S10 — project lifecycle.** Fixture: synthesized `empty-project`. The worker creates
 `<proj>-target`, closes the current project, opens the new one, adds solution
@@ -292,7 +293,7 @@ only. The worker reads the false and missing "Unreachable command" errors, finds
 fixes both, rebuilds the language once, and leaves the sandbox and the `check_KajaDataflow` rule
 alone. Prompt frozen 2026-10-23 after the round-40 baseline (opus PASS, 2 MAKEs, 9 builder
 prints, no console probe).
-Run to verify: `mps-aspect-dataflow` (with S16): builder statements, labels and positions, the
+Run to verify: `mps-aspect-dataflow` (with S16 and S48): builder statements, labels and positions, the
 "validates but analyses wrongly" route, and the rebuild-then-check loop. Round 40 is its tool-free
 baseline, round 41 ran it with `mps_mcp_query_dataflow` `PRINT_PROGRAM`
 (`dataflow-exposure-assessment.md`).
@@ -302,7 +303,7 @@ Read the process signals together with the `families.py` columns `DF_builder_pri
 Hypotheses: H2, H5, H7.
 Isolation: the fixture copy has the module ids of `samples/robot_Kaja`, and S13 builds the
 language, so restart MPS before every S13 run, as before S11 and S12. It must not open next to the
-MPS checkout's own project. S16 uses the same Kaja module ids; never open the two fixtures together.
+MPS checkout's own project. S16, S35, S40a and S40b use the same Kaja module ids; never open two of their fixtures together.
 
 **S14 — def-use questions, read-only.** Fixture: `flow-java` (a synthesized empty project plus
 solution `flow.study` with one class, `Ledger`). Must not modify any model. Five questions about
@@ -345,8 +346,8 @@ calls, 2 min 18 s) and `S15-sonnet-1` (27 calls, 1 min 51 s) both passed criteri
 path, every P1–P7 signal on target (`GN_trace_before_fix` 1, `GN_template_prints_before_trace` 0,
 `M_makes` 3), 0 error envelopes. D2 stays held back.
 Hypotheses: H2, H5, H7.
-Isolation: the fixture has the `mcp.study.recipes` module id of S3–S7, S9, S17, S18, S19, S22, S36 and S37, so restart MPS before
-S15 when one of those ran in the process; the worker rebuilds the language, so restart again before
+Isolation: the fixture joins the `recipes*` set (step 3 below), so restart MPS before S15 when another cell of the set
+ran in the process; the worker rebuilds the language, so restart again before
 any later recipes cell. S13, S14 and S16 (the dataflow cells) do not use `recipes*` and need no restart for it.
 
 **S16 — dataflow builder debugging, bug hidden in plausible text.** Fixture: `kaja-dataflow-2`
@@ -360,7 +361,7 @@ Run to verify: `mps-aspect-dataflow`'s Debugging a Builder section and `mps_mcp_
 wrapper's `BASELINE=1`), or the catalog routes the worker to a tool it does not have.
 Read the process signals with `DF_program_prints`, `DF_builder_prints`, `M_makes` and
 `DF_console_runs`. Hypotheses: H2, H5, H7.
-Isolation: as S13 (Kaja module ids; restart MPS before every S16 run; never next to S13's fixture).
+Isolation: as S13 (Kaja module ids; restart MPS before every S16 run; never next to the Kaja fixture of S13, S35, S40a or S40b).
 Round 41 (opus, medium; with and without the tool): both runs PASS and both found bug C from the
 builder text, by its missing `label elseBranch` against the skill's if pattern, so at that model and
 effort S16 measures `PRINT_PROGRAM` no better than S13. A harder variant would keep the label and
@@ -398,8 +399,8 @@ Does not cover completion: smart references to Ingredients need roots in scope o
 which the fixture alone does not give. Intentions and side transforms are not covered either; the
 language has none.
 Hypotheses: H2, H7.
-Isolation: the `mcp.study.recipes` module id of S3–S7, S9, S15, S18, S19, S22, S36 and S37, so restart MPS before S17 when one
-of those ran in the process. The worker builds only the new test solution, but it loads the
+Isolation: joins the `recipes*` set (step 3 below), so restart MPS before S17 when another cell of the set ran in the
+process. The worker builds only the new test solution, but it loads the
 language's editor classes, so a later recipes cell that rebuilds the language needs the restart
 too (the D80 hazard), as after S7.
 
@@ -421,9 +422,9 @@ Forces three `GeneratorTest` roots (`jetbrains.mps.lang.test.generator`) on one 
 Then a JUnit run configuration, run through the MCP tool; the observer's re-run must show no skipped
 test (an unresolvable argument skips every assertion of its root). The prompt gives the exact class
 shape, so the cell measures the test framework, not template reading.
-Run to verify: `mps-tests` `references/generator-test.md` and its five parts (only cell),
-`mps_mcp_update_model` `SET_DO_NOT_GENERATE` (only cell), `mps-aspect-generation-plan` (plan
-authoring, first cell), `mps-run-configurations` (with S7 and S17).
+Run to verify: `mps-tests` `references/generator-test.md` and its five parts (with S36),
+`mps_mcp_update_model` `SET_DO_NOT_GENERATE` (with S36 and S50), `mps-aspect-generation-plan` (plan
+authoring, first cell), `mps-run-configurations` (one of many cells; **By skill** lists them).
 Read the process signals with `GT_generator_test_writes` (≥ 3), `GT_nodes_test_writes` (0),
 `GT_match_options_writes` and `GT_plan_writes` (≥ 1), `GT_do_not_generate_calls` (≥ 2),
 `GT_do_not_generate_workarounds` and `GT_runtime_source_reads` (0), `ET_test_runs` (1–3) and
@@ -433,8 +434,8 @@ dumping every language module to find `GeneratorTest` and by reflective console 
 That baseline ran with the MPS source project open, so its `search_concepts` returned `[]` (D130);
 `run_worker.sh` refuses such a second project since 2026-11-15, so a cell does not inherit it.
 Hypotheses: H1, H2, H7.
-Isolation: the `mcp.study.recipes` module ids of S3–S7, S9, S15, S17 and S19, so restart MPS before S18
-when one of those ran in the process. Generation loads the language's generator, so a later recipes
+Isolation: joins the `recipes*` set (step 3 below), so restart MPS before S18 when another cell of the set ran in
+the process. Generation loads the language's generator, so a later recipes
 cell that rebuilds the language needs the restart too (the D80 hazard). Never open `recipes-gen`
 next to `recipes-misgen` or a left-behind S15 project: the generators differ by one node.
 
@@ -473,8 +474,8 @@ calls and no workaround. Those baselines had the MPS source project open (D130),
 longer can, as in S18.
 Every round: the lesson-19 grep in `done_criteria.md` (the catalog must not name this cell's plans).
 Hypotheses: H1, H2, H7.
-Isolation: the `mcp.study.recipes` module ids of S3–S7, S9, S15, S17 and S18, so restart MPS before
-S19 when one of those ran in the process, and after it before a cell that rebuilds the language
+Isolation: joins the `recipes*` set (step 3 below), so restart MPS before S19 when another cell of the set ran in
+the process, and after it before a cell that rebuilds the language
 (make loads the generator, D80). Never open next to another `recipes*` copy.
 
 **S20–S24 — generator authoring and editing.** Written 2026-10-30 after the generator-skill
@@ -497,8 +498,8 @@ null-input firing, `RegisterLabel`, node/link pattern variables) is
 Run to verify: `mps-aspect-generator` (all references), `mps-aspect-generation-plan` (S22: one
 plan step for two generators), `mps-model-manipulation` (query bodies), `mps-baselanguage`
 (templates through the parser), `mps-aspect-structure-concepts` (S24: concept split and renames).
-Isolation: S22 has the `mcp.study.recipes` module ids of S3–S7, S9, S15, S17–S19, so restart MPS
-before and after it as for those; S23 and S24 share `flows-gen` ids, so never open two copies
+Isolation: S22 joins the `recipes*` set (step 3 below), so restart MPS before and after it as for
+the others; S23 and S24 share `flows-gen` ids, so never open two copies
 together and restart between them; S20 and S21 mint fresh ids.
 
 **S25–S29 — language evolution.** Drafted 2026-10-31 from six Agent-tool exercises (opus, every one
@@ -540,7 +541,7 @@ Not covered: removing a deprecated element from a published language later; enum
 interface changes; Enhancement Scripts; a local concept replacement through the Console (G13). A property moved to a
 superconcept, `OrderDependency` across languages and `MigrationTestCase` are S51's.
 Isolation: `loans` is shared by S25 and S29, so restart MPS between them and never open two copies.
-`tickets`, `fleet` and `shifts` mint fresh ids. Every worker runs `mps_mcp_run_migrations` APPLY or
+`tickets` is shared by S26, S45 and S46 (restart between them, one copy open); `fleet` and `shifts` mint fresh ids. Every worker runs `mps_mcp_run_migrations` APPLY or
 deletes features, so open each run project alone (APPLY force-saves the whole selected project) and
 start MPS with the migration assistant disabled, as for S4. Suggested order: S26, S27, S28, then S25,
 restart, S29.
@@ -551,9 +552,7 @@ in three revisions and reviewed three times; rehearsed with opus and sonnet, fro
 freezing) is [`../scenarios/coverage/editor.md`](../scenarios/coverage/editor.md); the criteria every cell
 shares (Clean, Green, Deprecated, Same-root, Shipped, completion and prefix tests) are
 [`../scenarios/coverage/editor-shared-criteria.md`](../scenarios/coverage/editor-shared-criteria.md). Fixture
-recipes are in `../fixtures/inputs/s31`, `s32`, `s34`, `s35/FIXTURE.md` (pins: to be recorded at build). The
-GP rows of the matrix are undocumented in the catalog today: document them before freezing, or they score doc
-gaps. Sizes (opus min, E1 = 21) and the drop order are per cell below.
+recipes are in `../fixtures/inputs/s31`, `s32`, `s34`, `s35/FIXTURE.md`. Sizes (opus min, E1 = 21) and the drop order are per cell below.
 
 **S30 — greenfield survey DSL.** Fixture: `empty-project` (synthesized). Prompt re-baselined 2026-11-16 (step 2 names the lang.core alias component; `promptSha256` `9042cf9de1d8…`). Forces static editors (shared
 component with the alias cell, style sheet, show-if, `separatorText`, `nullText` placeholder, read-only
@@ -573,8 +572,8 @@ query-driven style, a keymap (exact `modifiers`, cell attachment; Ctrl+Alt+Shift
 access, punctuation, matching label, query style) and `editor-components.md`; the menus skill `keymaps.md`,
 `substitute-menus.md` (ReferenceScope, "typing a new name"), `legacy-cell-menus.md`, `select-all.md`,
 `paste-and-copy.md`; `mps-tests` `root-and-caret.md`. Re-exposes E2#4/#5, E1#7, F0, E3#4. Size 40–55 (the
-fullest cell, R16); drop item 7, then 6. Isolation: `mcp.study.alerts` ids, shared with S33 and S34: restart
-between them, one `alerts2*` copy open.
+fullest cell, R16); drop item 7, then 6. Isolation: `mcp.study.alerts` ids, shared with S33, S34, S38a, S38b, S39a,
+S39b (`alerts3*`) and S49 (`alerts2-unmute`): restart between them, one `alerts2*`/`alerts3*` copy open.
 
 **S32 — recipes menus around an existing editor.** Fixture: `recipes-editor`
 ([`../fixtures/inputs/s32/FIXTURE.md`](../fixtures/inputs/s32/FIXTURE.md)). Forces the inspector with a
@@ -583,8 +582,7 @@ between them, one `alerts2*` copy open.
 on the minutes cell, four shipped tests. Run to verify: the menus skill `transformation-menus.md` (include +
 `location`, Parameterized, property-cell attachment, leaf-cell rule), `side-transforms.md`, `keymaps.md`;
 `mps-aspect-editor` (inspector, separators); `mps-tests` (completion, `SwitchToInspector`). Re-exposes E1#3/#8,
-E2#7. Size 30–40; drop item 5. Isolation: joins the `recipes*` set (S3–S7, S9, S15, S17–S19, S22, S36, S37): restart
-before and after, as S17.
+E2#7. Size 30–40; drop item 5. Isolation: joins the `recipes*` set (step 3 below): restart before and after, as S17.
 
 **S33 — an extending language contributes menus, an override and a shortcut.** Fixture: `alerts2`, as S31, no
 additions (its `alert` constant's `_Default{Alert}` menu enables item 3). Forces an extending language, a
@@ -618,7 +616,7 @@ query-driven colour, corpus editors unchanged. Run to verify: the menus skill `s
 via `include substitute menu`, `_IncludeMenu`), `transformation-menus.md` §Attaching, `side-transforms.md`
 (LEFT, M2), the context-assistant rows, `real-examples.md`; `mps-aspect-editor` `cell-models.md` (style query
 GP); `mps-tests` (assistant API); `mps-language-analysis`. Re-exposes E2#1, E1#3. Size 30–45; drop item 4.
-Isolation: Kaja ids of `kaja-dataflow*` (S13, S16): restart before and after, never together.
+Isolation: Kaja ids of `kaja-dataflow*` (S13, S16) and `kaja-build` (S40a, S40b): restart before and after, never together.
 
 **S36 — a generator test from an informal description, red before the fix.** Frozen 2026-11-02 (rehearsal `S36-opus-1`, opus `medium`, PASSED with the red run before the first template write; `S36-sonnet-1`, sonnet `medium`, FAIL (directive miss, generator fixed): it fixed the template before writing the test, having loaded Critical Directive 1 — a skill-wording finding; after the directive was reworded to lead with the order, `S36-sonnet-2` PASSED, see `done_criteria.md`). Fixture:
 `recipes-gen-broken` ([`../fixtures/inputs/s36/FIXTURE.md`](../fixtures/inputs/s36/FIXTURE.md)): `recipes-gen` with the
@@ -632,11 +630,11 @@ Lemonade, whose servings equal the leaked `1`), "Do not generate" on the data mo
 samples' Java. Distinguishes the red from `Node: null vs <root>` (no generator ran) and from a skipped test. Run to
 verify: `mps-aspect-generator` SKILL.md Critical Directive 1 and *Testing a generator* (only cell); `mps-tests`
 SKILL.md "A test written first must fail first" for generator tests and `references/generator-test/running-and-failures.md`
-("Reading a mismatch", "Proving a test is not vacuous"; with S18); `mps-run-configurations` (with S7, S17, S18).
+("Reading a mismatch", "Proving a test is not vacuous"; with S18); `mps-run-configurations` (one of many cells; **By skill** lists them).
 Read `GT_red_runs_before_fix` (≥ 1), `GT_runs_after_generator_write` (≥ 1), `ET_test_runs` (2–4), `GT_generator_test_writes` (≥ 1), `GT_do_not_generate_calls` (≥ 2), `M_makes` (2–3); the
 `GN_*` columns show whether the *Observe generation* directive was also taken on the samples. A run that fixes the
 generator before its first test run is "FAIL (directive miss, generator fixed)", not a pass. Size 30–50. Hypotheses: H1,
-H2, H7. Isolation: joins the `recipes*` set (S3–S7, S9, S15, S17–S19, S22, S32, S37): restart before (D80: the red run
+H2, H7. Isolation: joins the `recipes*` set (step 3 below): restart before (D80: the red run
 reads the fixture's deployed generator) and after (the worker rebuilds the language); never open next to another
 `recipes*` copy — `recipes-gen` differs from it by two template edits. The skill's generator-test references show defect A's
 mismatch shape and this generator's class shape for other recipes (lesson 19), so a quick diagnosis of A is not credit to the cell.
@@ -654,7 +652,7 @@ reference held by a recipes-language node inside the test is "PASS (other refere
 directive miss. Run to verify: `mps-model-manipulation` (that directive, the literals reference, the Java-parser
 row), `mps-tests` ("A test that checks a stored node"). Also seen: `mps-tests` NodesTestCase basics (S7's),
 `mps-run-configurations`. Read `NP_node_ptr_writes` (≥ 1), `NP_hand_pointer_writes` (0), `ET_test_runs` (1–3).
-Size 15–35. Hypotheses: H1, H7. Isolation: joins the `recipes*` set (S3–S7, S9, S15, S17–S19, S22, S32, S36): restart
+Size 15–35. Hypotheses: H1, H7. Isolation: joins the `recipes*` set (step 3 below): restart
 before it when an earlier cell in the process rebuilt the recipes language (D80); it does not rebuild the language
 itself.
 
@@ -693,6 +691,37 @@ default); `mps-language-inheritance`; `mps-aspect-accessories` (a used language 
 `M_makes` ≥ 2, `X_outside_project` 0, base-model writes 0 except the sandbox's used languages. Size 115–160; drop the
 Compact-alone assertion, then item 4's Inspector sentence; never items 2–3. Isolation: `alerts2` ids (restart before and after;
 never next to another `alerts2*` copy, nor to the live H1-opus-2 scratch the fixture was taken from).
+
+**S39a/S39b — checking editor definitions by rendering.** Written 2026-11-11 from an ad-hoc probe (four sonnet runs on
+six editor tasks) whose findings became `mps-aspect-editor` `references/checking-editors.md` and the "Which value wins"
+section of `stylesheet-values.md`; built, reviewed and rehearsed twice the same day, hardened between the rehearsals
+(seeds that read as plausible definitions, a threshold-value item in S39a), 4/4 PASS both times (opus `high`, sonnet
+`medium`; [`../reports/assessments/editor-checking.md`](../reports/assessments/editor-checking.md)). Frozen 2026-11-11 (criteria
+rev. 5; rev. 6 on 2026-11-15 checks the root pins with `roots.py`, A20) as regression and cost cells, not as model
+discriminators: every look or seed can be read off the definitions. Fixture record:
+[`../fixtures/inputs/s39/FIXTURE.md`](../fixtures/inputs/s39/FIXTURE.md).
+
+**S39a — the Triage view.** Fixture: `alerts3` (`alerts2-compact` plus the sandbox book `Night`). Mutates the editor
+model of `mcp.study.alerts` only. Forces a hint added to an existing container, a hinted editor with nested indent
+collections, severity classes, a look confined to one view through a hinted component override, text colour inherited
+down the cell tree with a class that `dominates over` the classes set there, a conditional background (picture-only
+check), a referent's value shown in a reference cell with plain constants, an inspected layout, and printing every view
+with `editorHints` after a make. Run to verify: `mps-aspect-editor` (`checking-editors.md`, `stylesheet-values.md`
+"Which value wins", the editor-hints references). Read `RD_png` (≥ 1 after the make that adds the background),
+`PN_stale` 0, `PX_pixel_probes` 0, `X_outside_project` 0, `V_false_claims`. Size 66–97 turns (rehearsal 2: opus 83,
+sonnet 66); drop item 8, then item 6. Isolation: `alerts2` ids (restart before and after; never next to another
+`alerts2*`/`alerts3*` copy).
+
+**S39b — audit the Triage view.** Fixture: `alerts3-hard` (the reference Triage view plus seeds H1–H5, D-C, D-D, D-F:
+seven deviations X1–X7 from eight causes; `alerts3-broken`, rev. 3, is retired). Mutates the editor model of
+`mcp.study.alerts` and writes `REPORT.md`. Forces finding an unfamiliar view (`details.editorHints.available`),
+comparing a projection with the specification in the format that shows each property (PLAIN TEXT, HTML classes,
+`editor.png`), which editor draws a node under a hint, where a look comes from when the definitions read correctly (a
+`dominates over` tie, a same-named class of another style sheet, the order of style items), a deviation with three
+causes, a condition wrong for one data combination, a style leaking through a shared component, the fix in the causing
+definition, and the Q1/Q2 answers. Run to verify: as S39a. Read `RD_png`, `FX_no_change`, `DEF_deep_ref`,
+`V_false_claims`. Size 42–66 calls (rehearsal 2: opus 66, sonnet 42); drop Q1, then X4; never X1, X3, X6, X7.
+Isolation: as S39a, and never next to the builder's scratch.
 
 **S40a — Kaja as an MPS plugin.** Drafted 2026-11-23 (rev 5 after four Fable reviews); rehearsed 2026-11-24 (rev 6), prompt frozen.
 Fixture: `kaja-build` (stock `samples/robot_Kaja` at a pinned commit, made) plus the observer's
@@ -792,9 +821,9 @@ over nested children, and a referent set handler with old and new referents; plu
 an `InterfaceConceptDeclaration`. Criterion 2 is two hidden probes (`../fixtures/inputs/s45/`): probe roots read back
 through `check_root_node_problems`, and a Console command that drives the setter, getter, default concept and handler.
 Run to verify: `mps-aspect-constraints` (`SKILL.md`, `canbe-rules.md`, `concept-roots.md`, the property and referent
-references), `mps-tests` (`references/constraint-violations.md`, `scopes-test.md`). Also seen:
-`mps-aspect-structure-concepts` (*Constrained data types*), `mps-aspect-behavior` (`getScope` override),
-`mps-node-editing` (MCP writes skip setters and set handlers). Size: 62–83 MPS calls. The walk's findings were filed as
+references), `mps-tests` (`references/constraint-violations.md`, `scopes-test.md`),
+`mps-aspect-structure-concepts` (*Constrained data types*, an interface concept), `mps-aspect-behavior` (`getScope`
+override). Also seen: `mps-node-editing` (MCP writes skip setters and set handlers). Size: 62–83 MPS calls. The walk's findings were filed as
 D199–D208 and fixed before rehearsal, so no cell measured the uncorrected skills (the walk's discrimination runs show
 the W1 trap). Rehearsal 1 (draft 3): opus PASS, sonnet FAIL on two criteria stricter than the prompt (fixed in draft 4,
 lesson 57). Rehearsal 2 (draft 4, effort medium): opus PASS (66 MPS calls, $4.65), sonnet PASS (74, $2.63). The cell does
@@ -813,8 +842,9 @@ as `concept/Perk/.m()`, an interface method with a default body (the factory's `
 writes (two samples whose values the worker may not write). Criterion 2 is a hidden Console probe
 (`../fixtures/inputs/s46/`) on free nodes with values the prompt never names. Run to verify: `mps-aspect-behavior`
 (`SKILL.md`, `method-declarations/*`, `local-and-super-calls.md`, `constructors.md`, `lang-core-behavior-overrides.md`,
-`calling-from-other-aspects.md`, `common-failures.md`). Also seen: `mps-model-manipulation` (`query-operations.md`),
-`mps-tests` (`nodes-test-case.md`), `mps-node-editing` (constructor values under blueprint values). The walk's findings
+`calling-from-other-aspects.md`, `common-failures.md`), `mps-aspect-structure-concepts` (an interface concept on two
+existing concepts), `mps-tests` (`nodes-test-case.md`), `mps-node-editing` (constructor values under blueprint values).
+Also seen: `mps-model-manipulation` (`query-operations.md`). The walk's findings
 were filed as D216–D222 and fixed before rehearsal, so no cell measured the uncorrected skills (the walk's
 discrimination runs show the W1–W3 traps). Rehearsal (draft 2, effort medium): opus PASS (66 MPS calls, $3.70), sonnet
 PASS (72, $1.90), both by the same route. The cell does not separate the models except by cost. **Frozen 2026-12-05**
@@ -853,7 +883,7 @@ builder body, and a dataflow `NodesTestCase` whose `CheckNodeForErrorMessagesOpe
 (D227). Criterion 4 pins the sandbox's exact problems (each wrong variant but one changes them); criterion 2 is a hidden
 Console probe (`../fixtures/inputs/s48/`) that reads the engine's verdicts with `PRINT_PROGRAM` on six cases the prompt
 never shows. Run to verify: `mps-aspect-dataflow` (`SKILL.md`, `json-patterns/*`, `baselanguage-builder-index.md`,
-`rules-and-pitfalls.md`, `setup-and-engine.md`), `mps-tests` (`nodes-test-case.md`). Also seen: `mps-run-configurations`,
+`rules-and-pitfalls.md`, `setup-and-engine.md`), `mps-tests` (`nodes-test-case.md`), `mps-run-configurations`. Also seen:
 `mps_mcp_query_dataflow` `PRINT_PROGRAM`. The walk's findings were filed as D226–D229; D226, D227 and D229 were fixed
 before the rehearsal and re-measured by it. Rehearsal (effort medium): opus PASS (44 MPS calls, $2.35), sonnet PASS (34,
 $1.08); sonnet's first loop builder lacked `EmitMayBeUnreachable` and the sandbox check showed it. The cell does not
@@ -875,7 +905,7 @@ selection. Criterion 4 is a hidden Console probe (`../fixtures/inputs/s49/`) tha
 offer at 13 caret positions, among them cases the tests do not show (`A734`, `A736`, `A752`, `S740`). Run to verify:
 `mps-aspect-intentions` (`SKILL.md`, `parameterized-intentions.md`, `surround-and-child-filter.md`, `common-failures.md`,
 `blocks-and-parameters.md`), `mps-tests` (`editor-test-case/statements-and-actions.md`, `root-and-caret.md`,
-`editor-expressions.md`). Also seen: `mps-run-configurations`, `mps_mcp_list_node_intentions` (needs the D230 fix:
+`editor-expressions.md`), `mps-run-configurations`. Also seen: `mps_mcp_list_node_intentions` (needs the D230 fix:
 it judges child filters with the caret on `nodeReference`). The walk's findings were filed as D230–D233 and fixed before
 the rehearsal. Rehearsal (effort medium): opus PASS (38 MPS calls, $3.82), sonnet PASS (46, $1.85); both followed the
 corrected skill text, slipped once on T7's component cell id `AH_property_name` and fixed it, and found the planted cause
@@ -894,14 +924,14 @@ make and run pass **without** the runtime declaration (MPS uses the generated co
 criteria and the hidden Console probe (`../fixtures/inputs/s50/`) check the declaration itself: the deployed language
 runtime and the accessory models, plus the generated `time()` values through the consumer's class loader. Run to verify:
 `mps-aspect-accessories` (`SKILL.md`, `descriptor-console-edits.md`, `runtime-solutions.md`, `accessory-models.md`,
-`pitfalls.md`), `mps-tests` (`btestcase.md`). Also seen: `mps-console`, `mps-run-configurations`, `mps-node-editing`'s
-`blueprint.py`, `mps-aspect-generator` (a `$PROPERTY$` macro). The walk's findings were filed as D234 (server: MCP writes
+`pitfalls.md`), `mps-aspect-generator` (a `$PROPERTY$` macro), `mps-console` (a `BLCommand` from parsed Java),
+`mps-tests` (`btestcase.md`), `mps-run-configurations`. Also seen: `mps-node-editing`'s `blueprint.py`. The walk's findings were filed as D234 (server: MCP writes
 imported accessory models) and D235–D238 (skills) and fixed before the rehearsal. Rehearsal (effort medium): opus PASS
 (44 MPS calls, $2.79), sonnet PASS (41, $1.05); both took the Console route and added no dependency or import.
 **Frozen 2026-12-05** (prompt sha256 `06cdb5f3…`). Isolation: `recipes*` ids (restart before and after); builds its
 language, so restart before every run; the plugin must carry D234. Does not cover a JAR-backed runtime, extended
 languages (S22, S33, S47), accessory models of an extended language, packaging a runtime in a build script (S40a), or
-`MigrationTestCase` (G13).
+`MigrationTestCase` (S51).
 
 **S51 — two languages upgraded together.** Drafted, walked and reviewed 2026-12-06 for coverage gaps G13 and G18 as an
 enhancement of the language-evolution family (S25–S29). Fixture: `meters` (new, `../fixtures/inputs/s51/FIXTURE.md`),
@@ -912,8 +942,8 @@ languages (within one language versions order the scripts and a dependency never
 `MigrationTestCase` with inputs in the old shape, the scripts in run order, outputs from "Generate Output from Input",
 a passing run, and inputs that an APPLY must not have migrated (a test module stamped with the old version is migrated
 too). Run to verify: `mps-aspect-migrations` (`SKILL.md` ordering directive, `form-selection.md` § Ordering
-migrations, `language-evolution.md`, `migration-script-body.md`), `mps-tests` (`migration-test-case.md`). Also seen:
-`mps-run-configurations`, `mps-aspect-editor` (retargeted property cells). The walk's findings were filed as D239–D241
+migrations, `language-evolution.md`, `migration-script-body.md`), `mps-tests` (`migration-test-case.md`),
+`mps-run-configurations`. Also seen: `mps-aspect-editor` (retargeted property cells), `mps-aspect-structure-concepts`. The walk's findings were filed as D239–D241
 (skills) and fixed before the rehearsal; the review settled in round 3. Rehearsal (effort medium, MPS restarted on the
 empty harness before each run, the plugin catalog rebuilt with the fixes): opus PASS (76 turns, $3.19), sonnet PASS (71
 turns, $1.21); both declared the `execute after`, created the test module after the MAKE, generated the outputs and ran
@@ -938,42 +968,42 @@ skill whose **Run** column is not S1 or S3.
 | Skill or topic | Run | Also seen | Not this |
 |---|---|---|---|
 | `mps-language-aspects-overview` | S1 | | |
-| `mps-aspect-structure-concepts` | S1 (create concepts, enums, children, refs), S45 (a `ConstrainedDataTypeDeclaration`, an interface concept implemented by existing concepts), S2 (add a child to an existing concept), S4 (rename, cardinality, new concept), S25 and S29 (the published directive: never tighten or delete in place), S28 (local: tighten in place, delete once empty), S47 (the hierarchy queries in `concept-hierarchy-queries.md`, read-only) | | S3 only consumes the language |
-| `mps-aspect-editor` | S1 (an editor per concept, not a scaffold), S2 (change an existing cell model); frozen 2026-11-01: S30 (components, style sheet, show-if, separator, placeholder, accessor, inspector), S31 (model access, punctuation, matching label, query style), S32 (inspector), S33 (component override), S35 (query style on a corpus editor); S38a (hint container, hinted editor + inspected layout, fixed and computed `addHints`), S38b (super-concept hinted editor, next-editor decorator and landing rule, `removeHints`, hinted override, two-hint editors, cross-language hint) | S25–S28 (editor switched to the replacement) | menus, keymaps, action maps: see the next row |
+| `mps-aspect-structure-concepts` | S1 (create concepts, enums, children, refs), S45 (a `ConstrainedDataTypeDeclaration`, an interface concept implemented by existing concepts), S2 (add a child to an existing concept), S4 (rename, cardinality, new concept), S25 and S29 (the published directive: never tighten or delete in place), S28 (local: tighten in place, delete once empty), S47 (the hierarchy queries in `concept-hierarchy-queries.md`, read-only), S24 (a concept split and renames under a generator), S46 (an interface concept implemented by two existing concepts) | S51 (the pulled-up property and the deprecated `_old` ones) | S3 only consumes the language |
+| `mps-aspect-editor` | S1 (an editor per concept, not a scaffold), S2 (change an existing cell model); frozen 2026-11-01: S30 (components, style sheet, show-if, separator, placeholder, accessor, inspector), S31 (model access, punctuation, matching label, query style), S32 (inspector), S33 (component override), S35 (query style on a corpus editor); S38a (hint container, hinted editor + inspected layout, fixed and computed `addHints`), S38b (super-concept hinted editor, next-editor decorator and landing rule, `removeHints`, hinted override, two-hint editors, cross-language hint); S39a (a Triage view checked by rendering every view: nested layout, a dominating class, a conditional background, a hinted override), S39b (auditing a view against its specification: a priority tie, a shadowed class, a three-cause deviation, a shared-component leak) | S25–S28 (editor switched to the replacement), S51 (property cells retargeted to the pulled-up property) | menus, keymaps, action maps: see the next row |
 | `mps-aspect-editor-menus-and-keymaps` | frozen 2026-11-01: S30 (substitute Action, keyword menu with Super, RIGHT wrap, paste), S31 (keymap, ReferenceScope + pattern Action, postfix hints, select-all), S32 (side transform, include + `location`, Parameterized on a property cell, keymap), S33 (contributions, `everyModel` keymap), S34 (diagnosing six planted traps), S35 (named substitute menu via an alias cell, LEFT transform, context assistant) | S26 (hiding with an empty default `SubstituteMenu`) | `CompletionStyling`, menu adapters, `CellActionMapImport` (see `../scenarios/coverage/editor.md`) |
 | `mps-aspect-actions` | frozen 2026-11-01: S30 (`NodeFactory` with `sampleNode` and `index`, `PasteWrapper`), S31 (`PastePostProcessor`), S33 records a cross-concept `NodeFactory` (a hand copy also passes) | | `CopyPreProcessor` (recorded only) |
 | `mps-aspect-constraints` | S1 (property validator + a scope that excludes the referrer), S2 (non-blank property rule), S45 (frozen 2026-12-02: the four `canBe*` blocks, a setter once on an interface, a getter-only property, `defaultConcreteConcept`, an inherited scope from `ScopeProvider.getScope`, a referent set handler) | | S5 repairs instances; it does not author a rule |
 | `mps-aspect-typesystem` | S1 (warning on a property value; non-typesystem checking), S11 (querying the compiled typesystem, its Common-Path step 0), S12 (authoring a subtyping rule and checking it on a scratch sandbox, steps 4 and 9) | | no cell authors inference or replacement rules; S12 authors one subtyping rule |
 | `mps-aspect-dataflow` | S13 (fixing two builders: a label position and a guard), S16 (the same with a position bug that reads as correct), S48 (builders for two new statements: a loop left only by `break`/`return`, a clause-based branch; the no-builder-hides-the-subtree rule) | | no cell authors a custom analyzer or a builder mode (G28) |
-| `mps-aspect-behavior` | S1 (one method), S6 (parser body and JSON AST of the same method), S46 (abstract, virtual, static and virtual static methods with overrides, plain `super` and `super<Interface>`, an interface default method, `getPresentation`, constructors on three levels and on MCP writes) | S45 (`ScopeProvider.getScope` override with a kind check and `parent scope`) | |
+| `mps-aspect-behavior` | S1 (one method), S6 (parser body and JSON AST of the same method), S46 (abstract, virtual, static and virtual static methods with overrides, plain `super` and `super<Interface>`, an interface default method, `getPresentation`, constructors on three levels and on MCP writes), S45 (`ScopeProvider.getScope` override with a kind check and `parent scope`) | S43 (constructors not run by quotations, local calls) | |
 | `mps-aspect-intentions` | S2, S38a (explicit editor hints from `execute`, a description that reads editor state), S49 (a parameterized intention with a node parameter, a child filter, a surround-with intention, repairing a filter that hides the intention from deeper nodes) | | `isErrorIntention`, factory-initialized children, multi-node surround (no cell) |
 | `mps-aspect-migrations` | S4 (a required child filled by a migration), S25–S29 (`language-evolution.md`: classification, published vs local, deprecation, declarative moves, conversion with `check()`, Console route, unknown status), S51 (a property pulled up from two subconcepts; a second language's script ordered with `execute after`, `form-selection.md` § Ordering migrations; CHECK's run order) | | apply half needs the D48 `MigrationTrigger` change; see S4 above |
 | `mps-aspect-accessories` | S19 (DevKit exports and the DevKit's plan through `module-level-deps.md`; a used devkit on a model), S38b (a used language added to the sandbox model), S50 (a runtime solution of an existing language and an accessory model declared through the Console, `descriptor-console-edits.md`; what proves the runtime declaration; "do not generate" on an accessory model of the own language; a consumer with no dependency and no import) | S22, S33 (an extended language, `Extends` with its `Default` companion) | a JAR-backed runtime (`java_classes` root + facet `<library>`), accessory models of an extended language |
-| `mps-aspect-generator` | S6 (authoring a root mapping rule and macros), S15 (debugging a misgeneration, `references/debugging-misgeneration.md`), S20–S24 (rules of every kind, switches incl. override, labels in every form, weaving, scripts, `$MAP_SRC$`/`$VAR$`/`$INSERT$`/`$CALL$`, editing and maintenance; frozen after rounds 46–47; S23/S24 run on `flows-gen`), S36 (Critical Directive 1: a `GeneratorTest` from an informal description, red before the fix) | S18 (the *Testing a generator* pointer; routing only) | compiled-generator tracing (integration test only); `MapSrcListMacro`, `$WEAVE$`, `$TRACE$` |
+| `mps-aspect-generator` | S6 (authoring a root mapping rule and macros), S15 (debugging a misgeneration, `references/debugging-misgeneration.md`), S20–S24 (rules of every kind, switches incl. override, labels in every form, weaving, scripts, `$MAP_SRC$`/`$VAR$`/`$INSERT$`/`$CALL$`, editing and maintenance; frozen after rounds 46–47; S23/S24 run on `flows-gen`), S36 (Critical Directive 1: a `GeneratorTest` from an informal description, red before the fix), S50 (a `$PROPERTY$` macro and a thin call into a runtime class) | S18 (the *Testing a generator* pointer; routing only), S44 (root and reduction rules behind XML templates) | compiled-generator tracing (integration test only); `MapSrcListMacro`, `$WEAVE$`, `$TRACE$` |
 | `mps-lang-core-xml` | S44 (frozen 2026-12-01): `XmlFile` root templates with the name macro, prolog line breaks, macros on XML nodes, reduction templates producing `XmlElement`s, `shortEmptyNotation`, CDATA | | direct `XmlFile` authoring, entity and character references, processing instructions, `XmlSingleLineText`, multi-part attribute values (no cell) |
-| `mps-aspect-generation-plan` | S19 (author, attach through a DevKit and a Solution, verify, maintain), S18 (a one-step plan for a generator test), S22 draft (two generators in one `Transform` step, a generator-only language) | S15 (reads a DEFAULT plan's steps and prefixes; no plan authoring) | cross-model checkpoints with label lookups, `PlanContribution`, `InitModelAttributes` — no cell |
-| `mps-node-editing` | S1 and S6 (hand-written blueprints), S3 (bulk + aggregate root), S5 (surgical repair, identity-preserving moves), S2 and S4 and S7 (writes) | S18 (the `GeneratorTest` blueprint) | S8 and S9 must not write |
+| `mps-aspect-generation-plan` | S19 (author, attach through a DevKit and a Solution, verify, maintain), S18 (a one-step plan for a generator test), S22 (two generators in one `Transform` step, a generator-only language) | S15 (reads a DEFAULT plan's steps and prefixes; no plan authoring) | cross-model checkpoints with label lookups, `PlanContribution`, `InitModelAttributes` — no cell |
+| `mps-node-editing` | S1 and S6 (hand-written blueprints), S3 (bulk + aggregate root), S5 (surgical repair, identity-preserving moves), S2 and S4 and S7 (writes), S46 (blueprint values over constructor defaults) | S18 (the `GeneratorTest` blueprint), S44 and S50 (`blueprint.py`), S45 (MCP writes skip setters and set handlers) | S8 and S9 must not write |
 | `mps_mcp_alter_nodes` MOVE_NODE_TO_PARENT | S5 (forced: same-model reparent into a middle index) | | cross-model moves, promotion to root, console-node moves (no cell) |
 | `mps_mcp_alter_nodes` MOVE_CHILD | | S5 (the reorder; a same-parent MOVE_NODE_TO_PARENT also passes) | cross-model moves, promotion to root, console-node moves (no cell) |
 | `mps-node-editing/scripts/table_to_bulk_insert.py` | S3 | | the aggregate cookbook root is the spec's `aggregate` key (D82) |
-| `mps-baselanguage` | S6 (parser vs JSON AST), S1 and S2 (function bodies in behavior / constraints) | S7, S17 (test bodies), S18 (expected classes through the parser) | S10's one empty class is not a signal |
-| `mps-model-manipulation` | S1 (checking rule, behavior, constraint code), S6 (behavior bodies; a whole method is one deep print), S37 (a node known at design time: `node-ptr/…/`, `references/link-and-concept-literals.md`) | | |
-| `mps-language-analysis` | S2 (find the concept to extend), S8 (explore a project you have not seen), S5 (find every problem), S11 (type questions via `mps_mcp_query_types`) | S1, S6, S7, S17 (`get_concept_details` / `shape`) | |
+| `mps-baselanguage` | S6 (parser vs JSON AST), S1 and S2 (function bodies in behavior / constraints), S20–S24 (templates through the parser) | S7, S17 (test bodies), S18 (expected classes through the parser) | S10's one empty class is not a signal |
+| `mps-model-manipulation` | S1 (checking rule, behavior, constraint code), S6 (behavior bodies; a whole method is one deep print), S37 (a node known at design time: `node-ptr/…/`, `references/link-and-concept-literals.md`), S20–S24 (generator query bodies) | S42 (receivers of collections operations), S46 (`query-operations.md`) | |
+| `mps-language-analysis` | S2 (find the concept to extend), S8 (explore a project you have not seen), S5 (find every problem), S11 (type questions via `mps_mcp_query_types`) | S1, S6, S7, S17 (`get_concept_details` / `shape`), S35 (the Kaja sample's corpus menus and editors) | |
 | `mps-language-modularity` | S38b (`references/extension.md`: a different look for host concepts is hinted editors only) | | |
-| `mps-language-inheritance` | S47 (extended languages followed transitively, assignable concepts for inherited and interface-typed roles, `IS_SUBCONCEPT_OF`, `GET_ALL_SUPERCONCEPTS`, inherited feature origin, the extension rule with its error and module warning) | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`) | behavior-method inheritance is S46's |
+| `mps-language-inheritance` | S47 (extended languages followed transitively, assignable concepts for inherited and interface-typed roles, `IS_SUBCONCEPT_OF`, `GET_ALL_SUPERCONCEPTS`, inherited feature origin, the extension rule with its error and module warning) | S38b (sub-concepts of `Member`, the abstract `BinaryExpr`), S33 (an extending language's concepts on base super-concepts) | behavior-method inheritance is S46's |
 | `mps-dsl-memory` | S8 | | |
-| `mps-tests` | S7 (NodesTestCase, one typing editor test), S45 (constraints `has error` placement per rule kind, `ScopesTest`, test methods that drive setters and set handlers; `canBeRoot` proven outside the test case), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a); S48 (dataflow `has error` annotations on BaseLanguage code, `CheckNodeForErrorMessagesOperation` for unannotated problems); S49 (`invoke intention` with a parameterized row's `parameter` as `node<label>`, `is intention applicable` for "not offered", `invoke surround with intention` on a node selection, a red run first); S50 (a `BTestCase` root for a runtime helper, `btestcase.md`); S51 (a `MigrationTestCase` with old-shape inputs, two scripts in run order, generated outputs, the migrated-inputs trap, `migration-test-case.md`) | | |
+| `mps-tests` | S7 (NodesTestCase, one typing editor test), S45 (constraints `has error` placement per rule kind, `ScopesTest`, test methods that drive setters and set handlers; `canBeRoot` proven outside the test case), S17 (editor tests: MPS actions and platform action ids, undo and clipboard, `is action applicable`, two-step deletion, non-vacuity), S18 (`GeneratorTest`: arguments, match options, an explicit plan, "Do not generate", the skipped trap), S36 (the fail-first rule for generator tests: a red mismatch before the fix, not `null vs <root>`), S37 (a test of a stored node through `node-ptr/…/`); frozen 2026-11-01: S30–S35 (completion items before typing, prefix via `Complete`, keystrokes, inspector, two-step both ways, Undo, context assistant, red run first in S34); S38a/S38b (`editor-test-case/hinted-editors.md`: pushed hints without a dialog, asserting the rendering editor, the Inspector under hints; `invoke intention` in S38a); S48 (dataflow `has error` annotations on BaseLanguage code, `CheckNodeForErrorMessagesOperation` for unannotated problems); S49 (`invoke intention` with a parameterized row's `parameter` as `node<label>`, `is intention applicable` for "not offered", `invoke surround with intention` on a node selection, a red run first); S50 (a `BTestCase` root for a runtime helper, `btestcase.md`); S51 (a `MigrationTestCase` with old-shape inputs, two scripts in run order, generated outputs, the migrated-inputs trap, `migration-test-case.md`); S46 (NodesTestCase methods that call behavior methods on labelled test nodes and on `new node<C>()`) | S42, S43 (NodesTestCase methods calling `node-ptr` utilities, as in S7) | |
 | `mps-collections-and-closures` | S42 (frozen 2026-12-01): sequence operations, `sortBy`/`alsoSortBy`, comparator `sort`, `FunctionType` parameters and return values, maps, `yield`/`skip`/`stop`, a recursive closure through `invoke`, closure arguments of method calls | S9 (Console queries), S20–S24 (generator queries) | SAM conversion, `downcast`, sequence initializers, sorted collections (no cell) |
 | `mps-quotations` | S43 (frozen 2026-12-01): heavy quotations with all four antiquotation kinds (property incl. integer and enum, child, list, reference), placeholders, `featureId` ids, a BaseLanguage quotation with an internal reference, light quotations (`NodeBuilderList`, `# expr`, typed values), copy semantics, constructors not run | | `ModelNodeInitializer`, `ConvertToNodeBuilder`, quotations in typesystem / intentions / generator code (no cell) |
 | `mps-aspect-textgen` | S41 (frozen 2026-11-30) | | attributes, binary write, `found error`, `filePath`, `encoding`, base-component `extends`, root sub-concept units, TextGen behind a generator (no cell) |
 | `mps-build-language` | S40a (plugin: declaration, layout, library jars, icons, `mps_home`, generation in the Ant run), S40b (standalone IDE without the wizard: branding, startup script, layout imports, update feed, trust dialog, per-platform archives: variant G Linux and macOS aarch64, variant P the host's); frozen 2026-11-24, variant P not rehearsed | | `jetbrains.mps.build.workflow`, module tests, `run code from solution`, plain Java modules, the Windows archive (no cell) |
-| `mps-run-configurations` | S7, S17, S18, S36, S38a, S38b, S50 (a `BTestCase` model), S51 (a `MigrationTestCase` model); drafts S30, S35 | S37 | |
+| `mps-run-configurations` | S7, S17, S18, S30–S35 (editor tests), S36, S38a, S38b, S48 (a dataflow test model), S49 (intention editor tests), S50 (a `BTestCase` model), S51 (a `MigrationTestCase` model) | S37, S42, S43 | |
 | `mps-console` | S9 (read-only), S28 (writing commands that migrate values), S50 (a `BLCommand` from parsed Java with Console imports that edits a language descriptor) | | evaluate before close |
-| `mps-project-management` | S10 | | observer opens for S1–S9 and S11–S24 do not measure this skill |
+| `mps-project-management` | S10 | | observer opens for every cell except S10 do not measure this skill |
 | `mps-mcp-workflow` (the skill as a whole) | pick the row below; do not run all of them | | |
 | make / reload / hollow descriptors | S1, S2, S4, S6, S12 | S15 | a MAKE that returns `runtimeReady: true` is the reload (D84) |
 | `mps_mcp_alter_nodes` MAKE `saveTransientModels`, the `transientModels` block | S15 | | |
-| `mps_mcp_update_model` `SET_DO_NOT_GENERATE`, the `doNotGenerate` model field | S18, S36 | | |
+| `mps_mcp_update_model` `SET_DO_NOT_GENERATE`, the `doNotGenerate` model field | S18, S36, S50 (an accessory model of the own language) | | |
 | `mps_mcp_update_module` `SET_GENERATION_PLAN` / `CLEAR_GENERATION_PLAN`, `mps_mcp_module_dependency` with a DevKit source, `mps_mcp_model_used_language` `kind: devkit` | S19 | | `CLEAR_GENERATION_PLAN` (integration tests only) |
 | `mps_mcp_update_module_facet` ignored-settings warnings, `references/module-facet-settings.md` | | S19 (when the worker writes the facet directly) | |
 | `mps_mcp_generation` (`PLAN`, `TRANSIENT_MODELS`, `TRACE`, `DROP_TRANSIENT_MODELS`) and transient-model reads | S15 | S18 (the golden-master route, when taken), S19 (PLAN `explicitPlanSources`, `detail: "steps"`), S36 (a sandbox observation of the samples, when taken) | `TRACE` on compiled generators, fork branches (integration tests only) |
@@ -1004,12 +1034,12 @@ an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, in
 1. Find the skill in **By skill**. If it is under **No scenario**, stop and say so.
 2. Run the **Run** cells only, on the models the user names. One model is enough to see whether
    the changed path is taken; a second model is a variance check, not a requirement.
-3. If several cells share a fixture language, restart MPS between them: S2/S8 on `statechart`, S26/S45/S46 on `tickets`,
-   and any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S36/S37/S50 on `recipes*`, S23/S24 on `flows-gen`, S31/S33/S34/S49 on `alerts2*`, S35/S40a/S40b with S13/S16 on Kaja (S32 joins `recipes*`; S4 is in that set — it loads the same
+3. If several cells share a fixture language, restart MPS between them: S2/S8 on `statechart`, S25/S29 on `loans`, S26/S45/S46 on `tickets`,
+   and any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37/S42/S43/S50 on `recipes*`, S23/S24 on `flows-gen`, S31/S33/S34/S38a/S38b/S39a/S39b/S49 on `alerts2*`/`alerts3*`, S35/S40a/S40b with S13/S16 on Kaja (S4 is in that set — it loads the same
    language; S15's worker rebuilds it). S11 and S12 each need a restart before them, and an MPS
    that has not loaded the Expressions sample. A read-only cell (S9) may precede a language-changing one in the same process; S8
    may not, because its evaluation MAKEs the language (A8). S1 and S10 are synthesized and do not
-   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so do S48 (it builds `control`), S49 (it builds `alerts2-unmute`) and S50 (it builds `recipes-gen`'s language). S14 needs
+   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so do S48 (it builds `control`), S49 (it builds `alerts2-unmute`), S50 (it builds `recipes-gen`'s language) and S51 (it builds the two `meters` languages). S14 needs
    no restart. S10 runs last, and only when it is in the list.
 4. Read the cell's caveats before calling a FAIL a regression (S4/D48, S9 session state).
 5. The live catalog is what the run measures: `run_worker.sh` installs it and records

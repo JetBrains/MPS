@@ -93,7 +93,8 @@ authored once (S21) and introduced once as a refactor (S24).
 | S22 | `recipes-gen` | no | S18/S19's tarball |
 | S23, S24 | `flows-gen` | **yes, the only one** | observer replay recipe in [`../../fixtures/inputs/s23/FIXTURE.md`](../../fixtures/inputs/s23/FIXTURE.md) (MCP calls only, interpreted generator, fixed names, D-ORDER injected, expected Java text; pins after the build, pins in `../../fixtures/inputs/s23/FIXTURE.md`) |
 
-Restart rules: S22 joins the `recipes*` set (S3–S7, S9, S15, S17–S19). S23 and S24 share module
+Restart rules: S22 joins the `recipes*` set (the full list is step 3 of "If the request…" in
+[`../../instructions/scenarios.md`](../../instructions/scenarios.md)). S23 and S24 share module
 ids: restart between them, never open two `flows-gen` copies. S20/S21 mint fresh ids.
 
 ## Uncovered (no gate in S20–S24), with the reason
@@ -115,7 +116,8 @@ ids: restart between them, never open two `flows-gen` copies. S20/S21 mint fresh
   variants of what S22/S21 gate.
 - Non-Java cascades, TextGen; runtime-solution split; generator tests for the authored generators
   (S18 covers the framework). `jetbrains.mps.core.xml` output is covered by S44 since 2026-12-01 (an `XmlFile` root
-  template and XML reduction templates), and TextGen by S41, outside this generator family.
+  template and XML reduction templates), the runtime-solution split by S50 since 2026-12-05, and TextGen by S41,
+  outside this generator family.
 
 ## Sizing (opus, estimated tool calls; round-0 data: A1 110, A3 154, A5 147, A4 218)
 

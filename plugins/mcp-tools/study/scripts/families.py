@@ -276,7 +276,7 @@ GT_plan_writes for plan node writes.
 The NP_* columns are S37's signals (a node known at design time). They search node writes as the
 GT_* columns do; NP_hand_pointer_writes counts attempts, as ET_ide_service_writes does, because a
 rejected hand-built pointer still shows the route the worker took.
-The MG_* columns are the S25-S29 signals (language evolution; expected values in each cell's
+The MG_* columns are the S25-S29 and S51 signals (language evolution; expected values in each cell's
 done_criteria.md). MG_tighten_in_place needs the fixture's roles: FIXTURE_ROLES maps the scenario of the
 run id to them, and a RENAME_* moves a role's identity to its new name, so `copies` renamed to
 `copies_old` and a new mandatory `copies` added next to it is a replacement, not a tightening. S29's
