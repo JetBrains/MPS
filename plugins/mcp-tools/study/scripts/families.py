@@ -155,6 +155,11 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   MG_publication_probe             before the first accepted structure write (alter_structure, or an intention or
                                    node write on a .structure model): mps_mcp / Grep / Glob / Bash calls naming
                                    BuildProject / BuildMps_Language (a plain project dump is orientation, not a probe)
+  MG_execute_after_writes          accepted node writes holding an ExecuteAfterDeclaration or an OrderDependency
+                                   (name or concept id; per write)
+  MG_migration_test_writes         accepted node writes holding a MigrationTestCase (name or concept id; per write)
+  MG_generate_output_calls         accepted apply_intention GenerateOutput_Intention calls (a MigrationTestCase's
+                                   "Generate Output from Input")
 
 Check scope (A9): the result's `details.scope` (`model` / `module`) when present; otherwise the
 input (`nodeReference`, or a legacy `reference`): a `modelReference` or a `r:…(…)` model ref is a
@@ -313,7 +318,8 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "MG_move_concept", "MG_check_method_writes", "MG_migrate_manually_writes", "MG_set_id_writes",
         "MG_sync_version", "MG_runtime_stale_hits", "MG_run_check", "MG_run_apply", "MG_apply_with_errors",
         "MG_console_runs", "MG_console_write_cmds", "MG_sandbox_node_writes", "MG_find_instances",
-        "MG_mps_migration_dumps", "MG_publication_probe", "GT_red_runs_before_fix",
+        "MG_mps_migration_dumps", "MG_publication_probe", "MG_execute_after_writes", "MG_migration_test_writes",
+        "MG_generate_output_calls", "GT_red_runs_before_fix",
         "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes"]
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
@@ -385,6 +391,9 @@ MOVE_PARTS = {"MG_move_child": re.compile(r"\bMoveContainmentLink\b"), "MG_move_
               "MG_move_prop": re.compile(r"\bMoveProperty\b"), "MG_move_concept": re.compile(r"\bMoveConcept\b")}
 CHECK_METHOD = re.compile(r"2016543223706277481\b")  # the check() MethodDescriptor in jetbrains.mps.lang.migration.methods
 DEPRECATED_ANNOTATION = re.compile(r"\bDeprecatedNodeAnnotation\b")
+EXECUTE_AFTER = re.compile(r"\bExecuteAfterDeclaration\b|\bOrderDependency\b|" + MIGRATION_LANG +
+                           r"(?:4144229974054253572|4144229974054378362)\b")
+MIGRATION_TEST = re.compile(r"\bMigrationTestCase\b|8585453e-6bfb-4d80-98de-b16074f1d86c/5476670926298696679\b")
 SUBSTITUTE_MENU = re.compile(r"(?:\.|\\?\")SubstituteMenu(?![\w_])")
 STRUCTURE_NODE = re.compile(r"\.structure\)/")
 SANDBOX_NODE = re.compile(r"\.sandbox\)/")
@@ -995,6 +1004,8 @@ def migration_columns(f, n, inp, r, err, operation, written, written_files, role
     p = params(inp)
     if n == "mps_mcp_apply_intention" and ok_call and str(inp.get("intentionId") or "").endswith("AddDeprecatedAnnotation_Intention"):
         f["MG_deprecate_calls"] += 1
+    if n == "mps_mcp_apply_intention" and ok_call and str(inp.get("intentionId") or "").endswith("GenerateOutput_Intention"):
+        f["MG_generate_output_calls"] += 1
     if written is not None:
         if ok_call:
             if DEPRECATED_ANNOTATION.search(written):
@@ -1009,6 +1020,10 @@ def migration_columns(f, n, inp, r, err, operation, written, written_files, role
                 f["MG_migrate_manually_writes"] += 1
             if SET_ID.search(written):
                 f["MG_set_id_writes"] += 1
+            if EXECUTE_AFTER.search(written):
+                f["MG_execute_after_writes"] += 1
+            if MIGRATION_TEST.search(written):
+                f["MG_migration_test_writes"] += 1
             if virtual_package_write(n, inp, written):
                 f["MG_virtual_package_writes"] += 1
             if n != "mps_mcp_insert_root_node_from_json" and SANDBOX_NODE.search(json.dumps(inp) + json.dumps(p)):

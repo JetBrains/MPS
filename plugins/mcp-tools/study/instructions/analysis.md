@@ -85,6 +85,9 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_find_instances` | `query_nodes` FIND_INSTANCES calls |
 | `MG_mps_migration_dumps` | node reads (`print_node`, `get_project_structure`, `search_root_node_by_name`, `query_nodes` except FIND_INSTANCES) naming a `jetbrains.mps.lang.migration*` model: hunting ids the skill should supply |
 | `MG_publication_probe` | before the first accepted structure write (`alter_structure`, or an intention or node write on a `.structure` model): `mps_mcp` / Grep / Glob / Bash calls naming `BuildProject` / `BuildMps_Language`. A whole-project `get_project_structure` is every worker's orientation step and does not count |
+| `MG_execute_after_writes` | accepted node writes holding an `ExecuteAfterDeclaration` or an `OrderDependency` (name or concept id; per write). S51: ≥ 1 |
+| `MG_migration_test_writes` | accepted node writes holding a `MigrationTestCase` (name or concept id; per write). S51: ≥ 1 |
+| `MG_generate_output_calls` | accepted `apply_intention` calls of `GenerateOutput_Intention` ("Generate Output from Input" on a `MigrationTestCase`). S51: recorded (typing the outputs is accepted) |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

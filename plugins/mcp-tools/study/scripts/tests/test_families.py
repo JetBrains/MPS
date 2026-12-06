@@ -229,7 +229,8 @@ class FamiliesTest(unittest.TestCase):
                          "MG_check_method_writes\tMG_migrate_manually_writes\tMG_set_id_writes\tMG_sync_version\t"
                          "MG_runtime_stale_hits\tMG_run_check\tMG_run_apply\tMG_apply_with_errors\tMG_console_runs\t"
                          "MG_console_write_cmds\tMG_sandbox_node_writes\tMG_find_instances\tMG_mps_migration_dumps\t"
-                         "MG_publication_probe\tGT_red_runs_before_fix\tGT_runs_after_generator_write\t"
+                         "MG_publication_probe\tMG_execute_after_writes\tMG_migration_test_writes\tMG_generate_output_calls\t"
+                         "GT_red_runs_before_fix\tGT_runs_after_generator_write\t"
                          "NP_node_ptr_writes\tNP_hand_pointer_writes", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
@@ -890,6 +891,30 @@ class FamiliesTest(unittest.TestCase):
                           MG_sync_version=1, MG_runtime_stale_hits=1, MG_run_check=2, MG_run_apply=2,
                           MG_apply_with_errors=1, MG_console_runs=3, MG_console_write_cmds=2,
                           MG_sandbox_node_writes=3, MG_find_instances=1, MG_mps_migration_dumps=2)
+
+    def test_t38_s51_ordering_and_migration_test_signals(self) -> None:
+        # an execute after by name and one by concept id, a MigrationTestCase insert, Generate Output; a rejected
+        # write and another intention do not count
+        ea = {"concept": "jetbrains.mps.lang.migration.structure.ExecuteAfterDeclaration", "children": [
+            {"role": "dependencies", "nodes": [{"concept": "jetbrains.mps.lang.migration.structure.OrderDependency",
+                                                "references": [{"role": "script", "target": "r:1(a.migration)/2"}]}]}]}
+        events = (write("e1", "mps_mcp_update_node", {"operation": "SET", "kind": "CHILD", "childNodeRef": "r:3(b.migration)/4",
+                                                      "childJson": json.dumps(ea)})
+                  + write("e2", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": "r:3(b.migration)/5",
+                                                        "childRole": "executeAfter", "childJson": json.dumps(
+                          {"concept": "c:90746344-04fd-4286-97d5-b46ae6a81709/4144229974054378362"})})
+                  + write("e3", "mps_mcp_update_node", {"operation": "SET", "kind": "CHILD", "childNodeRef": "r:3(b.migration)/6",
+                                                        "childJson": json.dumps(ea)}, NOT_FOUND)
+                  + write("t1", "mps_mcp_insert_root_node_from_json", {"modelReference": "x.tests@tests", "json": json.dumps(
+                          {"concept": "jetbrains.mps.lang.test.structure.MigrationTestCase"})})
+                  + write("g1", "mps_mcp_apply_intention", {"nodeReference": "r:7(x.tests@tests)/8",
+                          "intentionId": "jetbrains.mps.lang.test.intentions.GenerateOutput_Intention"})
+                  + write("g2", "mps_mcp_apply_intention", {"nodeReference": "r:7(x.tests@tests)/8",
+                          "intentionId": "jetbrains.mps.lang.test.intentions.Other_Intention"}))
+        path = self.runs / "S51-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_execute_after_writes=2, MG_migration_test_writes=1,
+                          MG_generate_output_calls=1)
 
     def test_t37_tightening_needs_a_fixture_role_of_the_runs_scenario(self) -> None:
         # S28's fixture role `lead` made mandatory in place counts; the same call in a scenario without FIXTURE_ROLES does not
