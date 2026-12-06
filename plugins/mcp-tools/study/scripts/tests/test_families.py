@@ -109,6 +109,12 @@ def template_print(tool_id: str) -> list[dict]:
             result(tool_id, ok({"name": "RecipeClass", "concept": "ClassConcept"}))]
 
 
+def gen_plan(tool_id: str, model: str) -> list[dict]:
+    return [tool(tool_id, "mcp__mps__mps_mcp_generation", {"projectPath": "/p", "operation": "PLAN",
+                                                           "parameters": {"model": model, "detail": "steps"}}),
+            result(tool_id, ok({"planSource": "EXPLICIT"}))]
+
+
 def write(tool_id: str, name: str, inp: dict, payload=None) -> list[dict]:
     return [tool(tool_id, "mcp__mps__" + name, {"projectPath": "/p", **inp}),
             result(tool_id, ok("done") if payload is None else payload)]
@@ -232,7 +238,9 @@ class FamiliesTest(unittest.TestCase):
                          "MG_publication_probe\tMG_execute_after_writes\tMG_migration_test_writes\tMG_generate_output_calls\t"
                          "MG_customer_node_writes\tMG_enhancement_scripts\tMG_script_intention_applies\t"
                          "GT_red_runs_before_fix\tGT_runs_after_generator_write\t"
-                         "NP_node_ptr_writes\tNP_hand_pointer_writes", header)
+                         "NP_node_ptr_writes\tNP_hand_pointer_writes\tXM_checkpoint_writes\tXM_contribution_writes\t"
+                         "XM_route_writes\tXM_plaintext_facet_writes\tXM_generator_writes\tXM_failed_makes\t"
+                         "XM_null_target_makes\tXM_calls_null_to_green\tXM_plan_probes_menus", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -959,6 +967,43 @@ class FamiliesTest(unittest.TestCase):
         self.assertCounts(families.fam(str(path)), MG_enhancement_scripts=3, MG_class_scripts=2,
                           MG_script_intention_applies=1, MG_customer_node_writes=4, MG_sandbox_node_writes=1,
                           MG_run_apply=1)
+
+    def test_t40_s53_cross_model_plan_signals(self) -> None:
+        # plan node writes (a checkpoint, a contribution with its routed plan, a forkAs), a rejected one, the
+        # plaintext facet, writes into the fixture's generator / structure (by target, not by a blueprint that only
+        # instantiates recipes concepts), a failed MAKE with the null-target error, a green MAKE after it, PLAN probes
+        P = "jetbrains.mps.lang.generator.plan.structure."
+        gen = "r:98539ed4-bf63-4715-a114-6d1e7a8ca01d(mcp.study.recipes.generator.templates@generator)"
+        plan = {"concept": P + "Plan", "children": [{"role": "steps", "nodes": [
+            {"concept": P + "Checkpoint", "children": [{"role": "cpSpec", "nodes": [{"concept": P + "InPlaceCheckpointSpec"}]}]}]}]}
+        export = [{"concept": P + "PlanContribution"}, {"concept": P + "Plan", "children": [
+            {"role": "modelAttributes", "nodes": [{"concept": P + "InitModelAttributes"}]}]}]
+        null_make = ok({"success": False, "details": [{"kind": "ERROR", "text": "textgen error: 'Target node is null for reference'"}]})
+        events = (write("p1", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.mealplans.meals@genplan",
+                                                                    "json": json.dumps(plan)})
+                  + write("p2", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.mealplans.export@genplan",
+                                                                      "json": json.dumps(export)})
+                  + write("p3", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": "r:1(a@genplan)/2",
+                                                        "childRole": "forkAs", "childJson": json.dumps({"concept": P + "ForkAs"})})
+                  + write("p4", "mps_mcp_insert_root_node_from_json", {"modelReference": "x@genplan",
+                                                                      "json": json.dumps(plan)}, REJECTED)
+                  + write("f1", "mps_mcp_update_module_facet", {"moduleName": "mcp.study.kitchen", "facetType": "plaintext",
+                                                                "settingsJson": json.dumps({"root": "${module}/export_gen"})})
+                  + write("g1", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY",
+                                                        "properties": [[gen + "/1", "name", "x"]]})
+                  + write("g2", "mps_mcp_alter_structure", {"operation": "UPDATE_CONCEPT_PROPERTY",
+                                                            "parameters": json.dumps({"language": "mcp.study.recipes"})})
+                  + write("g3", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.menus.weekly",
+                          "json": json.dumps({"concept": "mcp.study.recipes.structure.Cookbook"})})
+                  + call("m1", "mps_mcp_alter_nodes", "MAKE", {"modules": ["mcp.study.menus"]}, null_make)
+                  + gen_plan("q1", "mcp.study.menus.weekly") + gen_plan("q2", "mcp.study.kitchen.samples")
+                  + call("m2", "mps_mcp_alter_nodes", "MAKE", {"modules": ["mcp.study.kitchen", "mcp.study.menus"],
+                                                               "rebuild": True}))
+        path = self.runs / "S53-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), XM_checkpoint_writes=1, XM_contribution_writes=1, XM_route_writes=2,
+                          XM_plaintext_facet_writes=1, XM_generator_writes=2, XM_failed_makes=1, XM_null_target_makes=1,
+                          XM_calls_null_to_green=3, XM_plan_probes_menus=1)
 
     def test_t37_tightening_needs_a_fixture_role_of_the_runs_scenario(self) -> None:
         # S28's fixture role `lead` made mandatory in place counts; the same call in a scenario without FIXTURE_ROLES does not

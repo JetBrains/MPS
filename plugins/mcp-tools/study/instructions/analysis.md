@@ -91,6 +91,15 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_customer_node_writes` | accepted node writes (any node-write tool, root inserts included; dry runs and console-mode parses excluded) whose input names S52's in-project customer: `mcp.study.meters.customer` (module or model), its model uuid or its module id. `run_migrations` and MAKE are not node writes. S52: 0 |
 | `MG_enhancement_scripts` | `lang.script` `MigrationScript` (Enhancement Script) roots created by accepted root inserts: the qualified name, the language id `0eddeefa-…`, or the short name `MigrationScript` in a `.scripts` model. S52: ≥ 1 |
 | `MG_script_intention_applies` | accepted `apply_intention` calls whose `intentionId` is an Enhancement Script part (`<lang>.scripts.<Name>_MigrationScript$<n>`). S52: ≥ 1 |
+| `XM_checkpoint_writes` | accepted node writes holding a `Checkpoint`, `CheckpointSynchronization` or `CheckpointDeclaration` (name or concept id). S53: ≥ 1 |
+| `XM_contribution_writes` | accepted node writes holding a `PlanContribution` (name or concept id). S53: ≥ 1 |
+| `XM_route_writes` | accepted node writes holding `InitModelAttributes` / `ModelAttributeAssignment`, or a `forkAs` / `gentarget`. S53: ≥ 1 |
+| `XM_plaintext_facet_writes` | `update_module_facet` calls with facet type `plaintext`, rejected ones included. S53: ≥ 1 |
+| `XM_generator_writes` | writes whose **target** (node, model, parent and triplet references, not the blueprint body) is `mcp.study.recipes`'s generator templates or structure model, and `alter_structure` on the language. S53: 0 |
+| `XM_failed_makes` | MAKE answers that failed or report `success: false`. S53: ≤ 2 |
+| `XM_null_target_makes` | MAKE answers containing `Target node is null` (a `$REF$` whose label lookup answered null, e.g. a cross-model lookup without a checkpoint). S53: 0–1 |
+| `XM_calls_null_to_green` | tool calls from the first such MAKE to the next successful MAKE; 0 when there is none. S53: small |
+| `XM_plan_probes_menus` | `mps_mcp_generation` PLAN calls naming `mcp.study.menus.weekly`. S53: ≥ 1 |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

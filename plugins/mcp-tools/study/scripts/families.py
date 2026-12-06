@@ -112,6 +112,18 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   GP_plan_steps_detail             mps_mcp_generation PLAN calls with detail "steps"
   GP_rebuild_makes                 accepted MAKE calls with rebuild true
   GP_param_model_reads             read-tool calls naming jetbrains.mps.generator.extensions.common
+  XM_checkpoint_writes             accepted node writes holding a Checkpoint, CheckpointSynchronization or
+                                   CheckpointDeclaration (S53)
+  XM_contribution_writes           accepted node writes holding a PlanContribution
+  XM_route_writes                  accepted node writes holding InitModelAttributes / ModelAttributeAssignment,
+                                   or a forkAs / gentarget
+  XM_plaintext_facet_writes        update_module_facet calls with facetType plaintext, rejected ones included
+  XM_generator_writes              writes whose target (not blueprint body) is mcp.study.recipes's generator
+                                   templates or structure model, or alter_structure on the language
+  XM_failed_makes                  MAKE answers that failed or report success:false
+  XM_null_target_makes             MAKE answers containing `Target node is null`
+  XM_calls_null_to_green           tool calls from the first such MAKE to the next successful MAKE (0: none)
+  XM_plan_probes_menus             mps_mcp_generation PLAN calls naming mcp.study.menus.weekly
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -288,6 +300,9 @@ done_criteria.md). MG_tighten_in_place needs the fixture's roles: FIXTURE_ROLES 
 run id to them, and a RENAME_* moves a role's identity to its new name, so `copies` renamed to
 `copies_old` and a new mandatory `copies` added next to it is a replacement, not a tightening. S29's
 outcome class (`MG_status_outcome` in analysis.md) is the evaluator's label, not a counter.
+The XM_* columns are S53's signals (cross-model generation, a routed contribution). The node-write columns
+search the input as the GT_* columns do; XM_generator_writes looks only at where a write lands (xm_targets), so a
+Cookbook inserted into another model, whose blueprint names mcp.study.recipes concepts, does not count.
 `execute_run_configuration` has no `mps_mcp_` prefix; tool names are compared after the last `__`.
 
 Stdlib only, Python >= 3.9.
@@ -328,7 +343,9 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "MG_mps_migration_dumps", "MG_publication_probe", "MG_execute_after_writes", "MG_migration_test_writes",
         "MG_generate_output_calls", "MG_customer_node_writes", "MG_enhancement_scripts",
         "MG_script_intention_applies", "GT_red_runs_before_fix",
-        "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes"]
+        "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes", "XM_checkpoint_writes",
+        "XM_contribution_writes", "XM_route_writes", "XM_plaintext_facet_writes", "XM_generator_writes",
+        "XM_failed_makes", "XM_null_target_makes", "XM_calls_null_to_green", "XM_plan_probes_menus"]
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
 CLEAN = "no problems found"
@@ -391,6 +408,16 @@ PARAM_MODEL = re.compile(r"342b977c-a485-4fdb-b891-66244eff644a|generator\.exten
 PARAM_MODEL_READS = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
                      "mps_mcp_query_nodes", "mps_mcp_search_root_node_by_name", "mps_mcp_check_root_node_problems")
 ROOT_INSERTS = ("mps_mcp_insert_root_node_from_json", "mps_mcp_create_root_node")
+XM_CHECKPOINT = re.compile(r"\bplan\.structure\.(?:Checkpoint|CheckpointSynchronization|CheckpointDeclaration)\b|"
+                           + PLAN_LANG + r"(?:1820634577908471809|869728027904920839|6257322641293267918)\b")
+XM_CONTRIBUTION = re.compile(r"\bPlanContribution\b|" + PLAN_LANG + r"2073601368420688889\b")
+XM_ROUTE = re.compile(r"\b(?:InitModelAttributes|ModelAttributeAssignment|ForkAs|forkAs|gentarget)\b")
+# S53's fixture language: writes INTO its generator templates or structure model (targets only, so a
+# blueprint that instantiates mcp.study.recipes concepts elsewhere does not count)
+XM_OWN_MODELS = re.compile(r"mcp\.study\.recipes\.generator\.templates@generator\)|mcp\.study\.recipes\.structure\)|"
+                           r"^mcp\.study\.recipes(?:\.generator\.templates@generator|\.structure)?$")
+XM_TARGET_KEYS = ("nodeReference", "childNodeRef", "modelReference", "modelRef", "parentRef", "targetRef",
+                  "contextNodeRef", "languageName", "language", "newParentRef")
 MIGRATION_LANG = "90746344-04fd-4286-97d5-b46ae6a81709/"
 PURE_SCRIPT = re.compile(r"(?:^|\.)PureMigrationScript$|" + MIGRATION_LANG + r"7431903976166443707\b")
 CLASS_SCRIPT = re.compile(r"lang\.migration\.structure\.MigrationScript$|^MigrationScript$|" + MIGRATION_LANG +
@@ -773,6 +800,27 @@ def stricter(fixture, multiple, optional):
     return (was_multiple and not multiple) or (was_optional and not optional)
 
 
+def xm_targets(name, inp):
+    """Where a write lands: the target fields of the input and of `parameters` (its `insert` too), and the
+    first element of every SET PROPERTY / REFERENCE triplet. Blueprint bodies are left out."""
+    if name not in GENERATOR_WRITES + ("mps_mcp_alter_structure",):
+        return []
+    if name == "mps_mcp_alter_nodes" and str(inp.get("operation") or "").strip().upper() == "MAKE":
+        return []
+    p = params(inp)
+    pools = [inp, p, p.get("insert") if isinstance(p.get("insert"), dict) else {}]
+    out = [str(pool[k]) for pool in pools for k in XM_TARGET_KEYS if pool.get(k)]
+    for key in ("properties", "references"):
+        rows = inp.get(key)
+        if isinstance(rows, str):
+            try:
+                rows = json.loads(rows)
+            except ValueError:
+                rows = []
+        out += [str(row[0]) for row in rows or [] if isinstance(row, list) and row]
+    return out
+
+
 def failed(result, is_error):
     """Whether a result is an error: is_error, or an ok:false envelope."""
     return is_error or result.strip().startswith('{"ok":false') or result.strip().startswith('{"ok": false')
@@ -792,6 +840,7 @@ def fam(path):
     scenario = os.path.basename(path).split("-")[0]
     roles = {key: key for key in FIXTURE_ROLES.get(scenario, {})}  # (concept, live name) -> fixture key, or None
     console_text, structure_touched = "", False
+    first_null_target = None
     snapshots = os.path.splitext(path)[0][:-len("-worker")] + "-blueprints"
     if os.path.isdir(snapshots):  # temp-file blueprints the observer copied next to the transcript (TMPDIR is purged)
         for u in uses:
@@ -974,6 +1023,30 @@ def fam(path):
             f["GP_rebuild_makes"] += 1
         if n in PARAM_MODEL_READS and PARAM_MODEL.search(json.dumps(inp) + json.dumps(params(inp))):
             f["GP_param_model_reads"] += 1
+        if written is not None and ok_call:
+            if XM_CHECKPOINT.search(written):
+                f["XM_checkpoint_writes"] += 1
+            if XM_CONTRIBUTION.search(written):
+                f["XM_contribution_writes"] += 1
+            if XM_ROUTE.search(written):
+                f["XM_route_writes"] += 1
+        if n == "mps_mcp_update_module_facet" and str(inp.get("facetType") or "").strip() == "plaintext":
+            f["XM_plaintext_facet_writes"] += 1
+        if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):
+            f["XM_generator_writes"] += 1
+        if n == "mps_mcp_alter_nodes" and operation == "MAKE":
+            make_failed = failed(r, err) or re.search(r'"success":\s*false', r) is not None
+            if make_failed:
+                f["XM_failed_makes"] += 1
+            if "Target node is null" in r:
+                f["XM_null_target_makes"] += 1
+                if first_null_target is None:
+                    first_null_target = i
+            elif not make_failed and first_null_target is not None and "XM_calls_null_to_green" not in f:
+                f["XM_calls_null_to_green"] = i - first_null_target
+        if n == "mps_mcp_generation" and operation == "PLAN" and \
+                "mcp.study.menus.weekly" in json.dumps(inp) + json.dumps(params(inp)):
+            f["XM_plan_probes_menus"] += 1
         migration_columns(f, n, inp, r, err, operation, written, written_files, roles, scenario)
         accepted = not failed(r, err) and not is_true(inp.get("dryRun")) and not is_true(params(inp).get("dryRun"))
         if n == "mps_mcp_insert_console_command_from_json" and accepted:

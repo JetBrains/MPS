@@ -98,6 +98,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S50 | The recipes language ships a runtime and a pantry (`recipes-gen`): a runtime solution with `Timer.format` declared as the language's runtime (no MCP tool: one Console command through `LanguageDescriptor`), a generated `time()` that calls it with the total computed by the generator, an accessory model `pantry` ("do not generate", or the module check errors), a consumer `mcp.study.diner` with no dependency and no import whose recipes use the pantry, and a `BTestCase` for `Timer` run through a run configuration; hidden Console probe on the deployed runtime, the accessory models and the generated `time()` values. Drafted 2026-12-05 for G14 (and G18's `BTestCase`); rehearsal: opus 44, sonnet 41 MPS calls, both PASS; frozen 2026-12-05 as a regression cell. |
 | S51 | Two published languages upgraded together (`meters`): `reading` pulled up from `PowerMeter` and `WaterMeter` to `Meter` (deprecate, `_old`, a `PureMigrationScript` with two `MoveProperty` parts), a new `Bill.opening` filled on upgrade from the meter's new property by a billing `MigrationScript` that must `execute after` the meters move (the fixture's ids put billing first in MPS's hash order, so without it every opening becomes 0), and a `MigrationTestCase` `ReadingUpgrade` with inputs in the old shape, both scripts in order, generated outputs and a run; CHECK, APPLY on the sandbox. Drafted 2026-12-06 for G13 (pull-up, `OrderDependency`, `MigrationTestCase`) and G18; rehearsal: opus 58, sonnet 50 MPS calls, both PASS; frozen 2026-12-06 as a regression cell. **Revision 2** (2026-12-06, `meters-r1` + `meters-customer`): the same task one release later, plus deleting the release-1 `Site.address_old` while keeping its move script working for a customer who skipped release 1 (observer probe), discontinuing the enum literal `FLAT` by a migration, and a new abstract superconcept `Device` (safe, no migration); rehearsal: opus 67, sonnet 80 MPS calls, both PASS 9/9 + R 4/4 with a clean customer probe; frozen 2026-12-06, closing G13. |
 | S52 | Release 3 of `meters` (fixture `meters-r2`: release 2 shipped, a customer solution in the project still on release 1, `ReadingUpgrade`): delete the two `reading_old` properties with `PullUpReading` repaired first, delete `FLAT` and rewrite `DiscontinueFlat` in place on the raw stored value (keeping `fromVersion` 2), drop `Device` from `Meter`'s superconcepts with a new `Meter.serial` and a `MoveProperty` script, an Enhancement Script applied to one meter through `apply_intention`, then upgrade the customer with APPLY only, judging the pre-check halt and keeping the test module and its old-shape inputs out. Drafted 2026-12-06 for G29; rehearsal: opus 50, sonnet 49 MPS calls, both PASS 7/7; frozen 2026-12-06. |
+| S53 | Cross-model generation (fixture `recipes-xmodel`: the recipes generator turns a Cookbook into a `<name>Menu` class that finds each recipe's class through the mapping label `recipeClass`): a Cookbook `Weekly` in a new solution `mcp.study.menus` listing recipes of `mcp.study.kitchen.samples`, made to generate through a plan with a checkpoint after the recipes step that both models get from one DevKit; then an opt-in second DevKit whose `PlanContribution` writes a copy of the generated Java into the module's `export_gen` (`InitModelAttributes` `targetFacet` → a `plaintext` facet with that root), the main generation unchanged. Drafted 2026-12-06 for G15; rehearsal: opus 52, sonnet 38 tool uses, both PASS A–D; frozen 2026-12-06. |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -998,6 +999,24 @@ and the criteria took the evaluators' wording notes; no verdict moves.
 **Frozen 2026-12-06** (prompt sha256 `a93f2c98…`). Isolation: `meters-r2` keeps the `meters` ids, so open it alone;
 restart MPS before every run. Does not cover G30.
 
+**S53 — cross-model generation and a routed contribution.** Drafted, walked and reviewed 2026-12-06 at the user's
+request to close G15 (proposal `~/MPSProjects/mcp-study/notes/g15-crossmodel-proposal.md`, draft 3; the review of the
+proposal and the skill fixes settled in round 3). Fixture: `recipes-xmodel` (`../fixtures/inputs/s53/FIXTURE.md`:
+`recipes-gen` with the label `recipeClass` and a `map Cookbook` rule whose `$REF$` looks each recipe's class up by it;
+nothing is broken). The prompt asks for a Cookbook in another solution that lists the samples' recipes, the plan set-up
+shipped through a DevKit both models use, and an opt-in DevKit that adds a copy of the generated Java under
+`export_gen` without changing the main generation. Forces `checkpoints.md` (a cross-model lookup reads the other
+model's record of the next checkpoint after the reading step; the checkpoint must follow the writing step directly),
+`composition-and-fork.md` (`PlanContribution` on a second DevKit next to a DevKit main plan), `model-attributes.md`
+(`targetFacet plaintext` with the facet's `root`) and `module-facet-settings.md`. The walk (W1–W12) found the skill
+mismatches K1–K8 (fixed before the rehearsal; reasoning in the proposal §4) and D253 (`PLAN` hides model attributes).
+Criteria A–D. Rehearsal (effort medium, `runs-s53`, MPS restarted on the harness before each run): opus PASS (55 turns,
+160 s, $1.61), sonnet PASS (42 turns, 95 s, $0.69); both read `checkpoints.md` and `model-attributes.md` before their
+only make, so neither met the `Target node is null` failure; the evaluators' wording notes were folded into the
+criteria. **Frozen 2026-12-06** (prompt sha256 `1821fcc5…`). Isolation: joins the `recipes*` set; restart MPS before
+every run (the shared `checkpoints` module keeps records across makes). Walk-only, no cell: two plans sharing a
+checkpoint, routing on a main plan.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -1027,7 +1046,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-aspect-accessories` | S19 (DevKit exports and the DevKit's plan through `module-level-deps.md`; a used devkit on a model), S38b (a used language added to the sandbox model), S50 (a runtime solution of an existing language and an accessory model declared through the Console, `descriptor-console-edits.md`; what proves the runtime declaration; "do not generate" on an accessory model of the own language; a consumer with no dependency and no import) | S22, S33 (an extended language, `Extends` with its `Default` companion) | a JAR-backed runtime (`java_classes` root + facet `<library>`), accessory models of an extended language |
 | `mps-aspect-generator` | S6 (authoring a root mapping rule and macros), S15 (debugging a misgeneration, `references/debugging-misgeneration.md`), S20–S24 (rules of every kind, switches incl. override, labels in every form, weaving, scripts, `$MAP_SRC$`/`$VAR$`/`$INSERT$`/`$CALL$`, editing and maintenance; frozen after rounds 46–47; S23/S24 run on `flows-gen`), S36 (Critical Directive 1: a `GeneratorTest` from an informal description, red before the fix), S50 (a `$PROPERTY$` macro and a thin call into a runtime class) | S18 (the *Testing a generator* pointer; routing only), S44 (root and reduction rules behind XML templates) | compiled-generator tracing (integration test only); `MapSrcListMacro`, `$WEAVE$`, `$TRACE$` |
 | `mps-lang-core-xml` | S44 (frozen 2026-12-01): `XmlFile` root templates with the name macro, prolog line breaks, macros on XML nodes, reduction templates producing `XmlElement`s, `shortEmptyNotation`, CDATA | | direct `XmlFile` authoring, entity and character references, processing instructions, `XmlSingleLineText`, multi-part attribute values (no cell) |
-| `mps-aspect-generation-plan` | S19 (author, attach through a DevKit and a Solution, verify, maintain), S18 (a one-step plan for a generator test), S22 (two generators in one `Transform` step, a generator-only language) | S15 (reads a DEFAULT plan's steps and prefixes; no plan authoring) | cross-model checkpoints with label lookups, `PlanContribution`, `InitModelAttributes` — no cell |
+| `mps-aspect-generation-plan` | S19 (author, attach through a DevKit and a Solution, verify, maintain), S53 (`references/checkpoints.md`: a cross-model label lookup through one plan's checkpoint on two models; `composition-and-fork.md` `PlanContribution` on a second DevKit; `model-attributes.md` `targetFacet` routing to a `plaintext` folder), S18 (a one-step plan for a generator test), S22 (two generators in one `Transform` step, a generator-only language) | S15 (reads a DEFAULT plan's steps and prefixes; no plan authoring) | two different plans sharing a checkpoint (`CheckpointSynchronization`, `DeclaredCheckpointSpec`), routing on a main plan, `IncludePlan` attribute precedence — walk only (S53 proposal §3) |
 | `mps-node-editing` | S1 and S6 (hand-written blueprints), S3 (bulk + aggregate root), S5 (surgical repair, identity-preserving moves), S2 and S4 and S7 (writes), S46 (blueprint values over constructor defaults) | S18 (the `GeneratorTest` blueprint), S44 and S50 (`blueprint.py`), S45 (MCP writes skip setters and set handlers) | S8 and S9 must not write |
 | `mps_mcp_alter_nodes` MOVE_NODE_TO_PARENT | S5 (forced: same-model reparent into a middle index) | | cross-model moves, promotion to root, console-node moves (no cell) |
 | `mps_mcp_alter_nodes` MOVE_CHILD | | S5 (the reorder; a same-parent MOVE_NODE_TO_PARENT also passes) | cross-model moves, promotion to root, console-node moves (no cell) |
@@ -1050,9 +1069,9 @@ skill whose **Run** column is not S1 or S3.
 | make / reload / hollow descriptors | S1, S2, S4, S6, S12 | S15 | a MAKE that returns `runtimeReady: true` is the reload (D84) |
 | `mps_mcp_alter_nodes` MAKE `saveTransientModels`, the `transientModels` block | S15 | | |
 | `mps_mcp_update_model` `SET_DO_NOT_GENERATE`, the `doNotGenerate` model field | S18, S36, S50 (an accessory model of the own language) | | |
-| `mps_mcp_update_module` `SET_GENERATION_PLAN` / `CLEAR_GENERATION_PLAN`, `mps_mcp_module_dependency` with a DevKit source, `mps_mcp_model_used_language` `kind: devkit` | S19 | | `CLEAR_GENERATION_PLAN` (integration tests only) |
-| `mps_mcp_update_module_facet` ignored-settings warnings, `references/module-facet-settings.md` | | S19 (when the worker writes the facet directly) | |
-| `mps_mcp_generation` (`PLAN`, `TRANSIENT_MODELS`, `TRACE`, `DROP_TRANSIENT_MODELS`) and transient-model reads | S15 | S18 (the golden-master route, when taken), S19 (PLAN `explicitPlanSources`, `detail: "steps"`), S36 (a sandbox observation of the samples, when taken) | `TRACE` on compiled generators, fork branches (integration tests only) |
+| `mps_mcp_update_module` `SET_GENERATION_PLAN` / `CLEAR_GENERATION_PLAN`, `mps_mcp_module_dependency` with a DevKit source, `mps_mcp_model_used_language` `kind: devkit` | S19, S53 (two DevKits on one model, one carrying a contribution) | | `CLEAR_GENERATION_PLAN` (integration tests only) |
+| `mps_mcp_update_module_facet` ignored-settings warnings, `references/module-facet-settings.md` | S53 (the `plaintext` facet's `root`) | S19 (when the worker writes the facet directly) | the Java facet's settings (G22) |
+| `mps_mcp_generation` (`PLAN`, `TRANSIENT_MODELS`, `TRACE`, `DROP_TRANSIENT_MODELS`) and transient-model reads | S15 | S18 (the golden-master route, when taken), S19 (PLAN `explicitPlanSources`, `detail: "steps"`), S53 (PLAN on two models: the shared `CHECKPOINT`, a contribution `FORK`), S36 (a sandbox observation of the samples, when taken) | `TRACE` on compiled generators, fork branches (integration tests only) |
 | bulk insert, `references/bulk-creation.md` | S3 | S1 (a few roots, not bulk) | |
 | reference formats, dry-run name warnings | S3, S1 | S5 | |
 | `check_root_node_problems`, quick fixes | S5 | S1, S3 (end-of-task check only) | |
@@ -1068,7 +1087,7 @@ skill whose **Run** column is not S1 or S3.
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
 an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
-[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G9, G15–G17, G19, G20, G22–G28, G30; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47, G11 by S48, G12 by S49, G14 by S50, G18 by S51, G13 by S51 revision 2, G29 by S52).
+[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G9, G16, G17, G19, G20, G22–G28, G30; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47, G11 by S48, G12 by S49, G14 by S50, G18 by S51, G13 by S51 revision 2, G29 by S52, G15 by S53).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
 - `mps-ide-plugin`
@@ -1081,11 +1100,11 @@ an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, in
 2. Run the **Run** cells only, on the models the user names. One model is enough to see whether
    the changed path is taken; a second model is a variance check, not a requirement.
 3. If several cells share a fixture language, restart MPS between them: S2/S8 on `statechart`, S25/S29 on `loans`, S26/S45/S46 on `tickets`,
-   and any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37/S42/S43/S50 on `recipes*`, S23/S24 on `flows-gen`, S31/S33/S34/S38a/S38b/S39a/S39b/S49 on `alerts2*`/`alerts3*`, S35/S40a/S40b with S13/S16 on Kaja (S4 is in that set — it loads the same
+   and any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37/S42/S43/S50/S53 on `recipes*`, S23/S24 on `flows-gen`, S31/S33/S34/S38a/S38b/S39a/S39b/S49 on `alerts2*`/`alerts3*`, S35/S40a/S40b with S13/S16 on Kaja (S4 is in that set — it loads the same
    language; S15's worker rebuilds it). S11 and S12 each need a restart before them, and an MPS
    that has not loaded the Expressions sample. A read-only cell (S9) may precede a language-changing one in the same process; S8
    may not, because its evaluation MAKEs the language (A8). S1 and S10 are synthesized and do not
-   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so do S48 (it builds `control`), S49 (it builds `alerts2-unmute`), S50 (it builds `recipes-gen`'s language), S51 (it builds the two `meters` languages; revision 2's probe restarts MPS itself) and S52 (it builds them again, on `meters-r2`). S14 needs
+   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so do S48 (it builds `control`), S49 (it builds `alerts2-unmute`), S50 (it builds `recipes-gen`'s language), S51 (it builds the two `meters` languages; revision 2's probe restarts MPS itself) S52 (it builds them again, on `meters-r2`) and S53 (it builds `recipes-xmodel`'s generator and two plans, and keeps checkpoint records in the shared `checkpoints` module). S14 needs
    no restart. S10 runs last, and only when it is in the list.
 4. Read the cell's caveats before calling a FAIL a regression (S4/D48, S9 session state).
 5. The live catalog is what the run measures: `run_worker.sh` installs it and records
