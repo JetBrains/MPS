@@ -40,7 +40,14 @@ The input nodes are ordinary instances of the language. A module that starts usi
 - a test module that started using a language before the `MAKE` of the release's **last** script of that language. A test module created between two scripts of one release is migrated by the later one (verified: stamped 2, migrated 2→3);
 - a test module that already used the language before the release, for example an existing `@tests` model.
 
-Before an `APPLY`, run `CHECK` with no `modules` scope. The test module must not be in any `affectedModules` (verified both ways). No MCP tool sets a stamp (`SYNC_VERSION` changes only the language's own version), and editing one marks migrations as applied or pending that are not: do not. So if the test module is listed, apply first, then write the inputs again in the old shape. That `APPLY` also ran the scripts on `outputNodes`, so check the outputs again too. The module's stamps are current by then, and the `APPLY` does not touch them again. Alternatively, keep the test in a module that does not use the language until after the `MAKE` of the release's last script.
+Before an `APPLY`, run `CHECK` with no `modules` scope and look for the test module in `affectedModules` (verified both ways). No MCP tool sets a stamp (`SYNC_VERSION` changes only the language's own version), and editing one marks migrations as applied or pending that are not: do not. If the test module is listed:
+
+- **An existing test module, or any release that deletes an element:** leave it out of the upgrade. Name the modules you upgrade in the `APPLY`'s `modules`; the pre-check is scoped the same way. The test module stays listed as pending, and its inputs keep the old shape (walked). Each new script makes it pending again, so scope every `APPLY` while it holds old-shape inputs, and tell the user not to let MPS's migration prompt migrate it.
+- **A new test module in a release that deletes nothing:** you may instead apply first, then write the inputs again in the old shape. That `APPLY` also ran the scripts on `outputNodes`, so check the outputs again too. The module's stamps are current by then, and the `APPLY` does not touch them again. This fails once an element is deleted: the old shape has no name left to write.
+
+To avoid the problem from the start, keep the test in a module that does not use the language until after the `MAKE` of the release's last script.
+
+**A later release deletes an element that old inputs use** (see `references/deleting-deprecated.md` in the `mps-aspect-migrations` skill root after loading that companion skill from the same origin). Keep those inputs: they are what the customers' models still hold. The check now reports each such input node as `… does not belong to the concept …`, and the test still passes, because the scripts read the value by id (walked). Do not rewrite the inputs, and do not run `GenerateOutput` again for the old tests.
 
 ## Examples in the MPS repository
 
