@@ -11,7 +11,7 @@ Language: `jetbrains.mps.lang.generator.plan` (`7ab1a6fa-0a11-4b95-9e48-75f363d6
 | `GeneratorModulePointer` | `...structure.GeneratorModulePointer` | no | Generator identity inside ApplyGenerators |
 | `Checkpoint` | `...structure.Checkpoint` | no | Step: persist transient model |
 | `CheckpointDeclaration` | `...structure.CheckpointDeclaration` | no | Step: declare a shared checkpoint label |
-| `CheckpointSynchronization` | `...structure.CheckpointSynchronization` | no | Step: read-only sync with a checkpoint |
+| `CheckpointSynchronization` | `...structure.CheckpointSynchronization` | no | Step: marks a checkpoint for the lookups of the step before it; persists nothing |
 | `InPlaceCheckpointSpec` | `...structure.InPlaceCheckpointSpec` | no | cpSpec: new inline checkpoint |
 | `DeclaredCheckpointSpec` | `...structure.DeclaredCheckpointSpec` | no | cpSpec: reference to CheckpointDeclaration |
 | `InPlaceCheckpointRefSpec` | `...structure.InPlaceCheckpointRefSpec` | no | cpSpec: reference to a Checkpoint step |
