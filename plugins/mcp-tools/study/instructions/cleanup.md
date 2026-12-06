@@ -43,6 +43,11 @@ The deletion unit is the directory that contains `.mps`, never its parent bucket
   odd names under `unclosed/`. Those are build trees and probes. `fixtures/inputs/s15/DEFECT.md`
   still cites `fixture-recipes-misgen`
 
+**Exception to rules 2–4 of "What may be deleted, later":** a `<run>-probe` directory next to a run project is a leftover copy of the
+S51 customer probe (`../fixtures/inputs/s51r2/probe_customer.py`). It has no `.fixture.json` stamp and is not evidence
+(the probe's evidence is `<id>.probe.json` under the run directory), and the "probes" of the list above do not include
+it. The observer deletes it at round close (runbook step 11) once MPS no longer has it open.
+
 ## The current archive is classified, not deleted
 
 The first dry-run against the archive that already exists **classifies and keeps**. It does not

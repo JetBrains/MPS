@@ -25,6 +25,8 @@ Files live in `~/MPSProjects/mcp-study/fixtures/`, not in git. An empty project 
 | `kaja-build` | `9e47ad47f886bdf85aac167e7546d67afa9db2293a50f1d7c537751e7df6cfb7` | 2026-11-24 (S40a, S40b; `samples/robot_Kaja` at `b2b3c24ae8d8`, made with MPS 261.25134 from sources) |
 | `loans` | `a1dd53cc86df503c25fd523513d54fc0064425073b8a0d1e89ab859218870711` | 2026-10-31 |
 | `meters` | `8e0423dd014790f1eff848028419d8e3de5475d0c887ebb8ea0136ee660c8cb7` | 2026-12-06 (S51; `mcp.study.meters` + `mcp.study.meters.billing` with a sandbox, billing's id ordered first in MPS's script hash order, recipe `inputs/s51/FIXTURE.md`; MPS 261.25134 from sources) |
+| `meters-r1` | `e75636b1d8fa0cc9ca2e30a28db3805fd11f8a4100fdd9cf2c1793011d3dd3c7` | 2026-12-06 (S51 revision 2; `meters` + release 1 shipped: `Site.address_old` deprecated with `MoveAddress`, enum `Tariff`; **pair** with `meters-customer`; recipe `inputs/s51r2/FIXTURE.md`; MPS 261.25134 from sources) |
+| `meters-customer` | `fae0d20cd8b9a8afa070a1af4ba365f7e69084865da7604567f7f91615afd6e4` | 2026-12-06 (S51 revision 2 probe; the solution `mcp.study.meters.customer` alone, stamps 0/0; **pair** with `meters-r1`, works only with its ids) |
 | `recipes` | `40f91e40596ec449625663e92658c16336ff4da75dd3a008824a45b0c440ce81` | 2026-09-24 (the r3/r4/r12 copy; the 2026-09-16 file pinned before was `recipes-full` plus a doc surface, now `archive/fixtures/wrong-recipes-2026-09-16/`) |
 | `recipes-editor` | `fb40e0c196cd14f25a39d5e0bbd1f579552c92d2340da871f14ab29d893dbaa5` | 2026-11-01 (S32) |
 | `recipes-broken` | `0dc4878ee65187a3cf227730e79aa0827f5a2d55660e5c035e02e4d774893bf1` | file date not separately documented |

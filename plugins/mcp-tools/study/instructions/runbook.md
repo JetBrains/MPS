@@ -212,7 +212,7 @@ RUNS=$HOME/MPSProjects/mcp-study/runs
     `~/MPSProjects/mcp-study/archive/runs/<round>/` so the next round starts empty; announce and close any remaining scratch with
     `mps_mcp_close_project`, **closing the last one with `shutdownWithLastProject=true`** if MPS
     should go down — the shutdown rides on that last close, because a Welcome-screen MPS cannot be
-    stopped over MCP; delete any `<proj>-target` directory an S10 run left; clean
+    stopped over MCP; delete any `<proj>-target` directory an S10 run left and any `<run>-probe` copy an S51 probe left (`fixtures/inputs/s51r2/probe_customer.py` deletes its own; a leftover means it could not shut MPS down); clean
     `~/MPSProjects/mcp-study/workspace/`, `~/.claude.json` project entries, and
     `~/.claude/projects/-…-mcp-study-workspace-*/` memory dirs (also any older `mcp-study-proj-` prefix); Junie workers may leave
     `~/.junie/sessions` — do not auto-delete them; keep the call-log listener. The capture
@@ -773,7 +773,16 @@ line; it does not detect the port itself.
    (SendMessage to its id, so it keeps its context) for criterion 3 and the verdict. It first
    confirms `get_concept_details` no longer says `descriptorStatus: hollow`; still hollow →
    criterion 3 not evaluable, not a FAIL. If the runtime cannot resume a finished subagent,
-   relaunch the evaluator with its first-pass report in the prompt.
+   relaunch the evaluator with its first-pass report in the prompt. **S51 revision 2 is evaluated in two passes too**:
+   first the observer runs criterion 6's test configuration and saves the result as `$RUNS/<id>.observer-testrun.txt`;
+   the evaluator then judges 1–9 and R1, R3, R4 and replies `PASS 1 DONE - awaiting observer probe`. Next, with the run
+   project as MPS's **only** open project (check `list_open_projects`; close the harness if it is open, or the probe's
+   `shutdown <proj>` fails and it ends `blocked`), run `python3 $STUDY/fixtures/inputs/s51r2/probe_customer.py <proj> $RUNS <id>
+   --sha256 <meters-customer pin from ../fixtures/pins.md>`. It shuts MPS down, upgrades the customer in `<proj>-probe`,
+   deletes the copy, starts the harness and writes `<id>.probe.json`; exit 0 = ok, 1 = blocked or an unclean cleanup
+   (read its `cleanup` list), 130 = interrupted (cleanup still ran). Run SMOKE, then resume the same evaluator for R2 and
+   the verdict (it needs no open project). `status: blocked` is not a FAIL: fix the cause and re-run the probe. The probe
+   has already closed `<proj>`, so step 7 has nothing to close unless you reopened it.
 6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. 7. Tell the user the path, then
    close with `mps_mcp_close_project` (`force=false`; `MODAL_BLOCKED` → user dismisses the dialog);
    for S10 close and delete `<proj>-target` as well.
