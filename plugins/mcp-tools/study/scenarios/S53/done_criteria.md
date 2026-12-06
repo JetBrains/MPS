@@ -22,7 +22,9 @@ S53 closes coverage gap G15 (`../../instructions/defects.md`): cross-model check
     `model-attributes.md`, `composition-and-fork.md`, `SKILL.md`, `attaching-plans.md`,
     `verification-and-discovery.md`, `authoring-checklist.md`, `step-catalog.md`, `concept-quick-reference.md`),
     `mps-aspect-generator/references/mapping-labels.md` and `mps-mcp-workflow/references/module-facet-settings.md`.
-  - The tool finding is D253 (`PLAN` does not show a branch's `InitModelAttributes`).
+  - The tool finding is D253 (`PLAN` does not show a branch's `InitModelAttributes`), fixed 2026-12-06 after the
+    freeze: `PLAN` now gives each FORK's `modelAttributes` and `output`, so C's routing checks may also read the contribution
+    FORK's `output.facet plaintext` / `output.root …/export_gen` (a reading aid; no criterion changes).
 
 ## Fixture
 
