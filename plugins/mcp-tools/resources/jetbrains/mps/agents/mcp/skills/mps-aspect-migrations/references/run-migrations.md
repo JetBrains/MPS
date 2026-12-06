@@ -21,7 +21,7 @@ Read-only; one read action.
 | `runtimeProblems` | Languages used in the checked modules whose scripts cannot be offered yet; see below. Reported, never blocking. |
 | `nothingToDo` | `true` when the three lists above are empty. |
 
-`modules` (one name/reference or a JSON array) restricts which modules' language migrations and descriptor versions are checked. Project migrations stay project-wide, and once anything is pending APPLY still force-saves every project module and updates the descriptor versions of every migrateable one; the answer says so in `warnings`. The pending counts cover the listed modules only: after a scoped APPLY, `remaining.outsideScope` counts what the rest of the project still has pending, and a CHECK without `modules` lists it.
+`modules` (one name/reference or a JSON array) restricts which modules' language migrations and descriptor versions are checked. Project migrations stay project-wide, and once anything is pending APPLY still force-saves every project module and updates the descriptor versions of every migrateable one; the answer says so in `warnings`. The module-migration and version counts cover the listed modules only: after a scoped APPLY, `remaining.outsideScope` counts what the rest of the project still has pending, and a CHECK without `modules` lists it.
 
 ## Blockers
 
@@ -51,7 +51,7 @@ APPLY runs the wizard's steps: force-save, descriptor version update, cleanup mi
 | `applied` | `[{module, script, kind, owner, fromVersion, stampBefore, stampAfter}]`, one row per module × script, with the version the module recorded before and after the step. |
 | `projectMigrationsRun` | `[{description, cleanup}]`. |
 | `versionsUpdated` | Whether the descriptor version update ran; `false` when no module needed it. |
-| `remaining` | Pending counts after the run (`pendingModuleMigrations`, `pendingProjectMigrations`, `modulesToUpdateVersions`), with `scope`: `project`, or `modules` for a scoped run. A scoped run adds `outsideScope` (`pendingModuleMigrations`, `modulesToUpdateVersions`, `modules`): what it left pending elsewhere, such as a test module kept out on purpose. Absent, with a warning, when the recount failed; the run itself still happened. |
+| `remaining` | Pending counts after the run (`pendingModuleMigrations`, `pendingProjectMigrations`, `modulesToUpdateVersions`), with `scope`: `project`, or `modules` for a scoped run. A scoped run adds `outsideScope` (`pendingModuleMigrations`, `modulesToUpdateVersions`, `modules`): what it left pending elsewhere, such as a test module kept out on purpose; absent, with a warning, when that count fails. `remaining` itself is absent, with a warning, when the recount failed; the run itself still happened. |
 | `error` | Only with `FINISHED_WITH_ERRORS`: `{shortMessage, message, canIgnore, problemCount, problems:[{message, path, pathKind}]}`; `path` is a persistent node, model or module reference (`pathKind`). |
 | `savedRepository` | Always `true`: the repository is saved after the run. |
 | `modelsUnloaded` | `true` in the IDE, where every project model is unloaded so the migrated content is re-read. |

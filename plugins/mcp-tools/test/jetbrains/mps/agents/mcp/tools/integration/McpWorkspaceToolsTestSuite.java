@@ -9,6 +9,8 @@
  */
 package jetbrains.mps.agents.mcp.tools.integration;
 
+import jetbrains.mps.agents.mcp.tools.unit.MigrationRemainingJsonTest;
+
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 
@@ -25,6 +27,7 @@ import org.junit.runners.Suite;
     MPSModelMcpToolsetIntegrationTest.class,
     MPSModuleMcpToolsetIntegrationTest.class,
     MPSMigrationMcpToolsetIntegrationTest.class,
+    MigrationRemainingJsonTest.class,
     MigrationAssistantGuardTest.class,
     SearchRootNodeCrossProjectTest.class,
     WriteToolCrossProjectTest.class,

@@ -36,8 +36,8 @@ Two tools bring the editor's Alt+Enter context actions to a node **without openi
   returns `{applied, type, description, targetNode, problems:{before,after}}` with error/warning
   counts — `targetNode` is `null` plus a warning if the action deleted or replaced the node; an
   unknown id yields NOT_FOUND with a hint to re-list. An `execute` that throws yields INTERNAL_ERROR
-  with the exception message, where it was thrown and the declaration to inspect; it suggests an open
-  editor only when the failure is in editor code, never for a `MIGRATION` (Enhancement Script)
+  with the root cause, where it was thrown and, when known, the declaration to inspect; it suggests an
+  open editor only when the failure is in editor code, never for a `MIGRATION` (Enhancement Script)
   intention. The applied action may write outside the target model; only the target model is saved
   automatically.
 
