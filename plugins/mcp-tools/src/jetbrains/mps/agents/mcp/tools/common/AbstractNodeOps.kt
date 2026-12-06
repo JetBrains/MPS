@@ -529,16 +529,18 @@ abstract class AbstractNodeOps : AbstractOps() {
     /**
      * [performFixReferences] over [node]'s subtree, then the [deferredWrites] constraint handlers
      * (when given), with the rejected links taken out of the counts. For a single-subtree write.
+     * [explicitTargets] are the pins of the blueprint write, see [performFixReferences].
      */
     protected fun performFixReferencesAndDeferredHandlers(
         mpsProject: MPSProject,
         node: SNode,
         deferredWrites: DeferredConstraintWrites?,
         warnings: MutableList<String>?,
+        explicitTargets: Set<Pair<SNode, SReferenceLink>> = emptySet(),
     ): FixReferencesResult {
-        if (deferredWrites == null) return performFixReferences(mpsProject, node)
+        if (deferredWrites == null) return performFixReferences(mpsProject, node, explicitTargets = explicitTargets)
         val outcomes = HashMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>()
-        val fixResult = performFixReferences(mpsProject, node, outcomes, deferredWrites.linkKeys())
+        val fixResult = performFixReferences(mpsProject, node, outcomes, deferredWrites.linkKeys(), explicitTargets)
         val rejected = invokeDeferredConstraintHandlers(deferredWrites, warnings)
         return discountRejectedReferences(fixResult, rejected, outcomes)
     }
@@ -1050,15 +1052,16 @@ abstract class AbstractNodeOps : AbstractOps() {
         gate: ConceptGate?,
         requireRootable: Boolean = false,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): SNode {
         val newNode = createNode(
             jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate,
             enclosingNode = null, link = null, index = -1, requireRootable = requireRootable,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )
         fillChildren(
             newNode, jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )
         return newNode
     }
@@ -1091,6 +1094,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         index: Int,
         requireRootable: Boolean = false,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): SNode {
         val conceptName = jsonObject.optionalBlueprintString("concept", jsonPath)
         val conceptRef = jsonObject.optionalBlueprintString("conceptReference", jsonPath)
@@ -1366,6 +1370,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         assignResolvedReferenceOnDryRun = true,
                         mpsProject = mpsProject,
                         deferDependencies = deferred != null,
+                        explicitTargets = explicitTargets,
                     ).warning?.let { warnings?.add(it) }
                     if (deferred != null) {
                         // The node's factory may already have set this link; validate and
@@ -1410,6 +1415,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         mpsProject: MPSProject?,
         gate: ConceptGate?,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ) {
         val sConcept = node.concept
         val children = jsonObject.requireArray("children", jsonPath) ?: return
@@ -1445,7 +1451,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 val childNode = createNode(
                     childObject, model, dryRun, childPath, warnings, mpsProject, gate,
                     enclosingNode = node, link = link, index = node.getChildren(link).count(),
-                    deferredWrites = deferredWrites,
+                    deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                 )
                 if (!childNode.concept.isSubConceptOf(link.targetConcept)) {
                     throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
@@ -1453,7 +1459,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 node.addChild(link, childNode)
                 fillChildren(
                     childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate,
-                    deferredWrites = deferredWrites,
+                    deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                 )
             }
         }
@@ -1484,11 +1490,12 @@ abstract class AbstractNodeOps : AbstractOps() {
         gate: ConceptGate,
         errorPrefix: String,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): String? {
         try {
             fillChildren(
                 newNode, jsonObject, model, dryRun, "$", warnings, mpsProject, gate,
-                deferredWrites = deferredWrites,
+                deferredWrites = deferredWrites, explicitTargets = explicitTargets,
             )
             return null
         } catch (t: Throwable) {
@@ -1543,7 +1550,9 @@ abstract class AbstractNodeOps : AbstractOps() {
      * re-resolve it, as `SET REFERENCE` promises for plain names. The referent set handler runs only
      * after that scope pass, on whatever the link then points at: the in-scope target, or the
      * repository-wide match when the scope cannot resolve the name (which the scope pass leaves in
-     * place, as before this option existed).
+     * place, as before this option existed). For a resolved target, `needsScopeResolution == false` is
+     * exactly what [applyReferenceUpdate] records in its `explicitTargets` (the pins [performFixReferences]
+     * leaves out of the scope pass).
      */
     private data class ReferenceApplyOutcome(val warning: String? = null, val needsScopeResolution: Boolean = true)
 
@@ -1566,6 +1575,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         runConstraintHandlers: Boolean = false,
         warnings: MutableList<String>? = null,
         deferDependencies: Boolean = false,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): ReferenceApplyOutcome {
         if (validateXmlReference) {
             failIfXMLReferenceIsUsed(targetRefStr, xmlReferencePath, xmlReferenceIndex)
@@ -1584,6 +1594,11 @@ abstract class AbstractNodeOps : AbstractOps() {
             if (!dryRun || assignResolvedReferenceOnDryRun) {
                 accepted = setResolvedReference(ownerNode, link, targetNode, runConstraintHandlers = runHandler, warnings = warnings)
             }
+            // An explicit target (r:/i: or Model.Root) is bound as given: the scope pass of
+            // performFixReferences must not re-resolve it by name (D249). A later write of the same
+            // link in the blueprint replaces the pin.
+            val key = ownerNode to link
+            if (!dryRun && !matchedByName && !runHandler) explicitTargets?.add(key) else explicitTargets?.remove(key)
             when {
                 dryRun || deferDependencies -> Unit
                 // The handler may have pointed the link elsewhere; a rejected target adds nothing.
@@ -1594,6 +1609,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             }
             return ReferenceApplyOutcome(needsScopeResolution = matchedByName)
         }
+        explicitTargets?.remove(ownerNode to link)
         if (targetRef != null) {
             if (!dryRun || assignResolvedReferenceOnDryRun) {
                 ownerNode.setReference(link, targetRef)
@@ -2097,6 +2113,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         addedLanguages: MutableSet<SLanguage>? = null,
         deferredWrites: DeferredConstraintWrites? = null,
         checkPropertiesOnDryRun: Boolean = false,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ) {
         val model = node.model ?: throw IllegalArgumentException("Node must be in a model")
         val sConcept = node.concept
@@ -2179,7 +2196,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         val childNode = createNode(
                             childObject, model, dryRun, childPath, warnings, mpsProject, gate,
                             enclosingNode = node, link = link, index = stagedChildren.count { it.first == link },
-                            deferredWrites = deferredWrites,
+                            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                         )
                         if (!childNode.concept.isSubConceptOf(link.targetConcept)) {
                             throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
@@ -2189,7 +2206,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         deferredWrites?.blueprintRoles?.add(node to link)
                         fillChildren(
                             childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate,
-                            deferredWrites = deferredWrites,
+                            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                         )
                     }
                 }
@@ -2351,6 +2368,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 validateXmlReference = false,
                 mpsProject = mpsProject,
                 deferDependencies = deferredWrites != null,
+                explicitTargets = explicitTargets,
             )
             recordReferenceWrite(deferredWrites, node, staged.link, previous = oldRootTargets[staged.link])
         }
@@ -2425,6 +2443,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         val gate = ConceptGate(mpsProject)
         gate.require(parent.concept, "Concept '${structureQualifiedName(parent.concept)}' of parent node '${PersistenceFacade.getInstance().asString(parent.reference)}'", NODE_EDIT_NOT_BUILT)
         val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+        val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
         val newChild = try {
             // The replaced child's slot, which the editor derives from a sampleNode. The replaced child
             // is not passed as the sampleNode: setupNode would copy its subtree into the factories, and
@@ -2432,7 +2451,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             createNode(
                 jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate,
                 enclosingNode = parent, link = role, index = parent.getChildren(role).indexOf(childNode),
-                deferredWrites = deferredWrites,
+                deferredWrites = deferredWrites, explicitTargets = explicitTargets,
             )
         } catch (e: Exception) {
             gate.undoImports()
@@ -2448,7 +2467,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         if (!dryRun) undoImportsOnFailure(gate) { parent.insertChildBefore(role, newChild, childNode) }
         fillChildrenOrDelete(
             newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )?.let { return it }
 
         if (dryRun) {
@@ -2460,7 +2479,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
 
         childNode.delete()
-        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings, explicitTargets)
         val warn = persistOrRefreshConsole(model, console)
         return okJson(
             withFixReferencesInfo(nodeInfoJsonObject(parent, mpsProject), fixResult),
@@ -2587,11 +2606,12 @@ abstract class AbstractNodeOps : AbstractOps() {
             else -> 0
         }
         val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+        val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
         val newChild = try {
             createNode(
                 jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate,
                 enclosingNode = parent, link = role, index = index,
-                deferredWrites = deferredWrites,
+                deferredWrites = deferredWrites, explicitTargets = explicitTargets,
             )
         } catch (e: Exception) {
             gate.undoImports()
@@ -2628,7 +2648,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
         fillChildrenOrDelete(
             newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )?.let { return it }
 
         if (dryRun) {
@@ -2640,7 +2660,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
 
         replacedOccupants.forEach { it.delete() }
-        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings, explicitTargets)
         val warn = persistOrRefreshConsole(model, console)
         if (summarize) {
             return okJson(jsonObject {
@@ -2899,7 +2919,10 @@ abstract class AbstractNodeOps : AbstractOps() {
     protected enum class FixReferenceOutcome { FIXED, REPOINTED }
 
     /**
-     * Resolves every reference in the subtree of [node] within its scope and counts what changed.
+     * Resolves every reference in the subtree of [node] within its scope and counts what changed,
+     * except the resolved [explicitTargets] (a target the write was given as `r:`/`i:` or `Model.Root`),
+     * which keep their target and get only the model import and module dependency (below, or from the
+     * handler pass for [deferredLinks]).
      * When [outcomes] is given, it receives the (node, link) of each reference counted as fixed or
      * repointed, for [discountRejectedReferences]. Imports are not added for [deferredLinks]: their
      * referent set handlers have not run yet, and [invokeDeferredConstraintHandlers] adds them for
@@ -2910,6 +2933,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         node: SNode,
         outcomes: MutableMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>? = null,
         deferredLinks: Set<Pair<SNode, SReferenceLink>> = emptySet(),
+        explicitTargets: Set<Pair<SNode, SReferenceLink>> = emptySet(),
     ): FixReferencesResult {
         val repo = mpsProject.repository
         val allRefs = mutableListOf<SReference>()
@@ -2938,9 +2962,15 @@ abstract class AbstractNodeOps : AbstractOps() {
         // target was renamed) could repoint the reference to whatever now carries the old name.
         for (ref in allRefs) refreshResolveInfo(ref)
 
-        // Attempt scope-based re-resolution on every reference
+        // Scope-based re-resolution of every reference but the explicit targets the write bound as
+        // given (D249): ScopeResolver re-resolves by name and overwrites the target, so a target in a
+        // model the source model does not import yet (out of the role's scope until the import below)
+        // would be "repointed" to whatever in-scope node carries the same name.
         val resolver = mpsProject.getComponent(ResolverComponent::class.java)
-        resolver?.resolveScopesOnly(allRefs, repo)
+        val toResolve = if (explicitTargets.isEmpty()) allRefs else allRefs.filterIndexed { i, _ ->
+            targetsBefore[i] == null || (srcNodes[i] to refLinks[i]) !in explicitTargets
+        }
+        resolver?.resolveScopesOnly(toResolve, repo)
 
         // Auto-add model imports and module dependencies for newly-resolved references
         val sourceModel = node.model

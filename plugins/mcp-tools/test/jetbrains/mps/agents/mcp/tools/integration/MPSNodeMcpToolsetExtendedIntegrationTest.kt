@@ -2949,6 +2949,87 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         assertTrue("and its module added as a dependency", dependsOnProvider())
     }
 
+    @Test
+    fun `an explicit reference target in a model not imported yet is kept and not repointed by name`() {
+        // D249: the fix-up re-resolved every reference of the written subtree by name in its role's
+        // scope. An explicit r: target in a model the source model does not import yet is out of that
+        // scope, so it was "repointed" to an in-scope node of the same name, with ok and repointed=1.
+        val provider = freshLanguage()
+        fun remoteTwin(modelSuffix: String, name: String): Pair<SModel, String> {
+            val remote = createModel(provider, "${provider.moduleName}.$modelSuffix")
+            val ref = expectOk(runTool(MPSRootNodeMcpToolset()) {
+                it.mps_mcp_insert_root_node_from_json(
+                    modelRefOf(remote),
+                    JsonOrText("""{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "$name" }] }"""),
+                )
+            }).get("reference").asString
+            return remote to ref
+        }
+        fun imports(model: SModel): Boolean = readOnRepo { (structureModel as SModelInternal).modelImports.contains(model.reference) }
+        fun extendsOf(ref: String): String? = readOnRepo {
+            resolveNode(ref).references.single { it.link.name == "extends" }.targetNode?.reference
+                ?.let { PersistenceFacade.getInstance().asString(it) }
+        }
+        fun conceptBlueprint(name: String, extendsTarget: String) =
+            """{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "$name" }], "references": [{ "role": "extends", "target": "$extendsTarget" }] }"""
+        fun repointed(data: JsonObject): Int = data.getAsJsonObject("fixReferences").get("repointed").asInt
+        fun linkTargetOf(conceptRef: String, role: String): String? = readOnRepo {
+            val link = resolveNode(conceptRef).children.single {
+                it.containmentLink?.name == "linkDeclaration" && it.getProperty(SNodeUtil.property_LinkDeclaration_role) == role
+            }
+            link.references.single { it.link.name == "target" }.targetNode?.reference?.let { PersistenceFacade.getInstance().asString(it) }
+        }
+
+        val twin = "Twin${System.nanoTime()}"
+        val (remote, remoteTwinRef) = remoteTwin("remote", twin)
+        val localTwinRef = createConceptRoot(twin)
+
+        // Control: a target given by name still resolves in the role's scope, to the local twin.
+        val byName = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(structureModelRef, JsonOrText(conceptBlueprint("NamedDerived", twin)))
+        })
+        assertEquals("a by-name target resolves in scope", localTwinRef, extendsOf(byName.get("reference").asString))
+        assertFalse("precondition: the structure model does not import the remote model", imports(remote))
+
+        // Insert with the default runConstraintHandlers=true, which defers the import to the handler pass;
+        // the nested LinkDeclaration covers a reference below the top node (fillChildren).
+        val nestedLink = """{ "role": "linkDeclaration", "nodes": [{ "concept": "jetbrains.mps.lang.structure.structure.LinkDeclaration", "properties": [{ "name": "role", "value": "nested" }, { "name": "metaClass", "value": "reference" }], "references": [{ "role": "target", "target": "$remoteTwinRef" }] }] }"""
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText(conceptBlueprint("ExplicitDerived", remoteTwinRef).removeSuffix(" }") + """, "children": [$nestedLink] }"""),
+            )
+        })
+        val insertedRef = inserted.get("reference").asString
+        assertEquals("nothing may be repointed: $inserted", 0, repointed(inserted))
+        assertEquals("the explicit target is kept", remoteTwinRef, extendsOf(insertedRef))
+        assertEquals("a nested explicit target is kept", remoteTwinRef, linkTargetOf(insertedRef, "nested"))
+        assertTrue("and its model is imported", imports(remote))
+
+        // A root rewrite (staged references) keeps an explicit target in another model not imported yet.
+        val twin2 = "Twin${System.nanoTime()}"
+        val (remote2, remoteTwin2Ref) = remoteTwin("remote2", twin2)
+        createConceptRoot(twin2)
+        val rewritten = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_update_root_node_from_json(insertedRef, JsonOrText(conceptBlueprint("ExplicitDerived", remoteTwin2Ref)))
+        })
+        assertEquals("nothing may be repointed on a rewrite: $rewritten", 0, repointed(rewritten))
+        assertEquals("the rewritten explicit target is kept", remoteTwin2Ref, extendsOf(insertedRef))
+        assertTrue(imports(remote2))
+
+        // A child added by blueprint (createNode + fillChildrenOrDelete) keeps an explicit target too.
+        val twin3 = "Twin${System.nanoTime()}"
+        val (remote3, remoteTwin3Ref) = remoteTwin("remote3", twin3)
+        createConceptRoot(twin3)
+        val linkJson = """{ "concept": "jetbrains.mps.lang.structure.structure.LinkDeclaration", "properties": [{ "name": "role", "value": "twinRef" }, { "name": "metaClass", "value": "reference" }], "references": [{ "role": "target", "target": "$remoteTwin3Ref" }] }"""
+        val added = expectOk(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.ADD, NodeUpdateKind.CHILD, nodeReference = insertedRef, childRole = "linkDeclaration", childJson = linkJson)
+        })
+        assertEquals("nothing may be repointed on an added child: $added", 0, repointed(added))
+        assertEquals("the added child's explicit target is kept", remoteTwin3Ref, linkTargetOf(insertedRef, "twinRef"))
+        assertTrue(imports(remote3))
+    }
+
     private fun freshLanguage(withGenerator: Boolean = false): Language {
         val name = "test.modscope${System.nanoTime()}"
         val dir = createDirInProject(name)
