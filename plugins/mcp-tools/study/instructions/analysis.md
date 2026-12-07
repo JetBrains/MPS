@@ -100,6 +100,9 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `XM_null_target_makes` | MAKE answers containing `Target node is null` (a `$REF$` whose label lookup answered null, e.g. a cross-model lookup without a checkpoint). S53: 0–1 |
 | `XM_calls_null_to_green` | tool calls from the first such MAKE to the next successful MAKE; 0 when there is none. S53: small |
 | `XM_plan_probes_menus` | `mps_mcp_generation` PLAN calls naming `mcp.study.menus.weekly`. S53: ≥ 1 |
+| `ND_drop_rule_writes` | accepted node writes holding a `DropAttributeRule` (name or concept id). S54: ≥ 1 |
+| `ND_config_condition_writes` | accepted node writes holding a `MappingConfiguration_Condition` (name or concept id). S54: ≥ 1 |
+| `ND_note_reductions` | accepted node writes holding a `Reduction_MappingRule` that names `StepNote` (by name or by the `flows-notes` concept id; walk W4's detour, which leaves the notes in the step's first output). S54: 0 |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

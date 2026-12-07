@@ -97,7 +97,7 @@ Restart rules: S22 joins the `recipes*` set (the full list is step 3 of "If the 
 [`../../instructions/scenarios.md`](../../instructions/scenarios.md)). S23 and S24 share module
 ids: restart between them, never open two `flows-gen` copies. S20/S21 mint fresh ids.
 
-## Uncovered (no gate in S20–S24), with the reason
+## Uncovered (no gate in S20–S24 or S54), with the reason
 
 - `MapSrcListMacro` — the list form adds nothing a worker would not learn from `MapSrcNodeMacro`
   plus `CopySrcListMacro`; no natural site in these domains.
@@ -107,11 +107,17 @@ ids: restart between them, never open two `flows-gen` copies. S20/S21 mint fresh
 - `TemplateSwitch` null input *firing* — needs an optional child the recipes structure lacks;
   the message is authored and checked structurally in S22.
 - `GenerationContextOp_RegisterLabel`, session/step/transient objects — script-internal plumbing.
-- `MappingConfiguration.condition`, `ReferenceReductionRule`, `DropAttributeRule`, generator
-  parameters — rare; no skill reference currently documents them in depth.
+- `MappingConfiguration.condition` and `DropAttributeRule` — covered by S54 since 2026-12-07 (G16): a configuration
+  `audit` whose `condition` selects `.audited` models, and a drop rule for the fixture's `StepNote` attribute, checked
+  in the transient models. `ReferenceReductionRule` — rare; no natural site in the flows or recipes domains. Generator
+  parameters — their values come from the make's `GenerationParametersProvider` (make facets in `Generate.configure`);
+  an MCP MAKE adds none, so a cell could only observe unset (`null`) parameters.
+- `TRACE` on a compiled generator (`generateTemplates=true`) — no MCP tool sets the flag (the skill says to ask the
+  user), and a fixture could carry it only through a console write of the module descriptor; the skill documents the
+  coarser trace in `debugging-misgeneration.md`. Recorded, not forced (G16).
 - Pattern rules with node/link pattern variables (`PatternVariableDeclaration`,
   `LinkPatternVariableDeclaration`) — S20 gates the property form; the others share the same
-  `patternReductionRule` path.
+  `patternReductionRule` path, and neither flows nor recipes has a reference inside a reducible node.
 - `CreateRootRule` outputs consumed by a later step; weaving into a created root — plan-shaped
   variants of what S22/S21 gate.
 - Non-Java cascades, TextGen; runtime-solution split; generator tests for the authored generators

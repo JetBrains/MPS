@@ -47,7 +47,9 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   GN_trace_before_fix              TRACE calls that found a step, before the first accepted write
                                    to a `@generator` model (all of them without one)
   GN_transient_reads               print_node / get_project_structure / get_compact_project_structure /
-                                   query_nodes / check_root_node_problems calls on a transient step model or node
+                                   query_nodes / check_root_node_problems calls on a transient step model or node,
+                                   or on a whole transient module (module reads counted from 2026-12-07 on:
+                                   re-analysed earlier rounds can show higher values)
   GN_template_prints               print_node calls on a node of a `@generator` model
   GN_template_prints_before_trace  of them, calls before the first TRACE that found a step (all of
                                    them without one)
@@ -124,6 +126,10 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   XM_null_target_makes             MAKE answers containing `Target node is null`
   XM_calls_null_to_green           tool calls from the first such MAKE to the next successful MAKE (0: none)
   XM_plan_probes_menus             mps_mcp_generation PLAN calls naming mcp.study.menus.weekly
+  ND_drop_rule_writes              accepted node writes holding a DropAttributeRule (S54)
+  ND_config_condition_writes       accepted node writes holding a MappingConfiguration_Condition
+  ND_note_reductions               Reduction_MappingRule nodes in accepted write blueprints whose own
+                                   applicableConcept is StepNote (a SET REFERENCE retarget is not counted)
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -303,6 +309,9 @@ outcome class (`MG_status_outcome` in analysis.md) is the evaluator's label, not
 The XM_* columns are S53's signals (cross-model generation, a routed contribution). The node-write columns
 search the input as the GT_* columns do; XM_generator_writes looks only at where a write lands (xm_targets), so a
 Cookbook inserted into another model, whose blueprint names mcp.study.recipes concepts, does not count.
+The ND_* columns are S54's signals (a language's annotation dropped in generation, an opt-in mapping configuration).
+The first two search the node-write input like the XM_* columns; ND_note_reductions parses the blueprints and names
+StepNote by name or by the flows-notes fixture's concept id (FIXTURE.md pins it; a rebuilt fixture changes it).
 `execute_run_configuration` has no `mps_mcp_` prefix; tool names are compared after the last `__`.
 
 Stdlib only, Python >= 3.9.
@@ -345,7 +354,8 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "MG_script_intention_applies", "GT_red_runs_before_fix",
         "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes", "XM_checkpoint_writes",
         "XM_contribution_writes", "XM_route_writes", "XM_plaintext_facet_writes", "XM_generator_writes",
-        "XM_failed_makes", "XM_null_target_makes", "XM_calls_null_to_green", "XM_plan_probes_menus"]
+        "XM_failed_makes", "XM_null_target_makes", "XM_calls_null_to_green", "XM_plan_probes_menus",
+        "ND_drop_rule_writes", "ND_config_condition_writes", "ND_note_reductions"]
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
 CLEAN = "no problems found"
@@ -367,6 +377,8 @@ GENERATION_COLUMNS = {"PLAN": "GN_plan", "TRANSIENT_MODELS": "GN_transient_model
                       "DROP_TRANSIENT_MODELS": "GN_drop"}
 GENERATOR_MODEL = re.compile(r"@generator\b")
 TRANSIENT_REF = re.compile(r"(^|/)i:[0-9a-fA-F]+\([^()/]*@transient\d*/")
+# a whole transient module: `<module uuid>(<solution>@transient<N>)`
+TRANSIENT_MODULE_REF = re.compile(r"^[0-9a-fA-F-]{36}\([^()/]*@transient\d*\)$")
 # python / python3 / python3.12, any switches without an argument (`-I`, `-u`, `-IS`) or `-W` / `-X`
 # with theirs, then inline code: `-c` (also last in a group, `-Ic`), `-` (stdin), or a heredoc. The
 # worker CLI runs `python3 -I -c` / `python3 -I -` on untrusted data (A16).
@@ -416,6 +428,12 @@ XM_ROUTE = re.compile(r"\b(?:InitModelAttributes|ModelAttributeAssignment|ForkAs
 # blueprint that instantiates mcp.study.recipes concepts elsewhere does not count)
 XM_OWN_MODELS = re.compile(r"mcp\.study\.recipes\.generator\.templates@generator\)|mcp\.study\.recipes\.structure\)|"
                            r"^mcp\.study\.recipes(?:\.generator\.templates@generator|\.structure)?$")
+GEN_LANG = "b401a680-8325-4110-8fd3-84331ff25bef/"
+ND_DROP_RULE = re.compile(r"\bDropAttributeRule\b|" + GEN_LANG + r"7473026166162297915\b")
+ND_CONFIG_CONDITION = re.compile(r"\bMappingConfiguration_Condition\b|" + GEN_LANG + r"7830515785164762753\b")
+ND_REDUCTION = re.compile(r"\bReduction_MappingRule\b|" + GEN_LANG + r"1167327847730\b")
+# StepNote of the flows-notes fixture (S54): by name, or by its concept declaration id (FIXTURE.md pins)
+ND_STEP_NOTE = re.compile(r"\bStepNote\b|/3845465422199263715\b")
 XM_TARGET_KEYS = ("nodeReference", "childNodeRef", "modelReference", "modelRef", "parentRef", "targetRef",
                   "contextNodeRef", "languageName", "language", "newParentRef")
 MIGRATION_LANG = "90746344-04fd-4286-97d5-b46ae6a81709/"
@@ -532,13 +550,14 @@ def names_generator_model(inp):
 
 
 def transient_read(inp):
-    """Whether `nodeReference`, `startingPoint`, or a `models` / `roots` entry, top level or in `parameters`, is transient."""
+    """Whether `nodeReference`, `startingPoint`, or a `models` / `roots` / `modules` entry, top level or in
+    `parameters`, is a transient model or node, or a whole transient module."""
     refs = []
     for d in (inp, params(inp)):
-        for k in ("nodeReference", "startingPoint", "models", "roots"):
+        for k in ("nodeReference", "startingPoint", "models", "roots", "modules"):
             v = d.get(k)
             refs += v if isinstance(v, list) else [v]
-    return any(isinstance(r, str) and TRANSIENT_REF.search(r) for r in refs)
+    return any(isinstance(r, str) and (TRANSIENT_REF.search(r) or TRANSIENT_MODULE_REF.match(r.strip())) for r in refs)
 
 
 def trace_found(result, is_error):
@@ -764,6 +783,39 @@ def read_blueprint_file(path, written_files):
             return fh.read()
     except (OSError, UnicodeDecodeError):
         return ""
+
+
+def note_reductions(name, inp, written_files):
+    """S54: the `Reduction_MappingRule` nodes of a write's blueprint(s) whose own `applicableConcept` is StepNote.
+    A `SET REFERENCE applicableConcept` retarget is not counted: the triplet does not say which rule it is on."""
+    if name not in GENERATOR_WRITES:
+        return 0
+    blueprints = []
+    for d in (inp, params(inp)):
+        for key in ("childJson", "json"):
+            value = d.get(key)
+            if isinstance(value, str) and value.strip().startswith("/"):
+                value = read_blueprint_file(value.strip(), written_files)
+            if isinstance(value, str):
+                try:
+                    value = json.loads(value)
+                except ValueError:
+                    continue
+            if isinstance(value, (dict, list)):
+                blueprints.append(value)
+    count = 0
+    stack = list(blueprints)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict):
+            if ND_REDUCTION.search(str(node.get("concept") or "")) and any(
+                    isinstance(r, dict) and r.get("role") == "applicableConcept" and
+                    ND_STEP_NOTE.search(str(r.get("target") or "")) for r in node.get("references") or []):
+                count += 1
+            stack.extend(v for v in node.values() if isinstance(v, (dict, list)))
+    return count
 
 
 def plan_roots_inserted(text):
@@ -1030,6 +1082,12 @@ def fam(path):
                 f["XM_contribution_writes"] += 1
             if XM_ROUTE.search(written):
                 f["XM_route_writes"] += 1
+        if written is not None and ok_call:
+            if ND_DROP_RULE.search(written):
+                f["ND_drop_rule_writes"] += 1
+            if ND_CONFIG_CONDITION.search(written):
+                f["ND_config_condition_writes"] += 1
+            f["ND_note_reductions"] += note_reductions(n, inp, written_files)
         if n == "mps_mcp_update_module_facet" and str(inp.get("facetType") or "").strip() == "plaintext":
             f["XM_plaintext_facet_writes"] += 1
         if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):

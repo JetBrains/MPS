@@ -19,6 +19,7 @@ Files live in `~/MPSProjects/mcp-study/fixtures/`, not in git. An empty project 
 | `control` | `a1d68fb0000afa311cff10c17220c4e93155b98abdadbeb28c332e3482f86107` | 2026-12-05 (S48; `mcp.study.control` with `loop` / `when` and no dataflow aspect, sandbox `Samples`, recipe `inputs/s48/FIXTURE.md`; MPS 261.25134 from sources) |
 | `fleet` | `2c813cea120ec6afb6bd4cfb0a266586a89b59217b90b7096f6b593c1d8f8ba7` | 2026-10-31 |
 | `flows-gen` | `af093a666e49b573bbacf1155ea94080349c2f957c9a6eabb5115739995ed8cc` | 2026-10-30 |
+| `flows-notes` | `eb660a181f6f708e3219029670c82807527cb01a9cedf018b19231e0f7a39183` | 2026-12-07 (S54; `flows-gen` with the rule order undone, the attribute `StepNote` and notes on three steps; recipe `inputs/s54/FIXTURE.md`; MPS 261.25134 from sources) |
 | `kaja-dataflow` | `e8ee8fc579774969e883d18326243075a1fa16666409e3804dac446899406aec` | file date not separately documented |
 | `kaja-dataflow-2` | `47964de81ba0999d06db198f12ec603492412fbc91454f64d048536160113acf` | file date not separately documented |
 | `kaja-editor` | `8a64206f7adac869e93c812fa7faf3019337f0595744b756505a26f12ae1c312` | 2026-11-01 (S35) |

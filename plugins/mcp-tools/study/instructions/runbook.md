@@ -282,7 +282,8 @@ observer's job, after the left-behind state has been recorded.
 
 ## Adding a scenario for a changed skill/tool
 Pick the smallest task that forces the changed path (e.g. a new tool parameter), reuse a fixture,
-write done criteria first, run once per selected model, compare its chains with the baseline `chains.json`.
+write done criteria first, rebuild the plugin after a skill change and check `diff -r` of `classes/…/skills`
+against `resources/…/skills` before the first run (lesson 46), run once per selected model, compare its chains with the baseline `chains.json`.
 The observer opens and closes the reused fixture the same way as for every scenario except S10 (announce paths; CLI open;
 `mps_mcp_close_project` close). Do not make the worker or the evaluator perform the swap — unless
 the swap itself is the changed surface, which is S10's declared exception above and should stay the

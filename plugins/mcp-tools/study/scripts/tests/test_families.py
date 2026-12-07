@@ -240,7 +240,8 @@ class FamiliesTest(unittest.TestCase):
                          "GT_red_runs_before_fix\tGT_runs_after_generator_write\t"
                          "NP_node_ptr_writes\tNP_hand_pointer_writes\tXM_checkpoint_writes\tXM_contribution_writes\t"
                          "XM_route_writes\tXM_plaintext_facet_writes\tXM_generator_writes\tXM_failed_makes\t"
-                         "XM_null_target_makes\tXM_calls_null_to_green\tXM_plan_probes_menus", header)
+                         "XM_null_target_makes\tXM_calls_null_to_green\tXM_plan_probes_menus\tND_drop_rule_writes\t"
+                         "ND_config_condition_writes\tND_note_reductions", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -1004,6 +1005,48 @@ class FamiliesTest(unittest.TestCase):
         self.assertCounts(families.fam(str(path)), XM_checkpoint_writes=1, XM_contribution_writes=1, XM_route_writes=2,
                           XM_plaintext_facet_writes=1, XM_generator_writes=2, XM_failed_makes=1, XM_null_target_makes=1,
                           XM_calls_null_to_green=3, XM_plan_probes_menus=1)
+
+    def test_t41_s54_drop_rule_and_config_condition_signals(self) -> None:
+        # a drop rule (by FQN), a configuration with a condition (by concept id), a reduction rule on StepNote (by the
+        # fixture's concept id), a reduction rule on another concept, a rejected drop rule write, and a read
+        G = "jetbrains.mps.lang.generator.structure."
+        main = "r:f5e41ac0-4666-4735-892f-9ad21437fb0e(mcp.study.flows.generator.templates@generator)/7787628450227719486"
+        note = "r:d84a36bd-946c-4d96-8553-cd9df4829dcd(mcp.study.flows.structure)/3845465422199263715"
+        drop = {"concept": G + "DropAttributeRule", "references": [{"role": "applicableConcept", "target": note}]}
+        cfg = {"concept": G + "MappingConfiguration", "children": [{"role": "condition", "nodes": [
+            {"concept": "b401a680-8325-4110-8fd3-84331ff25bef/7830515785164762753"}]}]}
+        red = {"concept": G + "Reduction_MappingRule", "references": [{"role": "applicableConcept", "target": note}],
+               "children": [{"role": "ruleConsequence", "nodes": [{"concept": G + "AbandonInput_RuleConsequence"}]}]}
+        other = dict(red, references=[{"role": "applicableConcept", "target": "r:d84a(mcp.study.flows.structure)/7787628450228108321"}])
+        add = lambda i, obj, res=None: write(i, "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD",
+                                             "nodeReference": main, "childRole": "x", "childJson": json.dumps(obj)}, *([res] if res else []))
+        # one write holding a drop rule on StepNote next to a reduction on another concept: no note reduction
+        both = {"concept": G + "MappingConfiguration", "children": [
+            {"role": "dropAttrubuteRule", "nodes": [drop]}, {"role": "reductionMappingRule", "nodes": [other]}]}
+        events = (add("d1", drop) + add("d2", drop, REJECTED)
+                  + write("c1", "mps_mcp_insert_root_node_from_json", {"modelReference": main.rsplit("/", 1)[0],
+                                                                      "json": json.dumps(cfg)})
+                  + add("r1", red) + add("r2", other)
+                  + write("b1", "mps_mcp_update_root_node_from_json", {"nodeReference": main, "json": json.dumps(both)})
+                  + add("d3", {"concept": "b401a680-8325-4110-8fd3-84331ff25bef/7473026166162297915"})
+                  + add("c2", {"concept": G + "MappingConfiguration_Condition"}))
+        path = self.runs / "S54-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), ND_drop_rule_writes=3, ND_config_condition_writes=2,
+                          ND_note_reductions=1)
+
+    def test_t42_transient_module_reads_count(self) -> None:
+        # a whole transient module read (compact structure, FIND_INSTANCES over modules) counts; a project module does not
+        mod = "13f0baf3-c825-43c0-92b5-45bfc346ace1(mcp.study.flowsdemo@transient2)"
+        events = (write("t1", "mps_mcp_get_compact_project_structure", {"startingPoint": mod})
+                  + write("t2", "mps_mcp_query_nodes", {"operation": "FIND_INSTANCES", "parameters": json.dumps(
+                          {"conceptRef": "mcp.study.flows.structure.StepNote", "scope": "modules", "modules": [mod]})})
+                  + write("t3", "mps_mcp_get_compact_project_structure", {"startingPoint": "mcp.study.flowsdemo"})
+                  + write("t4", "mps_mcp_get_compact_project_structure",
+                          {"startingPoint": "13f0baf3-c825-43c0-92b5-45bfc346ace1(mcp.study.flowsdemo)"}))
+        path = self.runs / "S54-sonnet-9-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), GN_transient_reads=2)
 
     def test_t37_tightening_needs_a_fixture_role_of_the_runs_scenario(self) -> None:
         # S28's fixture role `lead` made mandatory in place counts; the same call in a scenario without FIXTURE_ROLES does not
