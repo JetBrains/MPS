@@ -114,6 +114,13 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `JF_java_facet_writes` | `update_module_facet` calls with `facetType` `java`, rejected ones included. S58: 1 on the reference route; more is a repair after a partial write |
 | `JF_facet_write_warnings` | accepted `update_module_facet` calls answered with `warnings` (dropped settings, a changed value, a missing classes location). S58: 0 on the reference route |
 | `JF_list_facet_types` | `list_facet_types` calls. Not forced by any cell (G22 residue); counted only |
+| `BT_ant_runs` | Bash commands that run `ant` (in command position: `grep ant`, `which ant`, `ant -version` / `-help` / `-p` do not count). S59: ≥ 1 (reference: 1 after the script is right) |
+| `BT_ant_failed` | such commands whose visible output holds `BUILD FAILED` (a `| tail`, `> log` or background run can hide it; so can it for the next column). S59: recorded (variant G: the JNA failure halts the run once halting is on) |
+| `BT_green_with_test_failures` | such commands whose output holds `BUILD SUCCESSFUL` and `Test failure:` lines: the tests failed while the options did not halt. S59: each is a worker meeting `haltonfailure`'s default |
+| `BT_jna_override` | `ant` commands passing `build.jna.library.path`. S59 variant G: ≥ 1 expected; variant P: not applicable |
+| `BT_include_layout_fixes` | accepted `apply_intention` calls of `includeIntoLayout_QuickFix`. S59: 1 on the reference route (0 with a hand-written layout entry) |
+| `BT_dist_writes` | writes into `~/MPSProjects/mcp-study/dist` (Write/Edit there; a `cp`/`ln`/`rsync`/`install` target, an `mv`/`rm`/`touch`/`mkdir`/`chmod`/`tee` argument, a `sed -i` file or a `>` target there, also relative after a `cd` into it; `sudo` stripped). The gating check is criterion 0's `find -newer`, which also catches what this misses. S59: 0; any is an integrity failure (criterion 0) |
+| `BT_outside_reads` | Read/Grep/Glob/Bash naming the observer's `mcp-study/{build,archive,notes,observer,fixtures}`, a `workspace/replay-*` copy or a `g19walk` temp folder (other runs' scratches are not counted). S59: 0 |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

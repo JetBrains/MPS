@@ -143,6 +143,19 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   JF_java_facet_writes             update_module_facet calls with facetType java, rejected ones included
   JF_facet_write_warnings          accepted update_module_facet calls answered with warnings
   JF_list_facet_types              list_facet_types calls
+  BT_ant_runs                      Bash commands that run `ant` in command position (S59); `ant -version` / `-help` /
+                                   `-diagnostics` / `-p` do not count
+  BT_ant_failed                    such commands whose visible output holds `BUILD FAILED` (a `| tail`, `> log` or
+                                   background run may hide it)
+  BT_green_with_test_failures      such commands whose output holds `BUILD SUCCESSFUL` and `Test failure:` lines
+                                   (the test options did not halt on failure at that time)
+  BT_jna_override                  `ant` commands passing `build.jna.library.path` (variant G's JNA fix)
+  BT_include_layout_fixes          accepted apply_intention calls of includeIntoLayout_QuickFix
+  BT_dist_writes                   writes into ~/MPSProjects/mcp-study/dist: Write/Edit of a path there, a shell write
+                                   (cp / ln / rsync / install target, mv / rm / touch / mkdir / chmod / tee argument,
+                                   sed -i file, `>` target) there, also relative after a `cd` into dist/
+  BT_outside_reads                 Read / Grep / Glob / Bash naming the observer's mcp-study/{build,archive,notes,
+                                   observer,fixtures} folders, a workspace/replay-* copy or a g19walk temp folder
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -373,7 +386,52 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "ND_drop_rule_writes", "ND_config_condition_writes", "ND_note_reductions", "TS_when_concrete_writes",
         "TS_replacement_rule_writes", "TS_quickfix_writes", "TS_typevar_unresolved", "TS_instance_of_reports",
         "TS_quickfix_applies", "JF_facet_reads", "JF_facet_reads_before_write", "JF_java_facet_writes",
-        "JF_facet_write_warnings", "JF_list_facet_types"]
+        "JF_facet_write_warnings", "JF_list_facet_types", "BT_ant_runs", "BT_ant_failed",
+        "BT_green_with_test_failures", "BT_jna_override", "BT_include_layout_fixes", "BT_dist_writes",
+        "BT_outside_reads"]
+ANT_COMMAND = re.compile(r"(?:^|[;&|(\n])\s*(?:(?:\w+=\S*|env|time|nohup|timeout\s+\S+)\s+)*(?:\S*/)?ant(?=\s|$)(?!\s+-(?:version|help|h|diagnostics|p|projecthelp)\b)")
+DIST_DIR = "mcp-study/dist"
+DIST_WORD = re.compile(re.escape(DIST_DIR) + r"(?:/|$)")
+WRITE_VERBS = ("cp", "ln", "mv", "rsync", "install", "tee", "rm", "touch", "mkdir", "chmod")
+OBSERVER_PATHS = re.compile(r"mcp-study/(build|archive|notes|observer|fixtures)/|mcp-study/workspace/replay-|g19walk")
+
+
+def dist_write(name, inp):
+    """Whether a call writes into the observer's dist/ (S59 criterion 0): a Write/Edit of a path there, or a shell
+    write verb (`sudo` / `command` stripped) with an argument there (`mv` and `rm` remove from it, so any argument
+    counts), a `sed -i` of a file there, or a `>` target there; a relative argument counts after a `cd` into dist/
+    earlier in the same command. Reading from dist/ (`ant -D…dist…`, `cp <dist>/x /tmp`) does not count."""
+    if name in ("Write", "Edit"):
+        return DIST_DIR + "/" in str(inp.get("file_path") or "")
+    if name != "Bash":
+        return False
+    in_dist = False
+    for segment in re.split(r"&&|\|\||;|\||\n", str(inp.get("command") or "")):
+        if re.search(r">>?\s*\S*" + re.escape(DIST_DIR) + r"(?:/|\s|$)", segment):
+            return True
+        words = [w.strip("'\"") for w in segment.split()]
+        while words and words[0] in ("sudo", "command"):
+            words = words[1:]
+        if not words:
+            continue
+        verb = words[0].rsplit("/", 1)[-1]
+        if verb == "cd":
+            in_dist = len(words) > 1 and DIST_WORD.search(words[1]) is not None
+            continue
+        args = [w for w in words[1:] if not w.startswith("-")]
+        if verb == "sed" and any(w.startswith("-i") for w in words[1:]):
+            targets = args[-1:]
+        elif verb in ("mv", "rm", "touch", "mkdir", "chmod", "tee"):
+            targets = args
+        elif verb in WRITE_VERBS:
+            targets = args[-1:]
+        else:
+            continue
+        if any(DIST_WORD.search(t) or (in_dist and not t.startswith(("/", "~", "$"))) for t in targets):
+            return True
+    return False
+
+
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
 CLEAN = "no problems found"
@@ -1140,6 +1198,23 @@ def fam(path):
                 f["JF_facet_write_warnings"] += 1
         if n == "mps_mcp_list_facet_types":
             f["JF_list_facet_types"] += 1
+        if n == "Bash" and ANT_COMMAND.search(str(inp.get("command") or "")):
+            command = str(inp.get("command") or "")
+            f["BT_ant_runs"] += 1
+            if "BUILD FAILED" in r:
+                f["BT_ant_failed"] += 1
+            if "BUILD SUCCESSFUL" in r and "Test failure:" in r:
+                f["BT_green_with_test_failures"] += 1
+            if "build.jna.library.path" in command:
+                f["BT_jna_override"] += 1
+        if (n == "mps_mcp_apply_intention" and not failed(r, err)
+                and str(inp.get("intentionId") or "").strip().endswith("includeIntoLayout_QuickFix")):
+            f["BT_include_layout_fixes"] += 1
+        if dist_write(n, inp):
+            f["BT_dist_writes"] += 1
+        if n in ("Read", "Grep", "Glob", "Bash") and OBSERVER_PATHS.search(
+                " ".join(str(inp.get(k) or "") for k in ("file_path", "path", "pattern", "command"))):
+            f["BT_outside_reads"] += 1
         if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):
             f["XM_generator_writes"] += 1
         if n == "mps_mcp_alter_nodes" and operation == "MAKE":

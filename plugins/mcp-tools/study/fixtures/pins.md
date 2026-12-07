@@ -10,6 +10,7 @@ Files live in `~/MPSProjects/mcp-study/fixtures/`, not in git. An empty project 
 | `flow-java` | `027d26ec143b71461851d3d6fd81c209df86ed622dd0598d25b786a70c045b41` | file date not separately documented |
 | `alerts` | `7557fde745c46c15e5a0589358fedcc88dadbb0601f8d783d8ef7c4155d3a801` | 2026-11-01 (base of `alerts2`; ad-hoc editor exercises E1–E4) |
 | `alerts2` | `0db5f86f350f5a47c3f79516d3f96b1c54f313903faa2cebab181e35bb28b7a6` | 2026-11-01 (S31, S33, S38a; base of `alerts2-broken` and `alerts2-unmute`) |
+| `alerts-build` | `6e3ed251d9d56639b629f0f80c6086f24d6bb5412a8d7544d1e900fa0075582c` | 2026-12-07 (S59; `alerts2` + `java/alerts-cli/src/…/Main.java`, recipe `inputs/s59/FIXTURE.md`; no MPS call) |
 | `alerts2-broken` | `96631ae2acf303e1ec96a8914dc17cf9887361c49857fbcac11205263c7007b2` | 2026-11-01 (S34) |
 | `alerts2-unmute` | `000769424ec1360f0b0b3a4af4774103ea427ffa4a62e50d7c4d8cd97f685586` | 2026-12-05 (S49; `alerts2` + intentions model with the planted `UnmuteAlert`, recipe `inputs/s49/FIXTURE.md`; MPS 261.25134 from sources) |
 | `alerts2-compact` | `69849f69cd2027b047f0296b5859b1962a47d78563a8e0c0484723dcc424ccdb` | 2026-11-09 (S38b; the audited H1-opus-2 scratch) |

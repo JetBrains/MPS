@@ -452,3 +452,10 @@
     pre-fix evidence is the walk, not a worker run. → For a write tool, walk the partial and mis-cased forms of its
     input and read the state back with the matching read tool, not only the envelope; when the remedy lands before the
     rehearsal, record the walk as the pre-fix baseline and call the cell a regression cell.
+64. **A finished run's scratch is a reference solution for the next worker, and a directory mtime is not a write.** The
+    S59 rehearsal left opus's scratch, with a working `AlertsBuild`, in `workspace/` beside the next scratch, where a
+    worker's glob (`workspace/S59*/…`, seen in `S59-sonnet-1`) can reach it; the preflight `grep -rl AlertsBuild` caught
+    it only because it was written for the observer walk. The post-run `find -newer` sweep of `dist/` then flagged
+    `dist/MPS/system/log`, whose mtime Ant `generate` changes by creating and deleting a temp file, although no file in
+    it changed. → Archive and delete each run's scratch before the next launch whenever the task leaves a solution on
+    disk, and sweep a folder that must stay unchanged for files and links (`-type f -o -type l`), not for directories.

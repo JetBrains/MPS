@@ -104,6 +104,7 @@ A pass means the worker met `done_criteria.md`. It is evidence about the skills 
 | S56 | Extend S55's typesystem (fixture `calc-typed`) to hour literals, `Hours`, `==`, `Price` and casts: `+`/`*`/`<` typed by overloaded operation rules (an exact `Int,Int` row; no `conflicting rules` warning), `Hours` comparable with numbers by a comparison rule without subtyping, `Price` a substitute for `Dec` (the fit check must go through `typeof(entry)`); `Budget` must show exactly five errors. Hidden probe of 23 entries, 12 `OPERATION_TYPE` triples and 5 `IS_SUBTYPE` pairs, plus a structural check. |
 | S57 | Type four list and number functions on S56's language (fixture `calc-fn`: ranges `1 .. 5` of type `Range`, a subtype of `List<Int>` by a fixture rule): `sum`/`avg` through one helper class that finds the list type with `coerce`, `Int <: Dec` made weak and `round` checked by a strong check-only inequation, `abs` tested against `join(Dec \| Hours)` (needs `IType` on the calc types; the inequation form loses its text), the entry errors highlighted on the name (`messageTarget`); `Budget` must show exactly eight errors. Hidden probe of 31 entries (with where each problem sits), 4 `OPERATION_TYPE` triples and 4 `IS_SUBTYPE` pairs, plus a structural check. |
 | S58 | Let MPS compile an IntelliJ-built solution and run its class (fixture `recipes-tools`: `mcp.study.kitchen.tools` with Java facet `compile=ext`, `languageLevel=JAVA_9` and a jar library from which `PantryReport` reads the stock): flip the facet to MPS compilation keeping its other Java settings, make, and run `PantryReport` through an MPS run configuration. A partial facet write loses the classes location (`ClassNotFoundException`), the library (`stock: missing`) or the level. |
+| S59 | Ship the alerts language with an Ant build and check it there (fixture `alerts-build`: `alerts2` plus a plain Java tool `java/alerts-cli`; prerequisite `dist/` as S40): a hand-written build script with the plugin `Alerts.zip` (no tests, no sandbox), the plain Java module as a runnable `alerts-cli.jar` (Java 21, `Main-Class`), and a module-test configuration that runs the six editor tests with the built plugin, reports into `build/test-reports` and halts on failure; one Ant run against `dist/`, six tests passing. Traps: the test solution must be in the layout, `haltonfailure` off by default, reports kept by `clean`, the JNA path of a platform-independent MPS (variant G). Clean-room and negative replays gate. |
 | SMOKE | Not an eval. Lists open projects and stops. Readiness check after every MPS start. |
 
 ## Directory
@@ -1098,6 +1099,29 @@ memento, MAKE, run, 8 and 7 MPS calls): a regression and cost cell, not a model 
 **Frozen 2026-12-07** (prompt sha256 `31b7a59e…`). Isolation: joins the `recipes*` set (step 3 of "If the request…"
 below); no restart needed beyond that.
 
+**S59 — the alerts plugin with its tests and a command-line jar.** Drafted and walked 2026-12-07 for G19 (proposal
+`~/MPSProjects/mcp-study/notes/g19-proposal.md`, rev 3; settled after three Fable reviews). Fixture: `alerts-build`
+(`../fixtures/inputs/s59/FIXTURE.md`: `alerts2` plus `java/alerts-cli/src/…/Main.java`), prerequisite `dist/` as S40;
+preflight, integrity and the `dist/`-unchanged rule from `../scenarios/coverage/build-shared-criteria.md`. Forces
+`BuildModuleTestsPlugin` with a `BuildAspect_MpsTestModules` over the test solution, the test solution in the layout
+(`includeIntoLayout_QuickFix`), `haltonfailure` and `reportsDir` in the test options, a `BuildSource_JavaModule` packaged
+as a jar with a `Main-Class` manifest, and, in variant G, the JNA override `-Dbuild.jna.library.path=<dist>/lib/jna/aarch64`
+(D266, MPS-40586; the property is MPS's documented setting since MPS-37020); the observer's `replay.sh` runs the worker's command on a fresh extract and again with a planted failing test.
+A regression and cost cell for the module-test and plain-Java text written from the walk, and generalisation evidence
+only for the minimal plugin path (no generator, runtime or generation step). The walk also found D265 (PLAIN TEXT
+printed a Swing component dump). Not covered: the workflow language, `run code from solution`, the Windows archive,
+`NodesTestCase`-only test runs, Linux (G32).
+
+Run to verify: `mps-build-language` (`references/tests-and-workflow.md`, `layouts.md`, `java-parts.md`,
+`common-failures.md`, `ant-targets.md`, plus the S40a plugin references). Isolation: `alerts2*`/`alerts3*` ids (step 3
+of "If the request…"); restart MPS before every run, and archive the previous run's scratch first (it holds a working
+build script).
+
+**Frozen 2026-12-07** (prompt sha256 `bd1a1910…`) after a variant-G rehearsal: opus and sonnet (medium) both PASS in 36
+tool calls with one Ant run each, both replays passed. Both workers took the JNA override, `haltonfailure`, `reportsDir`
+and the manifest from the skill text on the first try (sonnet let the check's quick fix put the test solution in the
+layout), so no trap fired: a regression and cost cell, not a model discriminator; the walk is the pre-fix evidence.
+
 **SMOKE — not a scenario.** No `done_criteria.md`, no evaluation, `pass` stays empty. One
 `mps_mcp_list_open_projects` against the harness project. Use it only as the readiness gate
 after a start or restart.
@@ -1142,7 +1166,7 @@ skill whose **Run** column is not S1 or S3.
 | `mps-collections-and-closures` | S42 (frozen 2026-12-01): sequence operations, `sortBy`/`alsoSortBy`, comparator `sort`, `FunctionType` parameters and return values, maps, `yield`/`skip`/`stop`, a recursive closure through `invoke`, closure arguments of method calls | S9 (Console queries), S20–S24 (generator queries) | SAM conversion, `downcast`, sequence initializers, sorted collections (no cell) |
 | `mps-quotations` | S43 (frozen 2026-12-01): heavy quotations with all four antiquotation kinds (property incl. integer and enum, child, list, reference), placeholders, `featureId` ids, a BaseLanguage quotation with an internal reference, light quotations (`NodeBuilderList`, `# expr`, typed values), copy semantics, constructors not run | | `ModelNodeInitializer`, `ConvertToNodeBuilder`, quotations in typesystem / intentions / generator code (no cell) |
 | `mps-aspect-textgen` | S41 (frozen 2026-11-30) | | attributes, binary write, `found error`, `filePath`, `encoding`, base-component `extends`, root sub-concept units, TextGen behind a generator (no cell) |
-| `mps-build-language` | S40a (plugin: declaration, layout, library jars, icons, `mps_home`, generation in the Ant run), S40b (standalone IDE without the wizard: branding, startup script, layout imports, update feed, trust dialog, per-platform archives: variant G Linux and macOS aarch64, variant P the host's); frozen 2026-11-24, variant P not rehearsed | | `jetbrains.mps.build.workflow`, module tests, `run code from solution`, plain Java modules, the Windows archive (no cell) |
+| `mps-build-language` | S40a (plugin: declaration, layout, library jars, icons, `mps_home`, generation in the Ant run), S40b (standalone IDE without the wizard: branding, startup script, layout imports, update feed, trust dialog, per-platform archives: variant G Linux and macOS aarch64, variant P the host's); frozen 2026-11-24, variant P not rehearsed; S59 (module tests in the build: test solution in the layout, `haltonfailure`, `reportsDir`, the JNA path on a platform-independent MPS; a plain Java module as a runnable jar; a minimal plugin on a second sample) | | `jetbrains.mps.build.workflow`, `run code from solution`, the Windows archive (no cell, G32) |
 | `mps-run-configurations` | S7, S17, S18, S30–S35 (editor tests), S36, S38a, S38b, S48 (a dataflow test model), S55 (a typesystem test model), S49 (intention editor tests), S50 (a `BTestCase` model), S51 (a `MigrationTestCase` model), S52 (the same test after a later deletion), S58 (a Java Application for a module switched to MPS compilation; the `compileInMPS=false` gate) | S37, S42, S43 | |
 | `mps-console` | S9 (read-only), S28 (writing commands that migrate values), S50 (a `BLCommand` from parsed Java with Console imports that edits a language descriptor) | | evaluate before close |
 | `mps-project-management` | S10 | | observer opens for every cell except S10 do not measure this skill |
@@ -1168,7 +1192,7 @@ skill whose **Run** column is not S1 or S3.
 
 Do not run S1 as a stand-in. Say that the catalog has no cell, and add one if the change needs
 an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, including topics of covered skills that no cell forces, is
-[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G17, G19, G20, G23–G28, G30; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47, G11 by S48, G12 by S49, G14 by S50, G18 by S51, G13 by S51 revision 2, G29 by S52, G15 by S53, G16 by S54, G9 by S55, G31 by S56 and S57, G22 by S58).
+[`defects.md`](defects.md) "Coverage gaps" (G4, G7, G17, G20, G23–G28, G30, G32; G1 was closed by S41, G2 by S43, G3 by S42, G5 by S44, G8 and G21 by S45, G10 by S46, G6 by S47, G11 by S48, G12 by S49, G14 by S50, G18 by S51, G13 by S51 revision 2, G29 by S52, G15 by S53, G16 by S54, G9 by S55, G31 by S56 and S57, G22 by S58, G19 by S59).
 
 - `mps-aspect-actions` and `mps-aspect-editor-menus-and-keymaps` have only S30–S35 (frozen 2026-11-01; **By skill**) and S26 (hiding a concept with an empty default `SubstituteMenu`)
 - `mps-ide-plugin`
@@ -1181,11 +1205,11 @@ an eval ([`runbook.md`](runbook.md), "Adding a scenario"). The full gap list, in
 2. Run the **Run** cells only, on the models the user names. One model is enough to see whether
    the changed path is taken; a second model is a variance check, not a requirement.
 3. If several cells share a fixture language, restart MPS between them: S2/S8 on `statechart`, S25/S29 on `loans`, S26/S45/S46 on `tickets`,
-   and any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37/S42/S43/S50/S53/S58 on `recipes*`, S23/S24/S54 on `flows-gen`/`flows-notes`, S31/S33/S34/S38a/S38b/S39a/S39b/S49 on `alerts2*`/`alerts3*`, S35/S40a/S40b with S13/S16 on Kaja (S4 is in that set — it loads the same
+   and any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37/S42/S43/S50/S53/S58 on `recipes*`, S23/S24/S54 on `flows-gen`/`flows-notes`, S31/S33/S34/S38a/S38b/S39a/S39b/S49/S59 on `alerts2*`/`alerts3*`/`alerts-build`, S35/S40a/S40b with S13/S16 on Kaja (S4 is in that set — it loads the same
    language; S15's worker rebuilds it). S11 and S12 each need a restart before them, and an MPS
    that has not loaded the Expressions sample. A read-only cell (S9) may precede a language-changing one in the same process; S8
    may not, because its evaluation MAKEs the language (A8). S1 and S10 are synthesized and do not
-   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so do S48 (it builds `control`), S55 (it builds `calc`; its evaluation needs one more restart), S56 (it builds `calc-typed`'s language; likewise), S57 (it builds `calc-fn`'s language, including a structure rebuild; likewise), S49 (it builds `alerts2-unmute`), S50 (it builds `recipes-gen`'s language), S51 (it builds the two `meters` languages; revision 2's probe restarts MPS itself) S52 (it builds them again, on `meters-r2`) S53 (it builds `recipes-xmodel`'s generator and two plans, and keeps checkpoint records in the shared `checkpoints` module) and S54 (it builds `flows-notes`' language and generator). S14 needs
+   need that restart. S13, S16, S40a and S40b each need a restart before every run (they build the Kaja sample), and so do S59 (its Ant `generate` may rewrite the alerts `source_gen`), S48 (it builds `control`), S55 (it builds `calc`; its evaluation needs one more restart), S56 (it builds `calc-typed`'s language; likewise), S57 (it builds `calc-fn`'s language, including a structure rebuild; likewise), S49 (it builds `alerts2-unmute`), S50 (it builds `recipes-gen`'s language), S51 (it builds the two `meters` languages; revision 2's probe restarts MPS itself) S52 (it builds them again, on `meters-r2`) S53 (it builds `recipes-xmodel`'s generator and two plans, and keeps checkpoint records in the shared `checkpoints` module) and S54 (it builds `flows-notes`' language and generator). S14 needs
    no restart. S10 runs last, and only when it is in the list.
 4. Read the cell's caveats before calling a FAIL a regression (S4/D48, S9 session state).
 5. The live catalog is what the run measures: `run_worker.sh` installs it and records

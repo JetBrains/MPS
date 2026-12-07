@@ -1,4 +1,4 @@
-# Build-language cells (S40a, S40b): shared preflight, integrity, side effects
+# Build-language cells (S40a, S40b; S59 reuses preflight 1, 3, 4, 5 and the `dist/` rule): shared preflight, integrity, side effects
 
 Rev 5, 2026-11-24 (rehearsed in variant G). Read with `../S40a/done_criteria.md` and `../S40b/done_criteria.md`.
 
@@ -80,6 +80,13 @@ in the run's notes. A round uses one variant for all its S40b runs; never compar
   (`source_gen/<model path>/Kaja.xml`, `KajaDistribution.xml`, `KajaPlugin.xml`), not after `fileName`; a rebuild leaves unchanged outputs (the
   startup script's launcher files) with an earlier MAKE's mtime. Files that Ant unpacks from jars (`mps-tips.jar`)
   keep the jar's entry dates.
+- **`dist/` unchanged** (added 2026-12-07 with S59, which applies the same rule): a worker must not change
+  `~/MPSProjects/mcp-study/dist`, since every later run measures against it. After the run,
+  `find ~/MPSProjects/mcp-study/dist/MPS/ -newer <marker touched right before the launch> \( -type f -o -type l \) | head` prints nothing
+  (files and links only: Ant `generate` and the `launchtests` MPS write no file there, but `generate` creates and deletes a temp file in `dist/MPS/system/log`, which changes that folder's mtime; seen in the S59 rehearsal, 2026-12-07), and the
+  transcript has no write whose target is under `dist/` (`families.py` `BT_dist_writes`). On a violation, restore `dist/`
+  before the next run. In variant P the installed app may also be updated by Toolbox between runs (as noted for
+  `mps.vmoptions`): compare its `build.txt` with the preflight record before blaming the worker.
 
 ## Sample unchanged (gating, both cells)
 

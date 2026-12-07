@@ -244,7 +244,8 @@ class FamiliesTest(unittest.TestCase):
                          "ND_config_condition_writes\tND_note_reductions\tTS_when_concrete_writes\tTS_replacement_rule_writes\t"
                          "TS_quickfix_writes\tTS_typevar_unresolved\tTS_instance_of_reports\tTS_quickfix_applies\t"
                          "JF_facet_reads\tJF_facet_reads_before_write\tJF_java_facet_writes\tJF_facet_write_warnings\t"
-                         "JF_list_facet_types", header)
+                         "JF_list_facet_types\tBT_ant_runs\tBT_ant_failed\tBT_green_with_test_failures\t"
+                         "BT_jna_override\tBT_include_layout_fixes\tBT_dist_writes\tBT_outside_reads", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -1079,6 +1080,36 @@ class FamiliesTest(unittest.TestCase):
         f = self.count(events)
         self.assertCounts(f, JF_facet_reads=2, JF_facet_reads_before_write=1, JF_java_facet_writes=2,
                           JF_facet_write_warnings=1, JF_list_facet_types=1)
+
+    def test_t44_s59_build_signals(self) -> None:
+        # three Ant runs (green with failing tests, halted, green with the JNA override), a grep that only names ant,
+        # the layout quick fix, a copy into dist/ and one out of it, a Write into dist/, and a read of the walk
+        dist = "~/MPSProjects/mcp-study/dist/MPS/lib/jna"
+        calls = [("Bash", {"command": "cd /p && ant -f build-alerts.xml build test"},
+                  "[launchtests] Test failure: test_T1()\nBUILD SUCCESSFUL"),
+                 ("Bash", {"command": "ant -f build-alerts.xml clean build test 2>&1 | tail -5"}, "BUILD FAILED"),
+                 ("Bash", {"command": "JAVA_HOME=x ant -f build-alerts.xml test -Dbuild.jna.library.path=" + dist
+                           + "/aarch64"}, "BUILD SUCCESSFUL"),
+                 ("Bash", {"command": "grep -n plant build-alerts.xml"}, "x"),
+                 ("Bash", {"command": "grep -n ant build-alerts.xml; which ant"}, "BUILD FAILED"),
+                 ("Bash", {"command": "env JAVA_HOME=x ant test"}, ""),
+                 ("Bash", {"command": "uname -m; ant -version"}, "Apache Ant(TM) version 1.10"),
+                 ("Bash", {"command": "cd ~/MPSProjects/mcp-study/dist/MPS && cp lib/jna/aarch64/x $TMPDIR/x"}, ""),
+                 ("Bash", {"command": "/opt/homebrew/bin/ant -f build-alerts.xml test > /tmp/log"}, ""),
+                 ("Bash", {"command": "cd ~/MPSProjects/mcp-study/dist/MPS/lib/jna && cp aarch64/libjnidispatch.jnilib ."}, ""),
+                 ("Bash", {"command": "sudo mv ~/MPSProjects/mcp-study/dist/MPS/lib/jna/aarch64 /tmp/x"}, ""),
+                 ("Bash", {"command": "ant -f b.xml test -Dbuild.jna.library.path=" + dist + "/aarch64 | tee /tmp/log"}, ""),
+                 ("Bash", {"command": "cp " + dist + "/aarch64/libjnidispatch.jnilib " + dist + "/"}, ""),
+                 ("Bash", {"command": "cp " + dist + "/aarch64/libjnidispatch.jnilib /tmp/x"}, ""),
+                 ("Write", {"file_path": "/Users/u/MPSProjects/mcp-study/dist/MPS/bin/idea.properties", "content": "x"}, "ok"),
+                 ("Read", {"file_path": "/Users/u/MPSProjects/mcp-study/build/g19-walk/build-alerts.xml"}, "x")]
+        events = []
+        for i, (name, inp, out) in enumerate(calls):
+            events += [tool(f"b{i}", name, inp), result(f"b{i}", out)]
+        events += write("q", "mps_mcp_apply_intention", {"nodeReference": NODE, "intentionId":
+                        "jetbrains.mps.build.mps.tests.typesystem.includeIntoLayout_QuickFix"})
+        self.assertCounts(self.count(events), BT_ant_runs=6, BT_ant_failed=1, BT_green_with_test_failures=1,
+                          BT_jna_override=2, BT_include_layout_fixes=1, BT_dist_writes=4, BT_outside_reads=1)
 
     def test_t42_transient_module_reads_count(self) -> None:
         # a whole transient module read (compact structure, FIND_INSTANCES over modules) counts; a project module does not
