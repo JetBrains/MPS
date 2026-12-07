@@ -135,6 +135,8 @@ Open `references/ide-log.md` to read the IDE log (`idea.log`): `mps_mcp_read_ide
 
 Open `references/mcp-server-troubleshooting.md` when MCP calls fail session-wide (e.g. `URISyntaxException: Illegal character in path` from a project path that contains a space).
 
+Open `references/module-facet-settings.md` before changing a module facet (`mps_mcp_update_module_facet`): the settings replace the facet's whole saved state, so read them with `mps_mcp_get_module_facets` and send them back with only your change; it also lists the Java facet's settings (`compile`, the classes location, libraries) and the `plaintext` / `documentation` / `generator` keys.
+
 Open `references/mcp-tools-index.md` for the complete inventory of MPS MCP tools grouped by Project/Structure, Modules and Models, Root Nodes and Nodes, Console, and Language Definition.
 
 ## Boundaries
