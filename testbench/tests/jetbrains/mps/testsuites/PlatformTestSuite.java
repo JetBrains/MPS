@@ -44,6 +44,7 @@ import org.junit.runners.model.RunnerBuilder;
     jetbrains.mps.vcs.diff.ui.common.TripleChangeGroupLayoutTest.Painting.class,
     jetbrains.mps.vcs.changesmanager.editor.ChangeStripsPainterTest.Painting.class,
     jetbrains.mps.vcs.changesmanager.editor.VcsMessageBatchTest.Checks.class,
+    jetbrains.mps.vcs.platform.mergedriver.MergeDriverOptionsDialogTest.Checks.class,
     jetbrains.mps.nodeEditor.MessagesGutterTest.class,
     jetbrains.mps.vcs.diff.ui.common.NextPreviousTraverserTest.Navigation.class,
     jetbrains.mps.ide.vcs.test.merge.ChangesCalculationTest.class,
