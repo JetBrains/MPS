@@ -15,7 +15,10 @@
  */
 package jetbrains.mps.nodeEditor.updater;
 
+import com.intellij.openapi.application.AccessToken;
+import com.intellij.util.SlowOperations;
 import jetbrains.mps.editor.runtime.HeadlessEditorComponent;
+import jetbrains.mps.ide.MPSCoreComponents;
 import jetbrains.mps.ide.ThreadUtils;
 import jetbrains.mps.ide.project.ProjectHelper;
 import jetbrains.mps.logging.Logger;
@@ -88,7 +91,10 @@ public class UpdaterImpl implements Updater {
     // first cleaning collected events because subsequent update process may call flushModelEvents()
     // for now and it is expected that all events should be already processed
     myModelListenersController.clearCollectedEvents();
-    doUpdate(null);
+    // build language's editor may access VFS, see also MPS-38958
+    try(AccessToken ignore = SlowOperations.knownIssue("MPS-40524")) {
+      doUpdate(null);
+    }
     fireEditorUpdated(wasInProgress);
   }
 
