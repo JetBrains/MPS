@@ -39,6 +39,7 @@ Files live in `~/MPSProjects/mcp-study/fixtures/`, not in git. An empty project 
 | `recipes-gen` | `e9fd62584d0c0358affd82d729662197c1871d6a5a62618d2c421744092a96f3` | 2026-10-29 |
 | `recipes-gen-broken` | `a0370dbd8445e098dd7fdad6988c0d5c66e2a4d63363e64aea1ecef3b303c6ce` | 2026-11-02 (S36) |
 | `recipes-xmodel` | `3740034f492fe88518114d218856968ac68f7db53d04472185d0e1636b0e5a20` | 2026-12-06 (S53; `recipes-gen` + the `recipeClass` label and a `map Cookbook` rule with a label lookup, cookbook `WeeknightBasics`; recipe `inputs/s53/FIXTURE.md`; MPS 261.25134 from sources) |
+| `recipes-tools` | `9049a6da7e985bbc287e0715d51cea5f1e20d3982c192ca5bd0f8c8352e87a17` | 2026-12-07 (S58; `recipes-gen` + the solution `mcp.study.kitchen.tools` compiled outside MPS, `PantryReport` and `lib/pantry-stock.jar`; recipe `inputs/s58/FIXTURE.md`; MPS 261.25134 from sources) |
 | `recipes-planner` | `c54e48ba0765caf6226d28b53c955792c69015bd5c1d482630872131610b5a97` | 2026-12-01 (S42; `recipes-full` + brunch data + `PlannerTest`, recipe `inputs/s42/FIXTURE.md`) |
 | `recipes-misgen` | `ec971bc6005223ae608ae37b30851aabdc2f0eb0710b84a299b3448cc8709199` | 2026-10-23 |
 | `shifts` | `f5e15bf37f5c80301c80c824327419ff1d641db3614b8a02f2a5bde8bba3bc35` | 2026-10-31 |

@@ -109,6 +109,11 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `TS_typevar_unresolved` | node-write answers reporting a `TypeVarReference` target unresolved (an insert warning or a SET REFERENCE error; an insert with `runConstraintHandlers` false reports only `stillBroken`). D257: 0 after the fix |
 | `TS_instance_of_reports` | `check_root_node_problems` answers containing `(instance of ` (a type concatenated into a message; a report in a temp file is not read). D255: each one is a worker meeting the old pitfall |
 | `TS_quickfix_applies` | accepted `apply_intention` calls whose `intentionId` ends in `_QuickFix`. S55: ≥ 1 |
+| `JF_facet_reads` | `get_module_facets` calls. S58: ≥ 1 expected (rehearsal 2 and 2: one before the write, one read-back) |
+| `JF_facet_reads_before_write` | `get_module_facets` calls before the first `update_module_facet` with `facetType` `java`. S58: ≥ 1 expected; 0 means the worker wrote blind and relied on the D261 warnings |
+| `JF_java_facet_writes` | `update_module_facet` calls with `facetType` `java`, rejected ones included. S58: 1 on the reference route; more is a repair after a partial write |
+| `JF_facet_write_warnings` | accepted `update_module_facet` calls answered with `warnings` (dropped settings, a changed value, a missing classes location). S58: 0 on the reference route |
+| `JF_list_facet_types` | `list_facet_types` calls. Not forced by any cell (G22 residue); counted only |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

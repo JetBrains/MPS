@@ -445,3 +445,10 @@
     Before settling for a structural gate, ask what input leaves the distinguishing state open (a type variable, an
     error upstream, a weak-only pair inside a union) and walk it; give the skill reviewer the engine sources as well
     as the walk's evidence.
+63. **A tool whose answer says `ok` is not proof the write meant what the caller meant.** The G22 walk sent a one-key
+    Java facet setting and got `{"updated":true}` with no warning; the module then made "successfully", checked clean,
+    and failed to run, because the settings had replaced the facet's whole state. Its docs described the accepted JSON
+    shapes, not the replace semantics. The rehearsal after the fix (S58) was then easy for both models, so the cell's
+    pre-fix evidence is the walk, not a worker run. → For a write tool, walk the partial and mis-cased forms of its
+    input and read the state back with the matching read tool, not only the envelope; when the remedy lands before the
+    rehearsal, record the walk as the pre-fix baseline and call the cell a regression cell.

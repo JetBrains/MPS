@@ -138,6 +138,11 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   TS_instance_of_reports           check_root_node_problems answers containing `(instance of ` (D255: a type
                                    concatenated into a message); a report written to a temp file is not read
   TS_quickfix_applies              accepted apply_intention calls whose intentionId ends in `_QuickFix`
+  JF_facet_reads                   get_module_facets calls (S58)
+  JF_facet_reads_before_write      get_module_facets calls before the first update_module_facet with facetType java
+  JF_java_facet_writes             update_module_facet calls with facetType java, rejected ones included
+  JF_facet_write_warnings          accepted update_module_facet calls answered with warnings
+  JF_list_facet_types              list_facet_types calls
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -367,7 +372,8 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "XM_failed_makes", "XM_null_target_makes", "XM_calls_null_to_green", "XM_plan_probes_menus",
         "ND_drop_rule_writes", "ND_config_condition_writes", "ND_note_reductions", "TS_when_concrete_writes",
         "TS_replacement_rule_writes", "TS_quickfix_writes", "TS_typevar_unresolved", "TS_instance_of_reports",
-        "TS_quickfix_applies"]
+        "TS_quickfix_applies", "JF_facet_reads", "JF_facet_reads_before_write", "JF_java_facet_writes",
+        "JF_facet_write_warnings", "JF_list_facet_types"]
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
 CLEAN = "no problems found"
@@ -904,6 +910,7 @@ def fam(path):
     after_clean, after_summary, after_sample = set(), set(), set()
     gcd = []
     plan_roots = 0
+    java_facet_written = False
     made = False
     generator_written = traced = False
     written_files = {}
@@ -1121,6 +1128,18 @@ def fam(path):
             f["TS_quickfix_applies"] += 1
         if n == "mps_mcp_update_module_facet" and str(inp.get("facetType") or "").strip() == "plaintext":
             f["XM_plaintext_facet_writes"] += 1
+        if n == "mps_mcp_get_module_facets":
+            f["JF_facet_reads"] += 1
+            if not java_facet_written:
+                f["JF_facet_reads_before_write"] += 1
+        if n == "mps_mcp_update_module_facet":
+            if str(inp.get("facetType") or "").strip() == "java":
+                f["JF_java_facet_writes"] += 1
+                java_facet_written = True
+            if not failed(r, err) and '"warnings"' in r:
+                f["JF_facet_write_warnings"] += 1
+        if n == "mps_mcp_list_facet_types":
+            f["JF_list_facet_types"] += 1
         if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):
             f["XM_generator_writes"] += 1
         if n == "mps_mcp_alter_nodes" and operation == "MAKE":

@@ -242,7 +242,9 @@ class FamiliesTest(unittest.TestCase):
                          "XM_route_writes\tXM_plaintext_facet_writes\tXM_generator_writes\tXM_failed_makes\t"
                          "XM_null_target_makes\tXM_calls_null_to_green\tXM_plan_probes_menus\tND_drop_rule_writes\t"
                          "ND_config_condition_writes\tND_note_reductions\tTS_when_concrete_writes\tTS_replacement_rule_writes\t"
-                         "TS_quickfix_writes\tTS_typevar_unresolved\tTS_instance_of_reports\tTS_quickfix_applies", header)
+                         "TS_quickfix_writes\tTS_typevar_unresolved\tTS_instance_of_reports\tTS_quickfix_applies\t"
+                         "JF_facet_reads\tJF_facet_reads_before_write\tJF_java_facet_writes\tJF_facet_write_warnings\t"
+                         "JF_list_facet_types", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -1062,6 +1064,21 @@ class FamiliesTest(unittest.TestCase):
         path.write_text("".join(json.dumps(e) + "\n" for e in events))
         self.assertCounts(families.fam(str(path)), TS_when_concrete_writes=1, TS_replacement_rule_writes=1,
                           TS_quickfix_writes=1, TS_typevar_unresolved=2, TS_instance_of_reports=1, TS_quickfix_applies=1)
+
+    def test_t43_s58_facet_signals(self) -> None:
+        # a read, a plaintext write (not java), a java write answered with warnings, a read after it, a rejected java
+        # write, and a list_facet_types call
+        warned = {"ok": True, "data": {"updated": True}, "warnings": ["it no longer has languageLevel"]}
+        events = (write("f1", "mps_mcp_get_module_facets", {"moduleName": "m"})
+                  + write("f2", "mps_mcp_update_module_facet", {"moduleName": "m", "facetType": "plaintext"})
+                  + write("f3", "mps_mcp_update_module_facet", {"moduleName": "m", "facetType": "java"}, warned)
+                  + write("f4", "mps_mcp_get_module_facets", {"moduleName": "m"})
+                  + write("f5", "mps_mcp_update_module_facet", {"moduleName": "m", "facetType": "java"},
+                          {"ok": False, "error": "settingsJson is a whole mps_mcp_get_module_facets entry"})
+                  + write("f6", "mps_mcp_list_facet_types", {"moduleName": "m"}))
+        f = self.count(events)
+        self.assertCounts(f, JF_facet_reads=2, JF_facet_reads_before_write=1, JF_java_facet_writes=2,
+                          JF_facet_write_warnings=1, JF_list_facet_types=1)
 
     def test_t42_transient_module_reads_count(self) -> None:
         # a whole transient module read (compact structure, FIND_INSTANCES over modules) counts; a project module does not
