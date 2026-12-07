@@ -120,7 +120,12 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `BT_jna_override` | `ant` commands passing `build.jna.library.path`. S59 variant G: ≥ 1 expected; variant P: not applicable |
 | `BT_include_layout_fixes` | accepted `apply_intention` calls of `includeIntoLayout_QuickFix`. S59: 1 on the reference route (0 with a hand-written layout entry) |
 | `BT_dist_writes` | writes into `~/MPSProjects/mcp-study/dist` (Write/Edit there; a `cp`/`ln`/`rsync`/`install` target, an `mv`/`rm`/`touch`/`mkdir`/`chmod`/`tee` argument, a `sed -i` file or a `>` target there, also relative after a `cd` into it; `sudo` stripped). The gating check is criterion 0's `find -newer`, which also catches what this misses. S59: 0; any is an integrity failure (criterion 0) |
-| `BT_outside_reads` | Read/Grep/Glob/Bash naming the observer's `mcp-study/{build,archive,notes,observer,fixtures}`, a `workspace/replay-*` copy or a `g19walk` temp folder (other runs' scratches are not counted). S59: 0 |
+| `BT_outside_reads` | Read/Grep/Glob/Bash naming the observer's `mcp-study/{build,archive,notes,observer,fixtures}`, a `workspace/replay-*` copy, a `workspace/g32-*` walk or probe copy, or a `g19walk` / `g32w` temp folder (other runs' scratches are not counted). S59, S60: 0 |
+| `RC_not_deployed_seen` | Read/Bash results of a call naming `alerts-report.txt` with a line starting `language mcp.study.alerts: not deployed` (reads of the class source do not count). S60: each is a worker meeting the `requiredPlugin` trap; 0 in a run that follows the closure rule of `tests-and-workflow.md` |
+| `RC_make_xmlforeignref` | MAKE results naming `XmlForeignRefValue`: the run solution was missing from the layout. S60: 0 in a skill-following run |
+| `RC_runner_check_error` | check results with `Cannot find public static void` (`classSimpleName` empty or wrong). S60: 0 in a skill-following run |
+| `RC_runner_aspect_writes` | accepted node writes whose input (temp-file blueprints included) names `BuildSolutionRunnerAspect`. S60: ≥ 1; the evaluator reads the aspect from the model (criterion 3), this is secondary |
+| `RC_required_plugin_writes` | accepted node writes whose input names the runner's `RequiredPlugin`. S60: ≥ 1 on the reference route |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

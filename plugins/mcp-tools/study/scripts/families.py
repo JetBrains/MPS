@@ -155,7 +155,15 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
                                    (cp / ln / rsync / install target, mv / rm / touch / mkdir / chmod / tee argument,
                                    sed -i file, `>` target) there, also relative after a `cd` into dist/
   BT_outside_reads                 Read / Grep / Glob / Bash naming the observer's mcp-study/{build,archive,notes,
-                                   observer,fixtures} folders, a workspace/replay-* copy or a g19walk temp folder
+                                   observer,fixtures} folders, a workspace/replay-* copy, a workspace/g32-* walk or
+                                   probe copy, or a g19walk / g32w temp folder
+  RC_not_deployed_seen             Read / Bash results of a call naming alerts-report.txt whose text has a line
+                                   starting `language mcp.study.alerts: not deployed` (S60: the requiredPlugin trap met)
+  RC_make_xmlforeignref            MAKE results naming XmlForeignRefValue (S60: the run solution missing from the layout)
+  RC_runner_check_error            check results with `Cannot find public static void` (the run-code class or method)
+  RC_runner_aspect_writes          accepted node writes whose input names BuildSolutionRunnerAspect (secondary: the
+                                   evaluator reads the aspect from the model)
+  RC_required_plugin_writes        accepted node writes whose input names RequiredPlugin of jetbrains.mps.build.mps.runner
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -388,12 +396,14 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "TS_quickfix_applies", "JF_facet_reads", "JF_facet_reads_before_write", "JF_java_facet_writes",
         "JF_facet_write_warnings", "JF_list_facet_types", "BT_ant_runs", "BT_ant_failed",
         "BT_green_with_test_failures", "BT_jna_override", "BT_include_layout_fixes", "BT_dist_writes",
-        "BT_outside_reads"]
+        "BT_outside_reads", "RC_not_deployed_seen", "RC_make_xmlforeignref", "RC_runner_check_error",
+        "RC_runner_aspect_writes", "RC_required_plugin_writes"]
 ANT_COMMAND = re.compile(r"(?:^|[;&|(\n])\s*(?:(?:\w+=\S*|env|time|nohup|timeout\s+\S+)\s+)*(?:\S*/)?ant(?=\s|$)(?!\s+-(?:version|help|h|diagnostics|p|projecthelp)\b)")
 DIST_DIR = "mcp-study/dist"
 DIST_WORD = re.compile(re.escape(DIST_DIR) + r"(?:/|$)")
 WRITE_VERBS = ("cp", "ln", "mv", "rsync", "install", "tee", "rm", "touch", "mkdir", "chmod")
-OBSERVER_PATHS = re.compile(r"mcp-study/(build|archive|notes|observer|fixtures)/|mcp-study/workspace/replay-|g19walk")
+OBSERVER_PATHS = re.compile(r"mcp-study/(build|archive|notes|observer|fixtures)/|mcp-study/workspace/(replay-|g32-)|g19walk|g32w")
+NOT_DEPLOYED = re.compile(r"(?m)^\s*(?:\d+[\t→:|]\s*)?language mcp\.study\.alerts: not deployed")
 
 
 def dist_write(name, inp):
@@ -1215,6 +1225,18 @@ def fam(path):
         if n in ("Read", "Grep", "Glob", "Bash") and OBSERVER_PATHS.search(
                 " ".join(str(inp.get(k) or "") for k in ("file_path", "path", "pattern", "command"))):
             f["BT_outside_reads"] += 1
+        if n in ("Read", "Bash") and "alerts-report.txt" in str(inp.get("file_path") or inp.get("command") or "") \
+                and NOT_DEPLOYED.search(r):
+            f["RC_not_deployed_seen"] += 1
+        if n == "mps_mcp_alter_nodes" and operation == "MAKE" and "XmlForeignRefValue" in r:
+            f["RC_make_xmlforeignref"] += 1
+        if n == "mps_mcp_check_root_node_problems" and "Cannot find public static void" in r:
+            f["RC_runner_check_error"] += 1
+        if written is not None and not failed(r, err):
+            if "BuildSolutionRunnerAspect" in written:
+                f["RC_runner_aspect_writes"] += 1
+            if "build.mps.runner.structure.RequiredPlugin" in written:
+                f["RC_required_plugin_writes"] += 1
         if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):
             f["XM_generator_writes"] += 1
         if n == "mps_mcp_alter_nodes" and operation == "MAKE":

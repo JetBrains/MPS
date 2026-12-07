@@ -459,3 +459,9 @@
     `dist/MPS/system/log`, whose mtime Ant `generate` changes by creating and deleting a temp file, although no file in
     it changed. → Archive and delete each run's scratch before the next launch whenever the task leaves a solution on
     disk, and sweep a folder that must stay unchanged for files and links (`-type f -o -type l`), not for directories.
+65. **A prompt's self-check can rewrite the evidence a criterion dates.** S60's "Done when" asks the worker to run
+    `publishReport` on its own with no `build/` folder; S60-opus-1 did that with `rm -rf build` after its `build` run, so
+    criterion 4's "report mtime inside criterion 5's run" could not hold for a correct solution (rev 1 FAIL, rev 2 PASS).
+    The same walk's preflight pattern `*g32*` matched the test suites' `mcp-calllog32…` temp folders. → When a prompt asks
+    for a check that deletes or rewrites artifacts, gate the artifacts by content and the route by a clean-room replay,
+    not by which run wrote them last; anchor preflight name patterns (`g32*`, not `*g32*`).

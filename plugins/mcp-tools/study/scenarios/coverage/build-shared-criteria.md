@@ -1,4 +1,4 @@
-# Build-language cells (S40a, S40b; S59 reuses preflight 1, 3, 4, 5 and the `dist/` rule): shared preflight, integrity, side effects
+# Build-language cells (S40a, S40b; S59 and S60 reuse preflight 1, 3, 4, 5 and the `dist/` rule): shared preflight, integrity, side effects
 
 Rev 5, 2026-11-24 (rehearsed in variant G). Read with `../S40a/done_criteria.md` and `../S40b/done_criteria.md`.
 

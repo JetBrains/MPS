@@ -245,7 +245,9 @@ class FamiliesTest(unittest.TestCase):
                          "TS_quickfix_writes\tTS_typevar_unresolved\tTS_instance_of_reports\tTS_quickfix_applies\t"
                          "JF_facet_reads\tJF_facet_reads_before_write\tJF_java_facet_writes\tJF_facet_write_warnings\t"
                          "JF_list_facet_types\tBT_ant_runs\tBT_ant_failed\tBT_green_with_test_failures\t"
-                         "BT_jna_override\tBT_include_layout_fixes\tBT_dist_writes\tBT_outside_reads", header)
+                         "BT_jna_override\tBT_include_layout_fixes\tBT_dist_writes\tBT_outside_reads\tRC_not_deployed_seen\t"
+                         "RC_make_xmlforeignref\tRC_runner_check_error\tRC_runner_aspect_writes\t"
+                         "RC_required_plugin_writes", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -1110,6 +1112,32 @@ class FamiliesTest(unittest.TestCase):
                         "jetbrains.mps.build.mps.tests.typesystem.includeIntoLayout_QuickFix"})
         self.assertCounts(self.count(events), BT_ant_runs=6, BT_ant_failed=1, BT_green_with_test_failures=1,
                           BT_jna_override=2, BT_include_layout_fixes=1, BT_dist_writes=4, BT_outside_reads=1)
+
+    def test_t45_s60_run_code_signals(self) -> None:
+        # the report read twice (not deployed, then fixed), a grep of the class source that holds the same text, a MAKE
+        # with the layout error, a check with the runner error, an aspect write and a required-plugin write, and a read
+        # of the walk copy
+        report = "/p/build/artifacts/AlertsBuild/report/alerts-report.txt"
+        calls = [("Bash", {"command": "cat " + report}, "alerts report\nlanguage mcp.study.alerts: not deployed\n"),
+                 ("Read", {"file_path": report}, "     1\talerts report\n     2\tlanguage mcp.study.alerts: not deployed\n"),
+                 ("Bash", {"command": "cat " + report}, "alerts report\nlanguage mcp.study.alerts: 23 concepts\n"),
+                 ("Bash", {"command": "grep -rn deployed solutions/mcp.study.alerts.report/source_gen"},
+                  'AlertsReport.java:22: text.append("language mcp.study.alerts: not deployed\\n");'),
+                 ("Read", {"file_path": "/Users/u/MPSProjects/mcp-study/workspace/g32-walk-20261207T1942/build-alerts.xml"}, "x")]
+        events = []
+        for i, (name, inp, out) in enumerate(calls):
+            events += [tool(f"c{i}", name, inp), result(f"c{i}", out)]
+        events += [tool("m", "mps_mcp_alter_nodes", {"operation": "MAKE", "parameters": "{}"}),
+                   result("m", ok({"success": False, "details": [{"kind": "ERROR", "text":
+                          "broken reference 'target' in [value] XmlForeignRefValue null[1]"}]}))]
+        events += [tool("k", "mps_mcp_check_root_node_problems", {"nodeReference": NODE}),
+                   result("k", ok([{"messages": [{"message": "Error: Cannot find public static void MainClass.mpsMain(...) in x"}]}]))]
+        events += write("a", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": NODE, "childRole": "aspects",
+                        "childJson": '{"concept":"jetbrains.mps.build.mps.runner.structure.BuildSolutionRunnerAspect"}'})
+        events += write("p", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": NODE, "childRole": "requiredPlugin",
+                        "childJson": '{"concept":"jetbrains.mps.build.mps.runner.structure.RequiredPlugin"}'})
+        self.assertCounts(self.count(events), RC_not_deployed_seen=2, RC_make_xmlforeignref=1, RC_runner_check_error=1,
+                          RC_runner_aspect_writes=1, RC_required_plugin_writes=1, BT_outside_reads=1)
 
     def test_t42_transient_module_reads_count(self) -> None:
         # a whole transient module read (compact structure, FIND_INSTANCES over modules) counts; a project module does not
