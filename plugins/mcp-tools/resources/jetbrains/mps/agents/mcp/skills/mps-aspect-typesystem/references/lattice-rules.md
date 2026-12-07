@@ -49,6 +49,8 @@ subtyping rule supertypesOf_linkedlist {
 }
 ```
 
+`isWeak` (`weak = true` in the editor) makes the supertype weak, an implicit conversion: weak checks (`:<=:`, `isSubtype`, the least common supertype of several lower bounds, `coerce`, `:~:`) still use it, strong ones (`:<<=:`, `isStrongSubtype`) do not, except against a `join(…)`. Turning a rule weak therefore changes only the strong checks; `IS_SUBTYPE` then answers `isSubtype` true, `isStrongSubtype` false (`references/join-coerce-strong.md`).
+
 Fill in `body` (a `StatementList`) with `ReturnStatement` → `Quotation` for the supertype — see `references/json-blueprints.md` for the AST. For `nlist<>` supertypes use BaseLanguage `LocalVariableDeclarationStatement` + `nlist.add(...)` calls, then `return res;`.
 
 FQN: `jetbrains.mps.lang.typesystem.structure.SubtypingRule`
@@ -101,7 +103,7 @@ replacement rule Map_subtypeOf_Map
   }
 ```
 
-Both patterns are `ConceptReference`s placed directly in `applicableNode` and `supertypeNode`. The body relates the type nodes themselves, so its inequation has no `typeof`. The rule replaces the whole check: what its body does not state does not hold, and a mismatch is reported through the body's inequation. `isSubtype(a :< b)` in a rule, `mps_mcp_query_types` `IS_SUBTYPE`, and every inequation consult it. `EXPLAIN_TYPE` lists an inequation that went through it as a `subtype_by_replacement` entry; an `isSubtype` call inside a `when concrete` block leaves no trace entry, so ask `IS_SUBTYPE` with the two types as blueprints instead.
+Both patterns are `ConceptReference`s placed directly in `applicableNode` and `supertypeNode`. The body relates the type nodes themselves, so its inequation has no `typeof`. The rule replaces the whole check: what its body does not state does not hold, and a mismatch is reported through the body's inequation. It is tried only on the pair as asked, not on a supertype that a `SubtypingRule` yields on the way: with `Celsius <: Temp<Whole>` by a subtyping rule and `Temp<Whole> <: Temp<Real>` by a replacement rule, `Celsius :< Temp<Real>` is **false**. Return the wider supertype from the subtyping rule too, or add a replacement rule for that pair, and confirm with `IS_SUBTYPE`. `isSubtype(a :< b)` in a rule, `mps_mcp_query_types` `IS_SUBTYPE`, and every inequation consult it. `EXPLAIN_TYPE` lists an inequation that went through it as a `subtype_by_replacement` entry; an `isSubtype` call inside a `when concrete` block leaves no trace entry, so ask `IS_SUBTYPE` with the two types as blueprints instead.
 
 FQN: `jetbrains.mps.lang.typesystem.structure.InequationReplacementRule`
 Concept ref: `c:7a5dda62-9140-4668-ab76-d5ed1746f2b2/1201607707634`

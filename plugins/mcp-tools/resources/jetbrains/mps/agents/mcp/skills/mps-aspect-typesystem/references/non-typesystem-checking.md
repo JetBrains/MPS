@@ -13,7 +13,7 @@ Use when you need to **report problems** but not contribute to type inference. E
 
 ## `isStrongSubtype(typeof(expr) :<< expectedType)`
 
-Tests whether the current type of `expr` is a *strict* subtype of `expectedType` (proper subtype, not equal). Example:
+Tests whether the type of `expr` is a subtype of `expectedType` by **strong** subtyping: subtyping rules marked weak are ignored (`references/join-coerce-strong.md`). It is not "proper": a type is a strong subtype of itself. Example:
 
 ```
 checking rule CheckExcessTypeCasts {

@@ -16,14 +16,14 @@
 | `infer typeof(node) :<=: expr` | Upper bound (`CreateLessThanInequationStatement`, `checkOnly=false`): bounds a type variable while solving, and reports an error when it fails |
 | `infer typeof(node) :>=: expr` | Lower bound; several of them on one variable give the join (least common supertype) |
 | `check(typeof(node) :<=: expr)` | The same statement with `checkOnly=true`: tested only once both sides are concrete and, in normal checking, never bounds a variable; also reports an error |
-| `:<<=:` / `:>>=:` | Strong (non-weak) inequation: no weak subtyping rule may be used |
+| `:<<=:` / `:>>=:` | Strong (non-weak) inequation: subtyping rules marked weak are not used; violated, it reports `type <A> is not a strong subtype of <B>` (`references/join-coerce-strong.md`) |
 | `typeof(a) :~: typeof(b)` | Comparable (`CreateComparableEquationStatement`; `:~~:` strong): holds when one type is a subtype of the other or a `ComparisonRule` returns true for the pair (`references/lattice-rules.md`); the default message is `type <A> is not comparable with <B>`, an `errorString` child replaces it |
 | `info(...)` / `warning(...)` / `error(... -> { ... });` | Report messages attached to `node` |
 | `typeof(x)` | Current type variable/term of `x` |
 | `new node<T>() { ... }` | Construct a type-node (types are just nodes of "type" concepts) |
 | `var elementType;` | Declare a free type variable (`TypeVarDeclaration`, a statement); refer to it with `TypeVarReference` |
 
-An inequation has no "soft" form: `infer` and `check` both report a violation. The default message reads `type <sub> is not a subtype of <super>`, on the node of the left `typeof` term; the statement's `errorString` child replaces the text and `nodeToCheck` the node, and its `helginsIntention` children attach quick fixes to that error (`references/quick-fixes.md`). A model node used as a type (`typeof(param) :==: param.type`) needs no copy. Rules can be partial — multiple rules collectively constrain a node, and a rule on an abstract concept applies to all its sub-concepts.
+An inequation has no "soft" form: `infer` and `check` both report a violation. The default message reads `type <sub> is not a subtype of <super>`, on the node of the left `typeof` term; the statement's `errorString` child replaces the text (it runs before solving, so a `typeof(x)` inside it can print a type variable's name such as `d3`; against a `join` it is normally lost, with the quick fixes, `references/join-coerce-strong.md`) and `nodeToCheck` the node, and its `helginsIntention` children attach quick fixes to that error (`references/quick-fixes.md`). A model node used as a type (`typeof(param) :==: param.type`) needs no copy. Rules can be partial — multiple rules collectively constrain a node, and a rule on an abstract concept applies to all its sub-concepts.
 
 ### A fit check that names the types (`when concrete` + `isSubtype`)
 
@@ -112,6 +112,6 @@ rule typeof_ForEachStatement {
 }
 ```
 
-`var elementType;` declares a free type variable. `join(A | B)` means "either A or B" — the solver picks whichever is consistent. `%(...)%` is an anti-quotation that splices the variable's current type into the quotation.
+`var elementType;` declares a free type variable. `join(A | B)` is a union type: a type is its subtype when it is a subtype of `A` or of `B`, so the input sequence above may be a sequence or an array of the element type. Its arguments must implement `IType`, and a failed check against it loses the statement's `errorString` and quick fixes (`references/join-coerce-strong.md`). `%(...)%` is an anti-quotation that splices the variable's current type into the quotation.
 
 For body-level JSON AST shapes (equation/inequation/report statements, anti-quotation handling), see `references/json-blueprints.md`.

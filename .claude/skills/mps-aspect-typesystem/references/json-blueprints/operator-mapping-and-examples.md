@@ -8,7 +8,7 @@
 | `typeof(x) :<<=: expr` (strong) | `CreateStrongLessThanInequationStatement` |
 | `typeof(x) :>>=: expr` (strong) | `CreateStrongGreaterThanInequationStatement` |
 
-`infer` is `checkOnly=false` (the default); `checkOnly=true` prints the same statement as `check(...)`. Both report a violation (`references/inference-rules.md`).
+`infer` is `checkOnly=false` (the default); `checkOnly=true` prints the same statement as `check(...)`. Both report a violation (`references/inference-rules.md`). The strong statements skip weak subtyping rules; a `join(A | B)` right-hand side and `coerce` are in `references/join-coerce-strong.md`.
 
 Both `leftExpression` and `rightExpression` are `TypeClause` slots — always wrap the real Expression in a `NormalTypeClause` (`normalType` child holds the actual Expression). Do **not** put the Expression directly under `leftExpression`/`rightExpression`.
 
