@@ -241,7 +241,8 @@ class FamiliesTest(unittest.TestCase):
                          "NP_node_ptr_writes\tNP_hand_pointer_writes\tXM_checkpoint_writes\tXM_contribution_writes\t"
                          "XM_route_writes\tXM_plaintext_facet_writes\tXM_generator_writes\tXM_failed_makes\t"
                          "XM_null_target_makes\tXM_calls_null_to_green\tXM_plan_probes_menus\tND_drop_rule_writes\t"
-                         "ND_config_condition_writes\tND_note_reductions", header)
+                         "ND_config_condition_writes\tND_note_reductions\tTS_when_concrete_writes\tTS_replacement_rule_writes\t"
+                         "TS_quickfix_writes\tTS_typevar_unresolved\tTS_instance_of_reports\tTS_quickfix_applies", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -1034,6 +1035,33 @@ class FamiliesTest(unittest.TestCase):
         path.write_text("".join(json.dumps(e) + "\n" for e in events))
         self.assertCounts(families.fam(str(path)), ND_drop_rule_writes=3, ND_config_condition_writes=2,
                           ND_note_reductions=1)
+
+    def test_t43_s55_typesystem_signals(self) -> None:
+        # rule kinds by FQN and by concept id, a rejected write, an unresolved TypeVarReference warning, a check answer
+        # that concatenates a type, quick-fix applies (one rejected, one an intention)
+        TS = "jetbrains.mps.lang.typesystem.structure."
+        model = "r:aec2aa40-5cbc-4949-a0a3-c3183024d833(mcp.study.calc.typesystem)"
+        rule = {"concept": TS + "InferenceRule", "children": [{"role": "body", "nodes": [{"concept": TS + "WhenConcreteStatement"}]}]}
+        repl = {"concept": "7a5dda62-9140-4668-ab76-d5ed1746f2b2/1201607707634"}
+        fix = {"concept": TS + "TypesystemQuickFix"}
+        unresolved = ok({"inserted": 1}) | {"warnings": ["Reference 'TypeVarReference.typeVarDeclaration' did not resolve; stored the unresolved reference directly"]}
+        ins = lambda i, obj, res=None: write(i, "mps_mcp_insert_root_node_from_json",
+                                             {"modelReference": model, "json": json.dumps(obj)}, *([res] if res else []))
+        apply = lambda i, iid, res=None: write(i, "mps_mcp_apply_intention", {"nodeReference": model + "/1", "intentionId": iid},
+                                               *([res] if res else []))
+        events = (ins("w1", rule) + ins("w2", rule, REJECTED) + ins("w3", [repl, fix], unresolved)
+                  + check("k1", NODE, ok("Error: 'x' is declared (instance of IntType) but its value is Dec"))
+                  + check("k2", NODE, NODE_CLEAN)
+                  + apply("a1", "mcp.study.calc.typesystem.ChangeDeclaredType_QuickFix")
+                  + apply("a2", "mcp.study.calc.typesystem.ChangeDeclaredType_QuickFix", REJECTED)
+                  + apply("a3", "jetbrains.mps.lang.core.intentions.AddDeprecatedAnnotation_Intention")
+                  + write("s1", "mps_mcp_update_node", {"operation": "SET", "kind": "REFERENCE", "references": [
+                          [model + "/2", "typeVarDeclaration", "T"]]}, {"ok": False, "data": [{"ok": False, "error":
+                          "Reference target 'T' for role 'typeVarDeclaration' did not resolve: no node named 'T'"}]}))
+        path = self.runs / "S55-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), TS_when_concrete_writes=1, TS_replacement_rule_writes=1,
+                          TS_quickfix_writes=1, TS_typevar_unresolved=2, TS_instance_of_reports=1, TS_quickfix_applies=1)
 
     def test_t42_transient_module_reads_count(self) -> None:
         # a whole transient module read (compact structure, FIND_INSTANCES over modules) counts; a project module does not

@@ -422,3 +422,14 @@
     `FIXTURE.log`, `PROBLEMS.log`, pins) for writes that rely on the old behaviour. Run each hidden probe once on a
     reference copy against the branch. Put the opt-out, or the new expectation, into the probe and its key, not into
     the evaluator's judgement.
+59. **A skill example that renames the cell's answer is still the answer key.** The G9 walk first moved the
+    typesystem examples to a "settings" domain; the review found a one-to-one map onto S55's solution (the declared
+    type, the covariant one-argument list, the quick fix that rewrites the declared type, the message shape). →
+    Under lesson 19, change the *shape* of every example, not only its names: another anchor for the check (an
+    argument against its parameter), another arity (`Map<K, V>`), another fix (wrap the value). Grep for the cell's
+    names and texts as well (S55 "Lesson 19 guard").
+60. **Order an evaluation around D228.** Both recorded MPS deadlocks came after an in-process test run followed by
+    model writes and a MAKE (the cycle is in MPS core, `ClassesGenPolicy` under the indexing lock). → In a cell that
+    runs tests, restart MPS between the worker's exit and the evaluation, run read-only criteria and probes first,
+    and the observer's test run last, with nothing written after it (S55). In a walk, restart after a test run before
+    the next MAKE.

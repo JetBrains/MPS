@@ -783,7 +783,10 @@ line; it does not detect the port itself.
    deletes the copy, starts the harness and writes `<id>.probe.json`; exit 0 = ok, 1 = blocked or an unclean cleanup
    (read its `cleanup` list), 130 = interrupted (cleanup still ran). Run SMOKE, then resume the same evaluator for R2 and
    the verdict (it needs no open project). `status: blocked` is not a FAIL: fix the cause and re-run the probe. The probe
-   has already closed `<proj>`, so step 7 has nothing to close unless you reopened it.
+   has already closed `<proj>`, so step 7 has nothing to close unless you reopened it. **S55**: when the worker exits, close
+   `<proj>`, restart MPS on the harness (`shutdown`, `start`, `wait`, SMOKE), reopen `<proj>`, and record the new pid in
+   `observerNote`; the evaluator then runs criteria 3–6, the hidden probe (`fixtures/inputs/s55/probe_calc.py`, never
+   `--keep`) and criterion 1's test run last (D228: writes and a MAKE after a test run can deadlock MPS).
 6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. 7. Tell the user the path, then
    close with `mps_mcp_close_project` (`force=false`; `MODAL_BLOCKED` → user dismisses the dialog);
    for S10 close and delete `<proj>-target` as well.

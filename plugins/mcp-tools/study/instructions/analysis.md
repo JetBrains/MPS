@@ -103,6 +103,12 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `ND_drop_rule_writes` | accepted node writes holding a `DropAttributeRule` (name or concept id). S54: ≥ 1 |
 | `ND_config_condition_writes` | accepted node writes holding a `MappingConfiguration_Condition` (name or concept id). S54: ≥ 1 |
 | `ND_note_reductions` | accepted node writes holding a `Reduction_MappingRule` that names `StepNote` (by name or by the `flows-notes` concept id; walk W4's detour, which leaves the notes in the step's first output). S54: 0 |
+| `TS_when_concrete_writes` | accepted node writes holding a `WhenConcreteStatement` (name or concept id). S55: ≥ 1 expected, 0 with an equivalent design |
+| `TS_replacement_rule_writes` | accepted node writes holding an `InequationReplacementRule`. S55: ≥ 1 expected, 0 with a `SubtypingRule` for lists |
+| `TS_quickfix_writes` | accepted node writes holding a `TypesystemQuickFix`. S55: ≥ 1 |
+| `TS_typevar_unresolved` | node-write answers reporting a `TypeVarReference` target unresolved (an insert warning or a SET REFERENCE error; an insert with `runConstraintHandlers` false reports only `stillBroken`). D257: 0 after the fix |
+| `TS_instance_of_reports` | `check_root_node_problems` answers containing `(instance of ` (a type concatenated into a message; a report in a temp file is not read). D255: each one is a worker meeting the old pitfall |
+| `TS_quickfix_applies` | accepted `apply_intention` calls whose `intentionId` ends in `_QuickFix`. S55: ≥ 1 |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring

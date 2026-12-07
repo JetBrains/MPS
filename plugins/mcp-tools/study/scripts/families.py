@@ -130,6 +130,14 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   ND_config_condition_writes       accepted node writes holding a MappingConfiguration_Condition
   ND_note_reductions               Reduction_MappingRule nodes in accepted write blueprints whose own
                                    applicableConcept is StepNote (a SET REFERENCE retarget is not counted)
+  TS_when_concrete_writes          accepted node writes holding a WhenConcreteStatement (S55)
+  TS_replacement_rule_writes       accepted node writes holding an InequationReplacementRule
+  TS_quickfix_writes               accepted node writes holding a TypesystemQuickFix
+  TS_typevar_unresolved            write answers that report a TypeVarReference target as unresolved (D257); an
+                                   insert with runConstraintHandlers false reports only stillBroken and is not counted
+  TS_instance_of_reports           check_root_node_problems answers containing `(instance of ` (D255: a type
+                                   concatenated into a message); a report written to a temp file is not read
+  TS_quickfix_applies              accepted apply_intention calls whose intentionId ends in `_QuickFix`
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -309,6 +317,8 @@ outcome class (`MG_status_outcome` in analysis.md) is the evaluator's label, not
 The XM_* columns are S53's signals (cross-model generation, a routed contribution). The node-write columns
 search the input as the GT_* columns do; XM_generator_writes looks only at where a write lands (xm_targets), so a
 Cookbook inserted into another model, whose blueprint names mcp.study.recipes concepts, does not count.
+The TS_* columns are S55's signals (a typesystem from scratch). The first three search the node-write input like the
+ND_* ones; TS_typevar_unresolved reads the answer of any node write (the insert warning or the SET REFERENCE error).
 The ND_* columns are S54's signals (a language's annotation dropped in generation, an opt-in mapping configuration).
 The first two search the node-write input like the XM_* columns; ND_note_reductions parses the blueprints and names
 StepNote by name or by the flows-notes fixture's concept id (FIXTURE.md pins it; a rebuilt fixture changes it).
@@ -355,7 +365,9 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes", "XM_checkpoint_writes",
         "XM_contribution_writes", "XM_route_writes", "XM_plaintext_facet_writes", "XM_generator_writes",
         "XM_failed_makes", "XM_null_target_makes", "XM_calls_null_to_green", "XM_plan_probes_menus",
-        "ND_drop_rule_writes", "ND_config_condition_writes", "ND_note_reductions"]
+        "ND_drop_rule_writes", "ND_config_condition_writes", "ND_note_reductions", "TS_when_concrete_writes",
+        "TS_replacement_rule_writes", "TS_quickfix_writes", "TS_typevar_unresolved", "TS_instance_of_reports",
+        "TS_quickfix_applies"]
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
 CLEAN = "no problems found"
@@ -432,6 +444,12 @@ GEN_LANG = "b401a680-8325-4110-8fd3-84331ff25bef/"
 ND_DROP_RULE = re.compile(r"\bDropAttributeRule\b|" + GEN_LANG + r"7473026166162297915\b")
 ND_CONFIG_CONDITION = re.compile(r"\bMappingConfiguration_Condition\b|" + GEN_LANG + r"7830515785164762753\b")
 ND_REDUCTION = re.compile(r"\bReduction_MappingRule\b|" + GEN_LANG + r"1167327847730\b")
+TS_LANG = "7a5dda62-9140-4668-ab76-d5ed1746f2b2/"
+TS_WHEN_CONCRETE = re.compile(r"\bWhenConcreteStatement\b|" + TS_LANG + r"1185805035213\b")
+TS_REPLACEMENT = re.compile(r"\bInequationReplacementRule\b|" + TS_LANG + r"1201607707634\b")
+TS_QUICKFIX = re.compile(r"\bTypesystemQuickFix\b|" + TS_LANG + r"1216383170661\b")
+TS_TYPEVAR_UNRESOLVED = re.compile(r"TypeVarReference\.typeVarDeclaration' did not resolve|"
+                                   r"for role 'typeVarDeclaration' (?:did not resolve|is ambiguous)")
 # StepNote of the flows-notes fixture (S54): by name, or by its concept declaration id (FIXTURE.md pins)
 ND_STEP_NOTE = re.compile(r"\bStepNote\b|/3845465422199263715\b")
 XM_TARGET_KEYS = ("nodeReference", "childNodeRef", "modelReference", "modelRef", "parentRef", "targetRef",
@@ -1088,6 +1106,19 @@ def fam(path):
             if ND_CONFIG_CONDITION.search(written):
                 f["ND_config_condition_writes"] += 1
             f["ND_note_reductions"] += note_reductions(n, inp, written_files)
+            if TS_WHEN_CONCRETE.search(written):
+                f["TS_when_concrete_writes"] += 1
+            if TS_REPLACEMENT.search(written):
+                f["TS_replacement_rule_writes"] += 1
+            if TS_QUICKFIX.search(written):
+                f["TS_quickfix_writes"] += 1
+        if written is not None and TS_TYPEVAR_UNRESOLVED.search(r):
+            f["TS_typevar_unresolved"] += 1
+        if n == "mps_mcp_check_root_node_problems" and "(instance of " in r:
+            f["TS_instance_of_reports"] += 1
+        if (n == "mps_mcp_apply_intention" and not failed(r, err)
+                and str(inp.get("intentionId") or "").strip().endswith("_QuickFix")):
+            f["TS_quickfix_applies"] += 1
         if n == "mps_mcp_update_module_facet" and str(inp.get("facetType") or "").strip() == "plaintext":
             f["XM_plaintext_facet_writes"] += 1
         if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):
