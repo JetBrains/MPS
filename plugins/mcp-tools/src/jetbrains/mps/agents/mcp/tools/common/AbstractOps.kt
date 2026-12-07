@@ -4233,6 +4233,29 @@ abstract class AbstractOps : McpToolset {
         resolveModel(mpsProject, modelReference, projectOnly = true)
             ?: resolveModel(mpsProject.repository, modelReference)
 
+    /** The model a persistent [modelReference] resolves to in the project's repository; null for a bare name. */
+    protected fun resolveModelByReference(mpsProject: MPSProject, modelReference: String): SModel? =
+        try {
+            withoutInvalidModule(PersistenceFacade.getInstance().createModelReference(modelReference)).resolve(mpsProject.repository)
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+
+    /**
+     * Every model of the repository a bare [name] addresses (by the rules of [modelNameMatches]), the project's included.
+     * Unlike [resolveModelPreferringProject], which returns the first match, this lets a caller notice that a name is
+     * ambiguous: a Java stub package such as `jetbrains.mps.smodel.language@java_stub` is a model of every module whose
+     * jars contain that package.
+     */
+    protected fun modelsNamed(mpsProject: MPSProject, name: String): List<SModel> =
+        nameLookupModules(mpsProject.repository).flatMap { module -> module.models.filter { modelNameMatches(it, name) } }
+            .distinctBy { it.reference }
+
+    /** Whether a bare [name] addresses the model [ref] points to, by the rules of [modelNameMatches]. */
+    protected fun modelReferenceNamed(ref: SModelReference, name: String): Boolean =
+        ref.name.value == name || (ref.name.longName == name && ref.name.stereotype.isEmpty())
+
     protected fun resolveModule(repository: SRepository, moduleRef: String): SModule? {
         // 1. Try as a module reference
         try {

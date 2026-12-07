@@ -99,7 +99,7 @@ FQN reference for the commonly used concepts of the build-language stack. For ex
 |---|---|
 | `BuildSolutionRunnerPlugin` | `...structure.BuildSolutionRunnerPlugin` |
 | `BuildSolutionRunnerAspect` | `...structure.BuildSolutionRunnerAspect` (`run code`) |
-| `RequiredPlugin` | `...structure.RequiredPlugin` |
+| `RequiredPlugin` | `...structure.RequiredPlugin` (in `requiredPlugin` of the aspect) |
 
 ## `jetbrains.mps.build.startup`
 
@@ -121,3 +121,6 @@ FQN reference for the commonly used concepts of the build-language stack. For ex
 | `BwfSubTask` | `...structure.BwfSubTask` |
 | `BwfTaskPart` | `...structure.BwfTaskPart` |
 | `BwfAntStatement` | `...structure.BwfAntStatement` |
+| `BwfTaskDependency` | `...structure.BwfTaskDependency` (`dependencies` of a task, `additionalDependencies` of a task part) |
+
+The container of tasks and task parts is `jetbrains.mps.build.structure.BuildCustomWorkflow` (`workflow`, in `BuildProject.aspects`).
