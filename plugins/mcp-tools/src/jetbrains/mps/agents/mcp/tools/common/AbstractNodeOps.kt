@@ -34,6 +34,7 @@ import jetbrains.mps.project.EditableFilteringScope
 import jetbrains.mps.project.MPSProject
 import jetbrains.mps.resolve.ResolverComponent
 import jetbrains.mps.scope.ErrorScope
+import jetbrains.mps.scope.Scope
 import jetbrains.mps.scope.VisibleDepsSearchScope
 import jetbrains.mps.smodel.BaseScope
 import jetbrains.mps.smodel.ConceptDescendantsCache
@@ -2799,16 +2800,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             val reference = node.getReference(link) ?: return generic
             val scope = ModelConstraints.getScope(reference)
             if (scope is ErrorScope) return generic
-            // getAvailableElements does a prefix match; keep only exact-name candidates, capped — we
-            // only need to tell "none" from "two or more" and to surface a few references to act on.
-            val found = ArrayList<SNode>()
-            for (candidate in scope.getAvailableElements(name)) {
-                if (scope.getReferenceText(node, candidate) == name) {
-                    found.add(candidate)
-                    if (found.size >= 6) break
-                }
-            }
-            found
+            exactNameMatches(scope, node, name, limit = 6)
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             return generic
@@ -2825,6 +2817,37 @@ abstract class AbstractNodeOps : AbstractOps() {
                 "(r:...) to disambiguate."
     }
 
+    /** `getAvailableElements` matches by prefix; this keeps the candidates whose reference text is exactly [name]. */
+    private fun exactNameMatches(scope: Scope, context: SNode, name: String, limit: Int): List<SNode> {
+        val found = ArrayList<SNode>()
+        for (candidate in scope.getAvailableElements(name)) {
+            if (scope.getReferenceText(context, candidate) == name) {
+                found.add(candidate)
+                if (found.size >= limit) break
+            }
+        }
+        return found
+    }
+
+    /**
+     * Binds a reference [ResolverComponent.resolveScopesOnly] left unresolved when exactly one in-scope candidate
+     * carries its text: some scopes never answer `resolve` (lang.typesystem's `TypeVarScope` returns null for every name).
+     */
+    private fun resolveUniqueByAvailableElements(refs: List<Pair<SNode, SReferenceLink>>) {
+        for ((source, link) in refs) {
+            try {
+                val ref = source.getReference(link) ?: continue
+                if (SNodeOperations.getTargetNodeSilently(ref) != null) continue
+                val text = (ref as? SRefImpl)?.resolveInfo?.takeIf { it.isNotEmpty() } ?: continue
+                val scope = ModelConstraints.getScope(ref)
+                if (scope is ErrorScope) continue
+                exactNameMatches(scope, source, text, limit = 2).singleOrNull()?.let { source.setReferenceTarget(link, it) }
+            } catch (e: Exception) {
+                rethrowIfCancellation(e)
+            }
+        }
+    }
+
     /** [addDependencies] false leaves imports to the caller, which adds them once a referent set handler accepts the target. */
     private fun performFixReference(mpsProject: MPSProject, node: SNode, link: SReferenceLink, addDependencies: Boolean = true): FixReferencesResult {
         val reference = node.getReference(link)
@@ -2836,6 +2859,7 @@ abstract class AbstractNodeOps : AbstractOps() {
 
         val resolver = mpsProject.getComponent(ResolverComponent::class.java)
         resolver?.resolveScopesOnly(reference, mpsProject.repository)
+        resolveUniqueByAvailableElements(listOf(node to link))
 
         val targetAfter = node.getReference(link)?.let { SNodeOperations.getTargetNodeSilently(it) }
         val sourceModel = node.model
@@ -2971,6 +2995,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             targetsBefore[i] == null || (srcNodes[i] to refLinks[i]) !in explicitTargets
         }
         resolver?.resolveScopesOnly(toResolve, repo)
+        resolveUniqueByAvailableElements(toResolve.map { it.sourceNode to it.link })
 
         // Auto-add model imports and module dependencies for newly-resolved references
         val sourceModel = node.model

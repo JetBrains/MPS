@@ -73,8 +73,9 @@
 
 | Concept | FQN | Purpose |
 |---|---|---|
-| `ApplicableNodeCondition` | `jetbrains.mps.lang.typesystem.structure.ApplicableNodeCondition` | Rule's `applicableNode` child (container) |
-| `ConceptReference` | `jetbrains.mps.lang.typesystem.structure.ConceptReference` | Inside `ApplicableNodeCondition`; `name` prop + `concept` ref |
+| `ApplicableNodeCondition` | `jetbrains.mps.lang.typesystem.structure.ApplicableNodeCondition` | Abstract type of the rule's `applicableNode` (and of `supertypeNode` / `anotherNode`); never instantiated |
+| `ConceptReference` | `jetbrains.mps.lang.typesystem.structure.ConceptReference` | The usual `applicableNode` child itself, no wrapper: `name` prop (the bound variable) + `concept` ref (the concept declaration's `r:` ref) |
+| `PatternCondition` | `jetbrains.mps.lang.typesystem.structure.PatternCondition` | The other `applicableNode` child: a `pattern` (`PatternExpression`) instead of a concept |
 | `ApplicableNodeReference` | `jetbrains.mps.lang.typesystem.structure.ApplicableNodeReference` | Usage of the bound variable in the body |
 
 ### Equation/inequation AST nodes

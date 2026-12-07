@@ -55,6 +55,8 @@ Each is a separate concept; there is no `kind` or `expected` property to switch 
 
 The visual cue in the editor is `<check ... has error IsNotSubtypeOf>` or `<check expression has type int>` wrapping the asserted node.
 
+The `type` child of `has type` is a type node of the language under test, written out in full: for `Map<Text, Number>` a `MapType` whose `key` child is a `TextType` and whose `value` child is a `NumberType`. The test compares it with the inferred type structurally. Annotate the expression whose type you mean (an argument's value, not the argument, when both are typed).
+
 Before writing a `has type` assertion, build the construct in a scratch sandbox model (recipe: `mps-aspect-typesystem` Common-Path step 9) and run `mps_mcp_query_nodes` `GET_TYPE` on that node to learn the actual inferred type and its `presentation`; it answers the node's own type, not the context's *expected* type that `has expected type` checks — `GET_EXPECTED_TYPE` with `maxRootNodes:1` answers that one (the check bounds the node from its parent's slice, not the whole root), so run it before writing a `has expected type` assertion.
 
 Scope tests use the **`ScopesTest`** annotation — see `references/scopes-test.md`.

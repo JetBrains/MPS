@@ -88,7 +88,20 @@ Fields:
 - `isApplicableClause` (0..1) — `IsReplacementRuleApplicable_ConceptFunction` used as the custom condition guard
 - `overridesFun` (0..1) — `OverridesConceptFunction` to suppress inherited rules
 - `body` — can call `infer`, report errors, etc. `equationInfo.getNodeWithError()` gives the AST node that triggered the inequation.
-- `isWeak` property — if `true`, the rule is a hint, not authoritative
+- `isWeak` property — does not change which checks consult the rule: a replacement rule is used for weak and strong checks alike, and the check's own weak or strong flag is passed to the body
+
+Use it for a type with arguments, where no `SubtypingRule` can list the supertypes: `Map<Text, Percent> <: Map<Text, Number>` because `Percent <: Number`.
+
+```
+replacement rule Map_subtypeOf_Map
+  applicable for concept = MapType as subMap <: concept = MapType as superMap
+  rule {
+    infer subMap.key :<=: superMap.key;
+    infer subMap.value :<=: superMap.value;
+  }
+```
+
+Both patterns are `ConceptReference`s placed directly in `applicableNode` and `supertypeNode`. The body relates the type nodes themselves, so its inequation has no `typeof`. The rule replaces the whole check: what its body does not state does not hold, and a mismatch is reported through the body's inequation. `isSubtype(a :< b)` in a rule, `mps_mcp_query_types` `IS_SUBTYPE`, and every inequation consult it. `EXPLAIN_TYPE` lists an inequation that went through it as a `subtype_by_replacement` entry; an `isSubtype` call inside a `when concrete` block leaves no trace entry, so ask `IS_SUBTYPE` with the two types as blueprints instead.
 
 FQN: `jetbrains.mps.lang.typesystem.structure.InequationReplacementRule`
 Concept ref: `c:7a5dda62-9140-4668-ab76-d5ed1746f2b2/1201607707634`
@@ -126,7 +139,7 @@ Fields:
 - `applicableNode` — first type pattern
 - `anotherNode` — second type pattern
 - `body` — returns `boolean`
-- `isWeak` property — if `true`, the rule is a hint, not authoritative
+- `isWeak` property — if `true`, the rule is used only for weak checks, not for strong ones
 
 ### `ComparisonRule` JSON blueprint
 

@@ -9,15 +9,15 @@ By default, the error/warning marker decorates the whole node passed via `nodeTo
 
 In the AST, `messageTarget` is a `0..1` child of the statement. Populate it **in addition to** `nodeToReport`, not instead of it.
 
-## Messages with nice type presentation
+## Rendering a type in a message
 
-In error messages, wrap smodel expressions that render types with `<...>` presentation:
+A type is a node, and `"text " + type` calls `SNode.toString()`: the node's `name` if it has one, else `(instance of NumberType)`. Render it with the `getPresentation()` behavior method instead:
 
 ```
-error "Expected type " + <expectedType> + " but got " + <actualType> -> node;
+error "argument " + arg.param.name + " needs " + arg.param.type.getPresentation() + ", got " + at.getPresentation() -> arg.value;
 ```
 
-This uses MPS's type-rendering convention rather than raw `toString`.
+`getPresentation()` is a `Node_ConceptMethodCall` (`jetbrains.mps.lang.behavior`) whose `baseMethodDeclaration` is `BaseConcept.getPresentation`, `r:00000000-0000-4000-0000-011c89590282(jetbrains.mps.lang.core.behavior)/1213877396640`, also for a concept that overrides it. By default a node without a name answers its concept alias (`Number`), else the concept name, so a type concept with arguments (`Map<Text, Number>`) prints only `Map` unless the language overrides `getPresentation` on it (`mps-aspect-behavior`); an `INamedConcept` answers its name. An operator's symbol in a message is `op.concept.conceptAlias` (`Node_GetSConceptOperation`, then `ConceptAliasOperation`). Read the rendered text with `mps_mcp_check_root_node_problems` on a sandbox node before you write it into a test or a prompt.
 
 ## Shared BaseLanguage helpers in the typesystem model
 

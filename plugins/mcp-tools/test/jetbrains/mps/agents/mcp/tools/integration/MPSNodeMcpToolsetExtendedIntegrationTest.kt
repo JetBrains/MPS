@@ -427,6 +427,62 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         }
     }
 
+    @Test
+    fun `a TypeVarReference given by name binds the type variable although its scope never resolves by text`() {
+        // TypeVarScope.resolve returns null for every name; only getAvailableElements lists the variables.
+        val modelRef = modelRefOf(createModel(createSolution("typevar.sol${System.nanoTime()}"), "typevar.model"))
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(modelRef, JsonOrText(typeVarRule("typeof_Probe", listOf("T"))))
+        })
+        assertEquals("both by-name type-variable references must resolve: $inserted", 0,
+            inserted.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+        val (declRef, refRefs) = typeVarNodes(inserted.get("reference").asString)
+        readOnRepo { refRefs.forEach { assertEquals(resolveNode(declRef[0]), resolveNode(it).references.single().targetNode) } }
+
+        executeCommand { resolveNode(refRefs[0]).dropReference(resolveNode(refRefs[0]).references.single().link) }
+        val set = runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE,
+                references = listOf(listOf(refRefs[0], "typeVarDeclaration", "T")))
+        }
+        assertTrue("SET REFERENCE by name must succeed: $set", JsonParser.parseString(set).asJsonObject.get("ok").asBoolean)
+        readOnRepo { assertEquals(resolveNode(declRef[0]), resolveNode(refRefs[0]).references.single().targetNode) }
+    }
+
+    @Test
+    fun `a TypeVarReference whose name two type variables in scope carry stays unresolved`() {
+        val modelRef = modelRefOf(createModel(createSolution("typevar2.sol${System.nanoTime()}"), "typevar2.model"))
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(modelRef, JsonOrText(typeVarRule("typeof_Twice", listOf("T", "T"))))
+        })
+        assertEquals("an ambiguous name must not be bound: $inserted", 2,
+            inserted.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+        val (_, refRefs) = typeVarNodes(inserted.get("reference").asString)
+        readOnRepo { refRefs.forEach { assertNull(resolveNode(it).references.single().targetNode) } }
+        val set = runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE,
+                references = listOf(listOf(refRefs[0], "typeVarDeclaration", "T")))
+        }
+        assertTrue("an ambiguous name must fail as ambiguous: $set", expectBatchRowError(set, 0).contains("ambiguous"))
+    }
+
+    /** An InferenceRule whose body declares [vars] and then equates two by-name references to `T`. */
+    private fun typeVarRule(name: String, vars: List<String>): String {
+        val ts = "jetbrains.mps.lang.typesystem.structure."
+        val tvr = """{"concept":"${ts}TypeVarReference","references":[{"role":"typeVarDeclaration","target":"T"}]}"""
+        fun clause(role: String) = """{"role":"$role","nodes":[{"concept":"${ts}NormalTypeClause","children":[{"role":"normalType","nodes":[$tvr]}]}]}"""
+        val decls = vars.joinToString(",") { """{"concept":"${ts}TypeVarDeclaration","properties":[{"name":"name","value":"$it"}]}""" }
+        return """{"concept":"${ts}InferenceRule","properties":[{"name":"name","value":"$name"}],"children":[
+            {"role":"body","nodes":[{"concept":"jetbrains.mps.baseLanguage.structure.StatementList","children":[{"role":"statement","nodes":[
+              $decls,{"concept":"${ts}CreateEquationStatement","children":[${clause("leftExpression")},${clause("rightExpression")}]}]}]}]}]}"""
+    }
+
+    /** The references of the TypeVarDeclarations and TypeVarReferences under [rootRef], in document order. */
+    private fun typeVarNodes(rootRef: String): Pair<List<String>, List<String>> = readOnRepo {
+        val nodes = jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations.getNodeDescendants(resolveNode(rootRef), null, false, emptyArray())
+        fun refsOf(concept: String) = nodes.filter { it.concept.name == concept }.map { PersistenceFacade.getInstance().asString(it.reference) }
+        refsOf("TypeVarDeclaration") to refsOf("TypeVarReference")
+    }
+
     // ── child replace / delete ───────────────────────────────────────────────────────────
 
     @Test
