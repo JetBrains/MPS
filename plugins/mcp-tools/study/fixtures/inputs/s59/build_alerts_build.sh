@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the `alerts-build` fixture (S59): the `alerts2` tarball unchanged plus the plain Java tool
-# `java/alerts-cli/src/mcp/study/alerts/cli/Main.java` from this folder. No MPS call: the delta is one plain file.
+# `java/alerts-cli/src/mcp/study/alerts/cli/Main.java` from this folder (stored as `Main.java.txt`). No MPS call: the delta is one plain file.
 #
 # usage: build_alerts_build.sh [fixtures-dir]   (default ~/MPSProjects/mcp-study/fixtures)
 # Writes <fixtures-dir>/alerts-build.tar.gz and prints its sha256 and the sha256 list of the files criterion 8 of
@@ -16,7 +16,8 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/alerts-build"
 tar -xzf "$FIX/alerts2.tar.gz" -C "$WORK/alerts-build" --strip-components=1
 mkdir -p "$WORK/alerts-build/java/alerts-cli/src/mcp/study/alerts/cli"
-cp "$HERE/alerts-cli/src/mcp/study/alerts/cli/Main.java" "$WORK/alerts-build/java/alerts-cli/src/mcp/study/alerts/cli/"
+# Kept as Main.java.txt in the checkout: GenSourcesAndCompilerXmlGenerationTest fails on a .java file outside any module.
+cp "$HERE/alerts-cli/src/mcp/study/alerts/cli/Main.java.txt" "$WORK/alerts-build/java/alerts-cli/src/mcp/study/alerts/cli/Main.java"
 
 # The files criterion 8 hashes: every .mps/.mpl/.msd of the three modules, and Main.java (paths relative to the project).
 ( cd "$WORK/alerts-build" && find languages solutions java -type f \( -name '*.mps' -o -name '*.mpl' -o -name '*.msd' -o -name 'Main.java' \) \

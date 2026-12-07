@@ -3,7 +3,8 @@
 **Status: built 2026-12-07** by `build_alerts_build.sh`, with no MPS call: the `alerts2` tarball (sha256
 `0db5f86f…b28b7a6`, [`../../pins.md`](../../pins.md); every `mcp.study.alerts` id, the six editor tests T1–T6,
 `classes_gen` / `source_gen` / `test_gen` as built on 2026-11-01) plus one plain file,
-`java/alerts-cli/src/mcp/study/alerts/cli/Main.java` (copied from `alerts-cli/` here; it prints
+`java/alerts-cli/src/mcp/study/alerts/cli/Main.java` (copied from `alerts-cli/…/Main.java.txt` here, renamed; the checkout keeps no `.java` file outside a module, which
+`GenSourcesAndCompilerXmlGenerationTest` rejects; it prints
 `alerts-cli 1.0: info, warning, critical`). Tarball `~/MPSProjects/mcp-study/fixtures/alerts-build.tar.gz`, sha256 in
 [`../../pins.md`](../../pins.md).
 
