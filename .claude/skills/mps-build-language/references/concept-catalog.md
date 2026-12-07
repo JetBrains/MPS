@@ -35,6 +35,7 @@ FQN reference for the commonly used concepts of the build-language stack. For ex
 | `BuildLayout_Folder` | `...structure.BuildLayout_Folder` | layout |
 | `BuildLayout_Zip` | `...structure.BuildLayout_Zip` | layout |
 | `BuildLayout_Jar` | `...structure.BuildLayout_Jar` | layout |
+| `BuildLayout_JarManifest` / `_Attribute` / `_Section` | `...structure.BuildLayout_JarManifest...` | `children` of `BuildLayout_Jar` (`manifest`; attribute `name`, `value`) |
 | `BuildLayout_File` | `...structure.BuildLayout_File` | layout |
 | `BuildLayout_Files` | `...structure.BuildLayout_Files` | layout (`files from`) |
 | `BuildLayout_Import` | `...structure.BuildLayout_Import` | layout (`import`) |

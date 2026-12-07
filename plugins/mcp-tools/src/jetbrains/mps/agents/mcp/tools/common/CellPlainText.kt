@@ -6,10 +6,14 @@ import jetbrains.mps.nodeEditor.cellLayout.CellLayout_Horizontal
 import jetbrains.mps.nodeEditor.cellLayout.CellLayout_Indent
 import jetbrains.mps.nodeEditor.cellLayout.CellLayout_Vertical
 import jetbrains.mps.nodeEditor.cellLayout.PunctuationUtil
+import jetbrains.mps.nodeEditor.cells.EditorCell_Component
 import jetbrains.mps.nodeEditor.cells.EditorCell_Indent
 import jetbrains.mps.openapi.editor.TextBuilder
 import jetbrains.mps.openapi.editor.cells.EditorCell
 import jetbrains.mps.openapi.editor.cells.EditorCell_Collection
+import javax.swing.AbstractButton
+import javax.swing.JComponent
+import javax.swing.JLabel
 
 /**
  * `renderText()` of a cell tree, except for an indent-layout collection that has a block of several rows among its
@@ -18,12 +22,29 @@ import jetbrains.mps.openapi.editor.cells.EditorCell_Collection
  * a block land after the whole collection, padded by its char count. Such a collection is laid out by [IndentLines]
  * instead; every other collection is composed the way its layout's `doLayoutText` does, so a projection without such a
  * block gets exactly `renderText()`.
+ *
+ * A Swing component cell (`EditorCell_Component`, e.g. the `...` button after a build script's base directory) is
+ * written as its button or label text in brackets, `[...]`, or as `[<component class>]`: its own `renderText()` is
+ * `[JComponent <toString()> ]`, a dump of the component's bounds, border and icons. Such a cell reaches this object
+ * rather than the grid renderer because a headless editor lays the component out at 0×0, so it is not a non-text leaf.
+ * A component inside a layout this object does not compose (a flow or custom layout) still goes through `renderText()`;
+ * when the tree holds a component cell, [render] reduces what such a dump leaves to `[<class>]`, but the other rows of
+ * that composition keep the padding the dump's width gave them.
  */
 internal object CellPlainText {
 
-    fun render(root: EditorCell): String = text(root).text
+    private const val COMPONENT_DUMP = "[JComponent "
+
+    fun render(root: EditorCell): String {
+        val text = text(root).text
+        return if (hasComponentCell(root)) scrubComponentDumps(text) else text
+    }
+
+    private fun hasComponentCell(cell: EditorCell): Boolean =
+        cell is EditorCell_Component || (cell is EditorCell_Collection && cell.any(::hasComponentCell))
 
     private fun text(cell: EditorCell): TextBuilder {
+        if (cell is EditorCell_Component) return TextBuilderImpl(componentText(cell.component))
         if (cell !is EditorCell_Collection) return cell.renderText()
         return when (cell.cellLayout.javaClass) {
             CellLayout_Indent::class.java -> indentText(cell)
@@ -38,15 +59,15 @@ internal object CellPlainText {
     }
 
     /**
-     * `renderText()`, unless a leaf spans several rows; then line by line. A text of one row means no nested collection
-     * was laid out line by line (that gives at least two rows, and a horizontal or vertical composition keeps them), so
-     * every leaf text is its `renderText()`.
+     * `renderText()`, unless a leaf spans several rows or holds a component cell; then line by line. A text of one row
+     * means no nested collection was laid out line by line (that gives at least two rows, and a horizontal or vertical
+     * composition keeps them), so every leaf text is its `renderText()`, except for component cells (see the class doc).
      */
     private fun indentText(collection: EditorCell_Collection): TextBuilder {
         val leaves = mutableListOf<EditorCell>()
         collectLeaves(collection, leaves)
         val texts = leaves.map(::text)
-        if (texts.all { it.size <= 1 }) return collection.renderText()
+        if (texts.all { it.size <= 1 } && leaves.none(::hasComponentCell)) return collection.renderText()
         val lines = IndentLines(EditorCell_Indent.getIndentText())
         var newLineAfter = false
         leaves.forEachIndexed { i, leaf ->
@@ -58,6 +79,46 @@ internal object CellPlainText {
             if (CellLayout_Indent.isNewLineAfter(collection, leaf)) newLineAfter = true
         }
         return lines.result()
+    }
+
+    /** `[<button or label text>]`, else `[<simple class name>]`. */
+    internal fun componentText(component: JComponent): String {
+        val label = when (component) {
+            is AbstractButton -> component.text
+            is JLabel -> component.text
+            else -> null
+        }
+        return "[" + (label?.takeIf { it.isNotBlank() } ?: component.javaClass.simpleName) + "]"
+    }
+
+    /**
+     * Replaces each `[JComponent <toString()> ]` that `EditorCell_Component.renderText()` wrote by `[<class>]`, the class
+     * read from the dump (`javax.swing.JButton[...` gives `JButton`). The dump ends at the `]` that closes its opening
+     * `[`; an unbalanced dump runs to the end of its line, which is kept. Called only for a tree that holds a component
+     * cell, so model text that merely contains `[JComponent ` is left alone elsewhere.
+     */
+    internal fun scrubComponentDumps(text: String): String {
+        if (COMPONENT_DUMP !in text) return text
+        val out = StringBuilder()
+        var i = 0
+        while (true) {
+            val start = text.indexOf(COMPONENT_DUMP, i)
+            if (start < 0) break
+            out.append(text, i, start)
+            var depth = 0
+            var end = start
+            while (end < text.length && text[end] != '\n') {
+                if (text[end] == '[') depth++
+                if (text[end] == ']' && --depth == 0) break
+                end++
+            }
+            val body = text.substring(start + COMPONENT_DUMP.length, minOf(end, text.length))
+            val className = body.takeWhile { it != '[' && it != ' ' && it != '@' }.substringAfterLast('.')
+            out.append('[').append(className.ifBlank { "component" }).append(']')
+            i = if (end < text.length && text[end] == ']') end + 1 else end
+        }
+        out.append(text, i, text.length)
+        return out.toString()
     }
 
     /** The cells `CellLayout_Indent` lays out one after another: nested non-empty indent collections are flattened. */

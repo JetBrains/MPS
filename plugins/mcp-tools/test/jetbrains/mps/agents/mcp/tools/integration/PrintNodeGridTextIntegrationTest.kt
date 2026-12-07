@@ -62,6 +62,25 @@ class PrintNodeGridTextIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `a component cell prints as its button text, not as a Swing dump`() {
+        // a BuildProject in a module on disk shows a `...` folder button after its base directory (EditorCell_Component)
+        val model = createModel(createSolution(), "test.build${System.nanoTime()}")
+        val blueprint = """{"concept":"jetbrains.mps.build.structure.BuildProject","properties":[
+            {"name":"name","value":"ComponentCellProbe"},{"name":"internalBaseDirectory","value":"."}]}"""
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(model), JsonOrText(blueprint))
+        })
+        val ref = inserted.get("reference").asString
+        val envelope = JsonParser.parseString(runTool(MPSNodeMcpToolset()) {
+            it.mps_mcp_print_node(ref, format = "PLAIN TEXT")
+        }).asJsonObject
+        assertTrue(envelope.toString(), envelope.get("ok").asBoolean)
+        val text = envelope.get("data").asString
+        assertFalse(text, text.contains("[JComponent"))
+        assertTrue(text, text.contains("[...]"))
+    }
+
+    @Test
     fun `a ConceptDeclaration editor has no table and keeps the plain text renderer`() {
         val ref = createConceptRoot("GridNone")
         assertNull(inEditor(ref) { CellGridText.gridReason(it, NonTextCells.collect(it)) })
