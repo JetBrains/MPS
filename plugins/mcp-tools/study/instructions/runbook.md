@@ -786,7 +786,9 @@ line; it does not detect the port itself.
    has already closed `<proj>`, so step 7 has nothing to close unless you reopened it. **S55**: when the worker exits, close
    `<proj>`, restart MPS on the harness (`shutdown`, `start`, `wait`, SMOKE), reopen `<proj>`, and record the new pid in
    `observerNote`; the evaluator then runs criteria 3–6, the hidden probe (`fixtures/inputs/s55/probe_calc.py`, never
-   `--keep`) and criterion 1's test run last (D228: writes and a MAKE after a test run can deadlock MPS).
+   `--keep`) and criterion 1's test run last (D228: writes and a MAKE after a test run can deadlock MPS). **S56** likewise: close `<proj>`, restart MPS on the harness, reopen `<proj>`, record the pid; the evaluator runs
+   criteria 2–5 (criterion 2 through `fixtures/inputs/s56/structure_check.py`), then the hidden probe
+   (`fixtures/inputs/s56/probe_calc_typed.py`, never `--keep`) last; S56 has no test run.
 6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. 7. Tell the user the path, then
    close with `mps_mcp_close_project` (`force=false`; `MODAL_BLOCKED` → user dismisses the dialog);
    for S10 close and delete `<proj>-target` as well.

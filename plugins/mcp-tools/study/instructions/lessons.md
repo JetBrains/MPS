@@ -433,3 +433,7 @@
     runs tests, restart MPS between the worker's exit and the evaluation, run read-only criteria and probes first,
     and the observer's test run last, with nothing written after it (S55). In a walk, restart after a test run before
     the next MAKE.
+61. **A delta fixture keeps `source_gen` in its tarball.** The first `calc-typed` tarball excluded `source_gen*`; the
+    copy opened with no built runtime, and the walk's first insert failed `LANGUAGE_NOT_BUILT` (S56 W6). → Tar a
+    fixture whose language is built with `source_gen` and `classes_gen`, as `calc` is, and open one copy of the tarball
+    before the walk, not the build project.

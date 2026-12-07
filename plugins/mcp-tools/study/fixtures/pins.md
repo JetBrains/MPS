@@ -21,6 +21,7 @@ Files live in `~/MPSProjects/mcp-study/fixtures/`, not in git. An empty project 
 | `flows-gen` | `af093a666e49b573bbacf1155ea94080349c2f957c9a6eabb5115739995ed8cc` | 2026-10-30 |
 | `flows-notes` | `eb660a181f6f708e3219029670c82807527cb01a9cedf018b19231e0f7a39183` | 2026-12-07 (S54; `flows-gen` with the rule order undone, the attribute `StepNote` and notes on three steps; recipe `inputs/s54/FIXTURE.md`; MPS 261.25134 from sources) |
 | `calc` | `9f7c9140b888a9c9a4d9ae364ab2e8ad2b2b6a6e3c93e4c7e88d40f183d42303` | 2026-12-07 (S55; `mcp.study.calc` with structure, editors and the `ListType.getPresentation()` behavior, an empty typesystem model, sandbox sheet `Budget`; recipe `inputs/s55/FIXTURE.md`; MPS 261.25134 from sources) |
+| `calc-typed` | `0e767aea0f19cb6f13f34eb63223f0934d196c50f3c2bd469fedb3e5ef961a68` | 2026-12-07 (S56; `calc` plus S55's reference typesystem, the concepts `HoursLiteral`, `HoursType`, `EqExpr`, `PriceType`, `CastExpr` with editors, the rule `typeof_CastExpr`, eight entries appended to `Budget`; recipe `inputs/s56/FIXTURE.md`; MPS 261.25134 from sources) |
 | `kaja-dataflow` | `e8ee8fc579774969e883d18326243075a1fa16666409e3804dac446899406aec` | file date not separately documented |
 | `kaja-dataflow-2` | `47964de81ba0999d06db198f12ec603492412fbc91454f64d048536160113acf` | file date not separately documented |
 | `kaja-editor` | `8a64206f7adac869e93c812fa7faf3019337f0595744b756505a26f12ae1c312` | 2026-11-01 (S35) |
