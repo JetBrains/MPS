@@ -1,6 +1,6 @@
 # Generator module structure
 
-Read this when: setting up a new generator module, debugging missing/unresolved concepts in templates, fixing "cannot resolve" errors in generated code, or wiring `extends` between generators.
+Read this when: setting up a new generator module, debugging missing/unresolved concepts in templates, fixing "cannot resolve" errors in generated code, or wiring `extends` between generators. The `MappingConfiguration` root, its rule roles and `keepSourceRoot` are in `references/mapping-configuration.md`.
 
 ## Layout
 
@@ -103,38 +103,4 @@ If you add `jetbrains.mps.devkit.templates`, most generator authoring languages 
 
 > **Do not add the *source* language as a used-language on the generator's `templates@generator` model.** Source-concept references in macro bodies and `applicableConcept` resolve via the generator's **model dependencies**, not via used-languages: import the language's structure model with `mps_mcp_model_dependency` (a new generator's template model does not import it). Adding the source language as a used-language causes misleading `Can't find language: <source-lang>` errors as soon as that language becomes unloadable (e.g. during a rebuild or while the language module is being regenerated).
 
-## MappingConfiguration child roles
-
-The **`MappingConfiguration`** is the generator's top-level root. It hosts the rule lists:
-
-| Child role | Rule concept | When to use |
-|---|---|---|
-| `rootMappingRule` | `Root_MappingRule` | Map a source root node to a fresh target root node |
-| `reductionMappingRule` | `Reduction_MappingRule` | Replace any occurrence of a source node pattern with a template |
-| `weavingMappingRule` | `Weaving_MappingRule` | Inject generated nodes into an existing target node |
-| `patternReductionRule` | `PatternReduction_MappingRule` | Advanced — match by pattern rather than concept |
-| `createRootRule` | `CreateRootRule` | Produce a brand-new root with no input (ref `templateNode` → the root template, optional `conditionFunction`, ref `label`); the template has no `node`, so its loops start from `genContext.inputModel.roots(C)` |
-| `dropRootRule` | `DropRootRule` | Exclude a source root from the output |
-| `dropAttrubuteRule` | `DropAttributeRule` | Remove an attribute in output (note: MPS keeps the historical typo "Attrubute") |
-| `referenceReductionRule` | `ReferenceReductionRule` | Rewrite references without rewriting node |
-| `preMappingScript` / `postMappingScript` | `MappingScriptReference` | Scripts run before/after the templates |
-| `mappingLabel` | `MappingLabelDeclaration` | Declare labels used for cross-referencing generated nodes |
-
-Each rule has an `applicableConcept` (or a pattern) and either:
-
-- a `template` reference pointing to a standalone `TemplateDeclaration`, **or**
-- for `Root_MappingRule`, a `template` reference pointing to any target-language root node (e.g. a BaseLanguage `ClassConcept`) decorated with a `RootTemplateAnnotation`, which marks that root as a template, **or**
-- for `Reduction_MappingRule`, an inline `ruleConsequence` child of concept `InlineTemplateWithContext_RuleConsequence` (or `InlineTemplate_RuleConsequence`) carrying the replacement subtree directly — no separate `TemplateDeclaration` needed. Prefer the inline form for small, one-off reductions.
-
-> A `RootTemplateAnnotation` only *marks* the root as a template — it does not by itself register a mapping. The annotated root must be referenced by a `Root_MappingRule.template`; otherwise MAKE succeeds but emits nothing for that root.
-
-### `Root_MappingRule.keepSourceRoot`
-
-This property is typed `Options_DefaultTrue` with enum literals `default_`/`true_`, but the type name is misleading: the **default literal is `default_`, which behaves as `false`**. Only the explicit `true_` literal keeps the source root.
-
-- `default_` (i.e. `keepSourceRoot = false`) — the source root is **consumed**: it is excluded from the copy-roots phase and the rule's output **replaces** it. This is what you almost always want for a root-to-root mapping that transforms one document into another (e.g. replacing a `StateChart` root with an `<scxml>` document). Getting this wrong leaves a stray, un-generatable copy of the source root in the output.
-- `true_` (`keepSourceRoot = true`) — the source root **persists**: in addition to the rule's output, the source root is copied into the output and may be matched by other rules.
-
-Subtlety: if the rule body dismisses itself via `DismissTopMappingRuleException`, a consumed root is restored by copying, so dismissal does not leave the output short a root.
-
-An input root that no `Root_MappingRule` consumes (none applies, or `keepSourceRoot`) is copied into the output unless a `DropRootRule` matches it — add one (with the opposite condition) for roots that must produce nothing.
+The `MappingConfiguration` root, its rule roles and `keepSourceRoot`: `references/mapping-configuration.md`.

@@ -4,6 +4,7 @@ Read this when: a generator doesn't behave as expected — start here to map an 
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| Your language's annotation (an attribute concept) shows up in step models and the final transient model, though the generated text is fine | Attributes of input nodes are copied onto the outputs of the rules that reduce them | Add a `DropAttributeRule` for the attribute concept to the generator's `MappingConfiguration` (`references/mapping-configuration.md`); a reduction rule with *abandon input* removes it only one micro-step later |
 | Output contains source nodes unchanged | No rule matched; template missing | Add a reduction rule or template for that concept. `TRACE` `FORWARD` from the source node confirms it: no step lists a change for the node itself (an entry may name an enclosing node) |
 | Reference to a generated node is null | Mapping label missing or wrong | Define label on the target rule; fetch via `genContext.get output … for (...)`. `TRACE` `BACKWARD` from the node names the template that holds the `$REF$` (reference macros are not recorded themselves; read that template) |
 | `cannot resolve` in the generator's own generated Java (a helper class the generator calls) | Module not in the generator's module dependencies | Add dependency to the generator module (not the language!) |

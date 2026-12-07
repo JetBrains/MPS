@@ -97,9 +97,10 @@ A `GeneratorTest` root (`jetbrains.mps.lang.test.generator`) in a `@tests` model
 
 ## Reference Index
 
-**Start here — most common case**: one reduction rule with template macros → read only `references/macro-catalog.md`, plus `references/concept-fqns.md` for the blueprint shape; a brand-new generator module → only `references/module-structure.md`; a rule that did not fire or generated code that will not compile → only `references/common-failures.md`.
+**Start here — most common case**: one reduction rule with template macros → read only `references/macro-catalog.md`, plus `references/concept-fqns.md` for the blueprint shape; a brand-new generator module → `references/module-structure.md`, then `references/mapping-configuration.md` for its first rule; a rule that did not fire or generated code that will not compile → only `references/common-failures.md`.
 
-- Generator module structure (descriptor deps, model used-languages, MappingConfiguration roles): `references/module-structure.md` — read when setting up a generator or fixing "cannot resolve"/missing-concept issues.
+- Generator module structure (descriptor deps, model used-languages): `references/module-structure.md` — read when setting up a generator or fixing "cannot resolve"/missing-concept issues.
+- `MappingConfiguration` rule roles, `keepSourceRoot`, dropping a language's annotations from the output with `DropAttributeRule`, a configuration that applies only to some models through its `condition`: `references/mapping-configuration.md` — read when choosing a rule kind, when an annotation shows up in generated models, or when making part of a generator optional.
 - RuleConsequence catalog (`TemplateDeclarationReference`, `Inline*`, `AbandonInput`, `DismissTop`) + the critical `applicableConcept` ref-form gotcha: `references/rule-consequences.md`.
 - Macro catalog and JSON blueprints for COPY_SRC/COPY_SRCL/PROPERTY/IF/LOOP/CALL: `references/macro-catalog.md` — read before attaching any macro.
 - `$MAP_SRC$` in depth (replace input, mapperFunction, postMapperFunction, label-on-site): `references/macro-map-src.md`.
