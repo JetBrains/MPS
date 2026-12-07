@@ -437,3 +437,11 @@
     copy opened with no built runtime, and the walk's first insert failed `LANGUAGE_NOT_BUILT` (S56 W6). → Tar a
     fixture whose language is built with `source_gen` and `classes_gen`, as `calc` is, and open one copy of the tarball
     before the walk, not the build project.
+62. **"No observable difference" in a walk means "none on the inputs I tried".** The G31 walk recorded `check` versus
+    `infer` as unobservable in calc, because every operand it typed was concrete, and planned a structural gate. The
+    fable reviewer pointed at an erroring inner call (`round(sum(true))`), whose open type variable an `infer` binds to
+    `Dec` and a `check` leaves untyped; one more walk made check-only a probe row (S57 W9). The skill reviewer, reading
+    the engine, found that a strong check against a `join` is decided weakly, which no walk variant had touched. →
+    Before settling for a structural gate, ask what input leaves the distinguishing state open (a type variable, an
+    error upstream, a weak-only pair inside a union) and walk it; give the skill reviewer the engine sources as well
+    as the walk's evidence.
