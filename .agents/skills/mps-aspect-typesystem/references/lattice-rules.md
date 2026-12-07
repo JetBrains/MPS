@@ -108,7 +108,9 @@ Concept ref: `c:7a5dda62-9140-4668-ab76-d5ed1746f2b2/1201607707634`
 
 ## `ComparisonRule`
 
-Tells the solver when two type nodes are structurally equal (returns `boolean`). Used when two type nodes that are not literally `==` should still be considered the same type.
+Makes two types **comparable** that are not subtypes of each other (returns `boolean`). Comparability is what `:~:` (`CreateComparableEquationStatement`) checks and what `IS_SUBTYPE` reports as `isComparable`: two types are comparable when one is a subtype of the other (subtyping and replacement rules, either order), or when a comparison rule for the pair returns `true`. A rule returning `false` vetoes nothing; it only fails to add the pair. It does not make the types equal or subtypes of each other.
+
+The two patterns match by concept, **including subconcepts**, and the pair is tried in both orders. `any_type_comparable_with_nulltype` below names `BaseConcept`, so it sees every type and filters in the body. A pattern never matches a concept that is merely a *subtype* by a `SubtypingRule`: if `NarrowType <: WideType` holds only through such a rule, a comparison rule for (`WideType`, `X`) does not fire for (`NarrowType`, `X`). Name the common superconcept and filter in the body. Verify with `IS_SUBTYPE` in both orders: `isSubtype` stays `false`, `isComparable` turns `true`.
 
 ```
 comparison rule any_type_comparable_with_nulltype
@@ -175,7 +177,9 @@ Concept ref: `c:7a5dda62-9140-4668-ab76-d5ed1746f2b2/1188811367543`
 
 ## `SubstituteTypeRule`
 
-Replaces a type node with a different node during type-checking — useful when the actual type depends on runtime configuration or an annotation. The body evaluates to the substitute node, or `null` to leave the type unchanged.
+Replaces a type node with a different node during type-checking — useful for a type alias (`typedef`) or when the actual type depends on an annotation. The body evaluates to the substitute node, or `null` to leave the type unchanged.
+
+**Where it applies.** The engine substitutes a type node when it enters the solver on either side of an equation or inequation, repeatedly until no rule applies. A type node that a rule reads straight from the model and uses outside an equation is **not** substituted: in `isSubtype(argType :< fn.returnType)`, `fn.returnType.isInstanceOf(...)`, or a `mps_mcp_query_types` operand given as a stored type node, the original node is seen. So go through `typeof` of a node that an equation ties to the type node: write `isSubtype(argType :< typeof(call))` after `typeof(call) :==: fn.returnType`, not `isSubtype(argType :< fn.returnType)`. The rule is also applied to the type node as a whole, not to the types nested in its children. Verify with `GET_TYPE` on a node whose type comes from such a type node: it answers the substitute.
 
 ```
 substitute type rule substituteType_MyType {

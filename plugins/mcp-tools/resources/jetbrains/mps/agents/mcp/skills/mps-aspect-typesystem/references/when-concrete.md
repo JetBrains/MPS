@@ -29,7 +29,7 @@ The bound variable is a `node<>` holding the concrete type. Test it with `isInst
 
 ## `operation type(expr, leftType, rightType)`
 
-A `GetOperationType` expression that looks up the result type for a binary operation node given the resolved operand types. Useful when the result type of an operation depends on both operand types and the operator concept itself.
+A `GetOperationType` expression that looks up the result type for a binary operation node given the resolved operand types in the language's overloaded operation rules; `null` when no row matches. The table, its exactness flags and the one-rule-per-operator pattern are in `references/overloaded-operations.md`.
 
 ## Concept FQNs
 

@@ -5,7 +5,7 @@
 ## Key fields
 
 - `applicableNode` — parameter like `classDecl:ClassDeclaration`; visible inside the body
-- `overrides` — if true, suppresses inherited rules from superconcepts
+- `overrides` — if true, rules of the node's superconcepts do not apply to it. Without it **every** rule applicable to a superconcept fires as well: a rule on an abstract `Statement` that reports `unreachable` still reports on a `ReturnStatement` that has its own rule, next to whatever that rule adds
 - `body` — uses the operators in the next table
 
 ## Operator vocabulary
@@ -17,6 +17,7 @@
 | `infer typeof(node) :>=: expr` | Lower bound; several of them on one variable give the join (least common supertype) |
 | `check(typeof(node) :<=: expr)` | The same statement with `checkOnly=true`: tested only once both sides are concrete and, in normal checking, never bounds a variable; also reports an error |
 | `:<<=:` / `:>>=:` | Strong (non-weak) inequation: no weak subtyping rule may be used |
+| `typeof(a) :~: typeof(b)` | Comparable (`CreateComparableEquationStatement`; `:~~:` strong): holds when one type is a subtype of the other or a `ComparisonRule` returns true for the pair (`references/lattice-rules.md`); the default message is `type <A> is not comparable with <B>`, an `errorString` child replaces it |
 | `info(...)` / `warning(...)` / `error(... -> { ... });` | Report messages attached to `node` |
 | `typeof(x)` | Current type variable/term of `x` |
 | `new node<T>() { ... }` | Construct a type-node (types are just nodes of "type" concepts) |
