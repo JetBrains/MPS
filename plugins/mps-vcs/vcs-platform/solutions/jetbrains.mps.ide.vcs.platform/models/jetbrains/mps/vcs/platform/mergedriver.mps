@@ -47,6 +47,10 @@
     <import index="qv1t" ref="f35cbfcb-ea50-4f20-9d5c-c765fbd8fd3b/java:com.intellij.openapi.vcs.impl.projectlevelman(jetbrains.mps.vcs.idea.stubs/)" />
     <import index="jlcv" ref="f35cbfcb-ea50-4f20-9d5c-c765fbd8fd3b/java:com.intellij.openapi.vcs(jetbrains.mps.vcs.idea.stubs/)" />
     <import index="jlcw" ref="b00f36f0-49b7-456c-8405-740447ebb192/java:com.intellij.openapi.vcs(MPS.IDEA.Modules/)" />
+    <import index="i5cy" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util.concurrent.atomic(JDK/)" />
+    <import index="5zyv" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util.concurrent(JDK/)" />
+    <import index="j86o" ref="f35cbfcb-ea50-4f20-9d5c-c765fbd8fd3b/java:com.intellij.openapi.vcs.impl(jetbrains.mps.vcs.idea.stubs/)" />
+    <import index="mhfn" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:org.jetbrains.annotations(MPS.IDEA/)" />
   </imports>
   <registry>
     <language id="f3061a53-9226-4cc5-a443-f952ceaf5816" name="jetbrains.mps.baseLanguage">
@@ -146,6 +150,9 @@
       <concept id="1068431474542" name="jetbrains.mps.baseLanguage.structure.VariableDeclaration" flags="ng" index="33uBYm">
         <property id="1176718929932" name="isFinal" index="3TUv4t" />
         <child id="1068431790190" name="initializer" index="33vP2m" />
+      </concept>
+      <concept id="1513279640923991009" name="jetbrains.mps.baseLanguage.structure.IGenericClassCreator" flags="ngI" index="366HgL">
+        <property id="1513279640906337053" name="inferTypeParams" index="373rjd" />
       </concept>
       <concept id="1109279763828" name="jetbrains.mps.baseLanguage.structure.TypeVariableDeclaration" flags="ng" index="16euLQ">
         <child id="1214996921760" name="bound" index="3ztrMU" />
@@ -404,6 +411,22 @@
   <node concept="312cEu" id="3OxOldILH8I">
     <property role="TrG5h" value="MergeDriverInstaller" />
     <node concept="3Tm1VV" id="3OxOldILH8J" role="1B3o_S" />
+    <node concept="Wx3nA" id="7uJhfkq_S05" role="jymVt">
+      <property role="TrG5h" value="DIALOG_LOCK_KEY" />
+      <property role="3TUv4t" value="true" />
+      <node concept="17QB3L" id="7uJhfkqAEZf" role="1tU5fm" />
+      <node concept="Xl_RD" id="7uJhfkqzpF1" role="33vP2m">
+        <property role="Xl_RC" value="mps.vcs.addons.dialog.active" />
+      </node>
+    </node>
+    <node concept="Wx3nA" id="7uJhfkq_S08" role="jymVt">
+      <property role="TrG5h" value="CHECKING_TASK_TITLE" />
+      <property role="3TUv4t" value="true" />
+      <node concept="17QB3L" id="7uJhfkqAIEl" role="1tU5fm" />
+      <node concept="Xl_RD" id="7uJhfkqz2yf" role="33vP2m">
+        <property role="Xl_RC" value="Checking VCS add-ons" />
+      </node>
+    </node>
     <node concept="3clFbW" id="3OxOldILH8K" role="jymVt">
       <node concept="3cqZAl" id="3OxOldILH8L" role="3clF45" />
       <node concept="3Tm6S6" id="vM_ZBYY$vh" role="1B3o_S" />
@@ -695,42 +718,332 @@
       <property role="TrG5h" value="installWhereNeeded" />
       <node concept="3cqZAl" id="3OxOldILLP7" role="3clF45" />
       <node concept="3Tm1VV" id="3OxOldILLP8" role="1B3o_S" />
-      <node concept="3clFbS" id="3OxOldILLP9" role="3clF47">
-        <node concept="3clFbF" id="3ieW4ZRuXgu" role="3cqZAp">
-          <node concept="2OqwBi" id="3ieW4ZRuXnh" role="3clFbG">
-            <node concept="2YIFZM" id="3ieW4ZRuXia" role="2Oq$k0">
-              <ref role="37wK5l" to="bd8o:~ApplicationManager.getApplication()" resolve="getApplication" />
+      <node concept="37vLTG" id="3OxOldILLTR" role="3clF46">
+        <property role="TrG5h" value="project" />
+        <property role="3TUv4t" value="true" />
+        <node concept="3uibUv" id="3OxOldILLTS" role="1tU5fm">
+          <ref role="3uigEE" to="4nm9:~Project" resolve="Project" />
+        </node>
+      </node>
+      <node concept="3clFbS" id="7uJhfkqvqR$" role="3clF47">
+        <node concept="3clFbF" id="7uJhfkqzJsf" role="3cqZAp">
+          <node concept="2OqwBi" id="7uJhfkqzJsN" role="3clFbG">
+            <node concept="2YIFZM" id="7uJhfkqzJs$" role="2Oq$k0">
               <ref role="1Pybhc" to="bd8o:~ApplicationManager" resolve="ApplicationManager" />
+              <ref role="37wK5l" to="bd8o:~ApplicationManager.getApplication()" resolve="getApplication" />
             </node>
-            <node concept="liA8E" id="3ieW4ZRuXyC" role="2OqNvi">
-              <ref role="37wK5l" to="bd8o:~Application.invokeLater(java.lang.Runnable)" resolve="invokeLater" />
-              <node concept="1bVj0M" id="1dKJ6hCbKTJ" role="37wK5m">
-                <node concept="3clFbS" id="1dKJ6hCbKTK" role="1bW5cS">
-                  <node concept="3clFbF" id="1dKJ6hCbKTL" role="3cqZAp">
-                    <node concept="2OqwBi" id="1dKJ6hCbKTM" role="3clFbG">
-                      <node concept="2ShNRf" id="1dKJ6hCbKTN" role="2Oq$k0">
-                        <node concept="1pGfFk" id="1dKJ6hCbKTO" role="2ShVmc">
-                          <ref role="37wK5l" node="5k0aSfJ$Oi8" resolve="MergeDriverOptionsDialog" />
-                          <node concept="37vLTw" id="2BHiRxglwbo" role="37wK5m">
-                            <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
-                          </node>
-                        </node>
-                      </node>
-                      <node concept="liA8E" id="5cI_JFr9gRw" role="2OqNvi">
-                        <ref role="37wK5l" to="jkm4:~DialogWrapper.show()" resolve="show" />
-                      </node>
-                    </node>
-                  </node>
-                </node>
+            <node concept="liA8E" id="7uJhfkqzJsO" role="2OqNvi">
+              <ref role="37wK5l" to="bd8o:~Application.assertIsDispatchThread()" resolve="assertIsDispatchThread" />
+            </node>
+          </node>
+        </node>
+        <node concept="3cpWs8" id="7uJhfkqtkY5" role="3cqZAp">
+          <node concept="3cpWsn" id="7uJhfkqtkY4" role="3cpWs9">
+            <property role="3TUv4t" value="true" />
+            <property role="TrG5h" value="dialogLock" />
+            <node concept="3uibUv" id="7uJhfkqzvUE" role="1tU5fm">
+              <ref role="3uigEE" to="j86o:~BackgroundableActionLock" resolve="BackgroundableActionLock" />
+            </node>
+            <node concept="2YIFZM" id="7uJhfkqzpEZ" role="33vP2m">
+              <ref role="1Pybhc" to="j86o:~BackgroundableActionLock" resolve="BackgroundableActionLock" />
+              <ref role="37wK5l" to="j86o:~BackgroundableActionLock.getLock(com.intellij.openapi.project.Project,java.lang.Object...)" resolve="getLock" />
+              <node concept="37vLTw" id="7uJhfkqzpF0" role="37wK5m">
+                <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+              </node>
+              <node concept="37vLTw" id="7uJhfkqA4T5" role="37wK5m">
+                <ref role="3cqZAo" node="7uJhfkq_S05" resolve="DIALOG_LOCK_KEY" />
               </node>
             </node>
           </node>
         </node>
-      </node>
-      <node concept="37vLTG" id="3OxOldILLTR" role="3clF46">
-        <property role="TrG5h" value="project" />
-        <node concept="3uibUv" id="3OxOldILLTS" role="1tU5fm">
-          <ref role="3uigEE" to="4nm9:~Project" resolve="Project" />
+        <node concept="3clFbJ" id="7uJhfkqtkY9" role="3cqZAp">
+          <node concept="22lmx$" id="7uJhfkqtkYa" role="3clFbw">
+            <node concept="2OqwBi" id="7uJhfkqtl09" role="3uHU7B">
+              <node concept="37vLTw" id="7uJhfkqtkYD" role="2Oq$k0">
+                <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+              </node>
+              <node concept="liA8E" id="7uJhfkqtl0a" role="2OqNvi">
+                <ref role="37wK5l" to="1m72:~ComponentManager.isDisposed()" resolve="isDisposed" />
+              </node>
+            </node>
+            <node concept="2OqwBi" id="7uJhfkqzyNm" role="3uHU7w">
+              <node concept="37vLTw" id="7uJhfkqzyNb" role="2Oq$k0">
+                <ref role="3cqZAo" node="7uJhfkqtkY4" resolve="dialogLock" />
+              </node>
+              <node concept="liA8E" id="7uJhfkqzyNn" role="2OqNvi">
+                <ref role="37wK5l" to="j86o:~BackgroundableActionLock.isLocked()" resolve="isLocked" />
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbS" id="7uJhfkqtkYh" role="3clFbx">
+            <node concept="3cpWs6" id="7uJhfkqtkYi" role="3cqZAp" />
+          </node>
+        </node>
+        <node concept="3clFbF" id="7uJhfkqzDeC" role="3cqZAp">
+          <node concept="2OqwBi" id="7uJhfkqzDeR" role="3clFbG">
+            <node concept="37vLTw" id="7uJhfkqzDeG" role="2Oq$k0">
+              <ref role="3cqZAo" node="7uJhfkqtkY4" resolve="dialogLock" />
+            </node>
+            <node concept="liA8E" id="7uJhfkqzDeS" role="2OqNvi">
+              <ref role="37wK5l" to="j86o:~BackgroundableActionLock.lock()" resolve="lock" />
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbF" id="7uJhfkqz2xn" role="3cqZAp">
+          <node concept="2OqwBi" id="7uJhfkqz2yG" role="3clFbG">
+            <node concept="2ShNRf" id="7uJhfkqz2xp" role="2Oq$k0">
+              <node concept="YeOm9" id="7uJhfkqz2xq" role="2ShVmc">
+                <node concept="1Y3b0j" id="7uJhfkqz2xr" role="YeSDq">
+                  <ref role="1Y3XeK" to="xygl:~Task$Backgroundable" resolve="Task.Backgroundable" />
+                  <ref role="37wK5l" to="xygl:~Task$Backgroundable.&lt;init&gt;(com.intellij.openapi.project.Project,java.lang.String,boolean)" resolve="Task.Backgroundable" />
+                  <node concept="312cEg" id="7uJhfkqz2xs" role="jymVt">
+                    <property role="TrG5h" value="myGitFixes" />
+                    <node concept="3uibUv" id="7uJhfkqz2xu" role="1tU5fm">
+                      <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+                      <node concept="3uibUv" id="7uJhfkqz2xv" role="11_B2D">
+                        <ref role="3uigEE" node="5HR7KzqmxlV" resolve="GitGlobalConfigFixesInstaller" />
+                      </node>
+                    </node>
+                    <node concept="3Tm6S6" id="7uJhfkqz2xw" role="1B3o_S" />
+                  </node>
+                  <node concept="312cEg" id="7uJhfkqz2xx" role="jymVt">
+                    <property role="TrG5h" value="myGitDriver" />
+                    <node concept="3uibUv" id="7uJhfkqz2xz" role="1tU5fm">
+                      <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+                      <node concept="3uibUv" id="7uJhfkqz2x$" role="11_B2D">
+                        <ref role="3uigEE" node="vM_ZBYYzCM" resolve="GitMergeDriverInstaller" />
+                      </node>
+                    </node>
+                    <node concept="3Tm6S6" id="7uJhfkqz2x_" role="1B3o_S" />
+                  </node>
+                  <node concept="312cEg" id="7uJhfkqz2xA" role="jymVt">
+                    <property role="TrG5h" value="myGitRepos" />
+                    <node concept="3uibUv" id="7uJhfkqz2xC" role="1tU5fm">
+                      <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+                      <node concept="3uibUv" id="7uJhfkqz2xD" role="11_B2D">
+                        <ref role="3uigEE" node="vM_ZBYYyRC" resolve="GitRepositoriesInstaller" />
+                      </node>
+                    </node>
+                    <node concept="3Tm6S6" id="7uJhfkqz2xE" role="1B3o_S" />
+                  </node>
+                  <node concept="3clFb_" id="7uJhfkqz2xF" role="jymVt">
+                    <property role="TrG5h" value="run" />
+                    <node concept="2AHcQZ" id="7uJhfkqz2xG" role="2AJF6D">
+                      <ref role="2AI5Lk" to="wyt6:~Override" resolve="Override" />
+                    </node>
+                    <node concept="37vLTG" id="7uJhfkqz2xH" role="3clF46">
+                      <property role="TrG5h" value="indicator" />
+                      <node concept="3uibUv" id="7uJhfkqz2xI" role="1tU5fm">
+                        <ref role="3uigEE" to="xygl:~ProgressIndicator" resolve="ProgressIndicator" />
+                      </node>
+                      <node concept="2AHcQZ" id="7uJhfkq_1Tf" role="2AJF6D">
+                        <ref role="2AI5Lk" to="mhfn:~NotNull" resolve="NotNull" />
+                      </node>
+                    </node>
+                    <node concept="3clFbS" id="7uJhfkqz2xJ" role="3clF47">
+                      <node concept="3clFbJ" id="7uJhfkqnrOY" role="3cqZAp">
+                        <node concept="2OqwBi" id="7uJhfkqnrPX" role="3clFbw">
+                          <node concept="37vLTw" id="7uJhfkqnrP0" role="2Oq$k0">
+                            <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                          </node>
+                          <node concept="liA8E" id="7uJhfkqnrPY" role="2OqNvi">
+                            <ref role="37wK5l" to="1m72:~ComponentManager.isDisposed()" resolve="isDisposed" />
+                          </node>
+                        </node>
+                        <node concept="3clFbS" id="7uJhfkqnrP1" role="3clFbx">
+                          <node concept="3cpWs6" id="7uJhfkqnrP2" role="3cqZAp" />
+                        </node>
+                      </node>
+                      <node concept="3clFbF" id="7uJhfkqz2xK" role="3cqZAp">
+                        <node concept="2OqwBi" id="7uJhfkqz2z9" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkqz2yM" role="2Oq$k0">
+                            <ref role="3cqZAo" node="7uJhfkqz2xH" resolve="indicator" />
+                          </node>
+                          <node concept="liA8E" id="7uJhfkqz2za" role="2OqNvi">
+                            <ref role="37wK5l" to="xygl:~ProgressIndicator.checkCanceled()" resolve="checkCanceled" />
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="3clFbF" id="7uJhfkqz2xM" role="3cqZAp">
+                        <node concept="37vLTI" id="7uJhfkqz2xN" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkqz2xO" role="37vLTJ">
+                            <ref role="3cqZAo" node="7uJhfkqz2xs" resolve="myGitFixes" />
+                          </node>
+                          <node concept="2ShNRf" id="7uJhfkqnrP7" role="37vLTx">
+                            <node concept="1pGfFk" id="7uJhfkqnrP8" role="2ShVmc">
+                              <property role="373rjd" value="true" />
+                              <ref role="37wK5l" node="7uJhfkqlZ6Q" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+                              <node concept="2ShNRf" id="7uJhfkqnrPZ" role="37wK5m">
+                                <node concept="1pGfFk" id="7uJhfkqnrQa" role="2ShVmc">
+                                  <ref role="37wK5l" node="5HR7KzqmxlW" resolve="GitGlobalConfigFixesInstaller" />
+                                  <node concept="37vLTw" id="7uJhfkqnrQb" role="37wK5m">
+                                    <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                                  </node>
+                                </node>
+                              </node>
+                              <node concept="3uibUv" id="7uJhfkqnrPb" role="1pMfVU">
+                                <ref role="3uigEE" node="5HR7KzqmxlV" resolve="GitGlobalConfigFixesInstaller" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="3clFbF" id="7uJhfkqz2xQ" role="3cqZAp">
+                        <node concept="2OqwBi" id="7uJhfkqz2zk" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkqz2yS" role="2Oq$k0">
+                            <ref role="3cqZAo" node="7uJhfkqz2xH" resolve="indicator" />
+                          </node>
+                          <node concept="liA8E" id="7uJhfkqz2zl" role="2OqNvi">
+                            <ref role="37wK5l" to="xygl:~ProgressIndicator.checkCanceled()" resolve="checkCanceled" />
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="3clFbF" id="7uJhfkqz2xS" role="3cqZAp">
+                        <node concept="37vLTI" id="7uJhfkqz2xT" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkqz2xU" role="37vLTJ">
+                            <ref role="3cqZAo" node="7uJhfkqz2xx" resolve="myGitDriver" />
+                          </node>
+                          <node concept="2ShNRf" id="7uJhfkqnrPg" role="37vLTx">
+                            <node concept="1pGfFk" id="7uJhfkqnrPh" role="2ShVmc">
+                              <property role="373rjd" value="true" />
+                              <ref role="37wK5l" node="7uJhfkqlZ6Q" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+                              <node concept="2ShNRf" id="7uJhfkqnrQc" role="37wK5m">
+                                <node concept="1pGfFk" id="7uJhfkqnrQn" role="2ShVmc">
+                                  <ref role="37wK5l" node="vM_ZBYYzCO" resolve="GitMergeDriverInstaller" />
+                                  <node concept="37vLTw" id="7uJhfkqnrQo" role="37wK5m">
+                                    <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                                  </node>
+                                </node>
+                              </node>
+                              <node concept="3uibUv" id="7uJhfkqnrPk" role="1pMfVU">
+                                <ref role="3uigEE" node="vM_ZBYYzCM" resolve="GitMergeDriverInstaller" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="3clFbF" id="7uJhfkqz2xW" role="3cqZAp">
+                        <node concept="2OqwBi" id="7uJhfkqz2zv" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkqz2yY" role="2Oq$k0">
+                            <ref role="3cqZAo" node="7uJhfkqz2xH" resolve="indicator" />
+                          </node>
+                          <node concept="liA8E" id="7uJhfkqz2zw" role="2OqNvi">
+                            <ref role="37wK5l" to="xygl:~ProgressIndicator.checkCanceled()" resolve="checkCanceled" />
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="3clFbF" id="7uJhfkqz2xY" role="3cqZAp">
+                        <node concept="37vLTI" id="7uJhfkqz2xZ" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkqz2y0" role="37vLTJ">
+                            <ref role="3cqZAo" node="7uJhfkqz2xA" resolve="myGitRepos" />
+                          </node>
+                          <node concept="2ShNRf" id="7uJhfkqnrPp" role="37vLTx">
+                            <node concept="1pGfFk" id="7uJhfkqnrPq" role="2ShVmc">
+                              <property role="373rjd" value="true" />
+                              <ref role="37wK5l" node="7uJhfkqlZ6Q" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+                              <node concept="2ShNRf" id="7uJhfkqnrQp" role="37wK5m">
+                                <node concept="1pGfFk" id="7uJhfkqnrQ$" role="2ShVmc">
+                                  <ref role="37wK5l" node="6eynC1jZD56" resolve="GitRepositoriesInstaller" />
+                                  <node concept="37vLTw" id="7uJhfkqnrQ_" role="37wK5m">
+                                    <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                                  </node>
+                                </node>
+                              </node>
+                              <node concept="3uibUv" id="7uJhfkqnrPt" role="1pMfVU">
+                                <ref role="3uigEE" node="vM_ZBYYyRC" resolve="GitRepositoriesInstaller" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="3Tm1VV" id="7uJhfkqz2y2" role="1B3o_S" />
+                    <node concept="3cqZAl" id="7uJhfkqz2y3" role="3clF45" />
+                  </node>
+                  <node concept="3clFb_" id="7uJhfkqz2y4" role="jymVt">
+                    <property role="TrG5h" value="onSuccess" />
+                    <node concept="2AHcQZ" id="7uJhfkqz2y5" role="2AJF6D">
+                      <ref role="2AI5Lk" to="wyt6:~Override" resolve="Override" />
+                    </node>
+                    <node concept="3clFbS" id="7uJhfkqz2y6" role="3clF47">
+                      <node concept="3clFbJ" id="7uJhfkqnrQS" role="3cqZAp">
+                        <node concept="3fqX7Q" id="7uJhfkqnrQT" role="3clFbw">
+                          <node concept="2OqwBi" id="7uJhfkqnrRf" role="3fr31v">
+                            <node concept="37vLTw" id="7uJhfkqnrQV" role="2Oq$k0">
+                              <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                            </node>
+                            <node concept="liA8E" id="7uJhfkqnrRg" role="2OqNvi">
+                              <ref role="37wK5l" to="1m72:~ComponentManager.isDisposed()" resolve="isDisposed" />
+                            </node>
+                          </node>
+                        </node>
+                        <node concept="3clFbS" id="7uJhfkqnrQW" role="3clFbx">
+                          <node concept="3clFbF" id="1dKJ6hCbKTL" role="3cqZAp">
+                            <node concept="2OqwBi" id="1dKJ6hCbKTM" role="3clFbG">
+                              <node concept="2ShNRf" id="1dKJ6hCbKTN" role="2Oq$k0">
+                                <node concept="1pGfFk" id="1dKJ6hCbKTO" role="2ShVmc">
+                                  <ref role="37wK5l" node="5k0aSfJ$Oi8" resolve="MergeDriverOptionsDialog" />
+                                  <node concept="37vLTw" id="2BHiRxglwbo" role="37wK5m">
+                                    <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                                  </node>
+                                  <node concept="37vLTw" id="7uJhfkqnrR2" role="37wK5m">
+                                    <ref role="3cqZAo" node="7uJhfkqz2xs" resolve="myGitFixes" />
+                                  </node>
+                                  <node concept="37vLTw" id="7uJhfkqnrR3" role="37wK5m">
+                                    <ref role="3cqZAo" node="7uJhfkqz2xx" resolve="myGitDriver" />
+                                  </node>
+                                  <node concept="37vLTw" id="7uJhfkqnrR4" role="37wK5m">
+                                    <ref role="3cqZAo" node="7uJhfkqz2xA" resolve="myGitRepos" />
+                                  </node>
+                                </node>
+                              </node>
+                              <node concept="liA8E" id="5cI_JFr9gRw" role="2OqNvi">
+                                <ref role="37wK5l" to="jkm4:~DialogWrapper.show()" resolve="show" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="3Tm1VV" id="7uJhfkqz2y7" role="1B3o_S" />
+                    <node concept="3cqZAl" id="7uJhfkqz2y8" role="3clF45" />
+                  </node>
+                  <node concept="3clFb_" id="7uJhfkqz2y9" role="jymVt">
+                    <property role="TrG5h" value="onFinished" />
+                    <node concept="2AHcQZ" id="7uJhfkqz2ya" role="2AJF6D">
+                      <ref role="2AI5Lk" to="wyt6:~Override" resolve="Override" />
+                    </node>
+                    <node concept="3clFbS" id="7uJhfkqz2yb" role="3clF47">
+                      <node concept="3clFbF" id="7uJhfkq$i2s" role="3cqZAp">
+                        <node concept="2OqwBi" id="7uJhfkq$i2L" role="3clFbG">
+                          <node concept="37vLTw" id="7uJhfkq$i2y" role="2Oq$k0">
+                            <ref role="3cqZAo" node="7uJhfkqtkY4" resolve="dialogLock" />
+                          </node>
+                          <node concept="liA8E" id="7uJhfkq$i2M" role="2OqNvi">
+                            <ref role="37wK5l" to="j86o:~BackgroundableActionLock.unlock()" resolve="unlock" />
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="3Tm1VV" id="7uJhfkqz2yc" role="1B3o_S" />
+                    <node concept="3cqZAl" id="7uJhfkqz2yd" role="3clF45" />
+                  </node>
+                  <node concept="37vLTw" id="7uJhfkqz2ye" role="37wK5m">
+                    <ref role="3cqZAo" node="3OxOldILLTR" resolve="project" />
+                  </node>
+                  <node concept="37vLTw" id="7uJhfkqAeSY" role="37wK5m">
+                    <ref role="3cqZAo" node="7uJhfkq_S08" resolve="CHECKING_TASK_TITLE" />
+                  </node>
+                  <node concept="3clFbT" id="7uJhfkqz2yg" role="37wK5m">
+                    <property role="3clFbU" value="true" />
+                  </node>
+                </node>
+              </node>
+            </node>
+            <node concept="liA8E" id="7uJhfkqz2yH" role="2OqNvi">
+              <ref role="37wK5l" to="xygl:~Task.queue()" resolve="queue" />
+            </node>
+          </node>
         </node>
       </node>
     </node>
@@ -5237,13 +5550,6 @@
         </node>
       </node>
     </node>
-    <node concept="312cEg" id="5k0aSfJ$Oi4" role="jymVt">
-      <property role="TrG5h" value="myProject" />
-      <node concept="3Tm6S6" id="5k0aSfJ$Oi5" role="1B3o_S" />
-      <node concept="3uibUv" id="5k0aSfJ$Oi6" role="1tU5fm">
-        <ref role="3uigEE" to="4nm9:~Project" resolve="Project" />
-      </node>
-    </node>
     <node concept="312cEg" id="5k0aSfJ$Olp" role="jymVt">
       <property role="TrG5h" value="myGitFixes" />
       <node concept="3Tm6S6" id="5k0aSfJ$Olq" role="1B3o_S" />
@@ -5314,16 +5620,6 @@
             </node>
           </node>
         </node>
-        <node concept="3clFbF" id="5k0aSfJ$Oik" role="3cqZAp">
-          <node concept="37vLTI" id="5k0aSfJ$Oil" role="3clFbG">
-            <node concept="37vLTw" id="2BHiRxglCyF" role="37vLTx">
-              <ref role="3cqZAo" node="5k0aSfJ$Ok3" resolve="project" />
-            </node>
-            <node concept="37vLTw" id="2BHiRxeuylL" role="37vLTJ">
-              <ref role="3cqZAo" node="5k0aSfJ$Oi4" resolve="myProject" />
-            </node>
-          </node>
-        </node>
         <node concept="3clFbF" id="5k0aSfJ$Oio" role="3cqZAp">
           <node concept="37vLTI" id="5k0aSfJ$Oip" role="3clFbG">
             <node concept="37vLTw" id="2BHiRxeuHr5" role="37vLTJ">
@@ -5332,13 +5628,8 @@
             <node concept="2ShNRf" id="5k0aSfJ$Oir" role="37vLTx">
               <node concept="1pGfFk" id="5k0aSfJ$Ois" role="2ShVmc">
                 <ref role="37wK5l" node="5k0aSfJ$Oho" resolve="MergeDriverOptionsDialog.InstallerCheckBox" />
-                <node concept="2ShNRf" id="5k0aSfJ$Oit" role="37wK5m">
-                  <node concept="1pGfFk" id="5k0aSfJ$Oiu" role="2ShVmc">
-                    <ref role="37wK5l" node="5HR7KzqmxlW" resolve="GitGlobalConfigFixesInstaller" />
-                    <node concept="37vLTw" id="2BHiRxeuyNa" role="37wK5m">
-                      <ref role="3cqZAo" node="5k0aSfJ$Oi4" resolve="myProject" />
-                    </node>
-                  </node>
+                <node concept="37vLTw" id="7uJhfkqmV_N" role="37wK5m">
+                  <ref role="3cqZAo" node="7uJhfkqm9Ht" resolve="gitFixes" />
                 </node>
                 <node concept="3uibUv" id="5k0aSfJ$Oiw" role="1pMfVU">
                   <ref role="3uigEE" node="5HR7KzqmxlV" resolve="GitGlobalConfigFixesInstaller" />
@@ -5355,13 +5646,8 @@
             <node concept="2ShNRf" id="5k0aSfJ$Oi$" role="37vLTx">
               <node concept="1pGfFk" id="5k0aSfJ$Oi_" role="2ShVmc">
                 <ref role="37wK5l" node="5k0aSfJ$Oho" resolve="MergeDriverOptionsDialog.InstallerCheckBox" />
-                <node concept="2ShNRf" id="5k0aSfJ$OiA" role="37wK5m">
-                  <node concept="1pGfFk" id="5k0aSfJ$OiB" role="2ShVmc">
-                    <ref role="37wK5l" node="vM_ZBYYzCO" resolve="GitMergeDriverInstaller" />
-                    <node concept="37vLTw" id="2BHiRxeuL8I" role="37wK5m">
-                      <ref role="3cqZAo" node="5k0aSfJ$Oi4" resolve="myProject" />
-                    </node>
-                  </node>
+                <node concept="37vLTw" id="7uJhfkqn6gl" role="37wK5m">
+                  <ref role="3cqZAo" node="7uJhfkqmc_U" resolve="gitDriver" />
                 </node>
                 <node concept="3uibUv" id="5k0aSfJ$OiD" role="1pMfVU">
                   <ref role="3uigEE" node="vM_ZBYYzCM" resolve="GitMergeDriverInstaller" />
@@ -5378,13 +5664,8 @@
             <node concept="2ShNRf" id="5k0aSfJ$OiH" role="37vLTx">
               <node concept="1pGfFk" id="5k0aSfJ$OiI" role="2ShVmc">
                 <ref role="37wK5l" node="5k0aSfJ$Oho" resolve="MergeDriverOptionsDialog.InstallerCheckBox" />
-                <node concept="2ShNRf" id="5k0aSfJ$OiJ" role="37wK5m">
-                  <node concept="1pGfFk" id="5k0aSfJ$OiK" role="2ShVmc">
-                    <ref role="37wK5l" node="6eynC1jZD56" resolve="GitRepositoriesInstaller" />
-                    <node concept="37vLTw" id="2BHiRxeul4s" role="37wK5m">
-                      <ref role="3cqZAo" node="5k0aSfJ$Oi4" resolve="myProject" />
-                    </node>
-                  </node>
+                <node concept="37vLTw" id="7uJhfkqngp5" role="37wK5m">
+                  <ref role="3cqZAo" node="7uJhfkqmgft" resolve="gitRepos" />
                 </node>
                 <node concept="3uibUv" id="5k0aSfJ$OiM" role="1pMfVU">
                   <ref role="3uigEE" node="vM_ZBYYyRC" resolve="GitRepositoriesInstaller" />
@@ -5542,6 +5823,33 @@
         <property role="TrG5h" value="project" />
         <node concept="3uibUv" id="5k0aSfJ$Ok4" role="1tU5fm">
           <ref role="3uigEE" to="4nm9:~Project" resolve="Project" />
+        </node>
+      </node>
+      <node concept="37vLTG" id="7uJhfkqm9Ht" role="3clF46">
+        <property role="TrG5h" value="gitFixes" />
+        <node concept="3uibUv" id="7uJhfkqm9Hu" role="1tU5fm">
+          <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+          <node concept="3uibUv" id="7uJhfkqm9Hv" role="11_B2D">
+            <ref role="3uigEE" node="5HR7KzqmxlV" resolve="GitGlobalConfigFixesInstaller" />
+          </node>
+        </node>
+      </node>
+      <node concept="37vLTG" id="7uJhfkqmc_U" role="3clF46">
+        <property role="TrG5h" value="gitDriver" />
+        <node concept="3uibUv" id="7uJhfkqmc_V" role="1tU5fm">
+          <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+          <node concept="3uibUv" id="7uJhfkqmc_W" role="11_B2D">
+            <ref role="3uigEE" node="vM_ZBYYzCM" resolve="GitMergeDriverInstaller" />
+          </node>
+        </node>
+      </node>
+      <node concept="37vLTG" id="7uJhfkqmgft" role="3clF46">
+        <property role="TrG5h" value="gitRepos" />
+        <node concept="3uibUv" id="7uJhfkqmgfu" role="1tU5fm">
+          <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+          <node concept="3uibUv" id="7uJhfkqmgfv" role="11_B2D">
+            <ref role="3uigEE" node="vM_ZBYYyRC" resolve="GitRepositoriesInstaller" />
+          </node>
         </node>
       </node>
     </node>
@@ -5740,6 +6048,20 @@
           <ref role="16sUi3" node="5k0aSfJ$OhL" resolve="I" />
         </node>
       </node>
+      <node concept="312cEg" id="7uJhfkqmpul" role="jymVt">
+        <property role="TrG5h" value="myState" />
+        <property role="3TUv4t" value="true" />
+        <node concept="3uibUv" id="7uJhfkqmpun" role="1tU5fm">
+          <ref role="3uigEE" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
+        </node>
+        <node concept="3Tm6S6" id="7uJhfkqmpuo" role="1B3o_S" />
+      </node>
+      <node concept="312cEg" id="7uJhfkqmpup" role="jymVt">
+        <property role="TrG5h" value="myTooltip" />
+        <property role="3TUv4t" value="true" />
+        <node concept="17QB3L" id="7uJhfkqovA1" role="1tU5fm" />
+        <node concept="3Tm6S6" id="7uJhfkqmpus" role="1B3o_S" />
+      </node>
       <node concept="3clFbW" id="5k0aSfJ$Oho" role="jymVt">
         <node concept="3cqZAl" id="5k0aSfJ$Ohp" role="3clF45" />
         <node concept="3Tm1VV" id="5k0aSfJ$Ohq" role="1B3o_S" />
@@ -5749,33 +6071,33 @@
             <node concept="3cpWs3" id="5k0aSfJ$Oht" role="37wK5m">
               <node concept="2OqwBi" id="5k0aSfJ$Ohu" role="3uHU7B">
                 <node concept="37vLTw" id="2BHiRxgl9_L" role="2Oq$k0">
-                  <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="installer" />
+                  <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="prepared" />
                 </node>
-                <node concept="liA8E" id="5k0aSfJ$Ohw" role="2OqNvi">
-                  <ref role="37wK5l" node="4sODTkdev5z" resolve="getActionTitle" />
+                <node concept="2OwXpG" id="7uJhfkqm$$k" role="2OqNvi">
+                  <ref role="2Oxat5" node="7uJhfkqlZ6K" resolve="title" />
                 </node>
               </node>
               <node concept="1eOMI4" id="5k0aSfJ$Ohx" role="3uHU7w">
                 <node concept="3K4zz7" id="5k0aSfJ$Ohy" role="1eOMHV">
+                  <node concept="3clFbC" id="5k0aSfJ$Oh_" role="3K4Cdx">
+                    <node concept="2OqwBi" id="5k0aSfJ$OhB" role="3uHU7B">
+                      <node concept="37vLTw" id="2BHiRxglXSu" role="2Oq$k0">
+                        <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="prepared" />
+                      </node>
+                      <node concept="2OwXpG" id="7uJhfkqm$CI" role="2OqNvi">
+                        <ref role="2Oxat5" node="7uJhfkqlZ6H" resolve="state" />
+                      </node>
+                    </node>
+                    <node concept="Rm8GO" id="5k0aSfJ$OhA" role="3uHU7w">
+                      <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
+                      <ref role="Rm8GQ" node="1crbmp8Of6r" resolve="OUTDATED" />
+                    </node>
+                  </node>
                   <node concept="Xl_RD" id="5k0aSfJ$Ohz" role="3K4E3e">
                     <property role="Xl_RC" value=" (update)" />
                   </node>
                   <node concept="Xl_RD" id="5k0aSfJ$Oh$" role="3K4GZi">
                     <property role="Xl_RC" value="" />
-                  </node>
-                  <node concept="3clFbC" id="5k0aSfJ$Oh_" role="3K4Cdx">
-                    <node concept="Rm8GO" id="5k0aSfJ$OhA" role="3uHU7w">
-                      <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
-                      <ref role="Rm8GQ" node="1crbmp8Of6r" resolve="OUTDATED" />
-                    </node>
-                    <node concept="2OqwBi" id="5k0aSfJ$OhB" role="3uHU7B">
-                      <node concept="37vLTw" id="2BHiRxglXSu" role="2Oq$k0">
-                        <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="installer" />
-                      </node>
-                      <node concept="liA8E" id="5k0aSfJ$OhD" role="2OqNvi">
-                        <ref role="37wK5l" node="1crbmp8Of6X" resolve="getCurrentState" />
-                      </node>
-                    </node>
                   </node>
                 </node>
               </node>
@@ -5783,19 +6105,57 @@
           </node>
           <node concept="3clFbF" id="5k0aSfJ$OhE" role="3cqZAp">
             <node concept="37vLTI" id="5k0aSfJ$OhF" role="3clFbG">
-              <node concept="37vLTw" id="2BHiRxgm81K" role="37vLTx">
-                <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="installer" />
-              </node>
               <node concept="37vLTw" id="2BHiRxeufTv" role="37vLTJ">
                 <ref role="3cqZAo" node="5k0aSfJ$Ohk" resolve="myInstaller" />
+              </node>
+              <node concept="2OqwBi" id="7uJhfkqm$n5" role="37vLTx">
+                <node concept="37vLTw" id="2BHiRxgm81K" role="2Oq$k0">
+                  <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="prepared" />
+                </node>
+                <node concept="2OwXpG" id="7uJhfkqm$n6" role="2OqNvi">
+                  <ref role="2Oxat5" node="7uJhfkqlZ6E" resolve="installer" />
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbF" id="7uJhfkqm$5e" role="3cqZAp">
+            <node concept="37vLTI" id="7uJhfkqm$5f" role="3clFbG">
+              <node concept="37vLTw" id="7uJhfkqm$5g" role="37vLTJ">
+                <ref role="3cqZAo" node="7uJhfkqmpul" resolve="myState" />
+              </node>
+              <node concept="2OqwBi" id="7uJhfkqm$rv" role="37vLTx">
+                <node concept="37vLTw" id="7uJhfkqm$ru" role="2Oq$k0">
+                  <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="prepared" />
+                </node>
+                <node concept="2OwXpG" id="7uJhfkqm$rw" role="2OqNvi">
+                  <ref role="2Oxat5" node="7uJhfkqlZ6H" resolve="state" />
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbF" id="7uJhfkqm$5i" role="3cqZAp">
+            <node concept="37vLTI" id="7uJhfkqm$5j" role="3clFbG">
+              <node concept="37vLTw" id="7uJhfkqm$5k" role="37vLTJ">
+                <ref role="3cqZAo" node="7uJhfkqmpup" resolve="myTooltip" />
+              </node>
+              <node concept="2OqwBi" id="7uJhfkqm$vT" role="37vLTx">
+                <node concept="37vLTw" id="7uJhfkqm$vS" role="2Oq$k0">
+                  <ref role="3cqZAo" node="5k0aSfJ$OhI" resolve="prepared" />
+                </node>
+                <node concept="2OwXpG" id="7uJhfkqm$vU" role="2OqNvi">
+                  <ref role="2Oxat5" node="7uJhfkqlZ6N" resolve="tooltip" />
+                </node>
               </node>
             </node>
           </node>
         </node>
         <node concept="37vLTG" id="5k0aSfJ$OhI" role="3clF46">
-          <property role="TrG5h" value="installer" />
-          <node concept="16syzq" id="5k0aSfJ$OhJ" role="1tU5fm">
-            <ref role="16sUi3" node="5k0aSfJ$OhL" resolve="I" />
+          <property role="TrG5h" value="prepared" />
+          <node concept="3uibUv" id="7uJhfkqmm_v" role="1tU5fm">
+            <ref role="3uigEE" node="7uJhfkqlZ6B" resolve="MergeDriverOptionsDialog.PreparedInstaller" />
+            <node concept="16syzq" id="5k0aSfJ$OhJ" role="11_B2D">
+              <ref role="16sUi3" node="5k0aSfJ$OhL" resolve="I" />
+            </node>
           </node>
         </node>
       </node>
@@ -5804,30 +6164,14 @@
         <node concept="3cqZAl" id="5k0aSfJ$Ogp" role="3clF45" />
         <node concept="3Tm6S6" id="5k0aSfJ$Ogq" role="1B3o_S" />
         <node concept="3clFbS" id="5k0aSfJ$Ogr" role="3clF47">
-          <node concept="3cpWs8" id="5k0aSfJ$Ogs" role="3cqZAp">
-            <node concept="3cpWsn" id="5k0aSfJ$Ogt" role="3cpWs9">
-              <property role="TrG5h" value="currentState" />
-              <node concept="3uibUv" id="5k0aSfJ$Ogu" role="1tU5fm">
-                <ref role="3uigEE" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
-              </node>
-              <node concept="2OqwBi" id="5k0aSfJ$Ogv" role="33vP2m">
-                <node concept="37vLTw" id="2BHiRxeuHu5" role="2Oq$k0">
-                  <ref role="3cqZAo" node="5k0aSfJ$Ohk" resolve="myInstaller" />
-                </node>
-                <node concept="liA8E" id="5k0aSfJ$Ogx" role="2OqNvi">
-                  <ref role="37wK5l" node="1crbmp8Of6X" resolve="getCurrentState" />
-                </node>
-              </node>
-            </node>
-          </node>
           <node concept="3clFbJ" id="5k0aSfJ$Ogy" role="3cqZAp">
             <node concept="3y3z36" id="2tgtxPQ8DUp" role="3clFbw">
-              <node concept="Rm8GO" id="SERxxVTsxf" role="3uHU7w">
-                <ref role="Rm8GQ" node="SERxxViwH9" resolve="NOT_ENABLED" />
-                <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
-              </node>
               <node concept="37vLTw" id="3GM_nagTxQ8" role="3uHU7B">
-                <ref role="3cqZAo" node="5k0aSfJ$Ogt" resolve="currentState" />
+                <ref role="3cqZAo" node="7uJhfkqmpul" resolve="myState" />
+              </node>
+              <node concept="Rm8GO" id="SERxxVTsxf" role="3uHU7w">
+                <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
+                <ref role="Rm8GQ" node="SERxxViwH9" resolve="NOT_ENABLED" />
               </node>
             </node>
             <node concept="3clFbS" id="5k0aSfJ$Ogz" role="3clFbx">
@@ -5842,50 +6186,11 @@
                   </node>
                 </node>
               </node>
-              <node concept="3clFbF" id="5k0aSfJ$OgD" role="3cqZAp">
-                <node concept="1rXfSq" id="4hiugqyzkrW" role="3clFbG">
-                  <ref role="37wK5l" to="dxuu:~AbstractButton.setText(java.lang.String)" resolve="setText" />
-                  <node concept="3cpWs3" id="5k0aSfJ$OgF" role="37wK5m">
-                    <node concept="2OqwBi" id="5k0aSfJ$OgG" role="3uHU7B">
-                      <node concept="37vLTw" id="2BHiRxeusuR" role="2Oq$k0">
-                        <ref role="3cqZAo" node="5k0aSfJ$Ohk" resolve="myInstaller" />
-                      </node>
-                      <node concept="liA8E" id="5k0aSfJ$OgI" role="2OqNvi">
-                        <ref role="37wK5l" node="4sODTkdev5z" resolve="getActionTitle" />
-                      </node>
-                    </node>
-                    <node concept="1eOMI4" id="5k0aSfJ$OgJ" role="3uHU7w">
-                      <node concept="3K4zz7" id="5k0aSfJ$OgK" role="1eOMHV">
-                        <node concept="Xl_RD" id="5k0aSfJ$OgL" role="3K4E3e">
-                          <property role="Xl_RC" value=" (update)" />
-                        </node>
-                        <node concept="Xl_RD" id="5k0aSfJ$OgM" role="3K4GZi">
-                          <property role="Xl_RC" value="" />
-                        </node>
-                        <node concept="3clFbC" id="5k0aSfJ$OgN" role="3K4Cdx">
-                          <node concept="Rm8GO" id="5k0aSfJ$OgO" role="3uHU7w">
-                            <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
-                            <ref role="Rm8GQ" node="1crbmp8Of6r" resolve="OUTDATED" />
-                          </node>
-                          <node concept="37vLTw" id="3GM_nagTydY" role="3uHU7B">
-                            <ref role="3cqZAo" node="5k0aSfJ$Ogt" resolve="currentState" />
-                          </node>
-                        </node>
-                      </node>
-                    </node>
-                  </node>
-                </node>
-              </node>
               <node concept="3clFbF" id="5k0aSfJ$OgQ" role="3cqZAp">
                 <node concept="1rXfSq" id="4hiugqyzf9I" role="3clFbG">
                   <ref role="37wK5l" to="dxuu:~JComponent.setToolTipText(java.lang.String)" resolve="setToolTipText" />
-                  <node concept="2OqwBi" id="5k0aSfJ$OgS" role="37wK5m">
-                    <node concept="37vLTw" id="2BHiRxeukm1" role="2Oq$k0">
-                      <ref role="3cqZAo" node="5k0aSfJ$Ohk" resolve="myInstaller" />
-                    </node>
-                    <node concept="liA8E" id="5k0aSfJ$OgU" role="2OqNvi">
-                      <ref role="37wK5l" node="71_7HOKWg9n" resolve="getActionTooltip" />
-                    </node>
+                  <node concept="37vLTw" id="7uJhfkqmJsg" role="37wK5m">
+                    <ref role="3cqZAo" node="7uJhfkqmpup" resolve="myTooltip" />
                   </node>
                 </node>
               </node>
@@ -5893,12 +6198,12 @@
                 <node concept="1rXfSq" id="4hiugqyzcbt" role="3clFbG">
                   <ref role="37wK5l" to="dxuu:~AbstractButton.setSelected(boolean)" resolve="setSelected" />
                   <node concept="3y3z36" id="6DlF3VYu3HG" role="37wK5m">
+                    <node concept="37vLTw" id="3GM_nagTym$" role="3uHU7B">
+                      <ref role="3cqZAo" node="7uJhfkqmpul" resolve="myState" />
+                    </node>
                     <node concept="Rm8GO" id="6DlF3VYu3HH" role="3uHU7w">
                       <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
                       <ref role="Rm8GQ" node="1crbmp8Of6s" resolve="INSTALLED" />
-                    </node>
-                    <node concept="37vLTw" id="3GM_nagTym$" role="3uHU7B">
-                      <ref role="3cqZAo" node="5k0aSfJ$Ogt" resolve="currentState" />
                     </node>
                   </node>
                 </node>
@@ -5935,6 +6240,140 @@
                   </node>
                   <node concept="liA8E" id="5k0aSfJ$Ohd" role="2OqNvi">
                     <ref role="37wK5l" node="1crbmp8Of71" resolve="install" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+    <node concept="312cEu" id="7uJhfkqlZ6B" role="jymVt">
+      <property role="TrG5h" value="PreparedInstaller" />
+      <node concept="16euLQ" id="7uJhfkqlZ6C" role="16eVyc">
+        <property role="TrG5h" value="I" />
+        <node concept="3uibUv" id="7uJhfkqlZ6D" role="3ztrMU">
+          <ref role="3uigEE" node="1crbmp8Of6i" resolve="AbstractInstaller" />
+        </node>
+      </node>
+      <node concept="312cEg" id="7uJhfkqlZ6E" role="jymVt">
+        <property role="TrG5h" value="installer" />
+        <property role="3TUv4t" value="true" />
+        <node concept="16syzq" id="7uJhfkqlZ6G" role="1tU5fm">
+          <ref role="16sUi3" node="7uJhfkqlZ6C" resolve="I" />
+        </node>
+      </node>
+      <node concept="312cEg" id="7uJhfkqlZ6H" role="jymVt">
+        <property role="TrG5h" value="state" />
+        <property role="3TUv4t" value="true" />
+        <node concept="3uibUv" id="7uJhfkqlZ6J" role="1tU5fm">
+          <ref role="3uigEE" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
+        </node>
+      </node>
+      <node concept="312cEg" id="7uJhfkqlZ6K" role="jymVt">
+        <property role="TrG5h" value="title" />
+        <property role="3TUv4t" value="true" />
+        <node concept="17QB3L" id="7uJhfkqop2w" role="1tU5fm" />
+      </node>
+      <node concept="312cEg" id="7uJhfkqlZ6N" role="jymVt">
+        <property role="TrG5h" value="tooltip" />
+        <property role="3TUv4t" value="true" />
+        <node concept="17QB3L" id="7uJhfkqosHf" role="1tU5fm" />
+      </node>
+      <node concept="3clFbW" id="7uJhfkqlZ6Q" role="jymVt">
+        <node concept="3cqZAl" id="7uJhfkqlZ6R" role="3clF45" />
+        <node concept="37vLTG" id="7uJhfkqlZ6S" role="3clF46">
+          <property role="TrG5h" value="installer" />
+          <node concept="16syzq" id="7uJhfkqlZ6T" role="1tU5fm">
+            <ref role="16sUi3" node="7uJhfkqlZ6C" resolve="I" />
+          </node>
+        </node>
+        <node concept="3clFbS" id="7uJhfkqlZ6U" role="3clF47">
+          <node concept="1gVbGN" id="7uJhfkqlZ6X" role="3cqZAp">
+            <node concept="3fqX7Q" id="7uJhfkqlZ6V" role="1gVkn0">
+              <node concept="2YIFZM" id="7uJhfkqlZhP" role="3fr31v">
+                <ref role="1Pybhc" to="3a50:~ThreadUtils" resolve="ThreadUtils" />
+                <ref role="37wK5l" to="3a50:~ThreadUtils.isInEDT()" resolve="isInEDT" />
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbF" id="7uJhfkqlZ6Y" role="3cqZAp">
+            <node concept="37vLTI" id="7uJhfkqlZ6Z" role="3clFbG">
+              <node concept="2OqwBi" id="7uJhfkqlZ70" role="37vLTJ">
+                <node concept="Xjq3P" id="7uJhfkqlZ71" role="2Oq$k0" />
+                <node concept="2OwXpG" id="7uJhfkqlZ72" role="2OqNvi">
+                  <ref role="2Oxat5" node="7uJhfkqlZ6E" resolve="installer" />
+                </node>
+              </node>
+              <node concept="37vLTw" id="7uJhfkqlZ73" role="37vLTx">
+                <ref role="3cqZAo" node="7uJhfkqlZ6S" resolve="installer" />
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbF" id="7uJhfkqlZ74" role="3cqZAp">
+            <node concept="37vLTI" id="7uJhfkqlZ75" role="3clFbG">
+              <node concept="37vLTw" id="7uJhfkqlZ76" role="37vLTJ">
+                <ref role="3cqZAo" node="7uJhfkqlZ6H" resolve="state" />
+              </node>
+              <node concept="2OqwBi" id="7uJhfkqlZiw" role="37vLTx">
+                <node concept="37vLTw" id="7uJhfkqlZhV" role="2Oq$k0">
+                  <ref role="3cqZAo" node="7uJhfkqlZ6S" resolve="installer" />
+                </node>
+                <node concept="liA8E" id="7uJhfkqlZix" role="2OqNvi">
+                  <ref role="37wK5l" node="1crbmp8Of6X" resolve="getCurrentState" />
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbF" id="7uJhfkqlZ78" role="3cqZAp">
+            <node concept="37vLTI" id="7uJhfkqlZ79" role="3clFbG">
+              <node concept="37vLTw" id="7uJhfkqlZ7a" role="37vLTJ">
+                <ref role="3cqZAo" node="7uJhfkqlZ6K" resolve="title" />
+              </node>
+              <node concept="3K4zz7" id="7uJhfkqlZ7g" role="37vLTx">
+                <node concept="3clFbC" id="7uJhfkqlZ7b" role="3K4Cdx">
+                  <node concept="37vLTw" id="7uJhfkqlZ7c" role="3uHU7B">
+                    <ref role="3cqZAo" node="7uJhfkqlZ6H" resolve="state" />
+                  </node>
+                  <node concept="Rm8GO" id="7uJhfkqlZi2" role="3uHU7w">
+                    <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
+                    <ref role="Rm8GQ" node="SERxxViwH9" resolve="NOT_ENABLED" />
+                  </node>
+                </node>
+                <node concept="10Nm6u" id="7uJhfkqlZ7e" role="3K4E3e" />
+                <node concept="2OqwBi" id="7uJhfkqlZiF" role="3K4GZi">
+                  <node concept="37vLTw" id="7uJhfkqlZi8" role="2Oq$k0">
+                    <ref role="3cqZAo" node="7uJhfkqlZ6S" resolve="installer" />
+                  </node>
+                  <node concept="liA8E" id="7uJhfkqlZiG" role="2OqNvi">
+                    <ref role="37wK5l" node="4sODTkdev5z" resolve="getActionTitle" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="3clFbF" id="7uJhfkqlZ7h" role="3cqZAp">
+            <node concept="37vLTI" id="7uJhfkqlZ7i" role="3clFbG">
+              <node concept="37vLTw" id="7uJhfkqlZ7j" role="37vLTJ">
+                <ref role="3cqZAo" node="7uJhfkqlZ6N" resolve="tooltip" />
+              </node>
+              <node concept="3K4zz7" id="7uJhfkqlZ7p" role="37vLTx">
+                <node concept="3clFbC" id="7uJhfkqlZ7k" role="3K4Cdx">
+                  <node concept="37vLTw" id="7uJhfkqlZ7l" role="3uHU7B">
+                    <ref role="3cqZAo" node="7uJhfkqlZ6H" resolve="state" />
+                  </node>
+                  <node concept="Rm8GO" id="7uJhfkqlZif" role="3uHU7w">
+                    <ref role="1Px2BO" node="1crbmp8Of6p" resolve="AbstractInstaller.State" />
+                    <ref role="Rm8GQ" node="SERxxViwH9" resolve="NOT_ENABLED" />
+                  </node>
+                </node>
+                <node concept="10Nm6u" id="7uJhfkqlZ7n" role="3K4E3e" />
+                <node concept="2OqwBi" id="7uJhfkqlZiQ" role="3K4GZi">
+                  <node concept="37vLTw" id="7uJhfkqlZil" role="2Oq$k0">
+                    <ref role="3cqZAo" node="7uJhfkqlZ6S" resolve="installer" />
+                  </node>
+                  <node concept="liA8E" id="7uJhfkqlZiR" role="2OqNvi">
+                    <ref role="37wK5l" node="71_7HOKWg9n" resolve="getActionTooltip" />
                   </node>
                 </node>
               </node>

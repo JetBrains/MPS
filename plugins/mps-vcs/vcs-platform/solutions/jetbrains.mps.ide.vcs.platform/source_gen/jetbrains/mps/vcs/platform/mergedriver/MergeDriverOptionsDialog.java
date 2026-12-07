@@ -25,18 +25,16 @@ import jetbrains.mps.ide.ThreadUtils;
 public class MergeDriverOptionsDialog extends DialogWrapper {
   private JPanel myPanel = new JPanel(new GridLayout(0, 1));
   private JPanel myMainPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-  private Project myProject;
   private InstallerCheckBox<GitGlobalConfigFixesInstaller> myGitFixes;
   private InstallerCheckBox<GitMergeDriverInstaller> myGitDriver;
   private InstallerCheckBox<GitRepositoriesInstaller> myGitRepos;
-  public MergeDriverOptionsDialog(Project project) {
+  public MergeDriverOptionsDialog(Project project, PreparedInstaller<GitGlobalConfigFixesInstaller> gitFixes, PreparedInstaller<GitMergeDriverInstaller> gitDriver, PreparedInstaller<GitRepositoriesInstaller> gitRepos) {
     super(project);
     setTitle("MPS VCS Add-ons");
     // TODO get rid of code duplication
-    myProject = project;
-    myGitFixes = new InstallerCheckBox<GitGlobalConfigFixesInstaller>(new GitGlobalConfigFixesInstaller(myProject));
-    myGitDriver = new InstallerCheckBox<GitMergeDriverInstaller>(new GitMergeDriverInstaller(myProject));
-    myGitRepos = new InstallerCheckBox<GitRepositoriesInstaller>(new GitRepositoriesInstaller(myProject));
+    myGitFixes = new InstallerCheckBox<GitGlobalConfigFixesInstaller>(gitFixes);
+    myGitDriver = new InstallerCheckBox<GitMergeDriverInstaller>(gitDriver);
+    myGitRepos = new InstallerCheckBox<GitRepositoriesInstaller>(gitRepos);
 
     myGitFixes.addIfNeeded();
     myGitDriver.addItemListener((ItemEvent e) -> myGitRepos.setEnabled(myGitDriver.isSelected()));
@@ -78,17 +76,19 @@ public class MergeDriverOptionsDialog extends DialogWrapper {
   }
   private class InstallerCheckBox<I extends AbstractInstaller> extends JCheckBox {
     private I myInstaller;
-    public InstallerCheckBox(I installer) {
-      super(installer.getActionTitle() + ((installer.getCurrentState() == AbstractInstaller.State.OUTDATED ? " (update)" : "")));
-      myInstaller = installer;
+    private final AbstractInstaller.State myState;
+    private final String myTooltip;
+    public InstallerCheckBox(PreparedInstaller<I> prepared) {
+      super(prepared.title + ((prepared.state == AbstractInstaller.State.OUTDATED ? " (update)" : "")));
+      myInstaller = prepared.installer;
+      myState = prepared.state;
+      myTooltip = prepared.tooltip;
     }
     private void addIfNeeded() {
-      AbstractInstaller.State currentState = myInstaller.getCurrentState();
-      if (currentState != AbstractInstaller.State.NOT_ENABLED) {
+      if (myState != AbstractInstaller.State.NOT_ENABLED) {
         myPanel.add(this);
-        setText(myInstaller.getActionTitle() + ((currentState == AbstractInstaller.State.OUTDATED ? " (update)" : "")));
-        setToolTipText(myInstaller.getActionTooltip());
-        setSelected(currentState != AbstractInstaller.State.INSTALLED);
+        setToolTipText(myTooltip);
+        setSelected(myState != AbstractInstaller.State.INSTALLED);
       }
     }
     private void installIfNeeded() {
@@ -96,6 +96,19 @@ public class MergeDriverOptionsDialog extends DialogWrapper {
       if (isSelected() && isEnabled()) {
         myInstaller.install();
       }
+    }
+  }
+  /*package*/ static class PreparedInstaller<I extends AbstractInstaller> {
+    /*package*/ final I installer;
+    /*package*/ final AbstractInstaller.State state;
+    /*package*/ final String title;
+    /*package*/ final String tooltip;
+    /*package*/ PreparedInstaller(I installer) {
+      assert !(ThreadUtils.isInEDT());
+      this.installer = installer;
+      state = installer.getCurrentState();
+      title = (state == AbstractInstaller.State.NOT_ENABLED ? null : installer.getActionTitle());
+      tooltip = (state == AbstractInstaller.State.NOT_ENABLED ? null : installer.getActionTooltip());
     }
   }
 }

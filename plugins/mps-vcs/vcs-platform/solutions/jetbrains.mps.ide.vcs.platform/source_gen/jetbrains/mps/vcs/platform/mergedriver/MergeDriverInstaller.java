@@ -12,9 +12,15 @@ import com.intellij.openapi.vcs.ProjectLevelVcsManager;
 import jetbrains.mps.internal.collections.runtime.Sequence;
 import jetbrains.mps.internal.collections.runtime.ListSequence;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.vcs.impl.BackgroundableActionLock;
+import com.intellij.openapi.progress.Task;
+import org.jetbrains.annotations.NotNull;
+import com.intellij.openapi.progress.ProgressIndicator;
 
 @GeneratedClass(nodeId = "4405032066816070190", model = "r:36539f52-7ec3-4937-98bf-1fbc1fbe99fc(jetbrains.mps.vcs.platform.mergedriver)")
 public class MergeDriverInstaller {
+  /*package*/ static final String DIALOG_LOCK_KEY = "mps.vcs.addons.dialog.active";
+  /*package*/ static final String CHECKING_TASK_TITLE = "Checking VCS add-ons";
   private MergeDriverInstaller() {
   }
   public static boolean isApplicable(Project project) {
@@ -39,6 +45,38 @@ public class MergeDriverInstaller {
     }
   }
   public static void installWhereNeeded(final Project project) {
-    ApplicationManager.getApplication().invokeLater(() -> new MergeDriverOptionsDialog(project).show());
+    ApplicationManager.getApplication().assertIsDispatchThread();
+    final BackgroundableActionLock dialogLock = BackgroundableActionLock.getLock(project, DIALOG_LOCK_KEY);
+    if (project.isDisposed() || dialogLock.isLocked()) {
+      return;
+    }
+    dialogLock.lock();
+    new Task.Backgroundable(project, CHECKING_TASK_TITLE, true) {
+      private MergeDriverOptionsDialog.PreparedInstaller<GitGlobalConfigFixesInstaller> myGitFixes;
+      private MergeDriverOptionsDialog.PreparedInstaller<GitMergeDriverInstaller> myGitDriver;
+      private MergeDriverOptionsDialog.PreparedInstaller<GitRepositoriesInstaller> myGitRepos;
+      @Override
+      public void run(@NotNull ProgressIndicator indicator) {
+        if (project.isDisposed()) {
+          return;
+        }
+        indicator.checkCanceled();
+        myGitFixes = new MergeDriverOptionsDialog.PreparedInstaller<GitGlobalConfigFixesInstaller>(new GitGlobalConfigFixesInstaller(project));
+        indicator.checkCanceled();
+        myGitDriver = new MergeDriverOptionsDialog.PreparedInstaller<GitMergeDriverInstaller>(new GitMergeDriverInstaller(project));
+        indicator.checkCanceled();
+        myGitRepos = new MergeDriverOptionsDialog.PreparedInstaller<GitRepositoriesInstaller>(new GitRepositoriesInstaller(project));
+      }
+      @Override
+      public void onSuccess() {
+        if (!(project.isDisposed())) {
+          new MergeDriverOptionsDialog(project, myGitFixes, myGitDriver, myGitRepos).show();
+        }
+      }
+      @Override
+      public void onFinished() {
+        dialogLock.unlock();
+      }
+    }.queue();
   }
 }

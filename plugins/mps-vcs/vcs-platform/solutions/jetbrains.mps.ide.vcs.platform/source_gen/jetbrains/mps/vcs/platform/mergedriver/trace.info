@@ -204,50 +204,88 @@
   </root>
   <root nodeRef="r:36539f52-7ec3-4937-98bf-1fbc1fbe99fc(jetbrains.mps.vcs.platform.mergedriver)/4405032066816070190">
     <file name="MergeDriverInstaller.java">
-      <node id="1020872462283531605" at="20,55,21,43" concept="11" />
-      <node id="4355241322422981828" at="23,94,24,180" concept="10" />
-      <node id="4355241322422981849" at="25,22,26,125" concept="10" />
-      <node id="4355241322422981857" at="26,125,27,188" concept="4" />
-      <node id="6239995951535987868" at="28,5,29,121" concept="10" />
-      <node id="4355241322422981911" at="30,88,31,51" concept="11" />
-      <node id="4355241322422981932" at="32,90,33,46" concept="11" />
-      <node id="4355241322422981938" at="35,84,36,47" concept="11" />
-      <node id="1020872462282991452" at="37,12,38,49" concept="11" />
-      <node id="3787228562910336030" at="41,64,42,104" concept="4" />
-      <node id="4405032066816070192" at="18,0,20,0" concept="2" trace="MergeDriverInstaller#()V" />
-      <node id="1020872462282990087" at="37,10,39,5" concept="1" />
-      <node id="4405032066816070196" at="20,0,23,0" concept="15" trace="isApplicable#(Lcom/intellij/openapi/project/Project;)Z" />
-      <node id="4405032066816089414" at="41,0,44,0" concept="15" trace="installWhereNeeded#(Lcom/intellij/openapi/project/Project;)V" />
-      <node id="4355241322422981847" at="24,180,28,5" concept="8" />
-      <node id="1020872462282369518" at="34,10,39,5" concept="8" />
-      <node id="4355241322422981901" at="29,121,39,5" concept="8" />
-      <node id="4355241322422981818" at="23,0,41,0" concept="15" trace="getCompositeState#(Lcom/intellij/openapi/project/Project;Z)Ljetbrains/mps/vcs/platform/mergedriver/AbstractInstaller/State;" />
-      <scope id="4405032066816070195" at="18,34,18,34" />
-      <scope id="4405032066816070199" at="20,55,21,43" />
-      <scope id="4355241322422981902" at="30,88,31,51" />
-      <scope id="4355241322422981917" at="32,90,33,46" />
-      <scope id="1020872462282369520" at="35,84,36,47" />
-      <scope id="1020872462282990088" at="37,12,38,49" />
-      <scope id="4405032066816089417" at="41,64,42,104" />
-      <scope id="4405032066816070192" at="18,0,20,0" />
-      <scope id="4355241322422981848" at="25,22,27,188">
+      <node id="8624187630941601797" at="22,0,23,0" concept="14" trace="DIALOG_LOCK_KEY" />
+      <node id="8624187630941601800" at="23,0,24,0" concept="14" trace="CHECKING_TASK_TITLE" />
+      <node id="1020872462283531605" at="26,55,27,43" concept="11" />
+      <node id="4355241322422981828" at="29,94,30,180" concept="10" />
+      <node id="4355241322422981849" at="31,22,32,125" concept="10" />
+      <node id="4355241322422981857" at="32,125,33,188" concept="4" />
+      <node id="6239995951535987868" at="34,5,35,121" concept="10" />
+      <node id="4355241322422981911" at="36,88,37,51" concept="11" />
+      <node id="4355241322422981932" at="38,90,39,46" concept="11" />
+      <node id="4355241322422981938" at="41,84,42,47" concept="11" />
+      <node id="1020872462282991452" at="43,12,44,49" concept="11" />
+      <node id="8624187630941042447" at="47,64,48,65" concept="4" />
+      <node id="8624187630939361157" at="48,65,49,107" concept="10" />
+      <node id="8624187630939361170" at="50,56,51,13" concept="11" />
+      <node id="8624187630941017000" at="52,5,53,22" concept="4" />
+      <node id="8624187630940858460" at="55,0,56,0" concept="5" trace="myGitFixes" />
+      <node id="8624187630940858465" at="56,0,57,0" concept="5" trace="myGitDriver" />
+      <node id="8624187630940858470" at="57,0,58,0" concept="5" trace="myGitRepos" />
+      <node id="8624187630937816386" at="60,35,61,17" concept="11" />
+      <node id="8624187630940858480" at="62,9,63,34" concept="4" />
+      <node id="8624187630940858482" at="63,34,64,143" concept="4" />
+      <node id="8624187630940858486" at="64,143,65,34" concept="4" />
+      <node id="8624187630940858488" at="65,34,66,132" concept="4" />
+      <node id="8624187630940858492" at="66,132,67,34" concept="4" />
+      <node id="8624187630940858494" at="67,34,68,133" concept="4" />
+      <node id="1400826623542890097" at="72,38,73,92" concept="4" />
+      <node id="8624187630941184156" at="77,32,78,28" concept="4" />
+      <node id="4405032066816070192" at="24,0,26,0" concept="2" trace="MergeDriverInstaller#()V" />
+      <node id="1020872462282990087" at="43,10,45,5" concept="1" />
+      <node id="4405032066816070196" at="26,0,29,0" concept="15" trace="isApplicable#(Lcom/intellij/openapi/project/Project;)Z" />
+      <node id="8624187630939361161" at="49,107,52,5" concept="8" />
+      <node id="8624187630937816382" at="59,61,62,9" concept="8" />
+      <node id="8624187630937816504" at="71,31,74,9" concept="8" />
+      <node id="4355241322422981847" at="30,180,34,5" concept="8" />
+      <node id="8624187630940858505" at="76,0,80,0" concept="9" trace="onFinished#()V" />
+      <node id="1020872462282369518" at="40,10,45,5" concept="8" />
+      <node id="8624187630940858500" at="70,0,76,0" concept="9" trace="onSuccess#()V" />
+      <node id="4355241322422981901" at="35,121,45,5" concept="8" />
+      <node id="8624187630940858475" at="58,0,70,0" concept="9" trace="run#(Lcom/intellij/openapi/progress/ProgressIndicator;)V" />
+      <node id="4355241322422981818" at="29,0,47,0" concept="15" trace="getCompositeState#(Lcom/intellij/openapi/project/Project;Z)Ljetbrains/mps/vcs/platform/mergedriver/AbstractInstaller/State;" />
+      <node id="8624187630940858455" at="53,22,80,14" concept="4" />
+      <node id="4405032066816089414" at="47,0,82,0" concept="15" trace="installWhereNeeded#(Lcom/intellij/openapi/project/Project;)V" />
+      <scope id="4405032066816070195" at="24,34,24,34" />
+      <scope id="4405032066816070199" at="26,55,27,43" />
+      <scope id="4355241322422981902" at="36,88,37,51" />
+      <scope id="4355241322422981917" at="38,90,39,46" />
+      <scope id="1020872462282369520" at="41,84,42,47" />
+      <scope id="1020872462282990088" at="43,12,44,49" />
+      <scope id="8624187630939361169" at="50,56,51,13" />
+      <scope id="8624187630937816385" at="60,35,61,17" />
+      <scope id="8624187630937816508" at="72,38,73,92" />
+      <scope id="8624187630940858507" at="77,32,78,28" />
+      <scope id="4405032066816070192" at="24,0,26,0" />
+      <scope id="4355241322422981848" at="31,22,33,188">
         <var name="directoryMappings" id="4355241322422981850" />
       </scope>
-      <scope id="4405032066816070196" at="20,0,23,0">
+      <scope id="4405032066816070196" at="26,0,29,0">
         <var name="project" id="4405032066816082023" />
       </scope>
-      <scope id="4405032066816089414" at="41,0,44,0">
-        <var name="project" id="4405032066816089719" />
+      <scope id="8624187630940858502" at="71,31,74,9" />
+      <scope id="8624187630940858505" at="76,0,80,0" />
+      <scope id="8624187630940858500" at="70,0,76,0" />
+      <scope id="8624187630940858479" at="59,61,68,133" />
+      <scope id="8624187630940858475" at="58,0,70,0">
+        <var name="indicator" id="8624187630940858477" />
       </scope>
-      <scope id="4355241322422981827" at="23,94,39,5">
+      <scope id="4355241322422981827" at="29,94,45,5">
         <var name="installers" id="4355241322422981829" />
         <var name="states" id="6239995951535987871" />
       </scope>
-      <scope id="4355241322422981818" at="23,0,41,0">
+      <scope id="4355241322422981818" at="29,0,47,0">
         <var name="allVcses" id="4355241322422981821" />
         <var name="project" id="4355241322422981819" />
       </scope>
-      <unit id="4405032066816070190" at="16,0,45,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverInstaller" />
+      <scope id="8624187630939909604" at="47,64,80,14">
+        <var name="dialogLock" id="8624187630939361156" />
+      </scope>
+      <scope id="4405032066816089414" at="47,0,82,0">
+        <var name="project" id="4405032066816089719" />
+      </scope>
+      <unit id="8624187630940858459" at="54,8,80,5" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverInstaller$1" />
+      <unit id="4405032066816070190" at="20,0,83,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverInstaller" />
     </file>
   </root>
   <root nodeRef="r:36539f52-7ec3-4937-98bf-1fbc1fbe99fc(jetbrains.mps.vcs.platform.mergedriver)/5332772916083838064">
@@ -698,91 +736,107 @@
     <file name="MergeDriverOptionsDialog.java">
       <node id="6124943338883990643" at="26,0,27,0" concept="5" trace="myPanel" />
       <node id="6124943338883990652" at="27,0,28,0" concept="5" trace="myMainPanel" />
-      <node id="6124943338883990660" at="28,0,29,0" concept="5" trace="myProject" />
-      <node id="6124943338883990873" at="29,0,30,0" concept="5" trace="myGitFixes" />
-      <node id="6124943338883990877" at="30,0,31,0" concept="5" trace="myGitDriver" />
-      <node id="6124943338883990881" at="31,0,32,0" concept="5" trace="myGitRepos" />
-      <node id="6124943338883990668" at="32,52,33,19" concept="16" />
-      <node id="6124943338883998564" at="33,19,34,32" concept="4" />
-      <node id="6124943338883990674" at="34,32,35,39" concept="12" />
-      <node id="6124943338883990676" at="35,39,36,24" concept="4" />
-      <node id="6124943338883990680" at="36,24,37,116" concept="4" />
-      <node id="6124943338883990689" at="37,116,38,105" concept="4" />
-      <node id="6124943338883990698" at="38,105,39,106" concept="4" />
-      <node id="6124943338883990741" at="39,106,40,0" concept="13" />
-      <node id="6124943338883990742" at="40,0,41,29" concept="4" />
-      <node id="6124943338883990746" at="41,29,42,98" concept="4" />
-      <node id="6124943338883990761" at="42,98,43,30" concept="4" />
-      <node id="6124943338883990765" at="43,30,44,29" concept="4" />
-      <node id="6124943338883990782" at="44,29,45,29" concept="4" />
-      <node id="4375293574971927302" at="45,29,46,92" concept="10" />
-      <node id="4375293574971932299" at="47,23,48,96" concept="4" />
-      <node id="4277054996406820040" at="49,5,50,0" concept="13" />
-      <node id="6124943338883998573" at="50,0,51,11" concept="4" />
-      <node id="6124943338884031630" at="55,44,56,23" concept="11" />
-      <node id="8376450845472322362" at="59,42,60,68" concept="11" />
-      <node id="6124943338884031655" at="63,31,64,33" concept="4" />
-      <node id="6124943338884031659" at="64,33,65,34" concept="4" />
-      <node id="6124943338884031665" at="66,89,67,35" concept="4" />
-      <node id="6124943338884031697" at="68,5,69,38" concept="4" />
-      <node id="708166622413837349" at="73,38,74,74" concept="10" />
-      <node id="708166622413837356" at="74,74,75,61" concept="4" />
-      <node id="708166622413837361" at="75,61,76,65" concept="4" />
-      <node id="708166622413837366" at="76,65,77,71" concept="11" />
-      <node id="6124943338883990612" at="80,0,81,0" concept="5" trace="myInstaller" />
-      <node id="6124943338883990620" at="81,43,82,129" concept="16" />
-      <node id="6124943338883990634" at="82,129,83,30" concept="4" />
-      <node id="6124943338883990556" at="85,32,86,75" concept="10" />
-      <node id="6124943338883990564" at="87,64,88,26" concept="4" />
-      <node id="6124943338883990569" at="88,26,89,120" concept="4" />
-      <node id="6124943338883990582" at="89,120,90,55" concept="4" />
-      <node id="6124943338883990587" at="90,55,91,71" concept="4" />
+      <node id="6124943338883990873" at="28,0,29,0" concept="5" trace="myGitFixes" />
+      <node id="6124943338883990877" at="29,0,30,0" concept="5" trace="myGitDriver" />
+      <node id="6124943338883990881" at="30,0,31,0" concept="5" trace="myGitRepos" />
+      <node id="6124943338883990668" at="31,219,32,19" concept="16" />
+      <node id="6124943338883998564" at="32,19,33,32" concept="4" />
+      <node id="6124943338883990674" at="33,32,34,39" concept="12" />
+      <node id="6124943338883990680" at="34,39,35,80" concept="4" />
+      <node id="6124943338883990689" at="35,80,36,76" concept="4" />
+      <node id="6124943338883990698" at="36,76,37,75" concept="4" />
+      <node id="6124943338883990741" at="37,75,38,0" concept="13" />
+      <node id="6124943338883990742" at="38,0,39,29" concept="4" />
+      <node id="6124943338883990746" at="39,29,40,98" concept="4" />
+      <node id="6124943338883990761" at="40,98,41,30" concept="4" />
+      <node id="6124943338883990765" at="41,30,42,29" concept="4" />
+      <node id="6124943338883990782" at="42,29,43,29" concept="4" />
+      <node id="4375293574971927302" at="43,29,44,92" concept="10" />
+      <node id="4375293574971932299" at="45,23,46,96" concept="4" />
+      <node id="4277054996406820040" at="47,5,48,0" concept="13" />
+      <node id="6124943338883998573" at="48,0,49,11" concept="4" />
+      <node id="6124943338884031630" at="53,44,54,23" concept="11" />
+      <node id="8376450845472322362" at="57,42,58,68" concept="11" />
+      <node id="6124943338884031655" at="61,31,62,33" concept="4" />
+      <node id="6124943338884031659" at="62,33,63,34" concept="4" />
+      <node id="6124943338884031665" at="64,89,65,35" concept="4" />
+      <node id="6124943338884031697" at="66,5,67,38" concept="4" />
+      <node id="708166622413837349" at="71,38,72,74" concept="10" />
+      <node id="708166622413837356" at="72,74,73,61" concept="4" />
+      <node id="708166622413837361" at="73,61,74,65" concept="4" />
+      <node id="708166622413837366" at="74,65,75,71" concept="11" />
+      <node id="6124943338883990612" at="78,0,79,0" concept="5" trace="myInstaller" />
+      <node id="8624187630937544597" at="79,0,80,0" concept="5" trace="myState" />
+      <node id="8624187630937544601" at="80,0,81,0" concept="5" trace="myTooltip" />
+      <node id="6124943338883990620" at="81,61,82,104" concept="16" />
+      <node id="6124943338883990634" at="82,104,83,39" concept="4" />
+      <node id="8624187630937588046" at="83,39,84,31" concept="4" />
+      <node id="8624187630937588050" at="84,31,85,35" concept="4" />
+      <node id="6124943338883990564" at="88,59,89,26" concept="4" />
+      <node id="6124943338883990582" at="89,26,90,34" concept="4" />
+      <node id="6124943338883990587" at="90,34,91,66" concept="4" />
       <node id="6331978077867726392" at="94,36,95,35" concept="0" />
       <node id="6124943338883990602" at="96,40,97,30" concept="4" />
-      <node id="4375293574971932294" at="46,92,49,5" concept="8" />
-      <node id="6124943338884031663" at="65,34,68,5" concept="8" />
+      <node id="8624187630937436586" at="102,0,103,0" concept="5" trace="installer" />
+      <node id="8624187630937436589" at="103,0,104,0" concept="5" trace="state" />
+      <node id="8624187630937436592" at="104,0,105,0" concept="5" trace="title" />
+      <node id="8624187630937436595" at="105,0,106,0" concept="5" trace="tooltip" />
+      <node id="8624187630937436605" at="106,48,107,38" concept="0" />
+      <node id="8624187630937436606" at="107,38,108,33" concept="4" />
+      <node id="8624187630937436612" at="108,33,109,42" concept="4" />
+      <node id="8624187630937436616" at="109,42,110,97" concept="4" />
+      <node id="8624187630937436625" at="110,97,111,101" concept="4" />
+      <node id="4375293574971932294" at="44,92,47,5" concept="8" />
+      <node id="6124943338884031663" at="63,34,66,5" concept="8" />
       <node id="6124943338883990597" at="95,35,98,7" concept="8" />
-      <node id="8376450845472322321" at="58,0,62,0" concept="9" trace="getDimensionServiceKey#()Ljava/lang/String;" />
-      <node id="6124943338883990616" at="81,0,85,0" concept="2" trace="InstallerCheckBox#(null)V" />
-      <node id="6124943338884031611" at="53,0,58,0" concept="9" trace="createCenterPanel#()Ljavax/swing/JComponent;" />
-      <node id="6124943338883990562" at="86,75,92,7" concept="8" />
+      <node id="8376450845472322321" at="56,0,60,0" concept="9" trace="getDimensionServiceKey#()Ljava/lang/String;" />
+      <node id="6124943338884031611" at="51,0,56,0" concept="9" trace="createCenterPanel#()Ljavax/swing/JComponent;" />
+      <node id="6124943338883990562" at="87,32,92,7" concept="8" />
+      <node id="6124943338883990616" at="81,0,87,0" concept="2" trace="InstallerCheckBox#(Ljetbrains/mps/vcs/platform/mergedriver/MergeDriverOptionsDialog/PreparedInstaller;)V" />
       <node id="6124943338883990593" at="94,0,100,0" concept="9" trace="installIfNeeded#()V" />
-      <node id="708166622413837346" at="71,0,79,0" concept="9" trace="createActions#()[Ljavax/swing/Action;" />
-      <node id="6124943338884031636" at="62,0,71,0" concept="9" trace="doOKAction#()V" />
-      <node id="6124943338883990552" at="85,0,94,0" concept="9" trace="addIfNeeded#()V" />
-      <node id="6124943338883990664" at="32,0,53,0" concept="2" trace="MergeDriverOptionsDialog#(Lcom/intellij/openapi/project/Project;)V" />
-      <scope id="4375293574971932298" at="47,23,48,96" />
-      <scope id="6124943338884031615" at="55,44,56,23" />
-      <scope id="8376450845472322324" at="59,42,60,68" />
-      <scope id="6124943338884031664" at="66,89,67,35" />
+      <node id="6124943338883990552" at="87,0,94,0" concept="9" trace="addIfNeeded#()V" />
+      <node id="8624187630937436598" at="106,0,113,0" concept="2" trace="PreparedInstaller#(null)V" />
+      <node id="708166622413837346" at="69,0,77,0" concept="9" trace="createActions#()[Ljavax/swing/Action;" />
+      <node id="6124943338884031636" at="60,0,69,0" concept="9" trace="doOKAction#()V" />
+      <node id="6124943338883990664" at="31,0,51,0" concept="2" trace="MergeDriverOptionsDialog#(Lcom/intellij/openapi/project/Project;Ljetbrains/mps/vcs/platform/mergedriver/MergeDriverOptionsDialog/PreparedInstaller;Ljetbrains/mps/vcs/platform/mergedriver/MergeDriverOptionsDialog/PreparedInstaller;Ljetbrains/mps/vcs/platform/mergedriver/MergeDriverOptionsDialog/PreparedInstaller;)V" />
+      <scope id="4375293574971932298" at="45,23,46,96" />
+      <scope id="6124943338884031615" at="53,44,54,23" />
+      <scope id="8376450845472322324" at="57,42,58,68" />
+      <scope id="6124943338884031664" at="64,89,65,35" />
       <scope id="6124943338883990601" at="96,40,97,30" />
-      <scope id="6124943338883990619" at="81,43,83,30" />
-      <scope id="8376450845472322321" at="58,0,62,0" />
-      <scope id="708166622413837348" at="73,38,77,71">
+      <scope id="6124943338883990563" at="88,59,91,66" />
+      <scope id="8376450845472322321" at="56,0,60,0" />
+      <scope id="708166622413837348" at="71,38,75,71">
         <var name="actions" id="708166622413837350" />
       </scope>
-      <scope id="6124943338883990616" at="81,0,85,0">
-        <var name="installer" id="6124943338883990638" />
-      </scope>
-      <scope id="6124943338883990563" at="87,64,91,71" />
+      <scope id="6124943338883990619" at="81,61,85,35" />
       <scope id="6124943338883990596" at="94,36,98,7" />
-      <scope id="6124943338884031611" at="53,0,58,0" />
-      <scope id="6124943338884031639" at="63,31,69,38" />
-      <scope id="6124943338883990593" at="94,0,100,0" />
-      <scope id="6124943338883990555" at="85,32,92,7">
-        <var name="currentState" id="6124943338883990557" />
+      <scope id="6124943338884031611" at="51,0,56,0" />
+      <scope id="6124943338883990555" at="87,32,92,7" />
+      <scope id="8624187630937436602" at="106,48,111,101" />
+      <scope id="6124943338884031639" at="61,31,67,38" />
+      <scope id="6124943338883990616" at="81,0,87,0">
+        <var name="prepared" id="6124943338883990638" />
       </scope>
-      <scope id="708166622413837346" at="71,0,79,0" />
-      <scope id="6124943338884031636" at="62,0,71,0" />
-      <scope id="6124943338883990552" at="85,0,94,0" />
-      <scope id="6124943338883990667" at="32,52,51,11">
+      <scope id="6124943338883990593" at="94,0,100,0" />
+      <scope id="6124943338883990552" at="87,0,94,0" />
+      <scope id="8624187630937436598" at="106,0,113,0">
+        <var name="installer" id="8624187630937436600" />
+      </scope>
+      <scope id="708166622413837346" at="69,0,77,0" />
+      <scope id="6124943338884031636" at="60,0,69,0" />
+      <scope id="6124943338883990667" at="31,219,49,11">
         <var name="size" id="4375293574971927303" />
       </scope>
-      <scope id="6124943338883990664" at="32,0,53,0">
+      <scope id="6124943338883990664" at="31,0,51,0">
+        <var name="gitDriver" id="8624187630937491834" />
+        <var name="gitFixes" id="8624187630937480029" />
+        <var name="gitRepos" id="8624187630937506781" />
         <var name="project" id="6124943338883990787" />
       </scope>
-      <unit id="6124943338883990551" at="79,0,101,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverOptionsDialog$InstallerCheckBox" />
-      <unit id="6124943338883990550" at="24,0,102,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverOptionsDialog" />
+      <unit id="8624187630937436583" at="101,0,114,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverOptionsDialog$PreparedInstaller" />
+      <unit id="6124943338883990551" at="77,0,101,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverOptionsDialog$InstallerCheckBox" />
+      <unit id="6124943338883990550" at="24,0,115,0" name="jetbrains.mps.vcs.platform.mergedriver.MergeDriverOptionsDialog" />
     </file>
   </root>
   <root nodeRef="r:36539f52-7ec3-4937-98bf-1fbc1fbe99fc(jetbrains.mps.vcs.platform.mergedriver)/6590770702563546491">
