@@ -48,6 +48,7 @@ import java.io.IOError;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class ModulesReloadTest extends ModuleMpsTest {
@@ -305,6 +306,30 @@ public class ModulesReloadTest extends ModuleMpsTest {
     Assert.assertFalse(classIsLoadableFromModule(l1)); // now, when the write is over, no classes for L1
     Assert.assertTrue(myManager.getModulesWatcher().isModuleWatched(l3)); // dependency is there, we keep record of the module
     Assert.assertFalse(myManager.getModulesWatcher().getStatus(l3.getModuleReference()).isValid()); // but it's not valid for CL
+  }
+
+  @Test
+  public void testClassLoadingProblemsNameBrokenDependency() {
+    // l1 --> l2 (classes) --> l3
+    final Language l1 = createLanguage();
+    final Language l2 = createLanguage();
+    final Language l3 = createLanguage();
+    getModelAccess().runWriteAction(() -> {
+      l1.addDependency(l2.getModuleReference(), false);
+      l2.addDependency(l3.getModuleReference(), false);
+      addClassTo(l2);
+      myManager.reloadModule(l2);
+      Assert.assertTrue(classIsLoadableFromModule(l1));
+    });
+    getModelAccess().runReadAction(() -> Assert.assertEquals(Collections.emptyList(), CLDebugHelper.explainClassLoadingProblems(myManager, l1)));
+    getModelAccess().runWriteAction(() -> removeModule(l3));
+    getModelAccess().runReadAction(() -> {
+      List<String> problems = CLDebugHelper.explainClassLoadingProblems(myManager, l1);
+      Assert.assertEquals(problems.toString(), 1, problems.size());
+      String chain = l1.getModuleName() + " -> " + l2.getModuleName() + " -> " + l3.getModuleName() + ": ";
+      Assert.assertTrue(problems.get(0), problems.get(0).startsWith(chain));
+      Assert.assertTrue(problems.get(0), problems.get(0).contains("not in the repository"));
+    });
   }
 
   @Test

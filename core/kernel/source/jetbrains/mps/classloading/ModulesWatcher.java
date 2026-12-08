@@ -330,6 +330,20 @@ public class ModulesWatcher {
     }
   }
 
+  /**
+   * pre: repo read access
+   *
+   * @return why the module can't take part in class loading by itself, not counting its dependencies;
+   * null if the module is not tracked for class loading or has no problem of its own
+   */
+  @Nullable
+  /*package*/ String getModuleProblem(@NotNull SModuleReference mRef) {
+    synchronized (myDepGraphLock) {
+      final CModule cm = myDepGraph.get(mRef);
+      return cm == null ? null : getModuleProblemMessage(cm);
+    }
+  }
+
   /*package*/ void visitDependencies(@NotNull SModuleReference mref, @NotNull Consumer<CModule> visitor, boolean deep) {
     synchronized (myDepGraphLock) {
       if (deep) {
