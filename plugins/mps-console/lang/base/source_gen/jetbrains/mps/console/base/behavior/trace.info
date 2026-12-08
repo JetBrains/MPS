@@ -24,135 +24,66 @@
   </root>
   <root nodeRef="r:1754cb33-73c2-441d-96bc-93a7824726e7(jetbrains.mps.console.base.behavior)/1769790395579662700">
     <file name="GeneratedCommand__BehaviorDescriptor.java">
-      <node id="1769790395579662700" at="31,0,32,0" concept="12" trace="LOG" />
-      <node id="1769790395579662700" at="32,0,33,0" concept="12" trace="CONCEPT" />
-      <node id="1769790395579662700" at="34,0,35,0" concept="12" trace="execute_id5WvH$QO9bva" />
-      <node id="1769790395579662700" at="36,0,37,0" concept="3" trace="BH_METHODS" />
-      <node id="1868797401534226287" at="41,25,42,73" concept="8" />
-      <node id="2921639075324765954" at="42,73,43,71" concept="8" />
-      <node id="2921639075324836207" at="44,24,45,17" concept="9" />
-      <node id="8115793519673998853" at="46,9,47,99" concept="8" />
-      <node id="6822470975757273810" at="48,63,49,51" concept="8" />
-      <node id="4598452390224788762" at="49,51,50,77" concept="8" />
-      <node id="8115793519674068124" at="52,17,53,67" concept="9" />
-      <node id="2151301691305676914" at="55,39,56,59" concept="2" />
-      <node id="8115793519674085883" at="58,13,59,24" concept="9" />
-      <node id="2151301691305668427" at="61,31,62,19" concept="9" />
-      <node id="2034046503373010538" at="63,11,64,49" concept="8" />
-      <node id="4374601616592242315" at="66,53,67,35" concept="2" />
-      <node id="2034046503373010562" at="69,21,70,56" concept="2" />
-      <node id="3818729150937328837" at="72,43,73,63" concept="2" />
-      <node id="3818729150937328845" at="76,43,77,63" concept="2" />
-      <node id="3321948346082003251" at="80,17,81,34" concept="2" />
-      <node id="1769790395579662700" at="94,114,95,49" concept="8" />
-      <node id="1769790395579662700" at="96,26,97,56" concept="15" />
-      <node id="1769790395579662700" at="100,13,101,151" concept="2" />
-      <node id="1769790395579662700" at="101,151,102,20" concept="9" />
-      <node id="1769790395579662700" at="103,14,104,58" concept="15" />
-      <node id="1769790395579662700" at="109,128,110,49" concept="8" />
-      <node id="1769790395579662700" at="111,26,112,56" concept="15" />
-      <node id="1769790395579662700" at="115,14,116,58" concept="15" />
-      <node id="1769790395579662700" at="122,48,123,22" concept="9" />
-      <node id="1769790395579662700" at="128,40,129,19" concept="9" />
-      <node id="1769790395579662700" at="89,0,91,0" concept="1" trace="GeneratedCommand__BehaviorDescriptor#()V" />
-      <node id="2921639075324783254" at="43,71,46,9" concept="6" />
-      <node id="2151301691305676914" at="54,48,57,15" concept="6" />
-      <node id="6822470975757413472" at="60,13,63,11" concept="6" />
-      <node id="3818729150937328837" at="71,52,74,19" concept="6" />
-      <node id="3818729150937328845" at="75,55,78,19" concept="6" />
-      <node id="1769790395579662700" at="95,49,98,5" concept="6" />
-      <node id="1769790395579662700" at="110,49,113,5" concept="6" />
-      <node id="1769790395579662700" at="113,5,117,5" concept="14" />
-      <node id="1769790395579662700" at="120,0,125,0" concept="7" trace="getDeclaredMethods#()Ljava/util/List;" />
-      <node id="1769790395579662700" at="126,0,131,0" concept="7" trace="getConcept#()Lorg/jetbrains/mps/openapi/language/SAbstractConcept;" />
-      <node id="2151301691305672780" at="51,91,58,13" concept="16" />
-      <node id="1769790395579662700" at="98,5,105,5" concept="14" />
-      <node id="6822470975757313641" at="50,77,60,13" concept="8" />
-      <node id="4110587197470799629" at="68,90,79,17" concept="16" />
-      <node id="1769790395579662700" at="108,0,119,0" concept="7" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
-      <node id="4110587197470667497" at="67,35,80,17" concept="2" />
-      <node id="1769790395579662700" at="93,0,107,0" concept="7" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
-      <node id="2034046503373010553" at="65,47,82,13" concept="6" />
-      <node id="2034046503373010548" at="64,49,83,11" concept="5" />
-      <node id="7267993276013225809" at="47,99,84,37" concept="2" />
-      <node id="1868797401535606493" at="41,0,86,0" concept="7" trace="run#()V" />
-      <node id="1868797401535557939" at="39,198,86,7" concept="2" />
-      <node id="1769790395579662700" at="39,0,88,0" concept="13" trace="execute_id5WvH$QO9bva#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/console/tool/ConsoleContext;Ljetbrains/mps/console/tool/ConsoleStream;Ljava/lang/Runnable;Ljava/lang/Runnable;)V" />
-      <scope id="1769790395579662700" at="89,54,89,54" />
-      <scope id="2921639075324783257" at="44,24,45,17" />
-      <scope id="2151301691305672781" at="52,17,53,67" />
-      <scope id="2151301691305676914" at="55,39,56,59" />
-      <scope id="6822470975757413475" at="61,31,62,19" />
-      <scope id="4110587197470799631" at="69,21,70,56" />
-      <scope id="3818729150937328837" at="72,43,73,63" />
-      <scope id="3818729150937328845" at="76,43,77,63" />
-      <scope id="1769790395579662700" at="96,26,97,56" />
-      <scope id="1769790395579662700" at="103,14,104,58" />
-      <scope id="1769790395579662700" at="111,26,112,56" />
-      <scope id="1769790395579662700" at="115,14,116,58" />
-      <scope id="1769790395579662700" at="122,48,123,22" />
-      <scope id="1769790395579662700" at="128,40,129,19" />
-      <scope id="1769790395579662700" at="89,0,91,0" />
-      <scope id="1769790395579662700" at="100,13,102,20" />
-      <scope id="2151301691305672789" at="54,48,57,15" />
-      <scope id="2034046503373010582" at="71,52,74,19" />
-      <scope id="2034046503373010591" at="75,55,78,19" />
-      <scope id="2151301691305672786" at="54,13,58,13">
-        <var name="e" id="2151301691305672787" />
-      </scope>
-      <scope id="2034046503373010579" at="71,17,75,17">
-        <var name="e" id="2034046503373010580" />
-      </scope>
-      <scope id="2034046503373010587" at="75,17,79,17">
-        <var name="e" id="2034046503373010589" />
-      </scope>
-      <scope id="1769790395579662700" at="120,0,125,0" />
-      <scope id="1769790395579662700" at="126,0,131,0" />
-      <scope id="8115793519674049657" at="51,91,59,24" />
-      <scope id="1769790395579662700" at="109,128,117,5">
-        <var name="methodIndex" id="1769790395579662700" />
-      </scope>
-      <scope id="4110587197470667501" at="68,90,79,17" />
-      <scope id="1769790395579662700" at="94,114,105,5">
-        <var name="methodIndex" id="1769790395579662700" />
-      </scope>
-      <scope id="1769790395579662700" at="108,0,119,0">
-        <var name="concept" id="1769790395579662700" />
-        <var name="method" id="1769790395579662700" />
-        <var name="parameters" id="1769790395579662700" />
-      </scope>
-      <scope id="1769790395579662700" at="93,0,107,0">
-        <var name="method" id="1769790395579662700" />
-        <var name="node" id="1769790395579662700" />
-        <var name="parameters" id="1769790395579662700" />
-      </scope>
-      <scope id="2034046503373010561" at="66,53,81,34" />
-      <scope id="2034046503373010552" at="65,47,82,13" />
-      <scope id="2034046503373010548" at="64,49,83,11">
-        <var name="method" id="2034046503373010551" />
-      </scope>
-      <scope id="1868797401535268430" at="48,63,83,11">
-        <var name="aClass" id="6822470975757313642" />
-        <var name="methods" id="2034046503373010539" />
-        <var name="module" id="6822470975757273811" />
-        <var name="name" id="4598452390224788763" />
-      </scope>
-      <scope id="1868797401535606497" at="41,25,84,37">
-        <var name="clm" id="8115793519673998854" />
-        <var name="model" id="1868797401534226288" />
-        <var name="result" id="2921639075324765955" />
-      </scope>
-      <scope id="1868797401535606493" at="41,0,86,0" />
-      <scope id="5464054275389859618" at="39,198,86,7" />
-      <scope id="1769790395579662700" at="39,0,88,0">
+      <node id="1769790395579662700" at="22,0,23,0" concept="12" trace="CONCEPT" />
+      <node id="1769790395579662700" at="24,0,25,0" concept="12" trace="execute_id5WvH$QO9bva" />
+      <node id="1769790395579662700" at="26,0,27,0" concept="3" trace="BH_METHODS" />
+      <node id="2680210847842769478" at="29,198,30,80" concept="2" />
+      <node id="1769790395579662700" at="38,114,39,49" concept="8" />
+      <node id="1769790395579662700" at="40,26,41,56" concept="15" />
+      <node id="1769790395579662700" at="44,13,45,151" concept="2" />
+      <node id="1769790395579662700" at="45,151,46,20" concept="9" />
+      <node id="1769790395579662700" at="47,14,48,58" concept="15" />
+      <node id="1769790395579662700" at="53,128,54,49" concept="8" />
+      <node id="1769790395579662700" at="55,26,56,56" concept="15" />
+      <node id="1769790395579662700" at="59,14,60,58" concept="15" />
+      <node id="1769790395579662700" at="66,48,67,22" concept="9" />
+      <node id="1769790395579662700" at="72,40,73,19" concept="9" />
+      <node id="1769790395579662700" at="33,0,35,0" concept="1" trace="GeneratedCommand__BehaviorDescriptor#()V" />
+      <node id="1769790395579662700" at="29,0,32,0" concept="13" trace="execute_id5WvH$QO9bva#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/console/tool/ConsoleContext;Ljetbrains/mps/console/tool/ConsoleStream;Ljava/lang/Runnable;Ljava/lang/Runnable;)V" />
+      <node id="1769790395579662700" at="39,49,42,5" concept="6" />
+      <node id="1769790395579662700" at="54,49,57,5" concept="6" />
+      <node id="1769790395579662700" at="57,5,61,5" concept="14" />
+      <node id="1769790395579662700" at="64,0,69,0" concept="7" trace="getDeclaredMethods#()Ljava/util/List;" />
+      <node id="1769790395579662700" at="70,0,75,0" concept="7" trace="getConcept#()Lorg/jetbrains/mps/openapi/language/SAbstractConcept;" />
+      <node id="1769790395579662700" at="42,5,49,5" concept="14" />
+      <node id="1769790395579662700" at="52,0,63,0" concept="7" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
+      <node id="1769790395579662700" at="37,0,51,0" concept="7" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
+      <scope id="1769790395579662700" at="33,54,33,54" />
+      <scope id="5464054275389859618" at="29,198,30,80" />
+      <scope id="1769790395579662700" at="40,26,41,56" />
+      <scope id="1769790395579662700" at="47,14,48,58" />
+      <scope id="1769790395579662700" at="55,26,56,56" />
+      <scope id="1769790395579662700" at="59,14,60,58" />
+      <scope id="1769790395579662700" at="66,48,67,22" />
+      <scope id="1769790395579662700" at="72,40,73,19" />
+      <scope id="1769790395579662700" at="33,0,35,0" />
+      <scope id="1769790395579662700" at="44,13,46,20" />
+      <scope id="1769790395579662700" at="29,0,32,0">
         <var name="__thisNode__" id="1769790395579662700" />
         <var name="afterCallback" id="3321948346081687306" />
         <var name="beforeCallback" id="4374601616592181629" />
         <var name="console" id="4374601616592181627" />
         <var name="context" id="4374601616592181625" />
       </scope>
-      <unit id="1868797401535606491" at="40,66,86,5" name="jetbrains.mps.console.base.behavior.GeneratedCommand__BehaviorDescriptor$1" />
-      <unit id="1769790395579662700" at="30,0,132,0" name="jetbrains.mps.console.base.behavior.GeneratedCommand__BehaviorDescriptor" />
+      <scope id="1769790395579662700" at="64,0,69,0" />
+      <scope id="1769790395579662700" at="70,0,75,0" />
+      <scope id="1769790395579662700" at="53,128,61,5">
+        <var name="methodIndex" id="1769790395579662700" />
+      </scope>
+      <scope id="1769790395579662700" at="38,114,49,5">
+        <var name="methodIndex" id="1769790395579662700" />
+      </scope>
+      <scope id="1769790395579662700" at="52,0,63,0">
+        <var name="concept" id="1769790395579662700" />
+        <var name="method" id="1769790395579662700" />
+        <var name="parameters" id="1769790395579662700" />
+      </scope>
+      <scope id="1769790395579662700" at="37,0,51,0">
+        <var name="method" id="1769790395579662700" />
+        <var name="node" id="1769790395579662700" />
+        <var name="parameters" id="1769790395579662700" />
+      </scope>
+      <unit id="1769790395579662700" at="21,0,76,0" name="jetbrains.mps.console.base.behavior.GeneratedCommand__BehaviorDescriptor" />
     </file>
   </root>
   <root nodeRef="r:1754cb33-73c2-441d-96bc-93a7824726e7(jetbrains.mps.console.base.behavior)/2348043250037383206">
