@@ -102,7 +102,18 @@ public class ConvertToBinaryTask extends Copy {
     public void copyFile(File sourceFile, File destFile, FilterSetCollection filters, Vector filterChains, boolean overwrite, boolean preserveLastModified, boolean append, String inputEncoding, String outputEncoding, Project project, boolean force) throws IOException {
       if (sourceFile.getPath().endsWith(".mps")) {
         toConvert.put(sourceFile, destFile);
-      } else {
+      } else
+      if (".model".equals(sourceFile.getName())) {
+        // file-per-root model: the whole model folder becomes a single .mpb file named after the folder
+        File mpbFile = new File(destFile.getParentFile().getPath() + ".mpb");
+        if (destDir != null && !(mpbFile.toPath().toAbsolutePath().normalize().startsWith(destDir.toPath().toAbsolutePath().normalize()))) {
+          throw new BuildException(String.format("Cannot convert file-per-root model %s stored directly in the copied directory: its .mpb file would be written outside of %s. Move the model into its own subfolder.", sourceFile.getParentFile(), destDir));
+        } else {
+          toConvert.put(sourceFile, mpbFile);
+        }
+      } else
+      if (!(sourceFile.getPath().endsWith(".mpsr"))) {
+        // .mpsr files are roots of a file-per-root model and go into the .mpb file of their .model file
         delegate.copyFile(sourceFile, destFile, filters, filterChains, overwrite, preserveLastModified, append, inputEncoding, outputEncoding, project, force);
       }
     }

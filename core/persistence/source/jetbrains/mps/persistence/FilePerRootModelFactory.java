@@ -177,7 +177,17 @@ public class FilePerRootModelFactory implements ModelFactory, IndexAwareModelFac
     }
 
     LOG.debug("Getting model " + header.getModelReference() + " from " + source.getLocation());
-    return new DefaultSModelDescriptor(pf, header);
+    final DefaultSModelDescriptor resultingModel = new DefaultSModelDescriptor(pf, header);
+    ModelLoadingState loadingLevel = DefaultModelPersistence.detectLoadingLevel(options);
+    if (loadingLevel != null) {
+      try {
+        resultingModel.replace(pf.readModel(header, loadingLevel).getModel());
+      } catch (ModelReadException mre) {
+        LOG.error("Can't read model: ", mre);
+        throw new ModelLoadException("Can't read a model from the '" + source + "'", Collections.emptyList(), mre);
+      }
+    }
+    return resultingModel;
   }
 
   @Override

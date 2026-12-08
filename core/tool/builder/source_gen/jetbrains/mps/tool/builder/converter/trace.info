@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <debug-info version="2">
+  <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1082485599095:jetbrains.mps.baseLanguage.structure.BlockStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123140:jetbrains.mps.baseLanguage.structure.ConstructorDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123155:jetbrains.mps.baseLanguage.structure.ExpressionStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068390468200:jetbrains.mps.baseLanguage.structure.FieldDeclaration" />
@@ -9,123 +10,115 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068581242864:jetbrains.mps.baseLanguage.structure.LocalVariableDeclarationStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068581242878:jetbrains.mps.baseLanguage.structure.ReturnStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/6329021646629104954:jetbrains.mps.baseLanguage.structure.SingleLineComment" />
+  <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1081236700938:jetbrains.mps.baseLanguage.structure.StaticMethodDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1164991038168:jetbrains.mps.baseLanguage.structure.ThrowStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/5351203823916750322:jetbrains.mps.baseLanguage.structure.TryUniversalStatement" />
   <root nodeRef="r:39e596a9-ed2d-4e2f-b055-9544a1f3a151(jetbrains.mps.tool.builder.converter)/7841036633975757760">
     <file name="ConvertToBinaryWorker.java">
-      <node id="2262695785653909758" at="34,0,35,0" concept="2" trace="myMap" />
-      <node id="2262695785653911522" at="35,0,36,0" concept="2" trace="myStripImplementation" />
-      <node id="2262695785653909764" at="38,94,39,16" concept="1" />
-      <node id="2262695785653911526" at="39,16,40,48" concept="1" />
-      <node id="1117348409516165620" at="43,22,44,60" concept="6" />
-      <node id="7841036633989771059" at="44,60,45,42" concept="1" />
-      <node id="7841036633975757778" at="47,60,48,63" concept="1" />
-      <node id="1117348409516167450" at="50,15,51,25" concept="1" />
-      <node id="2262695785654838359" at="55,69,56,65" concept="6" />
-      <node id="988991174663015095" at="56,65,57,96" concept="6" />
-      <node id="988991174663028657" at="58,31,59,100" concept="8" />
-      <node id="988991174663020542" at="59,100,60,49" concept="1" />
-      <node id="6825388269665283469" at="62,9,63,77" concept="6" />
-      <node id="6825388269665307859" at="63,77,64,73" concept="1" />
-      <node id="6825388269665298940" at="65,34,66,94" concept="1" />
-      <node id="988991174663083731" at="67,7,68,115" concept="6" />
-      <node id="988991174663089866" at="68,115,69,95" concept="1" />
-      <node id="8008997321254882371" at="70,35,71,58" concept="1" />
-      <node id="8008997321254873965" at="71,58,72,27" concept="1" />
-      <node id="8008997321254878839" at="72,27,73,15" concept="9" />
-      <node id="6825388269665356745" at="74,36,75,127" concept="9" />
-      <node id="8008997321254797436" at="76,30,77,109" concept="9" />
-      <node id="988991174663113014" at="78,36,79,126" concept="9" />
-      <node id="2262695785654887970" at="84,0,85,0" concept="2" trace="myFile" />
-      <node id="4179228387061766301" at="86,43,87,93" concept="8" />
-      <node id="2262695785654887974" at="87,93,88,20" concept="1" />
-      <node id="2262695785654924662" at="93,61,94,41" concept="7" />
-      <node id="2262695785656363965" at="99,63,100,38" concept="1" />
-      <node id="2262695785656369367" at="100,38,101,29" concept="1" />
-      <node id="2262695785654922562" at="101,29,102,42" concept="7" />
-      <node id="2262695785654932129" at="107,33,108,139" concept="8" />
-      <node id="2262695785654929226" at="108,139,109,19" concept="7" />
-      <node id="2262695785654883815" at="114,33,115,30" concept="7" />
-      <node id="7995818696743889066" at="120,35,121,30" concept="7" />
-      <node id="7995818696743884776" at="125,29,126,29" concept="7" />
-      <node id="7841036633975757775" at="46,9,49,7" concept="3" />
-      <node id="6825388269665322686" at="64,73,67,7" concept="4" />
-      <node id="7841036633975757763" at="38,0,42,0" concept="0" trace="ConvertToBinaryWorker#(Ljava/util/Map;Ljava/lang/Boolean;)V" />
-      <node id="988991174663016906" at="57,96,61,5" concept="4" />
-      <node id="2262695785654887052" at="86,0,90,0" concept="0" trace="FileDataSource#(Ljava/io/File;)V" />
-      <node id="7995818696743884767" at="124,0,128,0" concept="5" trace="exists#()Z" />
-      <node id="2262695785654885505" at="91,0,96,0" concept="5" trace="openInputStream#()Ljava/io/InputStream;" />
-      <node id="2262695785654929219" at="106,0,111,0" concept="5" trace="isReadOnly#()Z" />
-      <node id="2262695785654883807" at="112,0,117,0" concept="5" trace="getLocation#()Ljava/lang/String;" />
-      <node id="7995818696743884756" at="118,0,123,0" concept="5" trace="getStreamName#()Ljava/lang/String;" />
-      <node id="3563859626232997535" at="45,42,52,5" concept="10" />
-      <node id="2262695785654885516" at="97,0,104,0" concept="5" trace="openOutputStream#()Ljava/io/OutputStream;" />
-      <node id="7841036633975757767" at="43,0,54,0" concept="5" trace="work#()V" />
-      <node id="7841036633975757876" at="61,5,80,5" concept="10" />
-      <node id="7841036633975757803" at="55,0,82,0" concept="5" trace="convertModelToBinary#(Ljava/io/File;Ljava/io/File;)V" />
-      <scope id="7841036633975757777" at="47,60,48,63" />
-      <scope id="3563859626232997538" at="50,15,51,25" />
-      <scope id="6825388269665322688" at="65,34,66,94" />
-      <scope id="6825388269665351757" at="74,36,75,127" />
-      <scope id="8008997321254774048" at="76,30,77,109" />
-      <scope id="988991174663109951" at="78,36,79,126" />
-      <scope id="2262695785654885512" at="93,61,94,41" />
-      <scope id="2262695785654883812" at="114,33,115,30" />
-      <scope id="7995818696743884763" at="120,35,121,30" />
-      <scope id="7995818696743884773" at="125,29,126,29" />
+      <node id="2262695785653909758" at="34,0,35,0" concept="3" trace="myMap" />
+      <node id="2262695785653911522" at="35,0,36,0" concept="3" trace="myStripImplementation" />
+      <node id="2262695785653909764" at="38,94,39,16" concept="2" />
+      <node id="2262695785653911526" at="39,16,40,48" concept="2" />
+      <node id="1687224397330341003" at="43,22,44,60" concept="7" />
+      <node id="1687224397330341006" at="44,60,45,42" concept="2" />
+      <node id="1687224397330341012" at="46,9,47,98" concept="7" />
+      <node id="1687224397330341022" at="48,60,49,87" concept="2" />
+      <node id="1687224397330341036" at="51,15,52,25" concept="2" />
+      <node id="1687224397330418517" at="56,71,57,65" concept="7" />
+      <node id="1687224397330418521" at="57,65,58,30" concept="7" />
+      <node id="1687224397330418524" at="58,30,59,22" concept="7" />
+      <node id="1687224397330418527" at="59,22,60,65" concept="7" />
+      <node id="1687224397330418537" at="61,37,62,84" concept="2" />
+      <node id="1687224397330418542" at="62,84,63,61" concept="2" />
+      <node id="1687224397330418549" at="64,12,65,85" concept="2" />
+      <node id="1687224397330418659" at="66,33,67,102" concept="9" />
+      <node id="1687224397330418561" at="67,102,68,51" concept="2" />
+      <node id="1687224397330418565" at="69,7,70,46" concept="2" />
+      <node id="1687224397330418573" at="72,9,73,77" concept="7" />
+      <node id="1687224397330418578" at="73,77,74,73" concept="2" />
+      <node id="1687224397330418585" at="75,34,76,94" concept="2" />
+      <node id="1687224397330418589" at="77,7,78,91" concept="7" />
+      <node id="1687224397330418599" at="78,91,79,95" concept="2" />
+      <node id="1687224397330418620" at="80,35,81,58" concept="2" />
+      <node id="1687224397330418624" at="81,58,82,27" concept="2" />
+      <node id="1687224397330418627" at="82,27,83,15" concept="11" />
+      <node id="1687224397330418635" at="84,36,85,127" concept="11" />
+      <node id="1687224397330418643" at="86,30,87,109" concept="11" />
+      <node id="1687224397330418651" at="88,36,89,126" concept="11" />
+      <node id="1687224397330446428" at="99,29,100,18" concept="8" />
+      <node id="1687224397330446435" at="102,64,103,30" concept="8" />
+      <node id="1687224397330446437" at="104,5,105,16" concept="8" />
+      <node id="1687224397330341019" at="47,98,50,7" concept="4" />
+      <node id="1687224397330418581" at="74,73,77,7" concept="5" />
+      <node id="1687224397330446424" at="98,58,101,5" concept="5" />
+      <node id="1687224397330446430" at="101,5,104,5" concept="5" />
+      <node id="7841036633975757763" at="38,0,42,0" concept="1" trace="ConvertToBinaryWorker#(Ljava/util/Map;Ljava/lang/Boolean;)V" />
+      <node id="1687224397330418555" at="65,85,69,7" concept="5" />
+      <node id="1687224397330418547" at="64,10,71,5" concept="0" />
+      <node id="1687224397330341038" at="45,42,53,5" concept="12" />
+      <node id="1687224397330446420" at="98,0,107,0" concept="10" trace="getPerRootModelFolder#(Ljetbrains/mps/vfs/IFile;)Ljetbrains/mps/vfs/IFile;" />
+      <node id="1687224397330418531" at="60,65,71,5" concept="5" />
+      <node id="7841036633975757767" at="43,0,55,0" concept="6" trace="work#()V" />
+      <node id="1687224397330418652" at="71,5,90,5" concept="12" />
+      <node id="1687224397330418510" at="56,0,92,0" concept="6" trace="convertModelToBinary#(Ljetbrains/mps/vfs/IFile;Ljetbrains/mps/vfs/IFile;)V" />
+      <scope id="1687224397330341021" at="48,60,49,87" />
+      <scope id="1687224397330341035" at="51,15,52,25" />
+      <scope id="1687224397330418584" at="75,34,76,94" />
+      <scope id="1687224397330418629" at="84,36,85,127" />
+      <scope id="1687224397330418637" at="86,30,87,109" />
+      <scope id="1687224397330418645" at="88,36,89,126" />
+      <scope id="1687224397330446427" at="99,29,100,18" />
+      <scope id="1687224397330446434" at="102,64,103,30" />
       <scope id="7841036633975757765" at="38,94,40,48" />
-      <scope id="988991174663016909" at="58,31,60,49" />
-      <scope id="6825388269665351754" at="74,5,76,5">
-        <var name="e" id="6825388269665351755" />
+      <scope id="1687224397330418536" at="61,37,63,61" />
+      <scope id="1687224397330418560" at="66,33,68,51" />
+      <scope id="1687224397330418654" at="84,5,86,5">
+        <var name="e" id="1687224397330418609" />
       </scope>
-      <scope id="8008997321254774047" at="76,5,78,5">
-        <var name="ex" id="8008997321254774049" />
+      <scope id="1687224397330418655" at="86,5,88,5">
+        <var name="ex" id="1687224397330418612" />
       </scope>
-      <scope id="988991174663109950" at="78,5,80,5">
-        <var name="e" id="988991174663109952" />
+      <scope id="1687224397330418656" at="88,5,90,5">
+        <var name="e" id="1687224397330418615" />
       </scope>
-      <scope id="2262695785654887056" at="86,43,88,20" />
-      <scope id="2262695785654929223" at="107,33,109,19" />
-      <scope id="7841036633975757774" at="46,9,49,7" />
-      <scope id="7841036633975757775" at="46,9,49,7">
-        <var name="entry" id="7841036633975757784" />
+      <scope id="1687224397330341019" at="47,98,50,7">
+        <var name="entry" id="1687224397330341028" />
       </scope>
-      <scope id="8008997321254868467" at="70,35,73,15" />
-      <scope id="2262695785654885523" at="99,63,102,42" />
+      <scope id="1687224397330418619" at="80,35,83,15" />
       <scope id="7841036633975757763" at="38,0,42,0">
         <var name="map" id="2262695785653908747" />
         <var name="stripImplementation" id="2262695785653908751" />
       </scope>
-      <scope id="8008997321254868466" at="70,5,74,5">
-        <var name="ex" id="8008997321254868468" />
+      <scope id="1687224397330341010" at="46,9,50,7">
+        <var name="fs" id="1687224397330341011" />
       </scope>
-      <scope id="2262695785654887052" at="86,0,90,0">
-        <var name="file" id="2262695785654887690" />
+      <scope id="1687224397330418653" at="80,5,84,5">
+        <var name="ex" id="1687224397330418606" />
       </scope>
-      <scope id="7995818696743884767" at="124,0,128,0" />
-      <scope id="2262695785654885505" at="91,0,96,0" />
-      <scope id="2262695785654929219" at="106,0,111,0" />
-      <scope id="2262695785654883807" at="112,0,117,0" />
-      <scope id="7995818696743884756" at="118,0,123,0" />
-      <scope id="7841036633975757819" at="62,9,69,95">
-        <var name="model" id="988991174663083732" />
-        <var name="options" id="6825388269665283475" />
+      <scope id="1687224397330418548" at="64,12,70,46" />
+      <scope id="1687224397330418571" at="72,9,79,95">
+        <var name="model" id="1687224397330418588" />
+        <var name="options" id="1687224397330418572" />
       </scope>
-      <scope id="2262695785654885516" at="97,0,104,0" />
-      <scope id="7841036633975757772" at="43,22,52,5">
-        <var name="platform" id="1117348409516165618" />
+      <scope id="1687224397330446423" at="98,58,105,16" />
+      <scope id="1687224397330446420" at="98,0,107,0">
+        <var name="file" id="1687224397330446421" />
       </scope>
-      <scope id="7841036633975757767" at="43,0,54,0" />
-      <scope id="7841036633975757809" at="55,69,80,5">
-        <var name="modelFactory" id="988991174663015096" />
-        <var name="pf" id="2262695785654838360" />
+      <scope id="1687224397330341040" at="43,22,53,5">
+        <var name="platform" id="1687224397330341002" />
       </scope>
-      <scope id="7841036633975757803" at="55,0,82,0">
-        <var name="destFile" id="7841036633975757806" />
-        <var name="sourceFile" id="7841036633975757804" />
+      <scope id="7841036633975757767" at="43,0,55,0" />
+      <scope id="1687224397330418515" at="56,71,90,5">
+        <var name="modelFactory" id="1687224397330418520" />
+        <var name="perRootModelFolder" id="1687224397330418526" />
+        <var name="pf" id="1687224397330418516" />
+        <var name="source" id="1687224397330418523" />
       </scope>
-      <unit id="2262695785654878479" at="83,0,129,0" name="jetbrains.mps.tool.builder.converter.ConvertToBinaryWorker$FileDataSource" />
-      <unit id="7841036633975757760" at="32,0,130,0" name="jetbrains.mps.tool.builder.converter.ConvertToBinaryWorker" />
+      <scope id="1687224397330418510" at="56,0,92,0">
+        <var name="destFile" id="1687224397330418513" />
+        <var name="sourceFile" id="1687224397330418511" />
+      </scope>
+      <unit id="7841036633975757760" at="32,0,108,0" name="jetbrains.mps.tool.builder.converter.ConvertToBinaryWorker" />
     </file>
   </root>
 </debug-info>
