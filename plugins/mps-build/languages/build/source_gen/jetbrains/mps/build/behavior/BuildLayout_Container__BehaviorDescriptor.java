@@ -22,10 +22,14 @@ public final class BuildLayout_Container__BehaviorDescriptor extends BaseBHDescr
   public static final SMethod<String> getChildrenOutputDir_WithMacro_id450ejGzh8bb = new SMethodBuilder<>(String.class).name("getChildrenOutputDir_WithMacro").modifiers(12, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(4701820937132344011L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2(SMethodBuilder.createJavaParameter(Context.class, "context"));
   public static final SMethod<String> getPrepareSubTaskId_id450ejGzh8bD = new SMethodBuilder<>(String.class).name("getPrepareSubTaskId").modifiers(12, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(4701820937132344041L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
   public static final SMethod<String> getAssembleSubTaskId_id450ejGzh8bO = new SMethodBuilder<>(String.class).name("getAssembleSubTaskId").modifiers(12, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(4701820937132344052L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
+  public static final SMethod<String> getParallelSubTaskId_id5nyfdFaqz0q = new SMethodBuilder<>(String.class).name("getParallelSubTaskId").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(6188575748356976666L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(getChildrenOutputDir_WithMacro_id450ejGzh8bb, getPrepareSubTaskId_id450ejGzh8bD, getAssembleSubTaskId_id450ejGzh8bO);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(getChildrenOutputDir_WithMacro_id450ejGzh8bb, getPrepareSubTaskId_id450ejGzh8bD, getAssembleSubTaskId_id450ejGzh8bO, getParallelSubTaskId_id5nyfdFaqz0q);
 
 
+  /*package*/ static String getParallelSubTaskId_id5nyfdFaqz0q(@NotNull SNode __thisNode__) {
+    return "parallel." + __thisNode__.getNodeId().toString();
+  }
 
   /*package*/ BuildLayout_Container__BehaviorDescriptor() {
   }
@@ -38,6 +42,8 @@ public final class BuildLayout_Container__BehaviorDescriptor extends BaseBHDescr
       throw new BHMethodNotFoundException(this, method);
     }
     switch (methodIndex) {
+      case 3:
+        return (T) ((String) getParallelSubTaskId_id5nyfdFaqz0q(node));
       default:
         throw new BHMethodNotFoundException(this, method);
     }

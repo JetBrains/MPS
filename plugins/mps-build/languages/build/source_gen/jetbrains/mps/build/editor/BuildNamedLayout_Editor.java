@@ -11,4 +11,7 @@ public class BuildNamedLayout_Editor extends DefaultNodeEditor {
   public EditorCell createEditorCell(EditorContext editorContext, SNode node) {
     return new BuildNamedLayout_EditorBuilder(editorContext, node).createCell();
   }
+  public EditorCell createInspectedCell(EditorContext editorContext, SNode node) {
+    return new BuildNamedLayout_InspectorBuilder(editorContext, node).createCell();
+  }
 }

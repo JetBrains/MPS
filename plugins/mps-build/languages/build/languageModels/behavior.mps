@@ -4,7 +4,6 @@
   <languages>
     <use id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior" version="-1" />
     <use id="d7706f63-9be2-479c-a3da-ae92af1e64d5" name="jetbrains.mps.lang.generator.generationContext" version="2" />
-    <use id="f2801650-65d5-424e-bb1b-463a8781b786" name="jetbrains.mps.baseLanguage.javadoc" version="3" />
     <use id="7866978e-a0f0-4cc7-81bc-4d213d9375e1" name="jetbrains.mps.lang.smodel" version="19" />
     <devkit ref="fbc25dd2-5da4-483a-8b19-70928e1b62d7(jetbrains.mps.devkit.general-purpose)" />
   </languages>
@@ -4292,6 +4291,19 @@
       </node>
       <node concept="10P_77" id="7XQqoCTkVNr" role="3clF45" />
     </node>
+    <node concept="13i0hz" id="2QZoaBmUJ7e" role="13h7CS">
+      <property role="TrG5h" value="canAssembleInParallel" />
+      <ref role="13i0hy" node="5nyfdFaqsYu" resolve="canAssembleInParallel" />
+      <node concept="3Tm1VV" id="2QZoaBmUJ7f" role="1B3o_S" />
+      <node concept="3clFbS" id="2QZoaBmUJ7g" role="3clF47">
+        <node concept="3cpWs6" id="2QZoaBmUJ7h" role="3cqZAp">
+          <node concept="3clFbT" id="2QZoaBmUJ7i" role="3cqZAk">
+            <property role="3clFbU" value="true" />
+          </node>
+        </node>
+      </node>
+      <node concept="10P_77" id="2QZoaBmUJ7j" role="3clF45" />
+    </node>
   </node>
   <node concept="13h7C7" id="fzIHCHilKG">
     <property role="3GE5qa" value="Layout.File" />
@@ -6259,6 +6271,35 @@
     <node concept="13hLZK" id="450ejGzh8b9" role="13h7CW">
       <node concept="3clFbS" id="450ejGzh8ba" role="2VODD2" />
     </node>
+    <node concept="13i0hz" id="5nyfdFaqz0q" role="13h7CS">
+      <property role="13i0iv" value="false" />
+      <property role="13i0it" value="false" />
+      <property role="TrG5h" value="getParallelSubTaskId" />
+      <node concept="3Tm1VV" id="5nyfdFaqz0s" role="1B3o_S" />
+      <node concept="17QB3L" id="5nyfdFaqz0t" role="3clF45" />
+      <node concept="3clFbS" id="5nyfdFaqz0u" role="3clF47">
+        <node concept="3cpWs6" id="5nyfdFaqz0v" role="3cqZAp">
+          <node concept="3cpWs3" id="5nyfdFaqz0w" role="3cqZAk">
+            <node concept="Xl_RD" id="5nyfdFaqz0x" role="3uHU7B">
+              <property role="Xl_RC" value="parallel." />
+            </node>
+            <node concept="2OqwBi" id="5nyfdFaqz0y" role="3uHU7w">
+              <node concept="2OqwBi" id="5nyfdFaqz0z" role="2Oq$k0">
+                <node concept="2JrnkZ" id="5nyfdFaqz0$" role="2Oq$k0">
+                  <node concept="13iPFW" id="5nyfdFauF78" role="2JrQYb" />
+                </node>
+                <node concept="liA8E" id="5nyfdFaqz0C" role="2OqNvi">
+                  <ref role="37wK5l" to="mhbf:~SNode.getNodeId()" resolve="getNodeId" />
+                </node>
+              </node>
+              <node concept="liA8E" id="5nyfdFaqz0D" role="2OqNvi">
+                <ref role="37wK5l" to="wyt6:~Object.toString()" resolve="toString" />
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
   </node>
   <node concept="13h7C7" id="450ejGzhjF0">
     <property role="3GE5qa" value="Layout" />
@@ -6790,6 +6831,17 @@
         </node>
       </node>
       <node concept="3Tm1VV" id="1bWeed$oEMf" role="1B3o_S" />
+    </node>
+    <node concept="13i0hz" id="5nyfdFaqsYu" role="13h7CS">
+      <property role="TrG5h" value="canAssembleInParallel" />
+      <property role="13i0it" value="true" />
+      <node concept="3Tm1VV" id="5nyfdFaqsYw" role="1B3o_S" />
+      <node concept="10P_77" id="5nyfdFaqsYx" role="3clF45" />
+      <node concept="3clFbS" id="5nyfdFaqsYy" role="3clF47">
+        <node concept="3cpWs6" id="5nyfdFaqsYz" role="3cqZAp">
+          <node concept="3clFbT" id="2QZoaBmUH5z" role="3cqZAk" />
+        </node>
+      </node>
     </node>
   </node>
   <node concept="13h7C7" id="6bGbH3Svq6d">

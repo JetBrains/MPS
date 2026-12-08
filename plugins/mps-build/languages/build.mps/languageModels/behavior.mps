@@ -8192,6 +8192,19 @@
     <node concept="13hLZK" id="5HVSRHdVMJL" role="13h7CW">
       <node concept="3clFbS" id="5HVSRHdVMJM" role="2VODD2" />
     </node>
+    <node concept="13i0hz" id="6WkAHOuqH8P" role="13h7CS">
+      <property role="TrG5h" value="canAssembleInParallel" />
+      <ref role="13i0hy" to="vbkb:5nyfdFaqsYu" resolve="canAssembleInParallel" />
+      <node concept="3Tm1VV" id="6WkAHOuqH8R" role="1B3o_S" />
+      <node concept="3clFbS" id="6WkAHOuqH8T" role="3clF47">
+        <node concept="3cpWs6" id="6WkAHOuqH8U" role="3cqZAp">
+          <node concept="3clFbT" id="2QZoaBmUHWy" role="3cqZAk">
+            <property role="3clFbU" value="true" />
+          </node>
+        </node>
+      </node>
+      <node concept="10P_77" id="6WkAHOuqH8S" role="3clF45" />
+    </node>
   </node>
   <node concept="13h7C7" id="5HVSRHdVWPn">
     <property role="3GE5qa" value="Project.Plugin" />

@@ -29,6 +29,8 @@ public class StructureAspectDescriptor extends BaseStructureAspectDescriptor {
   /*package*/ final ConceptDescriptor myConceptBwfJavaModuleReference = createDescriptorForBwfJavaModuleReference();
   /*package*/ final ConceptDescriptor myConceptBwfMacro = createDescriptorForBwfMacro();
   /*package*/ final ConceptDescriptor myConceptBwfMacroListImport = createDescriptorForBwfMacroListImport();
+  /*package*/ final ConceptDescriptor myConceptBwfParallel = createDescriptorForBwfParallel();
+  /*package*/ final ConceptDescriptor myConceptBwfParallelBranch = createDescriptorForBwfParallelBranch();
   /*package*/ final ConceptDescriptor myConceptBwfPathDeclaration = createDescriptorForBwfPathDeclaration();
   /*package*/ final ConceptDescriptor myConceptBwfPathReference = createDescriptorForBwfPathReference();
   /*package*/ final ConceptDescriptor myConceptBwfProject = createDescriptorForBwfProject();
@@ -62,7 +64,7 @@ public class StructureAspectDescriptor extends BaseStructureAspectDescriptor {
 
   @Override
   public Collection<ConceptDescriptor> getDescriptors() {
-    return Arrays.asList(myConceptBwfAntProjectPart, myConceptBwfAntStatement, myConceptBwfAntTaskBundleDeclaration, myConceptBwfAntTaskDeclaration, myConceptBwfCustomMacro, myConceptBwfDependency, myConceptBwfFileSet, myConceptBwfJavaClassPath, myConceptBwfJavaDependency, myConceptBwfJavaDescriptor, myConceptBwfJavaLibrary, myConceptBwfJavaLibraryReference, myConceptBwfJavaModule, myConceptBwfJavaModuleReference, myConceptBwfMacro, myConceptBwfMacroListImport, myConceptBwfPathDeclaration, myConceptBwfPathReference, myConceptBwfProject, myConceptBwfProjectPart, myConceptBwfProjectPartStatement, myConceptBwfStatement, myConceptBwfSubTask, myConceptBwfSubTaskDependency, myConceptBwfTask, myConceptBwfTaskDependency, myConceptBwfTaskLibrary, myConceptBwfTaskLibraryDependency, myConceptBwfTaskMacroCondition, myConceptBwfTaskPart, myConceptBwfValueReference, myConceptBwfValueStatement, myConceptXmlForeignRefValue);
+    return Arrays.asList(myConceptBwfAntProjectPart, myConceptBwfAntStatement, myConceptBwfAntTaskBundleDeclaration, myConceptBwfAntTaskDeclaration, myConceptBwfCustomMacro, myConceptBwfDependency, myConceptBwfFileSet, myConceptBwfJavaClassPath, myConceptBwfJavaDependency, myConceptBwfJavaDescriptor, myConceptBwfJavaLibrary, myConceptBwfJavaLibraryReference, myConceptBwfJavaModule, myConceptBwfJavaModuleReference, myConceptBwfMacro, myConceptBwfMacroListImport, myConceptBwfParallel, myConceptBwfParallelBranch, myConceptBwfPathDeclaration, myConceptBwfPathReference, myConceptBwfProject, myConceptBwfProjectPart, myConceptBwfProjectPartStatement, myConceptBwfStatement, myConceptBwfSubTask, myConceptBwfSubTaskDependency, myConceptBwfTask, myConceptBwfTaskDependency, myConceptBwfTaskLibrary, myConceptBwfTaskLibraryDependency, myConceptBwfTaskMacroCondition, myConceptBwfTaskPart, myConceptBwfValueReference, myConceptBwfValueStatement, myConceptXmlForeignRefValue);
   }
 
   @Override
@@ -101,6 +103,10 @@ public class StructureAspectDescriptor extends BaseStructureAspectDescriptor {
         return myConceptBwfMacro;
       case LanguageConceptSwitch.BwfMacroListImport:
         return myConceptBwfMacroListImport;
+      case LanguageConceptSwitch.BwfParallel:
+        return myConceptBwfParallel;
+      case LanguageConceptSwitch.BwfParallelBranch:
+        return myConceptBwfParallelBranch;
       case LanguageConceptSwitch.BwfPathDeclaration:
         return myConceptBwfPathDeclaration;
       case LanguageConceptSwitch.BwfPathReference:
@@ -333,6 +339,25 @@ public class StructureAspectDescriptor extends BaseStructureAspectDescriptor {
     b.property("prefix", 0x5a7e1dc16b0ca250L).type(PrimitiveTypeId.STRING).origin("6520682027040940624").done();
     b.property("propertiesFile", 0x5a7e1dc16b0ca251L).type(PrimitiveTypeId.STRING).origin("6520682027040940625").done();
     b.alias("import macros");
+    return b.create();
+  }
+  private static ConceptDescriptor createDescriptorForBwfParallel() {
+    ConceptDescriptorBuilder2 b = new ConceptDescriptorBuilder2("jetbrains.mps.build.workflow", "BwfParallel", 0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2dbf60a9d696d2b0L);
+    b.class_(false, false, false);
+    // extends: jetbrains.mps.build.workflow.structure.BwfStatement
+    b.super_(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5b4a1bL);
+    b.origin("r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/3296459734824440496");
+    b.version(3);
+    b.property("threadCount", 0x240a8637f9d9549cL).type(PrimitiveTypeId.INTEGER).origin("2597035710105605276").done();
+    b.aggregate("branches", 0x2dbf60a9d696d2b2L).target(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2d02ef34bac21f4L).optional(true).ordered(true).multiple(true).origin("3296459734824440498").done();
+    return b.create();
+  }
+  private static ConceptDescriptor createDescriptorForBwfParallelBranch() {
+    ConceptDescriptorBuilder2 b = new ConceptDescriptorBuilder2("jetbrains.mps.build.workflow", "BwfParallelBranch", 0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2d02ef34bac21f4L);
+    b.class_(false, false, false);
+    b.origin("r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/202713605713175028");
+    b.version(3);
+    b.aggregate("subTasks", 0x2d02ef34bac21f7L).target(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5a6275L).optional(true).ordered(true).multiple(true).origin("202713605713175031").done();
     return b.create();
   }
   private static ConceptDescriptor createDescriptorForBwfPathDeclaration() {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<product version="3" modelHash="z3a6o77q6efo5uafe7ggsy0njbslos">
+<product version="3" modelHash="6fnyxxm5dkhm737xe441w1zahxz1taj">
   <files names="BehaviorAspectDescriptor.java:BwfAntTaskBundleDeclaration__BehaviorDescriptor.java:BwfAntTaskDeclaration__BehaviorDescriptor.java:BwfCustomMacro__BehaviorDescriptor.java:BwfJavaDependency__BehaviorDescriptor.java:BwfJavaModuleReference__BehaviorDescriptor.java:BwfJavaModule__BehaviorDescriptor.java:BwfMacroListImport__BehaviorDescriptor.java:BwfMacro__BehaviorDescriptor.java:BwfPathDeclaration__BehaviorDescriptor.java:BwfProjectPart__BehaviorDescriptor.java:BwfProject__BehaviorDescriptor.java:BwfSubTask__BehaviorDescriptor.java:BwfTaskLibrary__BehaviorDescriptor.java:BwfTaskPart__BehaviorDescriptor.java:BwfTask__BehaviorDescriptor.java" />
 </product>
 

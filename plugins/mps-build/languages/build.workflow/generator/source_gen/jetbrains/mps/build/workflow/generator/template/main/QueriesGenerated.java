@@ -97,48 +97,51 @@ public class QueriesGenerated extends QueryProviderBase {
     return (SPropertyOperations.getBoolean(SLinkOperations.getTarget(_context.getNode(), LINKS.condition$gGYd), PROPS.inverted$jaB2) ? "unless" : _context.getTemplateValue());
   }
   public static Object propertyMacro_GetValue_0_4(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.propertiesFile$ti99);
+    return "" + SPropertyOperations.getInteger(_context.getNode(), PROPS.threadCount$80pJ);
   }
   public static Object propertyMacro_GetValue_0_5(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.prefix$thU8);
+    return SPropertyOperations.getString(_context.getNode(), PROPS.propertiesFile$ti99);
   }
   public static Object propertyMacro_GetValue_0_6(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL);
+    return SPropertyOperations.getString(_context.getNode(), PROPS.prefix$thU8);
   }
   public static Object propertyMacro_GetValue_0_7(final PropertyMacroContext _context) {
+    return SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL);
+  }
+  public static Object propertyMacro_GetValue_0_8(final PropertyMacroContext _context) {
     if (SPropertyOperations.getBoolean(_context.getNode(), PROPS.exportToProperiesFile$Q7Md)) {
       return "${" + SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL) + ".relative}";
     }
     return SPropertyOperations.getString(_context.getNode(), PROPS.defaultValue$Q6Q9);
   }
-  public static Object propertyMacro_GetValue_0_8(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL);
-  }
   public static Object propertyMacro_GetValue_0_9(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.defaultValue$Q6Q9);
+    return SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL);
   }
   public static Object propertyMacro_GetValue_0_10(final PropertyMacroContext _context) {
-    return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(_context.getNode());
+    return SPropertyOperations.getString(_context.getNode(), PROPS.defaultValue$Q6Q9);
   }
   public static Object propertyMacro_GetValue_0_11(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL);
+    return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(_context.getNode());
   }
   public static Object propertyMacro_GetValue_0_12(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.classname$yTfa);
+    return SPropertyOperations.getString(_context.getNode(), PROPS.name$MnvL);
   }
   public static Object propertyMacro_GetValue_0_13(final PropertyMacroContext _context) {
-    return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$yTub));
+    return SPropertyOperations.getString(_context.getNode(), PROPS.classname$yTfa);
   }
   public static Object propertyMacro_GetValue_0_14(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.loader$6UZh);
+    return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$yTub));
   }
   public static Object propertyMacro_GetValue_0_15(final PropertyMacroContext _context) {
-    return SPropertyOperations.getString(_context.getNode(), PROPS.resource$A_PA);
+    return SPropertyOperations.getString(_context.getNode(), PROPS.loader$6UZh);
   }
   public static Object propertyMacro_GetValue_0_16(final PropertyMacroContext _context) {
-    return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$AA4B));
+    return SPropertyOperations.getString(_context.getNode(), PROPS.resource$A_PA);
   }
   public static Object propertyMacro_GetValue_0_17(final PropertyMacroContext _context) {
+    return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$AA4B));
+  }
+  public static Object propertyMacro_GetValue_0_18(final PropertyMacroContext _context) {
     return (String) BwfPathDeclaration__BehaviorDescriptor.getPathId_id5KZfyKsWnkn.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.target$MVCC));
   }
   public static Object propertyMacro_GetValue_1_0(final PropertyMacroContext _context) {
@@ -229,21 +232,27 @@ public class QueriesGenerated extends QueryProviderBase {
     return (SLinkOperations.getTarget(_context.getNode(), LINKS.condition$gGYd) != null);
   }
   public static boolean ifMacro_Condition_0_2(final IfMacroContext _context) {
-    return !(SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BwfStatement$Vs));
+    return ListSequence.fromList(SLinkOperations.getChildren(_context.getNode(), LINKS.branches$gufD)).count() > 1;
   }
   public static boolean ifMacro_Condition_0_3(final IfMacroContext _context) {
-    return !(SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BwfStatement$Vs));
+    return SPropertyOperations.getInteger(_context.getNode(), PROPS.threadCount$80pJ) > 0;
   }
   public static boolean ifMacro_Condition_0_4(final IfMacroContext _context) {
-    return (SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$yTub) != null);
-  }
-  public static boolean ifMacro_Condition_0_5(final IfMacroContext _context) {
-    return isNotEmptyString(SPropertyOperations.getString(_context.getNode(), PROPS.loader$6UZh));
-  }
-  public static boolean ifMacro_Condition_0_6(final IfMacroContext _context) {
     return !(SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BwfStatement$Vs));
   }
+  public static boolean ifMacro_Condition_0_5(final IfMacroContext _context) {
+    return !(SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BwfStatement$Vs));
+  }
+  public static boolean ifMacro_Condition_0_6(final IfMacroContext _context) {
+    return (SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$yTub) != null);
+  }
   public static boolean ifMacro_Condition_0_7(final IfMacroContext _context) {
+    return isNotEmptyString(SPropertyOperations.getString(_context.getNode(), PROPS.loader$6UZh));
+  }
+  public static boolean ifMacro_Condition_0_8(final IfMacroContext _context) {
+    return !(SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BwfStatement$Vs));
+  }
+  public static boolean ifMacro_Condition_0_9(final IfMacroContext _context) {
     return (SLinkOperations.getTarget(_context.getNode(), LINKS.classpath$AA4B) != null);
   }
   public static boolean ifMacro_Condition_1_0(final IfMacroContext _context) {
@@ -372,21 +381,30 @@ public class QueriesGenerated extends QueryProviderBase {
     return SLinkOperations.getChildren(_context.getNode(), LINKS.statements$qIUn);
   }
   public static Iterable<SNode> sourceNodesQuery_0_2(final SourceSubstituteMacroNodesContext _context) {
-    return SLinkOperations.getChildren(_context.getNode(), LINKS.elements$$kcE);
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.branches$gufD);
   }
   public static Iterable<SNode> sourceNodesQuery_0_3(final SourceSubstituteMacroNodesContext _context) {
-    return SLinkOperations.getChildren(_context.getNode(), LINKS.content$W5RL);
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.branches$gufD);
   }
   public static Iterable<SNode> sourceNodesQuery_0_4(final SourceSubstituteMacroNodesContext _context) {
-    return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
+    return SubTaskOrderHelper.sortBranch(_context.getNode(), _context);
   }
   public static Iterable<SNode> sourceNodesQuery_0_5(final SourceSubstituteMacroNodesContext _context) {
-    return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.elements$$kcE);
   }
   public static Iterable<SNode> sourceNodesQuery_0_6(final SourceSubstituteMacroNodesContext _context) {
-    return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.content$W5RL);
   }
   public static Iterable<SNode> sourceNodesQuery_0_7(final SourceSubstituteMacroNodesContext _context) {
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
+  }
+  public static Iterable<SNode> sourceNodesQuery_0_8(final SourceSubstituteMacroNodesContext _context) {
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
+  }
+  public static Iterable<SNode> sourceNodesQuery_0_9(final SourceSubstituteMacroNodesContext _context) {
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
+  }
+  public static Iterable<SNode> sourceNodesQuery_0_10(final SourceSubstituteMacroNodesContext _context) {
     return SLinkOperations.getChildren(_context.getNode(), LINKS.attributes$ZouQ);
   }
   public static Iterable<SNode> sourceNodesQuery_1_0(final SourceSubstituteMacroNodesContext _context) {
@@ -396,7 +414,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return SLinkOperations.getChildren(_context.getNode(), LINKS.prepareStatements$6_By);
   }
   public static Iterable<SNode> sourceNodesQuery_3_1(final SourceSubstituteMacroNodesContext _context) {
-    return Sequence.fromIterable(Sequence.fromArray(SPropertyOperations.getString(_context.getNode(), PROPS.compilerOptions$rUpp).split("\\s+"))).select((it) -> _quotation_createNode_x583g4_a0a0a0a0yd(it));
+    return Sequence.fromIterable(Sequence.fromArray(SPropertyOperations.getString(_context.getNode(), PROPS.compilerOptions$rUpp).split("\\s+"))).select((it) -> _quotation_createNode_x583g4_a0a0a0a0ee(it));
   }
   public static Iterable<SNode> sourceNodesQuery_3_2(final SourceSubstituteMacroNodesContext _context) {
     return SLinkOperations.getChildren(SLinkOperations.getTarget(_context.getNode(), LINKS.sources$L7Yt), LINKS.elements$5C58);
@@ -459,7 +477,7 @@ public class QueriesGenerated extends QueryProviderBase {
     }
   }
   public static PatternMatch patternRule_Condition_0_0(final PatternRuleContext _context) {
-    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0ne(_quotation_createNode_x583g4_a0a0a0me());
+    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0te(_quotation_createNode_x583g4_a0a0a0se());
     if (!(pattern.match(_context.getNode()))) {
       return null;
     }
@@ -473,7 +491,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return rv;
   }
   public static PatternMatch patternRule_Condition_0_1(final PatternRuleContext _context) {
-    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0oe(_quotation_createNode_x583g4_a0a0a0ne());
+    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0ue(_quotation_createNode_x583g4_a0a0a0te());
     if (!(pattern.match(_context.getNode()))) {
       return null;
     }
@@ -487,7 +505,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return rv;
   }
   public static PatternMatch patternRule_Condition_0_2(final PatternRuleContext _context) {
-    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0pe(_quotation_createNode_x583g4_a0a0a0oe());
+    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0ve(_quotation_createNode_x583g4_a0a0a0ue());
     if (!(pattern.match(_context.getNode()))) {
       return null;
     }
@@ -501,7 +519,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return rv;
   }
   public static PatternMatch patternRule_Condition_0_3(final PatternRuleContext _context) {
-    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0qe(_quotation_createNode_x583g4_a0a0a0pe());
+    final GeneratedMatchingPattern pattern = new Pattern_x583g4_b0a0we(_quotation_createNode_x583g4_a0a0a0ve());
     if (!(pattern.match(_context.getNode()))) {
       return null;
     }
@@ -717,6 +735,9 @@ public class QueriesGenerated extends QueryProviderBase {
     int i = 0;
     snsqMethods.put("7385586609667799717", new SNsQ(i++));
     snsqMethods.put("2769948622284791216", new SNsQ(i++));
+    snsqMethods.put("202713605714053569", new SNsQ(i++));
+    snsqMethods.put("4034704809154638189", new SNsQ(i++));
+    snsqMethods.put("3296459734824760579", new SNsQ(i++));
     snsqMethods.put("244868996532671668", new SNsQ(i++));
     snsqMethods.put("6647099934207210805", new SNsQ(i++));
     snsqMethods.put("6984624797023890547", new SNsQ(i++));
@@ -766,26 +787,32 @@ public class QueriesGenerated extends QueryProviderBase {
         case 7:
           return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_0_7(ctx));
         case 8:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_0(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_0_8(ctx));
         case 9:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_0(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_0_9(ctx));
         case 10:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_1(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_0_10(ctx));
         case 11:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_2(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_0(ctx));
         case 12:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_3(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_0(ctx));
         case 13:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_4(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_1(ctx));
         case 14:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_5(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_2(ctx));
         case 15:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_6(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_3(ctx));
         case 16:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_7(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_4(ctx));
         case 17:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_8(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_5(ctx));
         case 18:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_6(ctx));
+        case 19:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_7(ctx));
+        case 20:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_3_8(ctx));
+        case 21:
           return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_4_0(ctx));
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
@@ -799,6 +826,7 @@ public class QueriesGenerated extends QueryProviderBase {
     pvqMethods.put("7385586609667799763", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "targetN"));
     pvqMethods.put("8206585334427268880", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "${macro}"));
     pvqMethods.put("8206585334427249316", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b8df3L, 0x5c842a42c54b8df6L, "attrName"), "if"));
+    pvqMethods.put("2597035710106934712", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "2"));
     pvqMethods.put("6520682027040993859", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "name"));
     pvqMethods.put("6520682027040993868", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "./path"));
     pvqMethods.put("6896005762093594423", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "name"));
@@ -888,48 +916,50 @@ public class QueriesGenerated extends QueryProviderBase {
         case 17:
           return QueriesGenerated.propertyMacro_GetValue_0_17(ctx);
         case 18:
-          return QueriesGenerated.propertyMacro_GetValue_1_0(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_0_18(ctx);
         case 19:
-          return QueriesGenerated.propertyMacro_GetValue_1_1(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_1_0(ctx);
         case 20:
-          return QueriesGenerated.propertyMacro_GetValue_1_2(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_1_1(ctx);
         case 21:
-          return QueriesGenerated.propertyMacro_GetValue_1_3(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_1_2(ctx);
         case 22:
-          return QueriesGenerated.propertyMacro_GetValue_3_0(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_1_3(ctx);
         case 23:
-          return QueriesGenerated.propertyMacro_GetValue_3_1(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_0(ctx);
         case 24:
-          return QueriesGenerated.propertyMacro_GetValue_3_2(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_1(ctx);
         case 25:
-          return QueriesGenerated.propertyMacro_GetValue_3_3(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_2(ctx);
         case 26:
-          return QueriesGenerated.propertyMacro_GetValue_3_4(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_3(ctx);
         case 27:
-          return QueriesGenerated.propertyMacro_GetValue_3_5(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_4(ctx);
         case 28:
-          return QueriesGenerated.propertyMacro_GetValue_3_6(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_5(ctx);
         case 29:
-          return QueriesGenerated.propertyMacro_GetValue_3_7(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_6(ctx);
         case 30:
-          return QueriesGenerated.propertyMacro_GetValue_3_8(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_7(ctx);
         case 31:
-          return QueriesGenerated.propertyMacro_GetValue_3_9(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_8(ctx);
         case 32:
-          return QueriesGenerated.propertyMacro_GetValue_3_10(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_9(ctx);
         case 33:
-          return QueriesGenerated.propertyMacro_GetValue_3_11(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_10(ctx);
         case 34:
-          return QueriesGenerated.propertyMacro_GetValue_3_12(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_11(ctx);
         case 35:
-          return QueriesGenerated.propertyMacro_GetValue_3_13(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_12(ctx);
         case 36:
-          return QueriesGenerated.propertyMacro_GetValue_3_14(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_13(ctx);
         case 37:
-          return QueriesGenerated.propertyMacro_GetValue_4_0(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_3_14(ctx);
         case 38:
-          return QueriesGenerated.propertyMacro_GetValue_4_1(ctx);
+          return QueriesGenerated.propertyMacro_GetValue_4_0(ctx);
         case 39:
+          return QueriesGenerated.propertyMacro_GetValue_4_1(ctx);
+        case 40:
           return QueriesGenerated.propertyMacro_GetValue_4_2(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
@@ -941,6 +971,8 @@ public class QueriesGenerated extends QueryProviderBase {
     int i = 0;
     imcMethods.put("7385586609667799753", new IfMC(i++));
     imcMethods.put("8206585334427244492", new IfMC(i++));
+    imcMethods.put("4034704809154638175", new IfMC(i++));
+    imcMethods.put("2597035710106934702", new IfMC(i++));
     imcMethods.put("2529023923283273404", new IfMC(i++));
     imcMethods.put("2529023923283273473", new IfMC(i++));
     imcMethods.put("2059109515400531494", new IfMC(i++));
@@ -1005,56 +1037,60 @@ public class QueriesGenerated extends QueryProviderBase {
         case 7:
           return QueriesGenerated.ifMacro_Condition_0_7(ctx);
         case 8:
-          return QueriesGenerated.ifMacro_Condition_1_0(ctx);
+          return QueriesGenerated.ifMacro_Condition_0_8(ctx);
         case 9:
-          return QueriesGenerated.ifMacro_Condition_1_1(ctx);
+          return QueriesGenerated.ifMacro_Condition_0_9(ctx);
         case 10:
-          return QueriesGenerated.ifMacro_Condition_3_0(ctx);
+          return QueriesGenerated.ifMacro_Condition_1_0(ctx);
         case 11:
-          return QueriesGenerated.ifMacro_Condition_3_1(ctx);
+          return QueriesGenerated.ifMacro_Condition_1_1(ctx);
         case 12:
-          return QueriesGenerated.ifMacro_Condition_3_2(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_0(ctx);
         case 13:
-          return QueriesGenerated.ifMacro_Condition_3_3(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_1(ctx);
         case 14:
-          return QueriesGenerated.ifMacro_Condition_3_4(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_2(ctx);
         case 15:
-          return QueriesGenerated.ifMacro_Condition_3_5(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_3(ctx);
         case 16:
-          return QueriesGenerated.ifMacro_Condition_3_6(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_4(ctx);
         case 17:
-          return QueriesGenerated.ifMacro_Condition_3_7(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_5(ctx);
         case 18:
-          return QueriesGenerated.ifMacro_Condition_3_8(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_6(ctx);
         case 19:
-          return QueriesGenerated.ifMacro_Condition_3_9(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_7(ctx);
         case 20:
-          return QueriesGenerated.ifMacro_Condition_3_10(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_8(ctx);
         case 21:
-          return QueriesGenerated.ifMacro_Condition_3_11(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_9(ctx);
         case 22:
-          return QueriesGenerated.ifMacro_Condition_3_12(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_10(ctx);
         case 23:
-          return QueriesGenerated.ifMacro_Condition_3_13(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_11(ctx);
         case 24:
-          return QueriesGenerated.ifMacro_Condition_3_14(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_12(ctx);
         case 25:
-          return QueriesGenerated.ifMacro_Condition_3_15(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_13(ctx);
         case 26:
-          return QueriesGenerated.ifMacro_Condition_3_16(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_14(ctx);
         case 27:
-          return QueriesGenerated.ifMacro_Condition_3_17(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_15(ctx);
         case 28:
-          return QueriesGenerated.ifMacro_Condition_3_18(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_16(ctx);
         case 29:
-          return QueriesGenerated.ifMacro_Condition_3_19(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_17(ctx);
         case 30:
-          return QueriesGenerated.ifMacro_Condition_3_20(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_18(ctx);
         case 31:
-          return QueriesGenerated.ifMacro_Condition_3_21(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_19(ctx);
         case 32:
-          return QueriesGenerated.ifMacro_Condition_3_22(ctx);
+          return QueriesGenerated.ifMacro_Condition_3_20(ctx);
         case 33:
+          return QueriesGenerated.ifMacro_Condition_3_21(ctx);
+        case 34:
+          return QueriesGenerated.ifMacro_Condition_3_22(ctx);
+        case 35:
           return QueriesGenerated.ifMacro_Condition_3_23(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no condition method for if macro %s (key: #%d)", ctx.getTemplateReference(), methodKey));
@@ -1189,7 +1225,7 @@ public class QueriesGenerated extends QueryProviderBase {
       }
     }
   }
-  private static SNode _quotation_createNode_x583g4_a0a0a0a0yd(Object parameter_1) {
+  private static SNode _quotation_createNode_x583g4_a0a0a0a0ee(Object parameter_1) {
     SNode quotedNode_2 = null;
     SNode quotedNode_3 = null;
     SNode quotedNode_4 = null;
@@ -1206,7 +1242,7 @@ public class QueriesGenerated extends QueryProviderBase {
     quotedNode_2.addChild(MetaAdapterFactory.getContainmentLink(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b10b2L, 0x5c842a42c54b10b5L, "attributes"), quotedNode_3);
     return quotedNode_2;
   }
-  private static SNode _quotation_createNode_x583g4_a0a0a0me() {
+  private static SNode _quotation_createNode_x583g4_a0a0a0se() {
     SNode quotedNode_1 = null;
     SNode quotedNode_2 = null;
     SNode quotedNode_3 = null;
@@ -1229,7 +1265,7 @@ public class QueriesGenerated extends QueryProviderBase {
     quotedNode_1.addChild(MetaAdapterFactory.getContainmentLink(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b10b2L, 0x16838b3fce9a4922L, "content"), quotedNode_2);
     return quotedNode_1;
   }
-  private static SNode _quotation_createNode_x583g4_a0a0a0ne() {
+  private static SNode _quotation_createNode_x583g4_a0a0a0te() {
     SNode quotedNode_1 = null;
     SNode quotedNode_2 = null;
     SNode quotedNode_3 = null;
@@ -1252,7 +1288,7 @@ public class QueriesGenerated extends QueryProviderBase {
     quotedNode_1.addChild(MetaAdapterFactory.getContainmentLink(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b10b2L, 0x16838b3fce9a4922L, "content"), quotedNode_2);
     return quotedNode_1;
   }
-  private static SNode _quotation_createNode_x583g4_a0a0a0oe() {
+  private static SNode _quotation_createNode_x583g4_a0a0a0ue() {
     SNode quotedNode_1 = null;
     SNode quotedNode_2 = null;
     SNode quotedNode_3 = null;
@@ -1275,7 +1311,7 @@ public class QueriesGenerated extends QueryProviderBase {
     quotedNode_1.addChild(MetaAdapterFactory.getContainmentLink(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b10b2L, 0x16838b3fce9a4922L, "content"), quotedNode_2);
     return quotedNode_1;
   }
-  private static SNode _quotation_createNode_x583g4_a0a0a0pe() {
+  private static SNode _quotation_createNode_x583g4_a0a0a0ve() {
     SNode quotedNode_1 = null;
     SNode quotedNode_2 = null;
     SNode quotedNode_3 = null;
@@ -1311,6 +1347,7 @@ public class QueriesGenerated extends QueryProviderBase {
     /*package*/ static final SProperty shortEmptyNotation$B8Gv = MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b10b2L, 0x61218fae7b61b5d5L, "shortEmptyNotation");
     /*package*/ static final SProperty name$MnvL = MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x110396eaaa4L, 0x110396ec041L, "name");
     /*package*/ static final SProperty inverted$jaB2 = MetaAdapterFactory.getProperty(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x71e3a5e19d710d42L, 0x71e3a5e19d71203bL, "inverted");
+    /*package*/ static final SProperty threadCount$80pJ = MetaAdapterFactory.getProperty(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2dbf60a9d696d2b0L, 0x240a8637f9d9549cL, "threadCount");
     /*package*/ static final SProperty propertiesFile$ti99 = MetaAdapterFactory.getProperty(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x5a7e1dc16b0ca24fL, 0x5a7e1dc16b0ca251L, "propertiesFile");
     /*package*/ static final SProperty prefix$thU8 = MetaAdapterFactory.getProperty(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x5a7e1dc16b0ca24fL, 0x5a7e1dc16b0ca250L, "prefix");
     /*package*/ static final SProperty defaultValue$Q6Q9 = MetaAdapterFactory.getProperty(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x5fb388b43aa25d48L, 0x5fb388b43aa25d4aL, "defaultValue");
@@ -1343,6 +1380,7 @@ public class QueriesGenerated extends QueryProviderBase {
     /*package*/ static final SReferenceLink target$_Nc8 = MetaAdapterFactory.getReferenceLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x41fde5e4adce38c4L, 0x41fde5e4adce38c5L, "target");
     /*package*/ static final SReferenceLink path$vGq5 = MetaAdapterFactory.getReferenceLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x7a5e92d76995138eL, 0x7a5e92d7699513c3L, "path");
     /*package*/ static final SReferenceLink target$QBXC = MetaAdapterFactory.getReferenceLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2021cfb4db759cbL, 0x2021cfb4db759ccL, "target");
+    /*package*/ static final SContainmentLink branches$gufD = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2dbf60a9d696d2b0L, 0x2dbf60a9d696d2b2L, "branches");
     /*package*/ static final SContainmentLink sources$L7Yt = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x41fde5e4adce38bbL, 0x6e014d63c07ebd25L, "sources");
     /*package*/ static final SContainmentLink elements$5C58 = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x6e014d63c07ebd1bL, 0x6e014d63c07ebd1cL, "elements");
     /*package*/ static final SContainmentLink resources$L_us = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x41fde5e4adce38bbL, 0x1708d207f21b161dL, "resources");

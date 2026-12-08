@@ -31,8 +31,9 @@ public final class BuildLayout_NamedContainer__BehaviorDescriptor extends BaseBH
   public static final SMethod<String> getOutputPath_WithMacro_idfzIHCHip1Q = new SMethodBuilder<>(String.class).name("getOutputPath_WithMacro").modifiers(0, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(280273048052535414L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2(SMethodBuilder.createJavaParameter(Context.class, "context"));
   public static final SMethod<String> getApproximateName_id4RsV8qJH_Br = new SMethodBuilder<>(String.class).name("getApproximateName").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(5610619299014531547L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
   public static final SMethod<Boolean> isValidPart_id7XQqoCTkVIS = new SMethodBuilder<>(Boolean.TYPE).name("isValidPart").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(9184644532456897464L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2(SMethodBuilder.createJavaParameter(String.class, "propertyValue"), SMethodBuilder.createJavaParameter(SContainmentLink.class, "role"));
+  public static final SMethod<Boolean> canAssembleInParallel_id5nyfdFaqsYu = new SMethodBuilder<>(Boolean.TYPE).name("canAssembleInParallel").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(6188575748356951966L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(appendName_id1bWeed$ownT, getChildrenOutputDir_WithMacro_id450ejGzh8bb, getOutputPath_WithMacro_idfzIHCHip1Q, getApproximateName_id4RsV8qJH_Br, isValidPart_id7XQqoCTkVIS);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(appendName_id1bWeed$ownT, getChildrenOutputDir_WithMacro_id450ejGzh8bb, getOutputPath_WithMacro_idfzIHCHip1Q, getApproximateName_id4RsV8qJH_Br, isValidPart_id7XQqoCTkVIS, canAssembleInParallel_id5nyfdFaqsYu);
 
 
   /*package*/ static void appendName_id1bWeed$ownT(@NotNull SNode __thisNode__, SNode parent, StringBuilder sb) {
@@ -58,6 +59,9 @@ public final class BuildLayout_NamedContainer__BehaviorDescriptor extends BaseBH
   /*package*/ static boolean isValidPart_id7XQqoCTkVIS(@NotNull SNode __thisNode__, String propertyValue, SContainmentLink role) {
     return !(propertyValue.contains("$") || propertyValue.contains("/") || propertyValue.contains("\\"));
   }
+  /*package*/ static boolean canAssembleInParallel_id5nyfdFaqsYu(@NotNull SNode __thisNode__) {
+    return true;
+  }
 
   /*package*/ BuildLayout_NamedContainer__BehaviorDescriptor() {
   }
@@ -81,6 +85,8 @@ public final class BuildLayout_NamedContainer__BehaviorDescriptor extends BaseBH
         return (T) ((String) getApproximateName_id4RsV8qJH_Br(node));
       case 4:
         return (T) ((Boolean) isValidPart_id7XQqoCTkVIS(node, (String) parameters[0], (SContainmentLink) parameters[1]));
+      case 5:
+        return (T) ((Boolean) canAssembleInParallel_id5nyfdFaqsYu(node));
       default:
         throw new BHMethodNotFoundException(this, method);
     }

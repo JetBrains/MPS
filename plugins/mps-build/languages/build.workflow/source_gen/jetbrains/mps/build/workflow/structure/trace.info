@@ -10,1246 +10,1319 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1081236700938:jetbrains.mps.baseLanguage.structure.StaticMethodDeclaration" />
   <root>
     <file name="ConceptPresentationAspectImpl.java">
-      <unit at="11,0,289,0" name="jetbrains.mps.build.workflow.structure.ConceptPresentationAspectImpl" />
+      <unit at="11,0,307,0" name="jetbrains.mps.build.workflow.structure.ConceptPresentationAspectImpl" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <unit at="12,0,100,0" name="jetbrains.mps.build.workflow.structure.LanguageConceptSwitch" />
+      <unit at="12,0,104,0" name="jetbrains.mps.build.workflow.structure.LanguageConceptSwitch" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <unit at="15,0,521,0" name="jetbrains.mps.build.workflow.structure.StructureAspectDescriptor" />
+      <unit at="15,0,546,0" name="jetbrains.mps.build.workflow.structure.StructureAspectDescriptor" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/144710003695346438">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="144710003695346438" at="22,0,23,0" concept="1" trace="props_BwfJavaLibrary" />
-      <node id="144710003695346438" at="122,43,123,76" concept="3" />
-      <node id="144710003695346438" at="123,76,124,35" concept="0" />
-      <node id="144710003695346438" at="124,35,125,46" concept="0" />
-      <node id="144710003695346438" at="126,9,127,36" concept="4" />
-      <node id="144710003695346438" at="121,48,126,9" concept="2" />
-      <scope id="144710003695346438" at="122,43,125,46">
+      <node id="144710003695346438" at="124,43,125,76" concept="3" />
+      <node id="144710003695346438" at="125,76,126,35" concept="0" />
+      <node id="144710003695346438" at="126,35,127,46" concept="0" />
+      <node id="144710003695346438" at="128,9,129,36" concept="4" />
+      <node id="144710003695346438" at="123,48,128,9" concept="2" />
+      <scope id="144710003695346438" at="124,43,127,46">
         <var name="cpb" id="144710003695346438" />
       </scope>
-      <scope id="144710003695346438" at="121,48,127,36" />
+      <scope id="144710003695346438" at="123,48,129,36" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="144710003695346438" at="24,0,25,0" concept="6" trace="BwfJavaLibrary" />
-      <node id="144710003695346438" at="59,56,60,52" concept="0" />
+      <node id="144710003695346438" at="61,56,62,52" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="144710003695346438" at="26,0,27,0" concept="1" trace="myConceptBwfJavaLibrary" />
-      <node id="144710003695346438" at="92,48,93,39" concept="4" />
-      <node id="144710003695346438" at="251,72,252,176" concept="3" />
-      <node id="144710003695346438" at="252,176,253,34" concept="0" />
-      <node id="144710003695346438" at="253,34,254,69" concept="5" />
-      <node id="144710003695346438" at="254,69,255,76" concept="0" />
-      <node id="144710003695346438" at="255,76,256,71" concept="0" />
-      <node id="144710003695346438" at="256,71,257,114" concept="0" />
-      <node id="144710003695346438" at="257,114,258,17" concept="0" />
-      <node id="144710003695346441" at="258,17,259,199" concept="0" />
-      <node id="144710003695346438" at="259,199,260,28" concept="0" />
-      <node id="144710003695346438" at="260,28,261,22" concept="4" />
-      <node id="144710003695346438" at="251,0,263,0" concept="7" trace="createDescriptorForBwfJavaLibrary#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="144710003695346438" at="92,48,93,39" />
-      <scope id="144710003695346438" at="251,72,261,22">
+      <node id="144710003695346438" at="94,48,95,39" concept="4" />
+      <node id="144710003695346438" at="257,72,258,176" concept="3" />
+      <node id="144710003695346438" at="258,176,259,34" concept="0" />
+      <node id="144710003695346438" at="259,34,260,69" concept="5" />
+      <node id="144710003695346438" at="260,69,261,76" concept="0" />
+      <node id="144710003695346438" at="261,76,262,71" concept="0" />
+      <node id="144710003695346438" at="262,71,263,114" concept="0" />
+      <node id="144710003695346438" at="263,114,264,17" concept="0" />
+      <node id="144710003695346441" at="264,17,265,199" concept="0" />
+      <node id="144710003695346438" at="265,199,266,28" concept="0" />
+      <node id="144710003695346438" at="266,28,267,22" concept="4" />
+      <node id="144710003695346438" at="257,0,269,0" concept="7" trace="createDescriptorForBwfJavaLibrary#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="144710003695346438" at="94,48,95,39" />
+      <scope id="144710003695346438" at="257,72,267,22">
         <var name="b" id="144710003695346438" />
       </scope>
-      <scope id="144710003695346438" at="251,0,263,0" />
+      <scope id="144710003695346438" at="257,0,269,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/144710003695507915">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="144710003695507915" at="23,0,24,0" concept="1" trace="props_BwfJavaLibraryReference" />
-      <node id="144710003695507915" at="129,52,130,76" concept="3" />
-      <node id="144710003695507915" at="130,76,131,41" concept="0" />
-      <node id="144710003695507915" at="131,41,132,55" concept="0" />
-      <node id="144710003695507915" at="133,9,134,45" concept="4" />
-      <node id="144710003695507915" at="128,57,133,9" concept="2" />
-      <scope id="144710003695507915" at="129,52,132,55">
+      <node id="144710003695507915" at="131,52,132,76" concept="3" />
+      <node id="144710003695507915" at="132,76,133,41" concept="0" />
+      <node id="144710003695507915" at="133,41,134,55" concept="0" />
+      <node id="144710003695507915" at="135,9,136,45" concept="4" />
+      <node id="144710003695507915" at="130,57,135,9" concept="2" />
+      <scope id="144710003695507915" at="131,52,134,55">
         <var name="cpb" id="144710003695507915" />
       </scope>
-      <scope id="144710003695507915" at="128,57,134,45" />
+      <scope id="144710003695507915" at="130,57,136,45" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="144710003695507915" at="25,0,26,0" concept="6" trace="BwfJavaLibraryReference" />
-      <node id="144710003695507915" at="60,52,61,61" concept="0" />
+      <node id="144710003695507915" at="62,52,63,61" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="144710003695507915" at="27,0,28,0" concept="1" trace="myConceptBwfJavaLibraryReference" />
-      <node id="144710003695507915" at="94,57,95,48" concept="4" />
-      <node id="144710003695507915" at="263,81,264,185" concept="3" />
-      <node id="144710003695507915" at="264,185,265,34" concept="0" />
-      <node id="144710003695507915" at="265,34,266,72" concept="5" />
-      <node id="144710003695507915" at="266,72,267,76" concept="0" />
-      <node id="144710003695507915" at="267,76,268,114" concept="0" />
-      <node id="144710003695507915" at="268,114,269,17" concept="0" />
-      <node id="144710003695507916" at="269,17,270,167" concept="0" />
-      <node id="144710003695507915" at="270,167,271,23" concept="0" />
-      <node id="144710003695507915" at="271,23,272,22" concept="4" />
-      <node id="144710003695507915" at="263,0,274,0" concept="7" trace="createDescriptorForBwfJavaLibraryReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="144710003695507915" at="94,57,95,48" />
-      <scope id="144710003695507915" at="263,81,272,22">
+      <node id="144710003695507915" at="96,57,97,48" concept="4" />
+      <node id="144710003695507915" at="269,81,270,185" concept="3" />
+      <node id="144710003695507915" at="270,185,271,34" concept="0" />
+      <node id="144710003695507915" at="271,34,272,72" concept="5" />
+      <node id="144710003695507915" at="272,72,273,76" concept="0" />
+      <node id="144710003695507915" at="273,76,274,114" concept="0" />
+      <node id="144710003695507915" at="274,114,275,17" concept="0" />
+      <node id="144710003695507916" at="275,17,276,167" concept="0" />
+      <node id="144710003695507915" at="276,167,277,23" concept="0" />
+      <node id="144710003695507915" at="277,23,278,22" concept="4" />
+      <node id="144710003695507915" at="269,0,280,0" concept="7" trace="createDescriptorForBwfJavaLibraryReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="144710003695507915" at="96,57,97,48" />
+      <scope id="144710003695507915" at="269,81,278,22">
         <var name="b" id="144710003695507915" />
       </scope>
-      <scope id="144710003695507915" at="263,0,274,0" />
+      <scope id="144710003695507915" at="269,0,280,0" />
+    </file>
+  </root>
+  <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/202713605713175028">
+    <file name="ConceptPresentationAspectImpl.java">
+      <node id="202713605713175028" at="29,0,30,0" concept="1" trace="props_BwfParallelBranch" />
+      <node id="202713605713175028" at="174,46,175,76" concept="3" />
+      <node id="202713605713175028" at="175,76,176,71" concept="0" />
+      <node id="202713605713175028" at="176,71,177,51" concept="0" />
+      <node id="202713605713175028" at="177,51,178,49" concept="0" />
+      <node id="202713605713175028" at="179,9,180,39" concept="4" />
+      <node id="202713605713175028" at="173,51,179,9" concept="2" />
+      <scope id="202713605713175028" at="174,46,178,49">
+        <var name="cpb" id="202713605713175028" />
+      </scope>
+      <scope id="202713605713175028" at="173,51,180,39" />
+    </file>
+    <file name="LanguageConceptSwitch.java">
+      <node id="202713605713175028" at="31,0,32,0" concept="6" trace="BwfParallelBranch" />
+      <node id="202713605713175028" at="68,50,69,55" concept="0" />
+    </file>
+    <file name="StructureAspectDescriptor.java">
+      <node id="202713605713175028" at="33,0,34,0" concept="1" trace="myConceptBwfParallelBranch" />
+      <node id="202713605713175028" at="108,51,109,42" concept="4" />
+      <node id="202713605713175028" at="355,75,356,179" concept="3" />
+      <node id="202713605713175028" at="356,179,357,34" concept="0" />
+      <node id="202713605713175028" at="357,34,358,114" concept="0" />
+      <node id="202713605713175028" at="358,114,359,17" concept="0" />
+      <node id="202713605713175031" at="359,17,360,198" concept="0" />
+      <node id="202713605713175028" at="360,198,361,22" concept="4" />
+      <node id="202713605713175028" at="355,0,363,0" concept="7" trace="createDescriptorForBwfParallelBranch#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="202713605713175028" at="108,51,109,42" />
+      <scope id="202713605713175028" at="355,75,361,22">
+        <var name="b" id="202713605713175028" />
+      </scope>
+      <scope id="202713605713175028" at="355,0,363,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2059109515400477499">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="2059109515400477499" at="15,0,16,0" concept="1" trace="props_BwfAntTaskDeclaration" />
-      <node id="2059109515400477499" at="73,50,74,76" concept="3" />
-      <node id="2059109515400477499" at="74,76,75,35" concept="0" />
-      <node id="2059109515400477499" at="75,35,76,53" concept="0" />
-      <node id="2059109515400477499" at="77,9,78,43" concept="4" />
-      <node id="2059109515400477499" at="72,55,77,9" concept="2" />
-      <scope id="2059109515400477499" at="73,50,76,53">
+      <node id="2059109515400477499" at="75,50,76,76" concept="3" />
+      <node id="2059109515400477499" at="76,76,77,35" concept="0" />
+      <node id="2059109515400477499" at="77,35,78,53" concept="0" />
+      <node id="2059109515400477499" at="79,9,80,43" concept="4" />
+      <node id="2059109515400477499" at="74,55,79,9" concept="2" />
+      <scope id="2059109515400477499" at="75,50,78,53">
         <var name="cpb" id="2059109515400477499" />
       </scope>
-      <scope id="2059109515400477499" at="72,55,78,43" />
+      <scope id="2059109515400477499" at="74,55,80,43" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="2059109515400477499" at="17,0,18,0" concept="6" trace="BwfAntTaskDeclaration" />
-      <node id="2059109515400477499" at="52,66,53,60" concept="0" />
+      <node id="2059109515400477499" at="54,66,55,60" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="2059109515400477499" at="19,0,20,0" concept="1" trace="myConceptBwfAntTaskDeclaration" />
-      <node id="2059109515400477499" at="78,55,79,46" concept="4" />
-      <node id="2059109515400477499" at="182,79,183,184" concept="3" />
-      <node id="2059109515400477499" at="183,184,184,34" concept="0" />
-      <node id="2059109515400477499" at="184,34,185,69" concept="5" />
-      <node id="2059109515400477499" at="185,69,186,76" concept="0" />
-      <node id="2059109515400477499" at="186,76,187,71" concept="0" />
-      <node id="2059109515400477499" at="187,71,188,115" concept="0" />
-      <node id="2059109515400477499" at="188,115,189,17" concept="0" />
-      <node id="2059109515400477502" at="189,17,190,115" concept="0" />
-      <node id="2421267928266857387" at="190,115,191,112" concept="0" />
-      <node id="2059109515400477503" at="191,112,192,172" concept="0" />
-      <node id="2059109515400477499" at="192,172,193,27" concept="0" />
-      <node id="2059109515400477499" at="193,27,194,22" concept="4" />
-      <node id="2059109515400477499" at="182,0,196,0" concept="7" trace="createDescriptorForBwfAntTaskDeclaration#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2059109515400477499" at="78,55,79,46" />
-      <scope id="2059109515400477499" at="182,79,194,22">
+      <node id="2059109515400477499" at="80,55,81,46" concept="4" />
+      <node id="2059109515400477499" at="188,79,189,184" concept="3" />
+      <node id="2059109515400477499" at="189,184,190,34" concept="0" />
+      <node id="2059109515400477499" at="190,34,191,69" concept="5" />
+      <node id="2059109515400477499" at="191,69,192,76" concept="0" />
+      <node id="2059109515400477499" at="192,76,193,71" concept="0" />
+      <node id="2059109515400477499" at="193,71,194,115" concept="0" />
+      <node id="2059109515400477499" at="194,115,195,17" concept="0" />
+      <node id="2059109515400477502" at="195,17,196,115" concept="0" />
+      <node id="2421267928266857387" at="196,115,197,112" concept="0" />
+      <node id="2059109515400477503" at="197,112,198,172" concept="0" />
+      <node id="2059109515400477499" at="198,172,199,27" concept="0" />
+      <node id="2059109515400477499" at="199,27,200,22" concept="4" />
+      <node id="2059109515400477499" at="188,0,202,0" concept="7" trace="createDescriptorForBwfAntTaskDeclaration#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2059109515400477499" at="80,55,81,46" />
+      <scope id="2059109515400477499" at="188,79,200,22">
         <var name="b" id="2059109515400477499" />
       </scope>
-      <scope id="2059109515400477499" at="182,0,196,0" />
+      <scope id="2059109515400477499" at="188,0,202,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/244868996532667532">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="244868996532667532" at="16,0,17,0" concept="1" trace="props_BwfCustomMacro" />
-      <node id="244868996532667532" at="80,43,81,76" concept="3" />
-      <node id="244868996532667532" at="81,76,82,46" concept="0" />
-      <node id="244868996532667532" at="82,46,83,46" concept="0" />
-      <node id="244868996532667532" at="84,9,85,36" concept="4" />
-      <node id="244868996532667532" at="79,48,84,9" concept="2" />
-      <scope id="244868996532667532" at="80,43,83,46">
+      <node id="244868996532667532" at="82,43,83,76" concept="3" />
+      <node id="244868996532667532" at="83,76,84,46" concept="0" />
+      <node id="244868996532667532" at="84,46,85,46" concept="0" />
+      <node id="244868996532667532" at="86,9,87,36" concept="4" />
+      <node id="244868996532667532" at="81,48,86,9" concept="2" />
+      <scope id="244868996532667532" at="82,43,85,46">
         <var name="cpb" id="244868996532667532" />
       </scope>
-      <scope id="244868996532667532" at="79,48,85,36" />
+      <scope id="244868996532667532" at="81,48,87,36" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="244868996532667532" at="18,0,19,0" concept="6" trace="BwfCustomMacro" />
-      <node id="244868996532667532" at="53,60,54,52" concept="0" />
+      <node id="244868996532667532" at="55,60,56,52" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="244868996532667532" at="20,0,21,0" concept="1" trace="myConceptBwfCustomMacro" />
-      <node id="244868996532667532" at="80,48,81,39" concept="4" />
-      <node id="244868996532667532" at="196,72,197,176" concept="3" />
-      <node id="244868996532667532" at="197,176,198,34" concept="0" />
-      <node id="244868996532667532" at="198,34,199,69" concept="5" />
-      <node id="244868996532667532" at="199,69,200,76" concept="0" />
-      <node id="244868996532667532" at="200,76,201,114" concept="0" />
-      <node id="244868996532667532" at="201,114,202,17" concept="0" />
-      <node id="244868996532667535" at="202,17,203,198" concept="0" />
-      <node id="244868996532667532" at="203,198,204,28" concept="0" />
-      <node id="244868996532667532" at="204,28,205,22" concept="4" />
-      <node id="244868996532667532" at="196,0,207,0" concept="7" trace="createDescriptorForBwfCustomMacro#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="244868996532667532" at="80,48,81,39" />
-      <scope id="244868996532667532" at="196,72,205,22">
+      <node id="244868996532667532" at="82,48,83,39" concept="4" />
+      <node id="244868996532667532" at="202,72,203,176" concept="3" />
+      <node id="244868996532667532" at="203,176,204,34" concept="0" />
+      <node id="244868996532667532" at="204,34,205,69" concept="5" />
+      <node id="244868996532667532" at="205,69,206,76" concept="0" />
+      <node id="244868996532667532" at="206,76,207,114" concept="0" />
+      <node id="244868996532667532" at="207,114,208,17" concept="0" />
+      <node id="244868996532667535" at="208,17,209,198" concept="0" />
+      <node id="244868996532667532" at="209,198,210,28" concept="0" />
+      <node id="244868996532667532" at="210,28,211,22" concept="4" />
+      <node id="244868996532667532" at="202,0,213,0" concept="7" trace="createDescriptorForBwfCustomMacro#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="244868996532667532" at="82,48,83,39" />
+      <scope id="244868996532667532" at="202,72,211,22">
         <var name="b" id="244868996532667532" />
       </scope>
-      <scope id="244868996532667532" at="196,0,207,0" />
+      <scope id="244868996532667532" at="202,0,213,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2529023923283121115">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2529023923283121115" at="32,0,33,0" concept="1" trace="props_BwfProjectPartStatement" />
-      <node id="2529023923283121115" at="191,52,192,76" concept="3" />
-      <node id="2529023923283121115" at="192,76,193,46" concept="0" />
-      <node id="2529023923283121115" at="193,46,194,55" concept="0" />
-      <node id="2529023923283121115" at="195,9,196,45" concept="4" />
-      <node id="2529023923283121115" at="190,57,195,9" concept="2" />
-      <scope id="2529023923283121115" at="191,52,194,55">
+      <node id="2529023923283121115" at="34,0,35,0" concept="1" trace="props_BwfProjectPartStatement" />
+      <node id="2529023923283121115" at="209,52,210,76" concept="3" />
+      <node id="2529023923283121115" at="210,76,211,46" concept="0" />
+      <node id="2529023923283121115" at="211,46,212,55" concept="0" />
+      <node id="2529023923283121115" at="213,9,214,45" concept="4" />
+      <node id="2529023923283121115" at="208,57,213,9" concept="2" />
+      <scope id="2529023923283121115" at="209,52,212,55">
         <var name="cpb" id="2529023923283121115" />
       </scope>
-      <scope id="2529023923283121115" at="190,57,196,45" />
+      <scope id="2529023923283121115" at="208,57,214,45" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2529023923283121115" at="34,0,35,0" concept="6" trace="BwfProjectPartStatement" />
-      <node id="2529023923283121115" at="69,53,70,62" concept="0" />
+      <node id="2529023923283121115" at="36,0,37,0" concept="6" trace="BwfProjectPartStatement" />
+      <node id="2529023923283121115" at="73,53,74,62" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2529023923283121115" at="36,0,37,0" concept="1" trace="myConceptBwfProjectPartStatement" />
-      <node id="2529023923283121115" at="112,57,113,48" concept="4" />
-      <node id="2529023923283121115" at="381,81,382,186" concept="3" />
-      <node id="2529023923283121115" at="382,186,383,34" concept="0" />
-      <node id="2529023923283121115" at="383,34,384,67" concept="5" />
-      <node id="2529023923283121115" at="384,67,385,76" concept="0" />
-      <node id="2529023923283121115" at="385,76,386,115" concept="0" />
-      <node id="2529023923283121115" at="386,115,387,17" concept="0" />
-      <node id="2529023923283121117" at="387,17,388,198" concept="0" />
-      <node id="2529023923283121115" at="388,198,389,28" concept="0" />
-      <node id="2529023923283121115" at="389,28,390,22" concept="4" />
-      <node id="2529023923283121115" at="381,0,392,0" concept="7" trace="createDescriptorForBwfProjectPartStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2529023923283121115" at="112,57,113,48" />
-      <scope id="2529023923283121115" at="381,81,390,22">
+      <node id="2529023923283121115" at="38,0,39,0" concept="1" trace="myConceptBwfProjectPartStatement" />
+      <node id="2529023923283121115" at="118,57,119,48" concept="4" />
+      <node id="2529023923283121115" at="406,81,407,186" concept="3" />
+      <node id="2529023923283121115" at="407,186,408,34" concept="0" />
+      <node id="2529023923283121115" at="408,34,409,67" concept="5" />
+      <node id="2529023923283121115" at="409,67,410,76" concept="0" />
+      <node id="2529023923283121115" at="410,76,411,115" concept="0" />
+      <node id="2529023923283121115" at="411,115,412,17" concept="0" />
+      <node id="2529023923283121117" at="412,17,413,198" concept="0" />
+      <node id="2529023923283121115" at="413,198,414,28" concept="0" />
+      <node id="2529023923283121115" at="414,28,415,22" concept="4" />
+      <node id="2529023923283121115" at="406,0,417,0" concept="7" trace="createDescriptorForBwfProjectPartStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2529023923283121115" at="118,57,119,48" />
+      <scope id="2529023923283121115" at="406,81,415,22">
         <var name="b" id="2529023923283121115" />
       </scope>
-      <scope id="2529023923283121115" at="381,0,392,0" />
+      <scope id="2529023923283121115" at="406,0,417,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2529023923283158037">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="2529023923283158037" at="14,0,15,0" concept="1" trace="props_BwfAntTaskBundleDeclaration" />
-      <node id="2529023923283158037" at="66,56,67,76" concept="3" />
-      <node id="2529023923283158037" at="67,76,68,49" concept="0" />
-      <node id="2529023923283158037" at="68,49,69,59" concept="0" />
-      <node id="2529023923283158037" at="70,9,71,49" concept="4" />
-      <node id="2529023923283158037" at="65,61,70,9" concept="2" />
-      <scope id="2529023923283158037" at="66,56,69,59">
+      <node id="2529023923283158037" at="68,56,69,76" concept="3" />
+      <node id="2529023923283158037" at="69,76,70,49" concept="0" />
+      <node id="2529023923283158037" at="70,49,71,59" concept="0" />
+      <node id="2529023923283158037" at="72,9,73,49" concept="4" />
+      <node id="2529023923283158037" at="67,61,72,9" concept="2" />
+      <scope id="2529023923283158037" at="68,56,71,59">
         <var name="cpb" id="2529023923283158037" />
       </scope>
-      <scope id="2529023923283158037" at="65,61,71,49" />
+      <scope id="2529023923283158037" at="67,61,73,49" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="2529023923283158037" at="16,0,17,0" concept="6" trace="BwfAntTaskBundleDeclaration" />
-      <node id="2529023923283158037" at="51,54,52,66" concept="0" />
+      <node id="2529023923283158037" at="53,54,54,66" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="2529023923283158037" at="18,0,19,0" concept="1" trace="myConceptBwfAntTaskBundleDeclaration" />
-      <node id="2529023923283158037" at="76,61,77,52" concept="4" />
-      <node id="2529023923283158037" at="170,85,171,190" concept="3" />
-      <node id="2529023923283158037" at="171,190,172,34" concept="0" />
-      <node id="2529023923283158037" at="172,34,173,69" concept="5" />
-      <node id="2529023923283158037" at="173,69,174,76" concept="0" />
-      <node id="2529023923283158037" at="174,76,175,115" concept="0" />
-      <node id="2529023923283158037" at="175,115,176,17" concept="0" />
-      <node id="2529023923283158047" at="176,17,177,114" concept="0" />
-      <node id="2529023923283158048" at="177,114,178,172" concept="0" />
-      <node id="2529023923283158037" at="178,172,179,31" concept="0" />
-      <node id="2529023923283158037" at="179,31,180,22" concept="4" />
-      <node id="2529023923283158037" at="170,0,182,0" concept="7" trace="createDescriptorForBwfAntTaskBundleDeclaration#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2529023923283158037" at="76,61,77,52" />
-      <scope id="2529023923283158037" at="170,85,180,22">
+      <node id="2529023923283158037" at="78,61,79,52" concept="4" />
+      <node id="2529023923283158037" at="176,85,177,190" concept="3" />
+      <node id="2529023923283158037" at="177,190,178,34" concept="0" />
+      <node id="2529023923283158037" at="178,34,179,69" concept="5" />
+      <node id="2529023923283158037" at="179,69,180,76" concept="0" />
+      <node id="2529023923283158037" at="180,76,181,115" concept="0" />
+      <node id="2529023923283158037" at="181,115,182,17" concept="0" />
+      <node id="2529023923283158047" at="182,17,183,114" concept="0" />
+      <node id="2529023923283158048" at="183,114,184,172" concept="0" />
+      <node id="2529023923283158037" at="184,172,185,31" concept="0" />
+      <node id="2529023923283158037" at="185,31,186,22" concept="4" />
+      <node id="2529023923283158037" at="176,0,188,0" concept="7" trace="createDescriptorForBwfAntTaskBundleDeclaration#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2529023923283158037" at="78,61,79,52" />
+      <scope id="2529023923283158037" at="176,85,186,22">
         <var name="b" id="2529023923283158037" />
       </scope>
-      <scope id="2529023923283158037" at="170,0,182,0" />
+      <scope id="2529023923283158037" at="176,0,188,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284546673">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284546673" at="30,0,31,0" concept="1" trace="props_BwfProject" />
-      <node id="2769948622284546673" at="178,39,179,76" concept="3" />
-      <node id="2769948622284546673" at="179,76,180,35" concept="0" />
-      <node id="2769948622284546673" at="180,35,181,42" concept="0" />
-      <node id="2769948622284546673" at="182,9,183,32" concept="4" />
-      <node id="2769948622284546673" at="177,44,182,9" concept="2" />
-      <scope id="2769948622284546673" at="178,39,181,42">
+      <node id="2769948622284546673" at="32,0,33,0" concept="1" trace="props_BwfProject" />
+      <node id="2769948622284546673" at="196,39,197,76" concept="3" />
+      <node id="2769948622284546673" at="197,76,198,35" concept="0" />
+      <node id="2769948622284546673" at="198,35,199,42" concept="0" />
+      <node id="2769948622284546673" at="200,9,201,32" concept="4" />
+      <node id="2769948622284546673" at="195,44,200,9" concept="2" />
+      <scope id="2769948622284546673" at="196,39,199,42">
         <var name="cpb" id="2769948622284546673" />
       </scope>
-      <scope id="2769948622284546673" at="177,44,183,32" />
+      <scope id="2769948622284546673" at="195,44,201,32" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284546673" at="32,0,33,0" concept="6" trace="BwfProject" />
-      <node id="2769948622284546673" at="67,55,68,49" concept="0" />
+      <node id="2769948622284546673" at="34,0,35,0" concept="6" trace="BwfProject" />
+      <node id="2769948622284546673" at="71,55,72,49" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284546673" at="34,0,35,0" concept="1" trace="myConceptBwfProject" />
-      <node id="2769948622284546673" at="108,44,109,35" concept="4" />
-      <node id="2769948622284546673" at="360,68,361,173" concept="3" />
-      <node id="2769948622284546673" at="361,173,362,33" concept="0" />
-      <node id="2769948622284546673" at="362,33,363,71" concept="0" />
-      <node id="2769948622284546673" at="363,71,364,76" concept="0" />
-      <node id="2769948622284546673" at="364,76,365,115" concept="0" />
-      <node id="2769948622284546673" at="365,115,366,17" concept="0" />
-      <node id="7385586609667765566" at="366,17,367,121" concept="0" />
-      <node id="5178006408628608654" at="367,121,368,119" concept="0" />
-      <node id="2769948622284574304" at="368,119,369,197" concept="0" />
-      <node id="7306485738221455031" at="369,197,370,199" concept="0" />
-      <node id="2769948622284546673" at="370,199,371,38" concept="0" />
-      <node id="2769948622284546673" at="371,38,372,22" concept="4" />
-      <node id="2769948622284546673" at="360,0,374,0" concept="7" trace="createDescriptorForBwfProject#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284546673" at="108,44,109,35" />
-      <scope id="2769948622284546673" at="360,68,372,22">
+      <node id="2769948622284546673" at="36,0,37,0" concept="1" trace="myConceptBwfProject" />
+      <node id="2769948622284546673" at="114,44,115,35" concept="4" />
+      <node id="2769948622284546673" at="385,68,386,173" concept="3" />
+      <node id="2769948622284546673" at="386,173,387,33" concept="0" />
+      <node id="2769948622284546673" at="387,33,388,71" concept="0" />
+      <node id="2769948622284546673" at="388,71,389,76" concept="0" />
+      <node id="2769948622284546673" at="389,76,390,115" concept="0" />
+      <node id="2769948622284546673" at="390,115,391,17" concept="0" />
+      <node id="7385586609667765566" at="391,17,392,121" concept="0" />
+      <node id="5178006408628608654" at="392,121,393,119" concept="0" />
+      <node id="2769948622284574304" at="393,119,394,197" concept="0" />
+      <node id="7306485738221455031" at="394,197,395,199" concept="0" />
+      <node id="2769948622284546673" at="395,199,396,38" concept="0" />
+      <node id="2769948622284546673" at="396,38,397,22" concept="4" />
+      <node id="2769948622284546673" at="385,0,399,0" concept="7" trace="createDescriptorForBwfProject#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284546673" at="114,44,115,35" />
+      <scope id="2769948622284546673" at="385,68,397,22">
         <var name="b" id="2769948622284546673" />
       </scope>
-      <scope id="2769948622284546673" at="360,0,374,0" />
+      <scope id="2769948622284546673" at="385,0,399,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284546675">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284546675" at="36,0,37,0" concept="1" trace="props_BwfTask" />
-      <node id="2769948622284546675" at="219,36,220,76" concept="3" />
-      <node id="2769948622284546675" at="220,76,221,35" concept="0" />
-      <node id="2769948622284546675" at="221,35,222,39" concept="0" />
-      <node id="2769948622284546675" at="223,9,224,29" concept="4" />
-      <node id="2769948622284546675" at="218,41,223,9" concept="2" />
-      <scope id="2769948622284546675" at="219,36,222,39">
+      <node id="2769948622284546675" at="38,0,39,0" concept="1" trace="props_BwfTask" />
+      <node id="2769948622284546675" at="237,36,238,76" concept="3" />
+      <node id="2769948622284546675" at="238,76,239,35" concept="0" />
+      <node id="2769948622284546675" at="239,35,240,39" concept="0" />
+      <node id="2769948622284546675" at="241,9,242,29" concept="4" />
+      <node id="2769948622284546675" at="236,41,241,9" concept="2" />
+      <scope id="2769948622284546675" at="237,36,240,39">
         <var name="cpb" id="2769948622284546675" />
       </scope>
-      <scope id="2769948622284546675" at="218,41,224,29" />
+      <scope id="2769948622284546675" at="236,41,242,29" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284546675" at="38,0,39,0" concept="6" trace="BwfTask" />
-      <node id="2769948622284546675" at="73,59,74,46" concept="0" />
+      <node id="2769948622284546675" at="40,0,41,0" concept="6" trace="BwfTask" />
+      <node id="2769948622284546675" at="77,59,78,46" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284546675" at="40,0,41,0" concept="1" trace="myConceptBwfTask" />
-      <node id="2769948622284546675" at="120,41,121,32" concept="4" />
-      <node id="2769948622284546675" at="422,65,423,170" concept="3" />
-      <node id="2769948622284546675" at="423,170,424,34" concept="0" />
-      <node id="2769948622284546675" at="424,34,425,69" concept="5" />
-      <node id="2769948622284546675" at="425,69,426,76" concept="0" />
-      <node id="2769948622284546675" at="426,76,427,71" concept="0" />
-      <node id="2769948622284546675" at="427,71,428,76" concept="0" />
-      <node id="2769948622284546675" at="428,76,429,115" concept="0" />
-      <node id="2769948622284546675" at="429,115,430,17" concept="0" />
-      <node id="2769948622284574302" at="430,17,431,204" concept="0" />
-      <node id="2769948622284546679" at="431,204,432,200" concept="0" />
-      <node id="8206585334426844475" at="432,200,433,202" concept="0" />
-      <node id="2769948622284546675" at="433,202,434,20" concept="0" />
-      <node id="2769948622284546675" at="434,20,435,22" concept="4" />
-      <node id="2769948622284546675" at="422,0,437,0" concept="7" trace="createDescriptorForBwfTask#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284546675" at="120,41,121,32" />
-      <scope id="2769948622284546675" at="422,65,435,22">
+      <node id="2769948622284546675" at="42,0,43,0" concept="1" trace="myConceptBwfTask" />
+      <node id="2769948622284546675" at="126,41,127,32" concept="4" />
+      <node id="2769948622284546675" at="447,65,448,170" concept="3" />
+      <node id="2769948622284546675" at="448,170,449,34" concept="0" />
+      <node id="2769948622284546675" at="449,34,450,69" concept="5" />
+      <node id="2769948622284546675" at="450,69,451,76" concept="0" />
+      <node id="2769948622284546675" at="451,76,452,71" concept="0" />
+      <node id="2769948622284546675" at="452,71,453,76" concept="0" />
+      <node id="2769948622284546675" at="453,76,454,115" concept="0" />
+      <node id="2769948622284546675" at="454,115,455,17" concept="0" />
+      <node id="2769948622284574302" at="455,17,456,204" concept="0" />
+      <node id="2769948622284546679" at="456,204,457,200" concept="0" />
+      <node id="8206585334426844475" at="457,200,458,202" concept="0" />
+      <node id="2769948622284546675" at="458,202,459,20" concept="0" />
+      <node id="2769948622284546675" at="459,20,460,22" concept="4" />
+      <node id="2769948622284546675" at="447,0,462,0" concept="7" trace="createDescriptorForBwfTask#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284546675" at="126,41,127,32" />
+      <scope id="2769948622284546675" at="447,65,460,22">
         <var name="b" id="2769948622284546675" />
       </scope>
-      <scope id="2769948622284546675" at="422,0,437,0" />
+      <scope id="2769948622284546675" at="447,0,462,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284546677">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284546677" at="34,0,35,0" concept="1" trace="props_BwfSubTask" />
-      <node id="2769948622284546677" at="205,39,206,76" concept="3" />
-      <node id="2769948622284546677" at="206,76,207,35" concept="0" />
-      <node id="2769948622284546677" at="207,35,208,42" concept="0" />
-      <node id="2769948622284546677" at="209,9,210,32" concept="4" />
-      <node id="2769948622284546677" at="204,44,209,9" concept="2" />
-      <scope id="2769948622284546677" at="205,39,208,42">
+      <node id="2769948622284546677" at="36,0,37,0" concept="1" trace="props_BwfSubTask" />
+      <node id="2769948622284546677" at="223,39,224,76" concept="3" />
+      <node id="2769948622284546677" at="224,76,225,35" concept="0" />
+      <node id="2769948622284546677" at="225,35,226,42" concept="0" />
+      <node id="2769948622284546677" at="227,9,228,32" concept="4" />
+      <node id="2769948622284546677" at="222,44,227,9" concept="2" />
+      <scope id="2769948622284546677" at="223,39,226,42">
         <var name="cpb" id="2769948622284546677" />
       </scope>
-      <scope id="2769948622284546677" at="204,44,210,32" />
+      <scope id="2769948622284546677" at="222,44,228,32" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284546677" at="36,0,37,0" concept="6" trace="BwfSubTask" />
-      <node id="2769948622284546677" at="71,51,72,49" concept="0" />
+      <node id="2769948622284546677" at="38,0,39,0" concept="6" trace="BwfSubTask" />
+      <node id="2769948622284546677" at="75,51,76,49" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284546677" at="38,0,39,0" concept="1" trace="myConceptBwfSubTask" />
-      <node id="2769948622284546677" at="116,44,117,35" concept="4" />
-      <node id="2769948622284546677" at="400,68,401,173" concept="3" />
-      <node id="2769948622284546677" at="401,173,402,34" concept="0" />
-      <node id="2769948622284546677" at="402,34,403,71" concept="0" />
-      <node id="2769948622284546677" at="403,71,404,71" concept="0" />
-      <node id="2769948622284546677" at="404,71,405,76" concept="0" />
-      <node id="2769948622284546677" at="405,76,406,115" concept="0" />
-      <node id="2769948622284546677" at="406,115,407,17" concept="0" />
-      <node id="2769948622284605953" at="407,17,408,197" concept="0" />
-      <node id="3961775458390293275" at="408,197,409,198" concept="0" />
-      <node id="2769948622284606050" at="409,198,410,202" concept="0" />
-      <node id="2769948622284546677" at="410,202,411,23" concept="0" />
-      <node id="2769948622284546677" at="411,23,412,22" concept="4" />
-      <node id="2769948622284546677" at="400,0,414,0" concept="7" trace="createDescriptorForBwfSubTask#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284546677" at="116,44,117,35" />
-      <scope id="2769948622284546677" at="400,68,412,22">
+      <node id="2769948622284546677" at="40,0,41,0" concept="1" trace="myConceptBwfSubTask" />
+      <node id="2769948622284546677" at="122,44,123,35" concept="4" />
+      <node id="2769948622284546677" at="425,68,426,173" concept="3" />
+      <node id="2769948622284546677" at="426,173,427,34" concept="0" />
+      <node id="2769948622284546677" at="427,34,428,71" concept="0" />
+      <node id="2769948622284546677" at="428,71,429,71" concept="0" />
+      <node id="2769948622284546677" at="429,71,430,76" concept="0" />
+      <node id="2769948622284546677" at="430,76,431,115" concept="0" />
+      <node id="2769948622284546677" at="431,115,432,17" concept="0" />
+      <node id="2769948622284605953" at="432,17,433,197" concept="0" />
+      <node id="3961775458390293275" at="433,197,434,198" concept="0" />
+      <node id="2769948622284606050" at="434,198,435,202" concept="0" />
+      <node id="2769948622284546677" at="435,202,436,23" concept="0" />
+      <node id="2769948622284546677" at="436,23,437,22" concept="4" />
+      <node id="2769948622284546677" at="425,0,439,0" concept="7" trace="createDescriptorForBwfSubTask#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284546677" at="122,44,123,35" />
+      <scope id="2769948622284546677" at="425,68,437,22">
         <var name="b" id="2769948622284546677" />
       </scope>
-      <scope id="2769948622284546677" at="400,0,414,0" />
+      <scope id="2769948622284546677" at="425,0,439,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284546695">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284546695" at="31,0,32,0" concept="1" trace="props_BwfProjectPart" />
-      <node id="2769948622284546695" at="185,43,186,76" concept="3" />
-      <node id="2769948622284546695" at="186,76,187,46" concept="0" />
-      <node id="2769948622284546695" at="188,9,189,36" concept="4" />
-      <node id="2769948622284546695" at="184,48,188,9" concept="2" />
-      <scope id="2769948622284546695" at="185,43,187,46">
+      <node id="2769948622284546695" at="33,0,34,0" concept="1" trace="props_BwfProjectPart" />
+      <node id="2769948622284546695" at="203,43,204,76" concept="3" />
+      <node id="2769948622284546695" at="204,76,205,46" concept="0" />
+      <node id="2769948622284546695" at="206,9,207,36" concept="4" />
+      <node id="2769948622284546695" at="202,48,206,9" concept="2" />
+      <scope id="2769948622284546695" at="203,43,205,46">
         <var name="cpb" id="2769948622284546695" />
       </scope>
-      <scope id="2769948622284546695" at="184,48,189,36" />
+      <scope id="2769948622284546695" at="202,48,207,36" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284546695" at="33,0,34,0" concept="6" trace="BwfProjectPart" />
-      <node id="2769948622284546695" at="68,49,69,53" concept="0" />
+      <node id="2769948622284546695" at="35,0,36,0" concept="6" trace="BwfProjectPart" />
+      <node id="2769948622284546695" at="72,49,73,53" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284546695" at="35,0,36,0" concept="1" trace="myConceptBwfProjectPart" />
-      <node id="2769948622284546695" at="110,48,111,39" concept="4" />
-      <node id="2769948622284546695" at="374,72,375,177" concept="3" />
-      <node id="2769948622284546695" at="375,177,376,33" concept="0" />
-      <node id="2769948622284546695" at="376,33,377,115" concept="0" />
-      <node id="2769948622284546695" at="377,115,378,17" concept="0" />
-      <node id="2769948622284546695" at="378,17,379,22" concept="4" />
-      <node id="2769948622284546695" at="374,0,381,0" concept="7" trace="createDescriptorForBwfProjectPart#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284546695" at="110,48,111,39" />
-      <scope id="2769948622284546695" at="374,72,379,22">
+      <node id="2769948622284546695" at="37,0,38,0" concept="1" trace="myConceptBwfProjectPart" />
+      <node id="2769948622284546695" at="116,48,117,39" concept="4" />
+      <node id="2769948622284546695" at="399,72,400,177" concept="3" />
+      <node id="2769948622284546695" at="400,177,401,33" concept="0" />
+      <node id="2769948622284546695" at="401,33,402,115" concept="0" />
+      <node id="2769948622284546695" at="402,115,403,17" concept="0" />
+      <node id="2769948622284546695" at="403,17,404,22" concept="4" />
+      <node id="2769948622284546695" at="399,0,406,0" concept="7" trace="createDescriptorForBwfProjectPart#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284546695" at="116,48,117,39" />
+      <scope id="2769948622284546695" at="399,72,404,22">
         <var name="b" id="2769948622284546695" />
       </scope>
-      <scope id="2769948622284546695" at="374,0,381,0" />
+      <scope id="2769948622284546695" at="399,0,406,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284574294">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284574294" at="37,0,38,0" concept="1" trace="props_BwfTaskDependency" />
-      <node id="2769948622284574294" at="226,46,227,76" concept="3" />
-      <node id="2769948622284574294" at="227,76,228,140" concept="0" />
-      <node id="2769948622284574294" at="228,140,229,49" concept="0" />
-      <node id="2769948622284574294" at="230,9,231,39" concept="4" />
-      <node id="2769948622284574294" at="225,51,230,9" concept="2" />
-      <scope id="2769948622284574294" at="226,46,229,49">
+      <node id="2769948622284574294" at="39,0,40,0" concept="1" trace="props_BwfTaskDependency" />
+      <node id="2769948622284574294" at="244,46,245,76" concept="3" />
+      <node id="2769948622284574294" at="245,76,246,140" concept="0" />
+      <node id="2769948622284574294" at="246,140,247,49" concept="0" />
+      <node id="2769948622284574294" at="248,9,249,39" concept="4" />
+      <node id="2769948622284574294" at="243,51,248,9" concept="2" />
+      <scope id="2769948622284574294" at="244,46,247,49">
         <var name="cpb" id="2769948622284574294" />
       </scope>
-      <scope id="2769948622284574294" at="225,51,231,39" />
+      <scope id="2769948622284574294" at="243,51,249,39" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284574294" at="39,0,40,0" concept="6" trace="BwfTaskDependency" />
-      <node id="2769948622284574294" at="74,46,75,56" concept="0" />
+      <node id="2769948622284574294" at="41,0,42,0" concept="6" trace="BwfTaskDependency" />
+      <node id="2769948622284574294" at="78,46,79,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284574294" at="41,0,42,0" concept="1" trace="myConceptBwfTaskDependency" />
-      <node id="2769948622284574294" at="122,51,123,42" concept="4" />
-      <node id="2769948622284574294" at="437,75,438,180" concept="3" />
-      <node id="2769948622284574294" at="438,180,439,34" concept="0" />
-      <node id="2769948622284574294" at="439,34,440,115" concept="0" />
-      <node id="2769948622284574294" at="440,115,441,17" concept="0" />
-      <node id="2769948622284574295" at="441,17,442,170" concept="0" />
-      <node id="2769948622284574294" at="442,170,443,22" concept="4" />
-      <node id="2769948622284574294" at="437,0,445,0" concept="7" trace="createDescriptorForBwfTaskDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284574294" at="122,51,123,42" />
-      <scope id="2769948622284574294" at="437,75,443,22">
+      <node id="2769948622284574294" at="43,0,44,0" concept="1" trace="myConceptBwfTaskDependency" />
+      <node id="2769948622284574294" at="128,51,129,42" concept="4" />
+      <node id="2769948622284574294" at="462,75,463,180" concept="3" />
+      <node id="2769948622284574294" at="463,180,464,34" concept="0" />
+      <node id="2769948622284574294" at="464,34,465,115" concept="0" />
+      <node id="2769948622284574294" at="465,115,466,17" concept="0" />
+      <node id="2769948622284574295" at="466,17,467,170" concept="0" />
+      <node id="2769948622284574294" at="467,170,468,22" concept="4" />
+      <node id="2769948622284574294" at="462,0,470,0" concept="7" trace="createDescriptorForBwfTaskDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284574294" at="128,51,129,42" />
+      <scope id="2769948622284574294" at="462,75,468,22">
         <var name="b" id="2769948622284574294" />
       </scope>
-      <scope id="2769948622284574294" at="437,0,445,0" />
+      <scope id="2769948622284574294" at="462,0,470,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284605880">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284605880" at="35,0,36,0" concept="1" trace="props_BwfSubTaskDependency" />
-      <node id="2769948622284605880" at="212,49,213,76" concept="3" />
-      <node id="2769948622284605880" at="213,76,214,140" concept="0" />
-      <node id="2769948622284605880" at="214,140,215,52" concept="0" />
-      <node id="2769948622284605880" at="216,9,217,42" concept="4" />
-      <node id="2769948622284605880" at="211,54,216,9" concept="2" />
-      <scope id="2769948622284605880" at="212,49,215,52">
+      <node id="2769948622284605880" at="37,0,38,0" concept="1" trace="props_BwfSubTaskDependency" />
+      <node id="2769948622284605880" at="230,49,231,76" concept="3" />
+      <node id="2769948622284605880" at="231,76,232,140" concept="0" />
+      <node id="2769948622284605880" at="232,140,233,52" concept="0" />
+      <node id="2769948622284605880" at="234,9,235,42" concept="4" />
+      <node id="2769948622284605880" at="229,54,234,9" concept="2" />
+      <scope id="2769948622284605880" at="230,49,233,52">
         <var name="cpb" id="2769948622284605880" />
       </scope>
-      <scope id="2769948622284605880" at="211,54,217,42" />
+      <scope id="2769948622284605880" at="229,54,235,42" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284605880" at="37,0,38,0" concept="6" trace="BwfSubTaskDependency" />
-      <node id="2769948622284605880" at="72,49,73,59" concept="0" />
+      <node id="2769948622284605880" at="39,0,40,0" concept="6" trace="BwfSubTaskDependency" />
+      <node id="2769948622284605880" at="76,49,77,59" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284605880" at="39,0,40,0" concept="1" trace="myConceptBwfSubTaskDependency" />
-      <node id="2769948622284605880" at="118,54,119,45" concept="4" />
-      <node id="2769948622284605880" at="414,78,415,183" concept="3" />
-      <node id="2769948622284605880" at="415,183,416,34" concept="0" />
-      <node id="2769948622284605880" at="416,34,417,115" concept="0" />
-      <node id="2769948622284605880" at="417,115,418,17" concept="0" />
-      <node id="2769948622284605881" at="418,17,419,170" concept="0" />
-      <node id="2769948622284605880" at="419,170,420,22" concept="4" />
-      <node id="2769948622284605880" at="414,0,422,0" concept="7" trace="createDescriptorForBwfSubTaskDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284605880" at="118,54,119,45" />
-      <scope id="2769948622284605880" at="414,78,420,22">
+      <node id="2769948622284605880" at="41,0,42,0" concept="1" trace="myConceptBwfSubTaskDependency" />
+      <node id="2769948622284605880" at="124,54,125,45" concept="4" />
+      <node id="2769948622284605880" at="439,78,440,183" concept="3" />
+      <node id="2769948622284605880" at="440,183,441,34" concept="0" />
+      <node id="2769948622284605880" at="441,34,442,115" concept="0" />
+      <node id="2769948622284605880" at="442,115,443,17" concept="0" />
+      <node id="2769948622284605881" at="443,17,444,170" concept="0" />
+      <node id="2769948622284605880" at="444,170,445,22" concept="4" />
+      <node id="2769948622284605880" at="439,0,447,0" concept="7" trace="createDescriptorForBwfSubTaskDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284605880" at="124,54,125,45" />
+      <scope id="2769948622284605880" at="439,78,445,22">
         <var name="b" id="2769948622284605880" />
       </scope>
-      <scope id="2769948622284605880" at="414,0,422,0" />
+      <scope id="2769948622284605880" at="439,0,447,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284605979">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="2769948622284605979" at="33,0,34,0" concept="1" trace="props_BwfStatement" />
-      <node id="2769948622284605979" at="198,41,199,76" concept="3" />
-      <node id="2769948622284605979" at="199,76,200,41" concept="0" />
-      <node id="2769948622284605979" at="200,41,201,44" concept="0" />
-      <node id="2769948622284605979" at="202,9,203,34" concept="4" />
-      <node id="2769948622284605979" at="197,46,202,9" concept="2" />
-      <scope id="2769948622284605979" at="198,41,201,44">
+      <node id="2769948622284605979" at="35,0,36,0" concept="1" trace="props_BwfStatement" />
+      <node id="2769948622284605979" at="216,41,217,76" concept="3" />
+      <node id="2769948622284605979" at="217,76,218,41" concept="0" />
+      <node id="2769948622284605979" at="218,41,219,44" concept="0" />
+      <node id="2769948622284605979" at="220,9,221,34" concept="4" />
+      <node id="2769948622284605979" at="215,46,220,9" concept="2" />
+      <scope id="2769948622284605979" at="216,41,219,44">
         <var name="cpb" id="2769948622284605979" />
       </scope>
-      <scope id="2769948622284605979" at="197,46,203,34" />
+      <scope id="2769948622284605979" at="215,46,221,34" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="2769948622284605979" at="35,0,36,0" concept="6" trace="BwfStatement" />
-      <node id="2769948622284605979" at="70,62,71,51" concept="0" />
+      <node id="2769948622284605979" at="37,0,38,0" concept="6" trace="BwfStatement" />
+      <node id="2769948622284605979" at="74,62,75,51" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="2769948622284605979" at="37,0,38,0" concept="1" trace="myConceptBwfStatement" />
-      <node id="2769948622284605979" at="114,46,115,37" concept="4" />
-      <node id="2769948622284605979" at="392,70,393,175" concept="3" />
-      <node id="2769948622284605979" at="393,175,394,34" concept="0" />
-      <node id="2769948622284605979" at="394,34,395,115" concept="0" />
-      <node id="2769948622284605979" at="395,115,396,17" concept="0" />
-      <node id="2769948622284605979" at="396,17,397,23" concept="0" />
-      <node id="2769948622284605979" at="397,23,398,22" concept="4" />
-      <node id="2769948622284605979" at="392,0,400,0" concept="7" trace="createDescriptorForBwfStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284605979" at="114,46,115,37" />
-      <scope id="2769948622284605979" at="392,70,398,22">
+      <node id="2769948622284605979" at="39,0,40,0" concept="1" trace="myConceptBwfStatement" />
+      <node id="2769948622284605979" at="120,46,121,37" concept="4" />
+      <node id="2769948622284605979" at="417,70,418,175" concept="3" />
+      <node id="2769948622284605979" at="418,175,419,34" concept="0" />
+      <node id="2769948622284605979" at="419,34,420,115" concept="0" />
+      <node id="2769948622284605979" at="420,115,421,17" concept="0" />
+      <node id="2769948622284605979" at="421,17,422,23" concept="0" />
+      <node id="2769948622284605979" at="422,23,423,22" concept="4" />
+      <node id="2769948622284605979" at="417,0,425,0" concept="7" trace="createDescriptorForBwfStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284605979" at="120,46,121,37" />
+      <scope id="2769948622284605979" at="417,70,423,22">
         <var name="b" id="2769948622284605979" />
       </scope>
-      <scope id="2769948622284605979" at="392,0,400,0" />
+      <scope id="2769948622284605979" at="417,0,425,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/2769948622284768359">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="2769948622284768359" at="13,0,14,0" concept="1" trace="props_BwfAntStatement" />
-      <node id="2769948622284768359" at="59,44,60,76" concept="3" />
-      <node id="2769948622284768359" at="60,76,61,37" concept="0" />
-      <node id="2769948622284768359" at="61,37,62,47" concept="0" />
-      <node id="2769948622284768359" at="63,9,64,37" concept="4" />
-      <node id="2769948622284768359" at="58,49,63,9" concept="2" />
-      <scope id="2769948622284768359" at="59,44,62,47">
+      <node id="2769948622284768359" at="61,44,62,76" concept="3" />
+      <node id="2769948622284768359" at="62,76,63,37" concept="0" />
+      <node id="2769948622284768359" at="63,37,64,47" concept="0" />
+      <node id="2769948622284768359" at="65,9,66,37" concept="4" />
+      <node id="2769948622284768359" at="60,49,65,9" concept="2" />
+      <scope id="2769948622284768359" at="61,44,64,47">
         <var name="cpb" id="2769948622284768359" />
       </scope>
-      <scope id="2769948622284768359" at="58,49,64,37" />
+      <scope id="2769948622284768359" at="60,49,66,37" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="2769948622284768359" at="15,0,16,0" concept="6" trace="BwfAntStatement" />
-      <node id="2769948622284768359" at="50,56,51,54" concept="0" />
+      <node id="2769948622284768359" at="52,56,53,54" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="2769948622284768359" at="17,0,18,0" concept="1" trace="myConceptBwfAntStatement" />
-      <node id="2769948622284768359" at="74,49,75,40" concept="4" />
-      <node id="2769948622284768359" at="159,73,160,178" concept="3" />
-      <node id="2769948622284768359" at="160,178,161,34" concept="0" />
-      <node id="2769948622284768359" at="161,34,162,67" concept="5" />
-      <node id="2769948622284768359" at="162,67,163,76" concept="0" />
-      <node id="2769948622284768359" at="163,76,164,115" concept="0" />
-      <node id="2769948622284768359" at="164,115,165,17" concept="0" />
-      <node id="2769948622284768360" at="165,17,166,201" concept="0" />
-      <node id="2769948622284768359" at="166,201,167,19" concept="0" />
-      <node id="2769948622284768359" at="167,19,168,22" concept="4" />
-      <node id="2769948622284768359" at="159,0,170,0" concept="7" trace="createDescriptorForBwfAntStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="2769948622284768359" at="74,49,75,40" />
-      <scope id="2769948622284768359" at="159,73,168,22">
+      <node id="2769948622284768359" at="76,49,77,40" concept="4" />
+      <node id="2769948622284768359" at="165,73,166,178" concept="3" />
+      <node id="2769948622284768359" at="166,178,167,34" concept="0" />
+      <node id="2769948622284768359" at="167,34,168,67" concept="5" />
+      <node id="2769948622284768359" at="168,67,169,76" concept="0" />
+      <node id="2769948622284768359" at="169,76,170,115" concept="0" />
+      <node id="2769948622284768359" at="170,115,171,17" concept="0" />
+      <node id="2769948622284768360" at="171,17,172,201" concept="0" />
+      <node id="2769948622284768359" at="172,201,173,19" concept="0" />
+      <node id="2769948622284768359" at="173,19,174,22" concept="4" />
+      <node id="2769948622284768359" at="165,0,176,0" concept="7" trace="createDescriptorForBwfAntStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="2769948622284768359" at="76,49,77,40" />
+      <scope id="2769948622284768359" at="165,73,174,22">
         <var name="b" id="2769948622284768359" />
       </scope>
-      <scope id="2769948622284768359" at="159,0,170,0" />
+      <scope id="2769948622284768359" at="165,0,176,0" />
+    </file>
+  </root>
+  <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/3296459734824440496">
+    <file name="ConceptPresentationAspectImpl.java">
+      <node id="3296459734824440496" at="28,0,29,0" concept="1" trace="props_BwfParallel" />
+      <node id="3296459734824440496" at="166,40,167,76" concept="3" />
+      <node id="3296459734824440496" at="167,76,168,71" concept="0" />
+      <node id="3296459734824440496" at="168,71,169,45" concept="0" />
+      <node id="3296459734824440496" at="169,45,170,43" concept="0" />
+      <node id="3296459734824440496" at="171,9,172,33" concept="4" />
+      <node id="3296459734824440496" at="165,45,171,9" concept="2" />
+      <scope id="3296459734824440496" at="166,40,170,43">
+        <var name="cpb" id="3296459734824440496" />
+      </scope>
+      <scope id="3296459734824440496" at="165,45,172,33" />
+    </file>
+    <file name="LanguageConceptSwitch.java">
+      <node id="3296459734824440496" at="30,0,31,0" concept="6" trace="BwfParallel" />
+      <node id="3296459734824440496" at="67,57,68,50" concept="0" />
+    </file>
+    <file name="StructureAspectDescriptor.java">
+      <node id="3296459734824440496" at="32,0,33,0" concept="1" trace="myConceptBwfParallel" />
+      <node id="3296459734824440496" at="106,45,107,36" concept="4" />
+      <node id="3296459734824440496" at="344,69,345,174" concept="3" />
+      <node id="3296459734824440496" at="345,174,346,34" concept="0" />
+      <node id="3296459734824440496" at="346,34,347,67" concept="5" />
+      <node id="3296459734824440496" at="347,67,348,76" concept="0" />
+      <node id="3296459734824440496" at="348,76,349,115" concept="0" />
+      <node id="3296459734824440496" at="349,115,350,17" concept="0" />
+      <node id="2597035710105605276" at="350,17,351,118" concept="0" />
+      <node id="3296459734824440498" at="351,118,352,199" concept="0" />
+      <node id="3296459734824440496" at="352,199,353,22" concept="4" />
+      <node id="3296459734824440496" at="344,0,355,0" concept="7" trace="createDescriptorForBwfParallel#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="3296459734824440496" at="106,45,107,36" />
+      <scope id="3296459734824440496" at="344,69,353,22">
+        <var name="b" id="3296459734824440496" />
+      </scope>
+      <scope id="3296459734824440496" at="344,0,355,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/3961775458390032824">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="3961775458390032824" at="41,0,42,0" concept="1" trace="props_BwfTaskPart" />
-      <node id="3961775458390032824" at="255,40,256,76" concept="3" />
-      <node id="3961775458390032824" at="256,76,257,43" concept="0" />
-      <node id="3961775458390032824" at="257,43,258,43" concept="0" />
-      <node id="3961775458390032824" at="259,9,260,33" concept="4" />
-      <node id="3961775458390032824" at="254,45,259,9" concept="2" />
-      <scope id="3961775458390032824" at="255,40,258,43">
+      <node id="3961775458390032824" at="43,0,44,0" concept="1" trace="props_BwfTaskPart" />
+      <node id="3961775458390032824" at="273,40,274,76" concept="3" />
+      <node id="3961775458390032824" at="274,76,275,43" concept="0" />
+      <node id="3961775458390032824" at="275,43,276,43" concept="0" />
+      <node id="3961775458390032824" at="277,9,278,33" concept="4" />
+      <node id="3961775458390032824" at="272,45,277,9" concept="2" />
+      <scope id="3961775458390032824" at="273,40,276,43">
         <var name="cpb" id="3961775458390032824" />
       </scope>
-      <scope id="3961775458390032824" at="254,45,260,33" />
+      <scope id="3961775458390032824" at="272,45,278,33" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="3961775458390032824" at="43,0,44,0" concept="6" trace="BwfTaskPart" />
-      <node id="3961775458390032824" at="78,60,79,50" concept="0" />
+      <node id="3961775458390032824" at="45,0,46,0" concept="6" trace="BwfTaskPart" />
+      <node id="3961775458390032824" at="82,60,83,50" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="3961775458390032824" at="45,0,46,0" concept="1" trace="myConceptBwfTaskPart" />
-      <node id="3961775458390032824" at="130,45,131,36" concept="4" />
-      <node id="3961775458390032824" at="474,69,475,174" concept="3" />
-      <node id="3961775458390032824" at="475,174,476,34" concept="0" />
-      <node id="3961775458390032824" at="476,34,477,69" concept="5" />
-      <node id="3961775458390032824" at="477,69,478,76" concept="0" />
-      <node id="3961775458390032824" at="478,76,479,76" concept="0" />
-      <node id="3961775458390032824" at="479,76,480,115" concept="0" />
-      <node id="3961775458390032824" at="480,115,481,17" concept="0" />
-      <node id="3961775458390032825" at="481,17,482,168" concept="0" />
-      <node id="3961775458390032826" at="482,168,483,200" concept="0" />
-      <node id="3961775458390352322" at="483,200,484,214" concept="0" />
-      <node id="3961775458390032824" at="484,214,485,25" concept="0" />
-      <node id="3961775458390032824" at="485,25,486,22" concept="4" />
-      <node id="3961775458390032824" at="474,0,488,0" concept="7" trace="createDescriptorForBwfTaskPart#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="3961775458390032824" at="130,45,131,36" />
-      <scope id="3961775458390032824" at="474,69,486,22">
+      <node id="3961775458390032824" at="47,0,48,0" concept="1" trace="myConceptBwfTaskPart" />
+      <node id="3961775458390032824" at="136,45,137,36" concept="4" />
+      <node id="3961775458390032824" at="499,69,500,174" concept="3" />
+      <node id="3961775458390032824" at="500,174,501,34" concept="0" />
+      <node id="3961775458390032824" at="501,34,502,69" concept="5" />
+      <node id="3961775458390032824" at="502,69,503,76" concept="0" />
+      <node id="3961775458390032824" at="503,76,504,76" concept="0" />
+      <node id="3961775458390032824" at="504,76,505,115" concept="0" />
+      <node id="3961775458390032824" at="505,115,506,17" concept="0" />
+      <node id="3961775458390032825" at="506,17,507,168" concept="0" />
+      <node id="3961775458390032826" at="507,168,508,200" concept="0" />
+      <node id="3961775458390352322" at="508,200,509,214" concept="0" />
+      <node id="3961775458390032824" at="509,214,510,25" concept="0" />
+      <node id="3961775458390032824" at="510,25,511,22" concept="4" />
+      <node id="3961775458390032824" at="499,0,513,0" concept="7" trace="createDescriptorForBwfTaskPart#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="3961775458390032824" at="136,45,137,36" />
+      <scope id="3961775458390032824" at="499,69,511,22">
         <var name="b" id="3961775458390032824" />
       </scope>
-      <scope id="3961775458390032824" at="474,0,488,0" />
+      <scope id="3961775458390032824" at="499,0,513,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/4755209551904389307">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="4755209551904389307" at="24,0,25,0" concept="1" trace="props_BwfJavaModule" />
-      <node id="4755209551904389307" at="136,42,137,76" concept="3" />
-      <node id="4755209551904389307" at="137,76,138,35" concept="0" />
-      <node id="4755209551904389307" at="138,35,139,45" concept="0" />
-      <node id="4755209551904389307" at="140,9,141,35" concept="4" />
-      <node id="4755209551904389307" at="135,47,140,9" concept="2" />
-      <scope id="4755209551904389307" at="136,42,139,45">
+      <node id="4755209551904389307" at="138,42,139,76" concept="3" />
+      <node id="4755209551904389307" at="139,76,140,35" concept="0" />
+      <node id="4755209551904389307" at="140,35,141,45" concept="0" />
+      <node id="4755209551904389307" at="142,9,143,35" concept="4" />
+      <node id="4755209551904389307" at="137,47,142,9" concept="2" />
+      <scope id="4755209551904389307" at="138,42,141,45">
         <var name="cpb" id="4755209551904389307" />
       </scope>
-      <scope id="4755209551904389307" at="135,47,141,35" />
+      <scope id="4755209551904389307" at="137,47,143,35" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="4755209551904389307" at="26,0,27,0" concept="6" trace="BwfJavaModule" />
-      <node id="4755209551904389307" at="61,61,62,52" concept="0" />
+      <node id="4755209551904389307" at="63,61,64,52" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="4755209551904389307" at="28,0,29,0" concept="1" trace="myConceptBwfJavaModule" />
-      <node id="4755209551904389307" at="96,47,97,38" concept="4" />
-      <node id="4755209551904389307" at="274,71,275,176" concept="3" />
-      <node id="4755209551904389307" at="275,176,276,34" concept="0" />
-      <node id="4755209551904389307" at="276,34,277,69" concept="5" />
-      <node id="4755209551904389307" at="277,69,278,76" concept="0" />
-      <node id="4755209551904389307" at="278,76,279,71" concept="0" />
-      <node id="4755209551904389307" at="279,71,280,115" concept="0" />
-      <node id="4755209551904389307" at="280,115,281,17" concept="0" />
-      <node id="7385586609667649463" at="281,17,282,118" concept="0" />
-      <node id="927724900262033861" at="282,118,283,122" concept="0" />
-      <node id="927724900262398947" at="283,122,284,113" concept="0" />
-      <node id="927724900262398958" at="284,113,285,115" concept="0" />
-      <node id="4416461515995149317" at="285,115,286,111" concept="0" />
-      <node id="2059109515400306584" at="286,111,287,114" concept="0" />
-      <node id="6998860900671418236" at="287,114,288,121" concept="0" />
-      <node id="6998860900671530572" at="288,121,289,121" concept="0" />
-      <node id="1476884141930130693" at="289,121,290,121" concept="0" />
-      <node id="8206585334429323776" at="290,121,291,125" concept="0" />
-      <node id="7687809870062877377" at="291,125,292,117" concept="0" />
-      <node id="7926701909975416101" at="292,117,293,201" concept="0" />
-      <node id="1659807394254493213" at="293,201,294,203" concept="0" />
-      <node id="4755209551904389320" at="294,203,295,204" concept="0" />
-      <node id="6520682027041170530" at="295,204,296,200" concept="0" />
-      <node id="733309334557882230" at="296,200,297,207" concept="0" />
-      <node id="4755209551904389307" at="297,207,298,35" concept="0" />
-      <node id="4755209551904389307" at="298,35,299,22" concept="4" />
-      <node id="4755209551904389307" at="274,0,301,0" concept="7" trace="createDescriptorForBwfJavaModule#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="4755209551904389307" at="96,47,97,38" />
-      <scope id="4755209551904389307" at="274,71,299,22">
+      <node id="4755209551904389307" at="98,47,99,38" concept="4" />
+      <node id="4755209551904389307" at="280,71,281,176" concept="3" />
+      <node id="4755209551904389307" at="281,176,282,34" concept="0" />
+      <node id="4755209551904389307" at="282,34,283,69" concept="5" />
+      <node id="4755209551904389307" at="283,69,284,76" concept="0" />
+      <node id="4755209551904389307" at="284,76,285,71" concept="0" />
+      <node id="4755209551904389307" at="285,71,286,115" concept="0" />
+      <node id="4755209551904389307" at="286,115,287,17" concept="0" />
+      <node id="7385586609667649463" at="287,17,288,118" concept="0" />
+      <node id="927724900262033861" at="288,118,289,122" concept="0" />
+      <node id="927724900262398947" at="289,122,290,113" concept="0" />
+      <node id="927724900262398958" at="290,113,291,115" concept="0" />
+      <node id="4416461515995149317" at="291,115,292,111" concept="0" />
+      <node id="2059109515400306584" at="292,111,293,114" concept="0" />
+      <node id="6998860900671418236" at="293,114,294,121" concept="0" />
+      <node id="6998860900671530572" at="294,121,295,121" concept="0" />
+      <node id="1476884141930130693" at="295,121,296,121" concept="0" />
+      <node id="8206585334429323776" at="296,121,297,125" concept="0" />
+      <node id="7687809870062877377" at="297,125,298,117" concept="0" />
+      <node id="7926701909975416101" at="298,117,299,201" concept="0" />
+      <node id="1659807394254493213" at="299,201,300,203" concept="0" />
+      <node id="4755209551904389320" at="300,203,301,204" concept="0" />
+      <node id="6520682027041170530" at="301,204,302,200" concept="0" />
+      <node id="733309334557882230" at="302,200,303,207" concept="0" />
+      <node id="4755209551904389307" at="303,207,304,35" concept="0" />
+      <node id="4755209551904389307" at="304,35,305,22" concept="4" />
+      <node id="4755209551904389307" at="280,0,307,0" concept="7" trace="createDescriptorForBwfJavaModule#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="4755209551904389307" at="98,47,99,38" />
+      <scope id="4755209551904389307" at="280,71,305,22">
         <var name="b" id="4755209551904389307" />
       </scope>
-      <scope id="4755209551904389307" at="274,0,301,0" />
+      <scope id="4755209551904389307" at="280,0,307,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/4755209551904389316">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="4755209551904389316" at="25,0,26,0" concept="1" trace="props_BwfJavaModuleReference" />
-      <node id="4755209551904389316" at="143,51,144,76" concept="3" />
-      <node id="4755209551904389316" at="144,76,145,140" concept="0" />
-      <node id="4755209551904389316" at="145,140,146,54" concept="0" />
-      <node id="4755209551904389316" at="147,9,148,44" concept="4" />
-      <node id="4755209551904389316" at="142,56,147,9" concept="2" />
-      <scope id="4755209551904389316" at="143,51,146,54">
+      <node id="4755209551904389316" at="145,51,146,76" concept="3" />
+      <node id="4755209551904389316" at="146,76,147,140" concept="0" />
+      <node id="4755209551904389316" at="147,140,148,54" concept="0" />
+      <node id="4755209551904389316" at="149,9,150,44" concept="4" />
+      <node id="4755209551904389316" at="144,56,149,9" concept="2" />
+      <scope id="4755209551904389316" at="145,51,148,54">
         <var name="cpb" id="4755209551904389316" />
       </scope>
-      <scope id="4755209551904389316" at="142,56,148,44" />
+      <scope id="4755209551904389316" at="144,56,150,44" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="4755209551904389316" at="27,0,28,0" concept="6" trace="BwfJavaModuleReference" />
-      <node id="4755209551904389316" at="62,52,63,61" concept="0" />
+      <node id="4755209551904389316" at="64,52,65,61" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="4755209551904389316" at="29,0,30,0" concept="1" trace="myConceptBwfJavaModuleReference" />
-      <node id="4755209551904389316" at="98,56,99,47" concept="4" />
-      <node id="4755209551904389316" at="301,80,302,185" concept="3" />
-      <node id="4755209551904389316" at="302,185,303,34" concept="0" />
-      <node id="4755209551904389316" at="303,34,304,72" concept="5" />
-      <node id="4755209551904389316" at="304,72,305,76" concept="0" />
-      <node id="4755209551904389316" at="305,76,306,115" concept="0" />
-      <node id="4755209551904389316" at="306,115,307,17" concept="0" />
-      <node id="4755209551904389317" at="307,17,308,170" concept="0" />
-      <node id="4755209551904389316" at="308,170,309,22" concept="4" />
-      <node id="4755209551904389316" at="301,0,311,0" concept="7" trace="createDescriptorForBwfJavaModuleReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="4755209551904389316" at="98,56,99,47" />
-      <scope id="4755209551904389316" at="301,80,309,22">
+      <node id="4755209551904389316" at="100,56,101,47" concept="4" />
+      <node id="4755209551904389316" at="307,80,308,185" concept="3" />
+      <node id="4755209551904389316" at="308,185,309,34" concept="0" />
+      <node id="4755209551904389316" at="309,34,310,72" concept="5" />
+      <node id="4755209551904389316" at="310,72,311,76" concept="0" />
+      <node id="4755209551904389316" at="311,76,312,115" concept="0" />
+      <node id="4755209551904389316" at="312,115,313,17" concept="0" />
+      <node id="4755209551904389317" at="313,17,314,170" concept="0" />
+      <node id="4755209551904389316" at="314,170,315,22" concept="4" />
+      <node id="4755209551904389316" at="307,0,317,0" concept="7" trace="createDescriptorForBwfJavaModuleReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="4755209551904389316" at="100,56,101,47" />
+      <scope id="4755209551904389316" at="307,80,315,22">
         <var name="b" id="4755209551904389316" />
       </scope>
-      <scope id="4755209551904389316" at="301,0,311,0" />
+      <scope id="4755209551904389316" at="307,0,317,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/5423338990219630088">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="5423338990219630088" at="12,0,13,0" concept="1" trace="props_BwfAntProjectPart" />
-      <node id="5423338990219630088" at="52,46,53,76" concept="3" />
-      <node id="5423338990219630088" at="53,76,54,37" concept="0" />
-      <node id="5423338990219630088" at="54,37,55,49" concept="0" />
-      <node id="5423338990219630088" at="56,9,57,39" concept="4" />
-      <node id="5423338990219630088" at="51,51,56,9" concept="2" />
-      <scope id="5423338990219630088" at="52,46,55,49">
+      <node id="5423338990219630088" at="54,46,55,76" concept="3" />
+      <node id="5423338990219630088" at="55,76,56,37" concept="0" />
+      <node id="5423338990219630088" at="56,37,57,49" concept="0" />
+      <node id="5423338990219630088" at="58,9,59,39" concept="4" />
+      <node id="5423338990219630088" at="53,51,58,9" concept="2" />
+      <scope id="5423338990219630088" at="54,46,57,49">
         <var name="cpb" id="5423338990219630088" />
       </scope>
-      <scope id="5423338990219630088" at="51,51,57,39" />
+      <scope id="5423338990219630088" at="53,51,59,39" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="5423338990219630088" at="14,0,15,0" concept="6" trace="BwfAntProjectPart" />
-      <node id="5423338990219630088" at="49,116,50,56" concept="0" />
+      <node id="5423338990219630088" at="51,116,52,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="5423338990219630088" at="16,0,17,0" concept="1" trace="myConceptBwfAntProjectPart" />
-      <node id="5423338990219630088" at="72,51,73,42" concept="4" />
-      <node id="5423338990219630088" at="148,75,149,180" concept="3" />
-      <node id="5423338990219630088" at="149,180,150,34" concept="0" />
-      <node id="5423338990219630088" at="150,34,151,69" concept="5" />
-      <node id="5423338990219630088" at="151,69,152,76" concept="0" />
-      <node id="5423338990219630088" at="152,76,153,115" concept="0" />
-      <node id="5423338990219630088" at="153,115,154,17" concept="0" />
-      <node id="5423338990219631493" at="154,17,155,201" concept="0" />
-      <node id="5423338990219630088" at="155,201,156,19" concept="0" />
-      <node id="5423338990219630088" at="156,19,157,22" concept="4" />
-      <node id="5423338990219630088" at="148,0,159,0" concept="7" trace="createDescriptorForBwfAntProjectPart#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="5423338990219630088" at="72,51,73,42" />
-      <scope id="5423338990219630088" at="148,75,157,22">
+      <node id="5423338990219630088" at="74,51,75,42" concept="4" />
+      <node id="5423338990219630088" at="154,75,155,180" concept="3" />
+      <node id="5423338990219630088" at="155,180,156,34" concept="0" />
+      <node id="5423338990219630088" at="156,34,157,69" concept="5" />
+      <node id="5423338990219630088" at="157,69,158,76" concept="0" />
+      <node id="5423338990219630088" at="158,76,159,115" concept="0" />
+      <node id="5423338990219630088" at="159,115,160,17" concept="0" />
+      <node id="5423338990219631493" at="160,17,161,201" concept="0" />
+      <node id="5423338990219630088" at="161,201,162,19" concept="0" />
+      <node id="5423338990219630088" at="162,19,163,22" concept="4" />
+      <node id="5423338990219630088" at="154,0,165,0" concept="7" trace="createDescriptorForBwfAntProjectPart#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="5423338990219630088" at="74,51,75,42" />
+      <scope id="5423338990219630088" at="154,75,163,22">
         <var name="b" id="5423338990219630088" />
       </scope>
-      <scope id="5423338990219630088" at="148,0,159,0" />
+      <scope id="5423338990219630088" at="154,0,165,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/6520682027040940623">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="6520682027040940623" at="27,0,28,0" concept="1" trace="props_BwfMacroListImport" />
-      <node id="6520682027040940623" at="157,47,158,76" concept="3" />
-      <node id="6520682027040940623" at="158,76,159,47" concept="0" />
-      <node id="6520682027040940623" at="159,47,160,50" concept="0" />
-      <node id="6520682027040940623" at="161,9,162,40" concept="4" />
-      <node id="6520682027040940623" at="156,52,161,9" concept="2" />
-      <scope id="6520682027040940623" at="157,47,160,50">
+      <node id="6520682027040940623" at="159,47,160,76" concept="3" />
+      <node id="6520682027040940623" at="160,76,161,47" concept="0" />
+      <node id="6520682027040940623" at="161,47,162,50" concept="0" />
+      <node id="6520682027040940623" at="163,9,164,40" concept="4" />
+      <node id="6520682027040940623" at="158,52,163,9" concept="2" />
+      <scope id="6520682027040940623" at="159,47,162,50">
         <var name="cpb" id="6520682027040940623" />
       </scope>
-      <scope id="6520682027040940623" at="156,52,162,40" />
+      <scope id="6520682027040940623" at="158,52,164,40" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="6520682027040940623" at="29,0,30,0" concept="6" trace="BwfMacroListImport" />
-      <node id="6520682027040940623" at="64,47,65,57" concept="0" />
+      <node id="6520682027040940623" at="66,47,67,57" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="6520682027040940623" at="31,0,32,0" concept="1" trace="myConceptBwfMacroListImport" />
-      <node id="6520682027040940623" at="102,52,103,43" concept="4" />
-      <node id="6520682027040940623" at="326,76,327,181" concept="3" />
-      <node id="6520682027040940623" at="327,181,328,34" concept="0" />
-      <node id="6520682027040940623" at="328,34,329,69" concept="5" />
-      <node id="6520682027040940623" at="329,69,330,76" concept="0" />
-      <node id="6520682027040940623" at="330,76,331,115" concept="0" />
-      <node id="6520682027040940623" at="331,115,332,17" concept="0" />
-      <node id="6520682027040940624" at="332,17,333,112" concept="0" />
-      <node id="6520682027040940625" at="333,112,334,120" concept="0" />
-      <node id="6520682027040940623" at="334,120,335,29" concept="0" />
-      <node id="6520682027040940623" at="335,29,336,22" concept="4" />
-      <node id="6520682027040940623" at="326,0,338,0" concept="7" trace="createDescriptorForBwfMacroListImport#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="6520682027040940623" at="102,52,103,43" />
-      <scope id="6520682027040940623" at="326,76,336,22">
+      <node id="6520682027040940623" at="104,52,105,43" concept="4" />
+      <node id="6520682027040940623" at="332,76,333,181" concept="3" />
+      <node id="6520682027040940623" at="333,181,334,34" concept="0" />
+      <node id="6520682027040940623" at="334,34,335,69" concept="5" />
+      <node id="6520682027040940623" at="335,69,336,76" concept="0" />
+      <node id="6520682027040940623" at="336,76,337,115" concept="0" />
+      <node id="6520682027040940623" at="337,115,338,17" concept="0" />
+      <node id="6520682027040940624" at="338,17,339,112" concept="0" />
+      <node id="6520682027040940625" at="339,112,340,120" concept="0" />
+      <node id="6520682027040940623" at="340,120,341,29" concept="0" />
+      <node id="6520682027040940623" at="341,29,342,22" concept="4" />
+      <node id="6520682027040940623" at="332,0,344,0" concept="7" trace="createDescriptorForBwfMacroListImport#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="6520682027040940623" at="104,52,105,43" />
+      <scope id="6520682027040940623" at="332,76,342,22">
         <var name="b" id="6520682027040940623" />
       </scope>
-      <scope id="6520682027040940623" at="326,0,338,0" />
+      <scope id="6520682027040940623" at="332,0,344,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/6647099934206976110">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="6647099934206976110" at="20,0,21,0" concept="1" trace="props_BwfJavaDependency" />
-      <node id="6647099934206976110" at="109,46,110,76" concept="3" />
-      <node id="6647099934206976110" at="110,76,111,49" concept="0" />
-      <node id="6647099934206976110" at="112,9,113,39" concept="4" />
-      <node id="6647099934206976110" at="108,51,112,9" concept="2" />
-      <scope id="6647099934206976110" at="109,46,111,49">
+      <node id="6647099934206976110" at="111,46,112,76" concept="3" />
+      <node id="6647099934206976110" at="112,76,113,49" concept="0" />
+      <node id="6647099934206976110" at="114,9,115,39" concept="4" />
+      <node id="6647099934206976110" at="110,51,114,9" concept="2" />
+      <scope id="6647099934206976110" at="111,46,113,49">
         <var name="cpb" id="6647099934206976110" />
       </scope>
-      <scope id="6647099934206976110" at="108,51,113,39" />
+      <scope id="6647099934206976110" at="110,51,115,39" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="6647099934206976110" at="22,0,23,0" concept="6" trace="BwfJavaDependency" />
-      <node id="6647099934206976110" at="57,55,58,56" concept="0" />
+      <node id="6647099934206976110" at="59,55,60,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="6647099934206976110" at="24,0,25,0" concept="1" trace="myConceptBwfJavaDependency" />
-      <node id="6647099934206976110" at="88,51,89,42" concept="4" />
-      <node id="6647099934206976110" at="234,75,235,180" concept="3" />
-      <node id="6647099934206976110" at="235,180,236,33" concept="0" />
-      <node id="6647099934206976110" at="236,33,237,115" concept="0" />
-      <node id="6647099934206976110" at="237,115,238,17" concept="0" />
-      <node id="6647099934206976110" at="238,17,239,22" concept="4" />
-      <node id="6647099934206976110" at="234,0,241,0" concept="7" trace="createDescriptorForBwfJavaDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="6647099934206976110" at="88,51,89,42" />
-      <scope id="6647099934206976110" at="234,75,239,22">
+      <node id="6647099934206976110" at="90,51,91,42" concept="4" />
+      <node id="6647099934206976110" at="240,75,241,180" concept="3" />
+      <node id="6647099934206976110" at="241,180,242,33" concept="0" />
+      <node id="6647099934206976110" at="242,33,243,115" concept="0" />
+      <node id="6647099934206976110" at="243,115,244,17" concept="0" />
+      <node id="6647099934206976110" at="244,17,245,22" concept="4" />
+      <node id="6647099934206976110" at="240,0,247,0" concept="7" trace="createDescriptorForBwfJavaDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="6647099934206976110" at="90,51,91,42" />
+      <scope id="6647099934206976110" at="240,75,245,22">
         <var name="b" id="6647099934206976110" />
       </scope>
-      <scope id="6647099934206976110" at="234,0,241,0" />
+      <scope id="6647099934206976110" at="240,0,247,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/6647099934206976119">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="6647099934206976119" at="19,0,20,0" concept="1" trace="props_BwfJavaClassPath" />
-      <node id="6647099934206976119" at="101,45,102,76" concept="3" />
-      <node id="6647099934206976119" at="102,76,103,43" concept="0" />
-      <node id="6647099934206976119" at="103,43,104,36" concept="0" />
-      <node id="6647099934206976119" at="104,36,105,48" concept="0" />
-      <node id="6647099934206976119" at="106,9,107,38" concept="4" />
-      <node id="6647099934206976119" at="100,50,106,9" concept="2" />
-      <scope id="6647099934206976119" at="101,45,105,48">
+      <node id="6647099934206976119" at="103,45,104,76" concept="3" />
+      <node id="6647099934206976119" at="104,76,105,43" concept="0" />
+      <node id="6647099934206976119" at="105,43,106,36" concept="0" />
+      <node id="6647099934206976119" at="106,36,107,48" concept="0" />
+      <node id="6647099934206976119" at="108,9,109,38" concept="4" />
+      <node id="6647099934206976119" at="102,50,108,9" concept="2" />
+      <scope id="6647099934206976119" at="103,45,107,48">
         <var name="cpb" id="6647099934206976119" />
       </scope>
-      <scope id="6647099934206976119" at="100,50,107,38" />
+      <scope id="6647099934206976119" at="102,50,109,38" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="6647099934206976119" at="21,0,22,0" concept="6" trace="BwfJavaClassPath" />
-      <node id="6647099934206976119" at="56,49,57,55" concept="0" />
+      <node id="6647099934206976119" at="58,49,59,55" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="6647099934206976119" at="23,0,24,0" concept="1" trace="myConceptBwfJavaClassPath" />
-      <node id="6647099934206976119" at="86,50,87,41" concept="4" />
-      <node id="6647099934206976119" at="223,74,224,179" concept="3" />
-      <node id="6647099934206976119" at="224,179,225,34" concept="0" />
-      <node id="6647099934206976119" at="225,34,226,72" concept="5" />
-      <node id="6647099934206976119" at="226,72,227,76" concept="0" />
-      <node id="6647099934206976119" at="227,76,228,115" concept="0" />
-      <node id="6647099934206976119" at="228,115,229,17" concept="0" />
-      <node id="7926701909975791137" at="229,17,230,203" concept="0" />
-      <node id="6647099934206976119" at="230,203,231,18" concept="0" />
-      <node id="6647099934206976119" at="231,18,232,22" concept="4" />
-      <node id="6647099934206976119" at="223,0,234,0" concept="7" trace="createDescriptorForBwfJavaClassPath#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="6647099934206976119" at="86,50,87,41" />
-      <scope id="6647099934206976119" at="223,74,232,22">
+      <node id="6647099934206976119" at="88,50,89,41" concept="4" />
+      <node id="6647099934206976119" at="229,74,230,179" concept="3" />
+      <node id="6647099934206976119" at="230,179,231,34" concept="0" />
+      <node id="6647099934206976119" at="231,34,232,72" concept="5" />
+      <node id="6647099934206976119" at="232,72,233,76" concept="0" />
+      <node id="6647099934206976119" at="233,76,234,115" concept="0" />
+      <node id="6647099934206976119" at="234,115,235,17" concept="0" />
+      <node id="7926701909975791137" at="235,17,236,203" concept="0" />
+      <node id="6647099934206976119" at="236,203,237,18" concept="0" />
+      <node id="6647099934206976119" at="237,18,238,22" concept="4" />
+      <node id="6647099934206976119" at="229,0,240,0" concept="7" trace="createDescriptorForBwfJavaClassPath#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="6647099934206976119" at="88,50,89,41" />
+      <scope id="6647099934206976119" at="229,74,238,22">
         <var name="b" id="6647099934206976119" />
       </scope>
-      <scope id="6647099934206976119" at="223,0,234,0" />
+      <scope id="6647099934206976119" at="229,0,240,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/6647099934207069200">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="6647099934207069200" at="28,0,29,0" concept="1" trace="props_BwfPathDeclaration" />
-      <node id="6647099934207069200" at="164,47,165,76" concept="3" />
-      <node id="6647099934207069200" at="165,76,166,35" concept="0" />
-      <node id="6647099934207069200" at="166,35,167,50" concept="0" />
-      <node id="6647099934207069200" at="168,9,169,40" concept="4" />
-      <node id="6647099934207069200" at="163,52,168,9" concept="2" />
-      <scope id="6647099934207069200" at="164,47,167,50">
+      <node id="6647099934207069200" at="30,0,31,0" concept="1" trace="props_BwfPathDeclaration" />
+      <node id="6647099934207069200" at="182,47,183,76" concept="3" />
+      <node id="6647099934207069200" at="183,76,184,35" concept="0" />
+      <node id="6647099934207069200" at="184,35,185,50" concept="0" />
+      <node id="6647099934207069200" at="186,9,187,40" concept="4" />
+      <node id="6647099934207069200" at="181,52,186,9" concept="2" />
+      <scope id="6647099934207069200" at="182,47,185,50">
         <var name="cpb" id="6647099934207069200" />
       </scope>
-      <scope id="6647099934207069200" at="163,52,169,40" />
+      <scope id="6647099934207069200" at="181,52,187,40" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="6647099934207069200" at="30,0,31,0" concept="6" trace="BwfPathDeclaration" />
-      <node id="6647099934207069200" at="65,57,66,57" concept="0" />
+      <node id="6647099934207069200" at="32,0,33,0" concept="6" trace="BwfPathDeclaration" />
+      <node id="6647099934207069200" at="69,55,70,57" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="6647099934207069200" at="32,0,33,0" concept="1" trace="myConceptBwfPathDeclaration" />
-      <node id="6647099934207069200" at="104,52,105,43" concept="4" />
-      <node id="6647099934207069200" at="338,76,339,181" concept="3" />
-      <node id="6647099934207069200" at="339,181,340,34" concept="0" />
-      <node id="6647099934207069200" at="340,34,341,69" concept="5" />
-      <node id="6647099934207069200" at="341,69,342,76" concept="0" />
-      <node id="6647099934207069200" at="342,76,343,71" concept="0" />
-      <node id="6647099934207069200" at="343,71,344,115" concept="0" />
-      <node id="6647099934207069200" at="344,115,345,17" concept="0" />
-      <node id="6647099934207071047" at="345,17,346,199" concept="0" />
-      <node id="6647099934207069200" at="346,199,347,20" concept="0" />
-      <node id="6647099934207069200" at="347,20,348,22" concept="4" />
-      <node id="6647099934207069200" at="338,0,350,0" concept="7" trace="createDescriptorForBwfPathDeclaration#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="6647099934207069200" at="104,52,105,43" />
-      <scope id="6647099934207069200" at="338,76,348,22">
+      <node id="6647099934207069200" at="34,0,35,0" concept="1" trace="myConceptBwfPathDeclaration" />
+      <node id="6647099934207069200" at="110,52,111,43" concept="4" />
+      <node id="6647099934207069200" at="363,76,364,181" concept="3" />
+      <node id="6647099934207069200" at="364,181,365,34" concept="0" />
+      <node id="6647099934207069200" at="365,34,366,69" concept="5" />
+      <node id="6647099934207069200" at="366,69,367,76" concept="0" />
+      <node id="6647099934207069200" at="367,76,368,71" concept="0" />
+      <node id="6647099934207069200" at="368,71,369,115" concept="0" />
+      <node id="6647099934207069200" at="369,115,370,17" concept="0" />
+      <node id="6647099934207071047" at="370,17,371,199" concept="0" />
+      <node id="6647099934207069200" at="371,199,372,20" concept="0" />
+      <node id="6647099934207069200" at="372,20,373,22" concept="4" />
+      <node id="6647099934207069200" at="363,0,375,0" concept="7" trace="createDescriptorForBwfPathDeclaration#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="6647099934207069200" at="110,52,111,43" />
+      <scope id="6647099934207069200" at="363,76,373,22">
         <var name="b" id="6647099934207069200" />
       </scope>
-      <scope id="6647099934207069200" at="338,0,350,0" />
+      <scope id="6647099934207069200" at="363,0,375,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/6647099934207069215">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="6647099934207069215" at="29,0,30,0" concept="1" trace="props_BwfPathReference" />
-      <node id="6647099934207069215" at="171,45,172,76" concept="3" />
-      <node id="6647099934207069215" at="172,76,173,150" concept="0" />
-      <node id="6647099934207069215" at="173,150,174,48" concept="0" />
-      <node id="6647099934207069215" at="175,9,176,38" concept="4" />
-      <node id="6647099934207069215" at="170,50,175,9" concept="2" />
-      <scope id="6647099934207069215" at="171,45,174,48">
+      <node id="6647099934207069215" at="31,0,32,0" concept="1" trace="props_BwfPathReference" />
+      <node id="6647099934207069215" at="189,45,190,76" concept="3" />
+      <node id="6647099934207069215" at="190,76,191,150" concept="0" />
+      <node id="6647099934207069215" at="191,150,192,48" concept="0" />
+      <node id="6647099934207069215" at="193,9,194,38" concept="4" />
+      <node id="6647099934207069215" at="188,50,193,9" concept="2" />
+      <scope id="6647099934207069215" at="189,45,192,48">
         <var name="cpb" id="6647099934207069215" />
       </scope>
-      <scope id="6647099934207069215" at="170,50,176,38" />
+      <scope id="6647099934207069215" at="188,50,194,38" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="6647099934207069215" at="31,0,32,0" concept="6" trace="BwfPathReference" />
-      <node id="6647099934207069215" at="66,57,67,55" concept="0" />
+      <node id="6647099934207069215" at="33,0,34,0" concept="6" trace="BwfPathReference" />
+      <node id="6647099934207069215" at="70,57,71,55" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="6647099934207069215" at="33,0,34,0" concept="1" trace="myConceptBwfPathReference" />
-      <node id="6647099934207069215" at="106,50,107,41" concept="4" />
-      <node id="6647099934207069215" at="350,74,351,179" concept="3" />
-      <node id="6647099934207069215" at="351,179,352,34" concept="0" />
-      <node id="6647099934207069215" at="352,34,353,63" concept="5" />
-      <node id="6647099934207069215" at="353,63,354,76" concept="0" />
-      <node id="6647099934207069215" at="354,76,355,115" concept="0" />
-      <node id="6647099934207069215" at="355,115,356,17" concept="0" />
-      <node id="6647099934207069216" at="356,17,357,170" concept="0" />
-      <node id="6647099934207069215" at="357,170,358,22" concept="4" />
-      <node id="6647099934207069215" at="350,0,360,0" concept="7" trace="createDescriptorForBwfPathReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="6647099934207069215" at="106,50,107,41" />
-      <scope id="6647099934207069215" at="350,74,358,22">
+      <node id="6647099934207069215" at="35,0,36,0" concept="1" trace="myConceptBwfPathReference" />
+      <node id="6647099934207069215" at="112,50,113,41" concept="4" />
+      <node id="6647099934207069215" at="375,74,376,179" concept="3" />
+      <node id="6647099934207069215" at="376,179,377,34" concept="0" />
+      <node id="6647099934207069215" at="377,34,378,63" concept="5" />
+      <node id="6647099934207069215" at="378,63,379,76" concept="0" />
+      <node id="6647099934207069215" at="379,76,380,115" concept="0" />
+      <node id="6647099934207069215" at="380,115,381,17" concept="0" />
+      <node id="6647099934207069216" at="381,17,382,170" concept="0" />
+      <node id="6647099934207069215" at="382,170,383,22" concept="4" />
+      <node id="6647099934207069215" at="375,0,385,0" concept="7" trace="createDescriptorForBwfPathReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="6647099934207069215" at="112,50,113,41" />
+      <scope id="6647099934207069215" at="375,74,383,22">
         <var name="b" id="6647099934207069215" />
       </scope>
-      <scope id="6647099934207069215" at="350,0,360,0" />
+      <scope id="6647099934207069215" at="375,0,385,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/687702229764893898">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="687702229764893898" at="44,0,45,0" concept="1" trace="props_XmlForeignRefValue" />
-      <node id="687702229764893898" at="277,47,278,76" concept="3" />
-      <node id="687702229764893898" at="278,76,279,33" concept="0" />
-      <node id="687702229764893898" at="279,33,280,44" concept="0" />
-      <node id="687702229764893898" at="280,44,281,36" concept="0" />
-      <node id="687702229764893898" at="281,36,282,50" concept="0" />
-      <node id="687702229764893898" at="283,9,284,40" concept="4" />
-      <node id="687702229764893898" at="276,52,283,9" concept="2" />
-      <scope id="687702229764893898" at="277,47,282,50">
+      <node id="687702229764893898" at="46,0,47,0" concept="1" trace="props_XmlForeignRefValue" />
+      <node id="687702229764893898" at="295,47,296,76" concept="3" />
+      <node id="687702229764893898" at="296,76,297,33" concept="0" />
+      <node id="687702229764893898" at="297,33,298,44" concept="0" />
+      <node id="687702229764893898" at="298,44,299,36" concept="0" />
+      <node id="687702229764893898" at="299,36,300,50" concept="0" />
+      <node id="687702229764893898" at="301,9,302,40" concept="4" />
+      <node id="687702229764893898" at="294,52,301,9" concept="2" />
+      <scope id="687702229764893898" at="295,47,300,50">
         <var name="cpb" id="687702229764893898" />
       </scope>
-      <scope id="687702229764893898" at="276,52,284,40" />
+      <scope id="687702229764893898" at="294,52,302,40" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="687702229764893898" at="46,0,47,0" concept="6" trace="XmlForeignRefValue" />
-      <node id="687702229764893898" at="81,56,82,56" concept="0" />
+      <node id="687702229764893898" at="48,0,49,0" concept="6" trace="XmlForeignRefValue" />
+      <node id="687702229764893898" at="85,56,86,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="687702229764893898" at="48,0,49,0" concept="1" trace="myConceptXmlForeignRefValue" />
-      <node id="687702229764893898" at="136,52,137,43" concept="4" />
-      <node id="687702229764893898" at="509,76,510,180" concept="3" />
-      <node id="687702229764893898" at="510,180,511,34" concept="0" />
-      <node id="687702229764893898" at="511,34,512,61" concept="5" />
-      <node id="687702229764893898" at="512,61,513,76" concept="0" />
-      <node id="687702229764893898" at="513,76,514,114" concept="0" />
-      <node id="687702229764893898" at="514,114,515,17" concept="0" />
-      <node id="687702229764893899" at="515,17,516,163" concept="0" />
-      <node id="687702229764893898" at="516,163,517,18" concept="0" />
-      <node id="687702229764893898" at="517,18,518,22" concept="4" />
-      <node id="687702229764893898" at="509,0,520,0" concept="7" trace="createDescriptorForXmlForeignRefValue#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="687702229764893898" at="136,52,137,43" />
-      <scope id="687702229764893898" at="509,76,518,22">
+      <node id="687702229764893898" at="50,0,51,0" concept="1" trace="myConceptXmlForeignRefValue" />
+      <node id="687702229764893898" at="142,52,143,43" concept="4" />
+      <node id="687702229764893898" at="534,76,535,180" concept="3" />
+      <node id="687702229764893898" at="535,180,536,34" concept="0" />
+      <node id="687702229764893898" at="536,34,537,61" concept="5" />
+      <node id="687702229764893898" at="537,61,538,76" concept="0" />
+      <node id="687702229764893898" at="538,76,539,114" concept="0" />
+      <node id="687702229764893898" at="539,114,540,17" concept="0" />
+      <node id="687702229764893899" at="540,17,541,163" concept="0" />
+      <node id="687702229764893898" at="541,163,542,18" concept="0" />
+      <node id="687702229764893898" at="542,18,543,22" concept="4" />
+      <node id="687702229764893898" at="534,0,545,0" concept="7" trace="createDescriptorForXmlForeignRefValue#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="687702229764893898" at="142,52,143,43" />
+      <scope id="687702229764893898" at="534,76,543,22">
         <var name="b" id="687702229764893898" />
       </scope>
-      <scope id="687702229764893898" at="509,0,520,0" />
+      <scope id="687702229764893898" at="534,0,545,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/6896005762093571400">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="6896005762093571400" at="26,0,27,0" concept="1" trace="props_BwfMacro" />
-      <node id="6896005762093571400" at="150,37,151,76" concept="3" />
-      <node id="6896005762093571400" at="151,76,152,35" concept="0" />
-      <node id="6896005762093571400" at="152,35,153,40" concept="0" />
-      <node id="6896005762093571400" at="154,9,155,30" concept="4" />
-      <node id="6896005762093571400" at="149,42,154,9" concept="2" />
-      <scope id="6896005762093571400" at="150,37,153,40">
+      <node id="6896005762093571400" at="152,37,153,76" concept="3" />
+      <node id="6896005762093571400" at="153,76,154,35" concept="0" />
+      <node id="6896005762093571400" at="154,35,155,40" concept="0" />
+      <node id="6896005762093571400" at="156,9,157,30" concept="4" />
+      <node id="6896005762093571400" at="151,42,156,9" concept="2" />
+      <scope id="6896005762093571400" at="152,37,155,40">
         <var name="cpb" id="6896005762093571400" />
       </scope>
-      <scope id="6896005762093571400" at="149,42,155,30" />
+      <scope id="6896005762093571400" at="151,42,157,30" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="6896005762093571400" at="28,0,29,0" concept="6" trace="BwfMacro" />
-      <node id="6896005762093571400" at="63,61,64,47" concept="0" />
+      <node id="6896005762093571400" at="65,61,66,47" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="6896005762093571400" at="30,0,31,0" concept="1" trace="myConceptBwfMacro" />
-      <node id="6896005762093571400" at="100,42,101,33" concept="4" />
-      <node id="6896005762093571400" at="311,66,312,171" concept="3" />
-      <node id="6896005762093571400" at="312,171,313,34" concept="0" />
-      <node id="6896005762093571400" at="313,34,314,69" concept="5" />
-      <node id="6896005762093571400" at="314,69,315,76" concept="0" />
-      <node id="6896005762093571400" at="315,76,316,71" concept="0" />
-      <node id="6896005762093571400" at="316,71,317,115" concept="0" />
-      <node id="6896005762093571400" at="317,115,318,17" concept="0" />
-      <node id="6896005762093571402" at="318,17,319,118" concept="0" />
-      <node id="6896005762093571406" at="319,118,320,128" concept="0" />
-      <node id="6896005762093571407" at="320,128,321,117" concept="0" />
-      <node id="6921160174096663384" at="321,117,322,120" concept="0" />
-      <node id="6896005762093571400" at="322,120,323,21" concept="0" />
-      <node id="6896005762093571400" at="323,21,324,22" concept="4" />
-      <node id="6896005762093571400" at="311,0,326,0" concept="7" trace="createDescriptorForBwfMacro#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="6896005762093571400" at="100,42,101,33" />
-      <scope id="6896005762093571400" at="311,66,324,22">
+      <node id="6896005762093571400" at="102,42,103,33" concept="4" />
+      <node id="6896005762093571400" at="317,66,318,171" concept="3" />
+      <node id="6896005762093571400" at="318,171,319,34" concept="0" />
+      <node id="6896005762093571400" at="319,34,320,69" concept="5" />
+      <node id="6896005762093571400" at="320,69,321,76" concept="0" />
+      <node id="6896005762093571400" at="321,76,322,71" concept="0" />
+      <node id="6896005762093571400" at="322,71,323,115" concept="0" />
+      <node id="6896005762093571400" at="323,115,324,17" concept="0" />
+      <node id="6896005762093571402" at="324,17,325,118" concept="0" />
+      <node id="6896005762093571406" at="325,118,326,128" concept="0" />
+      <node id="6896005762093571407" at="326,128,327,117" concept="0" />
+      <node id="6921160174096663384" at="327,117,328,120" concept="0" />
+      <node id="6896005762093571400" at="328,120,329,21" concept="0" />
+      <node id="6896005762093571400" at="329,21,330,22" concept="4" />
+      <node id="6896005762093571400" at="317,0,332,0" concept="7" trace="createDescriptorForBwfMacro#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="6896005762093571400" at="102,42,103,33" />
+      <scope id="6896005762093571400" at="317,66,330,22">
         <var name="b" id="6896005762093571400" />
       </scope>
-      <scope id="6896005762093571400" at="311,0,326,0" />
+      <scope id="6896005762093571400" at="317,0,332,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/7306485738221315929">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="7306485738221315929" at="21,0,22,0" concept="1" trace="props_BwfJavaDescriptor" />
-      <node id="7306485738221315929" at="115,46,116,76" concept="3" />
-      <node id="7306485738221315929" at="116,76,117,49" concept="0" />
-      <node id="7306485738221315929" at="117,49,118,49" concept="0" />
-      <node id="7306485738221315929" at="119,9,120,39" concept="4" />
-      <node id="7306485738221315929" at="114,51,119,9" concept="2" />
-      <scope id="7306485738221315929" at="115,46,118,49">
+      <node id="7306485738221315929" at="117,46,118,76" concept="3" />
+      <node id="7306485738221315929" at="118,76,119,49" concept="0" />
+      <node id="7306485738221315929" at="119,49,120,49" concept="0" />
+      <node id="7306485738221315929" at="121,9,122,39" concept="4" />
+      <node id="7306485738221315929" at="116,51,121,9" concept="2" />
+      <scope id="7306485738221315929" at="117,46,120,49">
         <var name="cpb" id="7306485738221315929" />
       </scope>
-      <scope id="7306485738221315929" at="114,51,120,39" />
+      <scope id="7306485738221315929" at="116,51,122,39" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="7306485738221315929" at="23,0,24,0" concept="6" trace="BwfJavaDescriptor" />
-      <node id="7306485738221315929" at="58,56,59,56" concept="0" />
+      <node id="7306485738221315929" at="60,56,61,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="7306485738221315929" at="25,0,26,0" concept="1" trace="myConceptBwfJavaDescriptor" />
-      <node id="7306485738221315929" at="90,51,91,42" concept="4" />
-      <node id="7306485738221315929" at="241,75,242,180" concept="3" />
-      <node id="7306485738221315929" at="242,180,243,34" concept="0" />
-      <node id="7306485738221315929" at="243,34,244,69" concept="5" />
-      <node id="7306485738221315929" at="244,69,245,76" concept="0" />
-      <node id="7306485738221315929" at="245,76,246,115" concept="0" />
-      <node id="7306485738221315929" at="246,115,247,17" concept="0" />
-      <node id="7306485738221315929" at="247,17,248,31" concept="0" />
-      <node id="7306485738221315929" at="248,31,249,22" concept="4" />
-      <node id="7306485738221315929" at="241,0,251,0" concept="7" trace="createDescriptorForBwfJavaDescriptor#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="7306485738221315929" at="90,51,91,42" />
-      <scope id="7306485738221315929" at="241,75,249,22">
+      <node id="7306485738221315929" at="92,51,93,42" concept="4" />
+      <node id="7306485738221315929" at="247,75,248,180" concept="3" />
+      <node id="7306485738221315929" at="248,180,249,34" concept="0" />
+      <node id="7306485738221315929" at="249,34,250,69" concept="5" />
+      <node id="7306485738221315929" at="250,69,251,76" concept="0" />
+      <node id="7306485738221315929" at="251,76,252,115" concept="0" />
+      <node id="7306485738221315929" at="252,115,253,17" concept="0" />
+      <node id="7306485738221315929" at="253,17,254,31" concept="0" />
+      <node id="7306485738221315929" at="254,31,255,22" concept="4" />
+      <node id="7306485738221315929" at="247,0,257,0" concept="7" trace="createDescriptorForBwfJavaDescriptor#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="7306485738221315929" at="92,51,93,42" />
+      <scope id="7306485738221315929" at="247,75,255,22">
         <var name="b" id="7306485738221315929" />
       </scope>
-      <scope id="7306485738221315929" at="241,0,251,0" />
+      <scope id="7306485738221315929" at="247,0,257,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/7306485738221391506">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="7306485738221391506" at="38,0,39,0" concept="1" trace="props_BwfTaskLibrary" />
-      <node id="7306485738221391506" at="233,43,234,76" concept="3" />
-      <node id="7306485738221391506" at="234,76,235,35" concept="0" />
-      <node id="7306485738221391506" at="235,35,236,46" concept="0" />
-      <node id="7306485738221391506" at="237,9,238,36" concept="4" />
-      <node id="7306485738221391506" at="232,48,237,9" concept="2" />
-      <scope id="7306485738221391506" at="233,43,236,46">
+      <node id="7306485738221391506" at="40,0,41,0" concept="1" trace="props_BwfTaskLibrary" />
+      <node id="7306485738221391506" at="251,43,252,76" concept="3" />
+      <node id="7306485738221391506" at="252,76,253,35" concept="0" />
+      <node id="7306485738221391506" at="253,35,254,46" concept="0" />
+      <node id="7306485738221391506" at="255,9,256,36" concept="4" />
+      <node id="7306485738221391506" at="250,48,255,9" concept="2" />
+      <scope id="7306485738221391506" at="251,43,254,46">
         <var name="cpb" id="7306485738221391506" />
       </scope>
-      <scope id="7306485738221391506" at="232,48,238,36" />
+      <scope id="7306485738221391506" at="250,48,256,36" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="7306485738221391506" at="40,0,41,0" concept="6" trace="BwfTaskLibrary" />
-      <node id="7306485738221391506" at="75,56,76,53" concept="0" />
+      <node id="7306485738221391506" at="42,0,43,0" concept="6" trace="BwfTaskLibrary" />
+      <node id="7306485738221391506" at="79,56,80,53" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="7306485738221391506" at="42,0,43,0" concept="1" trace="myConceptBwfTaskLibrary" />
-      <node id="7306485738221391506" at="124,48,125,39" concept="4" />
-      <node id="7306485738221391506" at="445,72,446,177" concept="3" />
-      <node id="7306485738221391506" at="446,177,447,33" concept="0" />
-      <node id="7306485738221391506" at="447,33,448,71" concept="0" />
-      <node id="7306485738221391506" at="448,71,449,115" concept="0" />
-      <node id="7306485738221391506" at="449,115,450,17" concept="0" />
-      <node id="7306485738221391508" at="450,17,451,197" concept="0" />
-      <node id="7306485738221455030" at="451,197,452,199" concept="0" />
-      <node id="7306485738221391506" at="452,199,453,35" concept="0" />
-      <node id="7306485738221391506" at="453,35,454,22" concept="4" />
-      <node id="7306485738221391506" at="445,0,456,0" concept="7" trace="createDescriptorForBwfTaskLibrary#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="7306485738221391506" at="124,48,125,39" />
-      <scope id="7306485738221391506" at="445,72,454,22">
+      <node id="7306485738221391506" at="44,0,45,0" concept="1" trace="myConceptBwfTaskLibrary" />
+      <node id="7306485738221391506" at="130,48,131,39" concept="4" />
+      <node id="7306485738221391506" at="470,72,471,177" concept="3" />
+      <node id="7306485738221391506" at="471,177,472,33" concept="0" />
+      <node id="7306485738221391506" at="472,33,473,71" concept="0" />
+      <node id="7306485738221391506" at="473,71,474,115" concept="0" />
+      <node id="7306485738221391506" at="474,115,475,17" concept="0" />
+      <node id="7306485738221391508" at="475,17,476,197" concept="0" />
+      <node id="7306485738221455030" at="476,197,477,199" concept="0" />
+      <node id="7306485738221391506" at="477,199,478,35" concept="0" />
+      <node id="7306485738221391506" at="478,35,479,22" concept="4" />
+      <node id="7306485738221391506" at="470,0,481,0" concept="7" trace="createDescriptorForBwfTaskLibrary#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="7306485738221391506" at="130,48,131,39" />
+      <scope id="7306485738221391506" at="470,72,479,22">
         <var name="b" id="7306485738221391506" />
       </scope>
-      <scope id="7306485738221391506" at="445,0,456,0" />
+      <scope id="7306485738221391506" at="470,0,481,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/7306485738221471031">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="7306485738221471031" at="39,0,40,0" concept="1" trace="props_BwfTaskLibraryDependency" />
-      <node id="7306485738221471031" at="240,53,241,76" concept="3" />
-      <node id="7306485738221471031" at="241,76,242,140" concept="0" />
-      <node id="7306485738221471031" at="242,140,243,56" concept="0" />
-      <node id="7306485738221471031" at="244,9,245,46" concept="4" />
-      <node id="7306485738221471031" at="239,58,244,9" concept="2" />
-      <scope id="7306485738221471031" at="240,53,243,56">
+      <node id="7306485738221471031" at="41,0,42,0" concept="1" trace="props_BwfTaskLibraryDependency" />
+      <node id="7306485738221471031" at="258,53,259,76" concept="3" />
+      <node id="7306485738221471031" at="259,76,260,140" concept="0" />
+      <node id="7306485738221471031" at="260,140,261,56" concept="0" />
+      <node id="7306485738221471031" at="262,9,263,46" concept="4" />
+      <node id="7306485738221471031" at="257,58,262,9" concept="2" />
+      <scope id="7306485738221471031" at="258,53,261,56">
         <var name="cpb" id="7306485738221471031" />
       </scope>
-      <scope id="7306485738221471031" at="239,58,245,46" />
+      <scope id="7306485738221471031" at="257,58,263,46" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="7306485738221471031" at="41,0,42,0" concept="6" trace="BwfTaskLibraryDependency" />
-      <node id="7306485738221471031" at="76,53,77,63" concept="0" />
+      <node id="7306485738221471031" at="43,0,44,0" concept="6" trace="BwfTaskLibraryDependency" />
+      <node id="7306485738221471031" at="80,53,81,63" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="7306485738221471031" at="43,0,44,0" concept="1" trace="myConceptBwfTaskLibraryDependency" />
-      <node id="7306485738221471031" at="126,58,127,49" concept="4" />
-      <node id="7306485738221471031" at="456,82,457,187" concept="3" />
-      <node id="7306485738221471031" at="457,187,458,34" concept="0" />
-      <node id="7306485738221471031" at="458,34,459,115" concept="0" />
-      <node id="7306485738221471031" at="459,115,460,17" concept="0" />
-      <node id="7306485738221471032" at="460,17,461,170" concept="0" />
-      <node id="7306485738221471031" at="461,170,462,22" concept="4" />
-      <node id="7306485738221471031" at="456,0,464,0" concept="7" trace="createDescriptorForBwfTaskLibraryDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="7306485738221471031" at="126,58,127,49" />
-      <scope id="7306485738221471031" at="456,82,462,22">
+      <node id="7306485738221471031" at="45,0,46,0" concept="1" trace="myConceptBwfTaskLibraryDependency" />
+      <node id="7306485738221471031" at="132,58,133,49" concept="4" />
+      <node id="7306485738221471031" at="481,82,482,187" concept="3" />
+      <node id="7306485738221471031" at="482,187,483,34" concept="0" />
+      <node id="7306485738221471031" at="483,34,484,115" concept="0" />
+      <node id="7306485738221471031" at="484,115,485,17" concept="0" />
+      <node id="7306485738221471032" at="485,17,486,170" concept="0" />
+      <node id="7306485738221471031" at="486,170,487,22" concept="4" />
+      <node id="7306485738221471031" at="481,0,489,0" concept="7" trace="createDescriptorForBwfTaskLibraryDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="7306485738221471031" at="132,58,133,49" />
+      <scope id="7306485738221471031" at="481,82,487,22">
         <var name="b" id="7306485738221471031" />
       </scope>
-      <scope id="7306485738221471031" at="456,0,464,0" />
+      <scope id="7306485738221471031" at="481,0,489,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/7926701909975416091">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="7926701909975416091" at="18,0,19,0" concept="1" trace="props_BwfFileSet" />
-      <node id="7926701909975416091" at="94,39,95,76" concept="3" />
-      <node id="7926701909975416091" at="95,76,96,44" concept="0" />
-      <node id="7926701909975416091" at="96,44,97,42" concept="0" />
-      <node id="7926701909975416091" at="98,9,99,32" concept="4" />
-      <node id="7926701909975416091" at="93,44,98,9" concept="2" />
-      <scope id="7926701909975416091" at="94,39,97,42">
+      <node id="7926701909975416091" at="96,39,97,76" concept="3" />
+      <node id="7926701909975416091" at="97,76,98,44" concept="0" />
+      <node id="7926701909975416091" at="98,44,99,42" concept="0" />
+      <node id="7926701909975416091" at="100,9,101,32" concept="4" />
+      <node id="7926701909975416091" at="95,44,100,9" concept="2" />
+      <scope id="7926701909975416091" at="96,39,99,42">
         <var name="cpb" id="7926701909975416091" />
       </scope>
-      <scope id="7926701909975416091" at="93,44,99,32" />
+      <scope id="7926701909975416091" at="95,44,101,32" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="7926701909975416091" at="20,0,21,0" concept="6" trace="BwfFileSet" />
-      <node id="7926701909975416091" at="55,52,56,49" concept="0" />
+      <node id="7926701909975416091" at="57,52,58,49" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="7926701909975416091" at="22,0,23,0" concept="1" trace="myConceptBwfFileSet" />
-      <node id="7926701909975416091" at="84,44,85,35" concept="4" />
-      <node id="7926701909975416091" at="215,68,216,173" concept="3" />
-      <node id="7926701909975416091" at="216,173,217,34" concept="0" />
-      <node id="7926701909975416091" at="217,34,218,115" concept="0" />
-      <node id="7926701909975416091" at="218,115,219,17" concept="0" />
-      <node id="7926701909975416092" at="219,17,220,200" concept="0" />
-      <node id="7926701909975416091" at="220,200,221,22" concept="4" />
-      <node id="7926701909975416091" at="215,0,223,0" concept="7" trace="createDescriptorForBwfFileSet#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="7926701909975416091" at="84,44,85,35" />
-      <scope id="7926701909975416091" at="215,68,221,22">
+      <node id="7926701909975416091" at="86,44,87,35" concept="4" />
+      <node id="7926701909975416091" at="221,68,222,173" concept="3" />
+      <node id="7926701909975416091" at="222,173,223,34" concept="0" />
+      <node id="7926701909975416091" at="223,34,224,115" concept="0" />
+      <node id="7926701909975416091" at="224,115,225,17" concept="0" />
+      <node id="7926701909975416092" at="225,17,226,200" concept="0" />
+      <node id="7926701909975416091" at="226,200,227,22" concept="4" />
+      <node id="7926701909975416091" at="221,0,229,0" concept="7" trace="createDescriptorForBwfFileSet#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="7926701909975416091" at="86,44,87,35" />
+      <scope id="7926701909975416091" at="221,68,227,22">
         <var name="b" id="7926701909975416091" />
       </scope>
-      <scope id="7926701909975416091" at="215,0,223,0" />
+      <scope id="7926701909975416091" at="221,0,229,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/8206585334426832194">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="8206585334426832194" at="40,0,41,0" concept="1" trace="props_BwfTaskMacroCondition" />
-      <node id="8206585334426832194" at="247,50,248,76" concept="3" />
-      <node id="8206585334426832194" at="248,76,249,70" concept="0" />
-      <node id="8206585334426832194" at="249,70,250,43" concept="0" />
-      <node id="8206585334426832194" at="250,43,251,53" concept="0" />
-      <node id="8206585334426832194" at="252,9,253,43" concept="4" />
-      <node id="8206585334426832194" at="246,55,252,9" concept="2" />
-      <scope id="8206585334426832194" at="247,50,251,53">
+      <node id="8206585334426832194" at="42,0,43,0" concept="1" trace="props_BwfTaskMacroCondition" />
+      <node id="8206585334426832194" at="265,50,266,76" concept="3" />
+      <node id="8206585334426832194" at="266,76,267,70" concept="0" />
+      <node id="8206585334426832194" at="267,70,268,43" concept="0" />
+      <node id="8206585334426832194" at="268,43,269,53" concept="0" />
+      <node id="8206585334426832194" at="270,9,271,43" concept="4" />
+      <node id="8206585334426832194" at="264,55,270,9" concept="2" />
+      <scope id="8206585334426832194" at="265,50,269,53">
         <var name="cpb" id="8206585334426832194" />
       </scope>
-      <scope id="8206585334426832194" at="246,55,253,43" />
+      <scope id="8206585334426832194" at="264,55,271,43" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="8206585334426832194" at="42,0,43,0" concept="6" trace="BwfTaskMacroCondition" />
-      <node id="8206585334426832194" at="77,63,78,60" concept="0" />
+      <node id="8206585334426832194" at="44,0,45,0" concept="6" trace="BwfTaskMacroCondition" />
+      <node id="8206585334426832194" at="81,63,82,60" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="8206585334426832194" at="44,0,45,0" concept="1" trace="myConceptBwfTaskMacroCondition" />
-      <node id="8206585334426832194" at="128,55,129,46" concept="4" />
-      <node id="8206585334426832194" at="464,79,465,184" concept="3" />
-      <node id="8206585334426832194" at="465,184,466,34" concept="0" />
-      <node id="8206585334426832194" at="466,34,467,115" concept="0" />
-      <node id="8206585334426832194" at="467,115,468,17" concept="0" />
-      <node id="8206585334426837051" at="468,17,469,115" concept="0" />
-      <node id="8206585334426839331" at="469,115,470,169" concept="0" />
-      <node id="8206585334426832194" at="470,169,471,25" concept="0" />
-      <node id="8206585334426832194" at="471,25,472,22" concept="4" />
-      <node id="8206585334426832194" at="464,0,474,0" concept="7" trace="createDescriptorForBwfTaskMacroCondition#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="8206585334426832194" at="128,55,129,46" />
-      <scope id="8206585334426832194" at="464,79,472,22">
+      <node id="8206585334426832194" at="46,0,47,0" concept="1" trace="myConceptBwfTaskMacroCondition" />
+      <node id="8206585334426832194" at="134,55,135,46" concept="4" />
+      <node id="8206585334426832194" at="489,79,490,184" concept="3" />
+      <node id="8206585334426832194" at="490,184,491,34" concept="0" />
+      <node id="8206585334426832194" at="491,34,492,115" concept="0" />
+      <node id="8206585334426832194" at="492,115,493,17" concept="0" />
+      <node id="8206585334426837051" at="493,17,494,115" concept="0" />
+      <node id="8206585334426839331" at="494,115,495,169" concept="0" />
+      <node id="8206585334426832194" at="495,169,496,25" concept="0" />
+      <node id="8206585334426832194" at="496,25,497,22" concept="4" />
+      <node id="8206585334426832194" at="489,0,499,0" concept="7" trace="createDescriptorForBwfTaskMacroCondition#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="8206585334426832194" at="134,55,135,46" />
+      <scope id="8206585334426832194" at="489,79,497,22">
         <var name="b" id="8206585334426832194" />
       </scope>
-      <scope id="8206585334426832194" at="464,0,474,0" />
+      <scope id="8206585334426832194" at="489,0,499,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/8292198017262926588">
     <file name="ConceptPresentationAspectImpl.java">
       <node id="8292198017262926588" at="17,0,18,0" concept="1" trace="props_BwfDependency" />
-      <node id="8292198017262926588" at="87,42,88,76" concept="3" />
-      <node id="8292198017262926588" at="88,76,89,47" concept="0" />
-      <node id="8292198017262926588" at="89,47,90,45" concept="0" />
-      <node id="8292198017262926588" at="91,9,92,35" concept="4" />
-      <node id="8292198017262926588" at="86,47,91,9" concept="2" />
-      <scope id="8292198017262926588" at="87,42,90,45">
+      <node id="8292198017262926588" at="89,42,90,76" concept="3" />
+      <node id="8292198017262926588" at="90,76,91,47" concept="0" />
+      <node id="8292198017262926588" at="91,47,92,45" concept="0" />
+      <node id="8292198017262926588" at="93,9,94,35" concept="4" />
+      <node id="8292198017262926588" at="88,47,93,9" concept="2" />
+      <scope id="8292198017262926588" at="89,42,92,45">
         <var name="cpb" id="8292198017262926588" />
       </scope>
-      <scope id="8292198017262926588" at="86,47,92,35" />
+      <scope id="8292198017262926588" at="88,47,94,35" />
     </file>
     <file name="LanguageConceptSwitch.java">
       <node id="8292198017262926588" at="19,0,20,0" concept="6" trace="BwfDependency" />
-      <node id="8292198017262926588" at="54,52,55,52" concept="0" />
+      <node id="8292198017262926588" at="56,52,57,52" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
       <node id="8292198017262926588" at="21,0,22,0" concept="1" trace="myConceptBwfDependency" />
-      <node id="8292198017262926588" at="82,47,83,38" concept="4" />
-      <node id="8292198017262926588" at="207,71,208,176" concept="3" />
-      <node id="8292198017262926588" at="208,176,209,34" concept="0" />
-      <node id="8292198017262926588" at="209,34,210,115" concept="0" />
-      <node id="8292198017262926588" at="210,115,211,17" concept="0" />
-      <node id="8292198017262926600" at="211,17,212,110" concept="0" />
-      <node id="8292198017262926588" at="212,110,213,22" concept="4" />
-      <node id="8292198017262926588" at="207,0,215,0" concept="7" trace="createDescriptorForBwfDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="8292198017262926588" at="82,47,83,38" />
-      <scope id="8292198017262926588" at="207,71,213,22">
+      <node id="8292198017262926588" at="84,47,85,38" concept="4" />
+      <node id="8292198017262926588" at="213,71,214,176" concept="3" />
+      <node id="8292198017262926588" at="214,176,215,34" concept="0" />
+      <node id="8292198017262926588" at="215,34,216,115" concept="0" />
+      <node id="8292198017262926588" at="216,115,217,17" concept="0" />
+      <node id="8292198017262926600" at="217,17,218,110" concept="0" />
+      <node id="8292198017262926588" at="218,110,219,22" concept="4" />
+      <node id="8292198017262926588" at="213,0,221,0" concept="7" trace="createDescriptorForBwfDependency#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="8292198017262926588" at="84,47,85,38" />
+      <scope id="8292198017262926588" at="213,71,219,22">
         <var name="b" id="8292198017262926588" />
       </scope>
-      <scope id="8292198017262926588" at="207,0,215,0" />
+      <scope id="8292198017262926588" at="213,0,221,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/8817646574325010961">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="8817646574325010961" at="43,0,44,0" concept="1" trace="props_BwfValueStatement" />
-      <node id="8817646574325010961" at="269,46,270,76" concept="3" />
-      <node id="8817646574325010961" at="270,76,271,33" concept="0" />
-      <node id="8817646574325010961" at="271,33,272,35" concept="0" />
-      <node id="8817646574325010961" at="272,35,273,49" concept="0" />
-      <node id="8817646574325010961" at="274,9,275,39" concept="4" />
-      <node id="8817646574325010961" at="268,51,274,9" concept="2" />
-      <scope id="8817646574325010961" at="269,46,273,49">
+      <node id="8817646574325010961" at="45,0,46,0" concept="1" trace="props_BwfValueStatement" />
+      <node id="8817646574325010961" at="287,46,288,76" concept="3" />
+      <node id="8817646574325010961" at="288,76,289,33" concept="0" />
+      <node id="8817646574325010961" at="289,33,290,35" concept="0" />
+      <node id="8817646574325010961" at="290,35,291,49" concept="0" />
+      <node id="8817646574325010961" at="292,9,293,39" concept="4" />
+      <node id="8817646574325010961" at="286,51,292,9" concept="2" />
+      <scope id="8817646574325010961" at="287,46,291,49">
         <var name="cpb" id="8817646574325010961" />
       </scope>
-      <scope id="8817646574325010961" at="268,51,275,39" />
+      <scope id="8817646574325010961" at="286,51,293,39" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="8817646574325010961" at="45,0,46,0" concept="6" trace="BwfValueStatement" />
-      <node id="8817646574325010961" at="80,56,81,56" concept="0" />
+      <node id="8817646574325010961" at="47,0,48,0" concept="6" trace="BwfValueStatement" />
+      <node id="8817646574325010961" at="84,56,85,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="8817646574325010961" at="47,0,48,0" concept="1" trace="myConceptBwfValueStatement" />
-      <node id="8817646574325010961" at="134,51,135,42" concept="4" />
-      <node id="8817646574325010961" at="498,75,499,180" concept="3" />
-      <node id="8817646574325010961" at="499,180,500,34" concept="0" />
-      <node id="8817646574325010961" at="500,34,501,67" concept="5" />
-      <node id="8817646574325010961" at="501,67,502,76" concept="0" />
-      <node id="8817646574325010961" at="502,76,503,71" concept="0" />
-      <node id="8817646574325010961" at="503,71,504,115" concept="0" />
-      <node id="8817646574325010961" at="504,115,505,17" concept="0" />
-      <node id="8817646574325010962" at="505,17,506,111" concept="0" />
-      <node id="8817646574325010961" at="506,111,507,22" concept="4" />
-      <node id="8817646574325010961" at="498,0,509,0" concept="7" trace="createDescriptorForBwfValueStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="8817646574325010961" at="134,51,135,42" />
-      <scope id="8817646574325010961" at="498,75,507,22">
+      <node id="8817646574325010961" at="49,0,50,0" concept="1" trace="myConceptBwfValueStatement" />
+      <node id="8817646574325010961" at="140,51,141,42" concept="4" />
+      <node id="8817646574325010961" at="523,75,524,180" concept="3" />
+      <node id="8817646574325010961" at="524,180,525,34" concept="0" />
+      <node id="8817646574325010961" at="525,34,526,67" concept="5" />
+      <node id="8817646574325010961" at="526,67,527,76" concept="0" />
+      <node id="8817646574325010961" at="527,76,528,71" concept="0" />
+      <node id="8817646574325010961" at="528,71,529,115" concept="0" />
+      <node id="8817646574325010961" at="529,115,530,17" concept="0" />
+      <node id="8817646574325010962" at="530,17,531,111" concept="0" />
+      <node id="8817646574325010961" at="531,111,532,22" concept="4" />
+      <node id="8817646574325010961" at="523,0,534,0" concept="7" trace="createDescriptorForBwfValueStatement#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="8817646574325010961" at="140,51,141,42" />
+      <scope id="8817646574325010961" at="523,75,532,22">
         <var name="b" id="8817646574325010961" />
       </scope>
-      <scope id="8817646574325010961" at="498,0,509,0" />
+      <scope id="8817646574325010961" at="523,0,534,0" />
     </file>
   </root>
   <root nodeRef="r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/8817646574325011342">
     <file name="ConceptPresentationAspectImpl.java">
-      <node id="8817646574325011342" at="42,0,43,0" concept="1" trace="props_BwfValueReference" />
-      <node id="8817646574325011342" at="262,46,263,76" concept="3" />
-      <node id="8817646574325011342" at="263,76,264,138" concept="0" />
-      <node id="8817646574325011342" at="264,138,265,49" concept="0" />
-      <node id="8817646574325011342" at="266,9,267,39" concept="4" />
-      <node id="8817646574325011342" at="261,51,266,9" concept="2" />
-      <scope id="8817646574325011342" at="262,46,265,49">
+      <node id="8817646574325011342" at="44,0,45,0" concept="1" trace="props_BwfValueReference" />
+      <node id="8817646574325011342" at="280,46,281,76" concept="3" />
+      <node id="8817646574325011342" at="281,76,282,138" concept="0" />
+      <node id="8817646574325011342" at="282,138,283,49" concept="0" />
+      <node id="8817646574325011342" at="284,9,285,39" concept="4" />
+      <node id="8817646574325011342" at="279,51,284,9" concept="2" />
+      <scope id="8817646574325011342" at="280,46,283,49">
         <var name="cpb" id="8817646574325011342" />
       </scope>
-      <scope id="8817646574325011342" at="261,51,267,39" />
+      <scope id="8817646574325011342" at="279,51,285,39" />
     </file>
     <file name="LanguageConceptSwitch.java">
-      <node id="8817646574325011342" at="44,0,45,0" concept="6" trace="BwfValueReference" />
-      <node id="8817646574325011342" at="79,50,80,56" concept="0" />
+      <node id="8817646574325011342" at="46,0,47,0" concept="6" trace="BwfValueReference" />
+      <node id="8817646574325011342" at="83,50,84,56" concept="0" />
     </file>
     <file name="StructureAspectDescriptor.java">
-      <node id="8817646574325011342" at="46,0,47,0" concept="1" trace="myConceptBwfValueReference" />
-      <node id="8817646574325011342" at="132,51,133,42" concept="4" />
-      <node id="8817646574325011342" at="488,75,489,180" concept="3" />
-      <node id="8817646574325011342" at="489,180,490,34" concept="0" />
-      <node id="8817646574325011342" at="490,34,491,72" concept="5" />
-      <node id="8817646574325011342" at="491,72,492,76" concept="0" />
-      <node id="8817646574325011342" at="492,76,493,115" concept="0" />
-      <node id="8817646574325011342" at="493,115,494,17" concept="0" />
-      <node id="8817646574325011395" at="494,17,495,168" concept="0" />
-      <node id="8817646574325011342" at="495,168,496,22" concept="4" />
-      <node id="8817646574325011342" at="488,0,498,0" concept="7" trace="createDescriptorForBwfValueReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
-      <scope id="8817646574325011342" at="132,51,133,42" />
-      <scope id="8817646574325011342" at="488,75,496,22">
+      <node id="8817646574325011342" at="48,0,49,0" concept="1" trace="myConceptBwfValueReference" />
+      <node id="8817646574325011342" at="138,51,139,42" concept="4" />
+      <node id="8817646574325011342" at="513,75,514,180" concept="3" />
+      <node id="8817646574325011342" at="514,180,515,34" concept="0" />
+      <node id="8817646574325011342" at="515,34,516,72" concept="5" />
+      <node id="8817646574325011342" at="516,72,517,76" concept="0" />
+      <node id="8817646574325011342" at="517,76,518,115" concept="0" />
+      <node id="8817646574325011342" at="518,115,519,17" concept="0" />
+      <node id="8817646574325011395" at="519,17,520,168" concept="0" />
+      <node id="8817646574325011342" at="520,168,521,22" concept="4" />
+      <node id="8817646574325011342" at="513,0,523,0" concept="7" trace="createDescriptorForBwfValueReference#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
+      <scope id="8817646574325011342" at="138,51,139,42" />
+      <scope id="8817646574325011342" at="513,75,521,22">
         <var name="b" id="8817646574325011342" />
       </scope>
-      <scope id="8817646574325011342" at="488,0,498,0" />
+      <scope id="8817646574325011342" at="513,0,523,0" />
     </file>
   </root>
 </debug-info>

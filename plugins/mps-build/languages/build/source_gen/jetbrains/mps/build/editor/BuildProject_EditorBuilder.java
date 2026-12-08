@@ -99,7 +99,6 @@ import org.jetbrains.mps.openapi.language.SConcept;
     if (nodeCondition0()) {
       editorCell.addEditorCell(createConstant_12());
     }
-    editorCell.addEditorCell(createConstant_13());
     editorCell.addEditorCell(createRefNode_0());
     editorCell.addEditorCell(createRefNodeList_4());
     return editorCell;
@@ -690,25 +689,15 @@ import org.jetbrains.mps.openapi.language.SConcept;
     editorCell.setDefaultText("");
     return editorCell;
   }
-  private EditorCell createConstant_13() {
-    EditorCell_Constant editorCell = new EditorCell_Constant(getEditorContext(), myNode, "default layout:");
-    editorCell.setCellId("Constant_vny568_u0");
-    Style style = new StyleImpl();
-    new keywordStyleClass(this).apply(style, editorCell);
-    style.set(StyleAttributes.INDENT_LAYOUT_NEW_LINE, true);
-    editorCell.getStyle().putAll(style);
-    editorCell.setDefaultText("");
-    return editorCell;
-  }
   private EditorCell createRefNode_0() {
-    SingleRoleCellProvider provider = new layoutSingleRoleHandler_vny568_v0(myNode, LINKS.layout$r7bw, getEditorContext());
+    SingleRoleCellProvider provider = new layoutSingleRoleHandler_vny568_u0(myNode, LINKS.layout$r7bw, getEditorContext());
     return provider.createCell();
   }
-  private static class layoutSingleRoleHandler_vny568_v0 extends SingleRoleCellProvider {
+  private static class layoutSingleRoleHandler_vny568_u0 extends SingleRoleCellProvider {
     @NotNull
     private SNode myNode;
 
-    public layoutSingleRoleHandler_vny568_v0(SNode ownerNode, SContainmentLink containmentLink, EditorContext context) {
+    public layoutSingleRoleHandler_vny568_u0(SNode ownerNode, SContainmentLink containmentLink, EditorContext context) {
       super(containmentLink, context);
       myNode = ownerNode;
     }
@@ -737,7 +726,6 @@ import org.jetbrains.mps.openapi.language.SConcept;
         editorCell.setSRole(LINKS.layout$r7bw);
       }
       Style style = new StyleImpl();
-      style.set(StyleAttributes.INDENT_LAYOUT_INDENT, true);
       style.set(StyleAttributes.INDENT_LAYOUT_NEW_LINE, true);
       editorCell.getStyle().putAll(style);
     }
@@ -760,7 +748,7 @@ import org.jetbrains.mps.openapi.language.SConcept;
     }
   }
   private EditorCell createRefNodeList_4() {
-    AbstractCellListHandler handler = new aspectsListHandler_vny568_w0(myNode, getEditorContext());
+    AbstractCellListHandler handler = new aspectsListHandler_vny568_v0(myNode, getEditorContext());
     EditorCell_Collection editorCell = handler.createCells(new CellLayout_Indent(), false);
     editorCell.setCellId("refNodeList_aspects");
     Style style = new StyleImpl();
@@ -770,11 +758,11 @@ import org.jetbrains.mps.openapi.language.SConcept;
     editorCell.setSRole(handler.getElementSRole());
     return editorCell;
   }
-  private static class aspectsListHandler_vny568_w0 extends RefNodeListHandler {
+  private static class aspectsListHandler_vny568_v0 extends RefNodeListHandler {
     @NotNull
     private SNode myNode;
 
-    public aspectsListHandler_vny568_w0(SNode ownerNode, EditorContext context) {
+    public aspectsListHandler_vny568_v0(SNode ownerNode, EditorContext context) {
       super(context, false);
       myNode = ownerNode;
     }
@@ -797,10 +785,10 @@ import org.jetbrains.mps.openapi.language.SConcept;
     }
     public EditorCell createEmptyCell() {
       getCellFactory().pushCellContext();
-      getCellFactory().setNodeLocation(new SNodeLocation.FromParentAndLink(aspectsListHandler_vny568_w0.this.getNode(), LINKS.aspects$6r0Q));
+      getCellFactory().setNodeLocation(new SNodeLocation.FromParentAndLink(aspectsListHandler_vny568_v0.this.getNode(), LINKS.aspects$6r0Q));
       try {
         EditorCell emptyCell = null;
-        emptyCell = createConstant_14();
+        emptyCell = createConstant_13();
         installElementCellActions(null, emptyCell, true);
         setCellContext(emptyCell);
         return emptyCell;
@@ -836,9 +824,9 @@ import org.jetbrains.mps.openapi.language.SConcept;
         }
       }
     }
-    private EditorCell createConstant_14() {
+    private EditorCell createConstant_13() {
       EditorCell_Constant editorCell = new EditorCell_Constant(getEditorContext(), myNode, "");
-      editorCell.setCellId("Constant_vny568_a22a");
+      editorCell.setCellId("Constant_vny568_a12a");
       Style style = new StyleImpl();
       style.set(StyleAttributes.EDITABLE, true);
       editorCell.getStyle().putAll(style);

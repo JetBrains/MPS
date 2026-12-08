@@ -244,8 +244,11 @@ public class EditorAspectDescriptorImpl extends EditorAspectDescriptorBase {
     return Collections.<ConceptEditor>emptyList();
   }
   private Collection<ConceptEditorComponent> getDeclaredEC_0(String editorComponentId) {
-    if ("jetbrains.mps.build.editor.BuildLayout_containerElements".equals(editorComponentId)) {
-      return Collections.singletonList(new BuildLayout_containerElements());
+    switch (editorComponentId) {
+      case "jetbrains.mps.build.editor.BuildLayout_containerElements":
+        return Collections.singletonList(new BuildLayout_containerElements());
+      case "jetbrains.mps.build.editor.BuildLayout_parallel":
+        return Collections.singletonList(new BuildLayout_parallel());
     }
     return Collections.emptyList();
   }

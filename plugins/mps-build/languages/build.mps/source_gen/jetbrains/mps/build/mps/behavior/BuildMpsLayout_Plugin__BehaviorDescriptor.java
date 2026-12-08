@@ -56,8 +56,9 @@ public final class BuildMpsLayout_Plugin__BehaviorDescriptor extends BaseBHDescr
   /*package*/ static final SMethod<SNode> findGroup_id7cOEBlPT2gC = new SMethodBuilder<>(SNode.class).name("findGroup").modifiers(0, AccessPrivileges.PRIVATE).concept(CONCEPT).baseMethodId(8301447434616448040L).languageId(0xa132fa109541cba3L, 0xcf935df46994e9cL).build2(SMethodBuilder.createJavaParameter(SNode.class, "module"));
   /*package*/ static final SMethod<Boolean> isPackagedAutomatically_id36cV00CxaOW = new SMethodBuilder<>(Boolean.TYPE).name("isPackagedAutomatically").modifiers(0, AccessPrivileges.PRIVATE).concept(CONCEPT).baseMethodId(3570488090021899580L).languageId(0xa132fa109541cba3L, 0xcf935df46994e9cL).build2();
   /*package*/ static final SMethod<Void> unpackPluginModules_id6ZIjmBZXud7 = new SMethodBuilder<>(Void.TYPE).name("unpackPluginModules").modifiers(0, AccessPrivileges.PRIVATE).concept(CONCEPT).baseMethodId(8065469100328346439L).languageId(0xa132fa109541cba3L, 0xcf935df46994e9cL).build2(SMethodBuilder.createJavaParameter((Class<Iterable<SNode>>) ((Class) Object.class), "modules"), SMethodBuilder.createJavaParameter(UnpackHelper.class, "helper"), SMethodBuilder.createJavaParameter(String.class, "baseLocation"), SMethodBuilder.createJavaParameter(String.class, "groupSuffix"));
+  public static final SMethod<Boolean> canAssembleInParallel_id5nyfdFaqsYu = new SMethodBuilder<>(Boolean.TYPE).name("canAssembleInParallel").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(6188575748356951966L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(appendName_id1bWeed$ownT, unpack_id6IqTD4bJTWZ, location_id6b4RkXS8sT2, exports_id5FtnUVJQES1, getChildrenOutputDir_WithMacro_id450ejGzh8bb, getOutputPath_WithMacro_idfzIHCHip1Q, getApproximateName_id4RsV8qJH_Br, isFolder_id1bWeed$oPYW, isAutoLayoutForPluginDescriptorNeeded_id1RsDREuQnlU, isPluginDescriptorPossiblyMissingInLayout_id1RsDREvCrek, conflictingJar_id1RsDREvPMQ$, confictingJarNameExists_id1RsDREvQK61, findGroup_id7cOEBlPT2gC, isPackagedAutomatically_id36cV00CxaOW, unpackPluginModules_id6ZIjmBZXud7);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(appendName_id1bWeed$ownT, unpack_id6IqTD4bJTWZ, location_id6b4RkXS8sT2, exports_id5FtnUVJQES1, getChildrenOutputDir_WithMacro_id450ejGzh8bb, getOutputPath_WithMacro_idfzIHCHip1Q, getApproximateName_id4RsV8qJH_Br, isFolder_id1bWeed$oPYW, isAutoLayoutForPluginDescriptorNeeded_id1RsDREuQnlU, isPluginDescriptorPossiblyMissingInLayout_id1RsDREvCrek, conflictingJar_id1RsDREvPMQ$, confictingJarNameExists_id1RsDREvQK61, findGroup_id7cOEBlPT2gC, isPackagedAutomatically_id36cV00CxaOW, unpackPluginModules_id6ZIjmBZXud7, canAssembleInParallel_id5nyfdFaqsYu);
 
 
   /*package*/ static void appendName_id1bWeed$ownT(@NotNull SNode __thisNode__, SNode parent, StringBuilder sb) {
@@ -303,6 +304,9 @@ public final class BuildMpsLayout_Plugin__BehaviorDescriptor extends BaseBHDescr
       }
     }
   }
+  /*package*/ static boolean canAssembleInParallel_id5nyfdFaqsYu(@NotNull SNode __thisNode__) {
+    return true;
+  }
 
   /*package*/ BuildMpsLayout_Plugin__BehaviorDescriptor() {
   }
@@ -348,6 +352,8 @@ public final class BuildMpsLayout_Plugin__BehaviorDescriptor extends BaseBHDescr
       case 14:
         unpackPluginModules_id6ZIjmBZXud7(node, (Iterable<SNode>) parameters[0], (UnpackHelper) parameters[1], (String) parameters[2], (String) parameters[3]);
         return null;
+      case 15:
+        return (T) ((Boolean) canAssembleInParallel_id5nyfdFaqsYu(node));
       default:
         throw new BHMethodNotFoundException(this, method);
     }

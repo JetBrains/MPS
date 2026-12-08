@@ -888,6 +888,16 @@
       <property role="IQ2ns" value="7389400916848037006" />
       <ref role="20lvS9" node="6qcrfIJF4M5" resolve="BuildLayout_Node" />
     </node>
+    <node concept="1TJgyi" id="bgbJdbB7Cq" role="1TKVEl">
+      <property role="IQ2nx" value="202713605712149018" />
+      <property role="TrG5h" value="parallel" />
+      <ref role="AX2Wp" to="tpck:fKAQMTB" resolve="boolean" />
+    </node>
+    <node concept="1TJgyi" id="2gaxzvTQli9" role="1TKVEl">
+      <property role="IQ2nx" value="2597035710105605257" />
+      <property role="TrG5h" value="threadCount" />
+      <ref role="AX2Wp" to="tpck:fKAQMTA" resolve="integer" />
+    </node>
   </node>
   <node concept="PlHQZ" id="6bGbH3Svq63">
     <property role="TrG5h" value="BuildLayout_PathElement" />

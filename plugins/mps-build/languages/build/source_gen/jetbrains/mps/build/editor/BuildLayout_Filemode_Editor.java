@@ -11,4 +11,7 @@ public class BuildLayout_Filemode_Editor extends DefaultNodeEditor {
   public EditorCell createEditorCell(EditorContext editorContext, SNode node) {
     return new BuildLayout_Filemode_EditorBuilder(editorContext, node).createCell();
   }
+  public EditorCell createInspectedCell(EditorContext editorContext, SNode node) {
+    return new BuildLayout_Filemode_InspectorBuilder(editorContext, node).createCell();
+  }
 }

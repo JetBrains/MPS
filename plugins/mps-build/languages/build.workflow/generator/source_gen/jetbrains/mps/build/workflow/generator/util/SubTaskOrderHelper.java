@@ -9,6 +9,7 @@ import java.util.HashMap;
 import jetbrains.mps.generator.template.TemplateQueryContext;
 import jetbrains.mps.internal.collections.runtime.ListSequence;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SLinkOperations;
+import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
 import jetbrains.mps.util.GraphUtil;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SPropertyOperations;
 import java.util.Set;
@@ -18,6 +19,7 @@ import org.jetbrains.mps.openapi.language.SContainmentLink;
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
 import org.jetbrains.mps.openapi.language.SReferenceLink;
 import org.jetbrains.mps.openapi.language.SProperty;
+import org.jetbrains.mps.openapi.language.SConcept;
 
 public class SubTaskOrderHelper {
   private final List<SNode> list;
@@ -39,7 +41,7 @@ public class SubTaskOrderHelper {
       for (SNode dep : SLinkOperations.getChildren(st.getTask(), LINKS.after$dfj4)) {
         SubTask afterTask = map.get(SLinkOperations.getTarget(dep, LINKS.target$btZ8));
         if (afterTask == null) {
-          genContext.showErrorMessage(dep, "dependency on non-existing subtask");
+          genContext.showErrorMessage(genContext.getOriginalCopiedInputNode(SNodeOperations.getParent(dep)), dependencyError(dep));
           continue;
         }
         st.targets.add(afterTask.getIndex());
@@ -47,7 +49,7 @@ public class SubTaskOrderHelper {
       for (SNode dep : SLinkOperations.getChildren(st.getTask(), LINKS.before$buA6)) {
         SubTask beforeTask = map.get(SLinkOperations.getTarget(dep, LINKS.target$btZ8));
         if (beforeTask == null) {
-          genContext.showErrorMessage(dep, "dependency on non-existing subtask");
+          genContext.showErrorMessage(genContext.getOriginalCopiedInputNode(SNodeOperations.getParent(dep)), dependencyError(dep));
           continue;
         }
         beforeTask.targets.add(st.getIndex());
@@ -110,14 +112,27 @@ public class SubTaskOrderHelper {
       return index;
     }
   }
+  public static List<SNode> sortBranch(SNode branch, TemplateQueryContext context) {
+    List<SNode> result = ListSequence.fromList(SLinkOperations.getChildren(branch, LINKS.subTasks$TN$v)).toList();
+    new SubTaskOrderHelper(result, context).sort();
+    return result;
+  }
+  private String dependencyError(SNode dep) {
+    return ((SLinkOperations.getTarget(dep, LINKS.target$btZ8) != null) ? "Subtask '" + SPropertyOperations.getString(SNodeOperations.as(SNodeOperations.getParent(dep), CONCEPTS.BwfSubTask$X), PROPS.name$MnvL) + "' has a dependency on '" + SPropertyOperations.getString(SLinkOperations.getTarget(dep, LINKS.target$btZ8), PROPS.name$MnvL) + "' across a group boundary" : "Subtask '" + SPropertyOperations.getString(SNodeOperations.as(SNodeOperations.getParent(dep), CONCEPTS.BwfSubTask$X), PROPS.name$MnvL) + "' has an unresolved subtask dependency");
+  }
 
   private static final class LINKS {
     /*package*/ static final SContainmentLink after$dfj4 = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5a6275L, 0x2670d5989d5b4a01L, "after");
     /*package*/ static final SReferenceLink target$btZ8 = MetaAdapterFactory.getReferenceLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5b49b8L, 0x2670d5989d5b49b9L, "target");
     /*package*/ static final SContainmentLink before$buA6 = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5a6275L, 0x36fb0dc9fd36bb1bL, "before");
+    /*package*/ static final SContainmentLink subTasks$TN$v = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2d02ef34bac21f4L, 0x2d02ef34bac21f7L, "subTasks");
   }
 
   private static final class PROPS {
     /*package*/ static final SProperty name$MnvL = MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x110396eaaa4L, 0x110396ec041L, "name");
+  }
+
+  private static final class CONCEPTS {
+    /*package*/ static final SConcept BwfSubTask$X = MetaAdapterFactory.getConcept(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5a6275L, "jetbrains.mps.build.workflow.structure.BwfSubTask");
   }
 }

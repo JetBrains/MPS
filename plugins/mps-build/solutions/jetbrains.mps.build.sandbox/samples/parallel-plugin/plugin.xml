@@ -1,0 +1,5 @@
+<idea-plugin>
+  <id>test.parallel.layout</id>
+  <name>Parallel Layout Fixture</name>
+  <version>1.0</version>
+</idea-plugin>

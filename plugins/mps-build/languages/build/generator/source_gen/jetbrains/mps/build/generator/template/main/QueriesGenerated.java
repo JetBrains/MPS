@@ -5,6 +5,7 @@ package jetbrains.mps.build.generator.template.main;
 import jetbrains.mps.generator.runtime.Generated;
 import jetbrains.mps.generator.impl.query.QueryProviderBase;
 import jetbrains.mps.generator.template.BaseMappingRuleContext;
+import jetbrains.mps.build.generator.util.ParallelLayoutHelper;
 import jetbrains.mps.build.util.FileSetUtil;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SLinkOperations;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
@@ -58,11 +59,11 @@ import java.util.ArrayList;
 import jetbrains.mps.internal.collections.runtime.MapSequence;
 import java.util.LinkedHashMap;
 import jetbrains.mps.build.behavior.IWorkflowParticipant__BehaviorDescriptor;
+import jetbrains.mps.smodel.SNodePointer;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SConceptOperations;
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
 import jetbrains.mps.build.generator.util.JavaExternalLibraryHelper;
 import jetbrains.mps.generator.template.WeavingMappingRuleContext;
-import jetbrains.mps.smodel.SNodePointer;
 import jetbrains.mps.generator.template.MappingScriptContext;
 import jetbrains.mps.build.util.FetchDependenciesProcessor;
 import jetbrains.mps.generator.template.TemplateVarContext;
@@ -106,28 +107,34 @@ public class QueriesGenerated extends QueryProviderBase {
     super(1);
   }
   public static boolean rule_Condition_0_0(final BaseMappingRuleContext _context) {
-    return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) == null;
+    return (ParallelLayoutHelper.containingBranch(_context.getNode()) == null);
   }
   public static boolean rule_Condition_0_1(final BaseMappingRuleContext _context) {
-    // BL_Import under an archive (aka BL_CAFS) are processed in reduce_FileSetInArchive
-    return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) != null;
+    return (ParallelLayoutHelper.containingBranch(_context.getNode()) != null);
   }
   public static boolean rule_Condition_0_2(final BaseMappingRuleContext _context) {
-    return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) != null;
+    return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) == null;
   }
   public static boolean rule_Condition_0_3(final BaseMappingRuleContext _context) {
+    // BL_Import under an archive (aka BL_CAFS) are processed in reduce_FileSetInArchive
     return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) != null;
   }
   public static boolean rule_Condition_0_4(final BaseMappingRuleContext _context) {
     return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) != null;
   }
   public static boolean rule_Condition_0_5(final BaseMappingRuleContext _context) {
-    return (SLinkOperations.getTarget(_context.getNode(), LINKS.defaultPath$9tbQ) == null);
+    return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) != null;
   }
   public static boolean rule_Condition_0_6(final BaseMappingRuleContext _context) {
-    return (SLinkOperations.getTarget(_context.getNode(), LINKS.initialValue$a1U7) == null) || SNodeOperations.isInstanceOf(SLinkOperations.getTarget(_context.getNode(), LINKS.initialValue$a1U7), CONCEPTS.BuildVariableMacroInitWithString$mg);
+    return FileSetUtil.getFilesetLayoutContainer(_context.getNode()) != null;
   }
   public static boolean rule_Condition_0_7(final BaseMappingRuleContext _context) {
+    return (SLinkOperations.getTarget(_context.getNode(), LINKS.defaultPath$9tbQ) == null);
+  }
+  public static boolean rule_Condition_0_8(final BaseMappingRuleContext _context) {
+    return (SLinkOperations.getTarget(_context.getNode(), LINKS.initialValue$a1U7) == null) || SNodeOperations.isInstanceOf(SLinkOperations.getTarget(_context.getNode(), LINKS.initialValue$a1U7), CONCEPTS.BuildVariableMacroInitWithString$mg);
+  }
+  public static boolean rule_Condition_0_9(final BaseMappingRuleContext _context) {
     return SNodeOperations.isInstanceOf(SLinkOperations.getTarget(_context.getNode(), LINKS.target$L6dC), CONCEPTS.BuildLayout_NamedContainer$Ug);
   }
   public static boolean rule_Condition_2_0(final BaseMappingRuleContext _context) {
@@ -955,89 +962,95 @@ public class QueriesGenerated extends QueryProviderBase {
   public static Object propertyMacro_GetValue_16_4(final PropertyMacroContext _context) {
     return (String) BuildLayout_ContainerAcceptingFileSet__BehaviorDescriptor.getFileSetExtension_id5zIo$W4pFTK.invoke(((SNode) _context.getVariable("var:templateInput")));
   }
+  public static Object propertyMacro_GetValue_18_0(final PropertyMacroContext _context) {
+    return (String) BuildLayout_Container__BehaviorDescriptor.getParallelSubTaskId_id5nyfdFaqz0q.invoke(_context.getNode());
+  }
+  public static Object propertyMacro_GetValue_18_1(final PropertyMacroContext _context) {
+    return SPropertyOperations.getInteger(_context.getNode(), PROPS.threadCount$vTKB);
+  }
   public static Object referenceMacro_GetReferent_0_0(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_1(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_2(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_3(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_4(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_5(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_6(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_7(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_8(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_9(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_10(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_11(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_12(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_13(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_14(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_15(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_16(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_17(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_18(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_19(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_20(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_21(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_22(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_23(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_24(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_25(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_26(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_0_27(final ReferenceMacroContext _context) {
-    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv));
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode());
   }
   public static Object referenceMacro_GetReferent_1_0(final ReferenceMacroContext _context) {
     return SLinkOperations.getTarget(_context.getNode(), LINKS.for$UmSz);
@@ -1051,6 +1064,12 @@ public class QueriesGenerated extends QueryProviderBase {
   public static Object referenceMacro_GetReferent_14_0(final ReferenceMacroContext _context) {
     return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.getNodeAncestor(_context.getNode(), CONCEPTS.BuildLayout_Container$vv, false, false));
   }
+  public static Object referenceMacro_GetReferent_18_0(final ReferenceMacroContext _context) {
+    return (String) BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(_context.getNode());
+  }
+  public static Object referenceMacro_GetReferent_18_1(final ReferenceMacroContext _context) {
+    return (String) BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(_context.getNode());
+  }
   public static boolean ifMacro_Condition_0_0(final IfMacroContext _context) {
     SNode parent = SNodeOperations.getParent(_context.getNode());
     while (SNodeOperations.isInstanceOf(parent, CONCEPTS.BuildLayout_Folder$AH) || SNodeOperations.isInstanceOf(parent, CONCEPTS.BuildLayout_Filemode$sx)) {
@@ -1062,16 +1081,16 @@ public class QueriesGenerated extends QueryProviderBase {
     return true;
   }
   public static boolean ifMacro_Condition_0_1(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_2(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_3(final IfMacroContext _context) {
     return FileSetUtil.hasExplicitFilesets(_context.getNode());
   }
   public static boolean ifMacro_Condition_0_4(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_5(final IfMacroContext _context) {
     return Sequence.fromIterable(SNodeOperations.ofConcept(SLinkOperations.getChildren(_context.getNode(), LINKS.children$aMRO), CONCEPTS.BuildLayout_JarManifest$lZ)).isNotEmpty();
@@ -1080,25 +1099,25 @@ public class QueriesGenerated extends QueryProviderBase {
     return FileSetUtil.hasExplicitFilesets(_context.getNode());
   }
   public static boolean ifMacro_Condition_0_7(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_8(final IfMacroContext _context) {
     return FileSetUtil.hasExplicitFilesets(_context.getNode());
   }
   public static boolean ifMacro_Condition_0_9(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_10(final IfMacroContext _context) {
     return FileSetUtil.hasExplicitFilesets(_context.getNode());
   }
   public static boolean ifMacro_Condition_0_11(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_12(final IfMacroContext _context) {
     return FileSetUtil.hasExplicitFilesets(_context.getNode());
   }
   public static boolean ifMacro_Condition_0_13(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_14(final IfMacroContext _context) {
     return !(SEnumOperations.isMember(SPropertyOperations.getEnum(_context.getNode(), PROPS.compression$pmvv), 0x1b76dbd13de88925L));
@@ -1107,7 +1126,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return FileSetUtil.hasExplicitFilesets(_context.getNode());
   }
   public static boolean ifMacro_Condition_0_16(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_17(final IfMacroContext _context) {
     SNode parent = SNodeOperations.getParent(_context.getNode());
@@ -1124,22 +1143,22 @@ public class QueriesGenerated extends QueryProviderBase {
     return false;
   }
   public static boolean ifMacro_Condition_0_18(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_19(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_20(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_21(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_22(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_23(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_24(final IfMacroContext _context) {
     return ((String[]) _context.getVariable("var:lpath"))[0] != null;
@@ -1157,10 +1176,10 @@ public class QueriesGenerated extends QueryProviderBase {
     return Sequence.fromIterable(SNodeOperations.ofConcept(SLinkOperations.getChildren(_context.getNode(), LINKS.handlers$AdkY), CONCEPTS.BuildLayout_CopyMapper$jW)).count() > 1;
   }
   public static boolean ifMacro_Condition_0_29(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_30(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_31(final IfMacroContext _context) {
     return !(SEnumOperations.isMember(SPropertyOperations.getEnum(_context.getNode(), PROPS.eol$dWhx), 0x3a43b020f623f4a5L));
@@ -1169,22 +1188,22 @@ public class QueriesGenerated extends QueryProviderBase {
     return SPropertyOperations.getBoolean(_context.getNode(), PROPS.removeEOF$dGDE);
   }
   public static boolean ifMacro_Condition_0_33(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_34(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_35(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_36(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_37(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_38(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_39(final IfMacroContext _context) {
     return (boolean) BuildLayout_Node__BehaviorDescriptor.isFile_id1bWeed$oPZ2.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.target$AFU4));
@@ -1196,16 +1215,16 @@ public class QueriesGenerated extends QueryProviderBase {
     return (boolean) BuildLayout_Node__BehaviorDescriptor.isFolder_id1bWeed$oPYW.invoke(SLinkOperations.getTarget(_context.getNode(), LINKS.target$AFU4));
   }
   public static boolean ifMacro_Condition_0_42(final IfMacroContext _context) {
-    return BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_43(final IfMacroContext _context) {
-    return BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_44(final IfMacroContext _context) {
-    return BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_45(final IfMacroContext _context) {
-    return BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_46(final IfMacroContext _context) {
     // based on JavaExportUtil.requireModule logic and BuildSource_JavaDependencyXXX implementations of 
@@ -1249,10 +1268,10 @@ public class QueriesGenerated extends QueryProviderBase {
     return ((SNode) _context.getVariable("var:javaOpts")) == null;
   }
   public static boolean ifMacro_Condition_0_50(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getPrepareDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_0_51(final IfMacroContext _context) {
-    return SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv) && BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(SNodeOperations.cast(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BuildLayout_Container$vv)) != null;
+    return ParallelLayoutHelper.getAssembleDependency(_context.getNode()) != null;
   }
   public static boolean ifMacro_Condition_1_0(final IfMacroContext _context) {
     return Sequence.fromIterable(((FDP2) _context.getVariable("var:deps2unpack")).dependencyLayoutNodeWithContent()).isNotEmpty();
@@ -1398,6 +1417,12 @@ public class QueriesGenerated extends QueryProviderBase {
   }
   public static boolean ifMacro_Condition_16_2(final IfMacroContext _context) {
     return isNotEmptyString(((String) _context.getVariable("var:prefix")));
+  }
+  public static boolean ifMacro_Condition_18_0(final IfMacroContext _context) {
+    return BuildLayout_Container__BehaviorDescriptor.getPrepareSubTaskId_id450ejGzh8bD.invoke(_context.getNode()) != null;
+  }
+  public static boolean ifMacro_Condition_18_1(final IfMacroContext _context) {
+    return BuildLayout_Container__BehaviorDescriptor.getAssembleSubTaskId_id450ejGzh8bO.invoke(_context.getNode()) != null;
   }
   public static SNode sourceNodeQuery_0_0(final SourceSubstituteMacroNodeContext _context) {
     return SLinkOperations.getTarget(_context.getNode(), LINKS.fileset$tUzn);
@@ -1661,15 +1686,18 @@ public class QueriesGenerated extends QueryProviderBase {
     return SLinkOperations.getChildren(_context.getNode(), LINKS.parts$iDQo);
   }
   public static Iterable<SNode> sourceNodesQuery_0_30(final SourceSubstituteMacroNodesContext _context) {
-    return SNodeOperations.getNodeDescendants(_context.getNode(), CONCEPTS.BuildLayout_Node$Rb, false, new SAbstractConcept[]{});
+    return ParallelLayoutHelper.layoutNodes(_context.getNode(), false);
   }
   public static Iterable<SNode> sourceNodesQuery_0_31(final SourceSubstituteMacroNodesContext _context) {
-    return (Iterable<SNode>) BuildLayout_JarManifest__BehaviorDescriptor.getAttributes_id7ro1Zzt_na1.invoke(_context.getNode());
+    return ParallelLayoutHelper.parallelContainers(_context.getNode());
   }
   public static Iterable<SNode> sourceNodesQuery_0_32(final SourceSubstituteMacroNodesContext _context) {
-    return SLinkOperations.getChildren(_context.getNode(), LINKS.attribute$CYiz);
+    return (Iterable<SNode>) BuildLayout_JarManifest__BehaviorDescriptor.getAttributes_id7ro1Zzt_na1.invoke(_context.getNode());
   }
   public static Iterable<SNode> sourceNodesQuery_0_33(final SourceSubstituteMacroNodesContext _context) {
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.attribute$CYiz);
+  }
+  public static Iterable<SNode> sourceNodesQuery_0_34(final SourceSubstituteMacroNodesContext _context) {
     return (Iterable<SNode>) BuildLayout_JarManifest__BehaviorDescriptor.getSections_id7ro1Zzt_n6o.invoke(_context.getNode());
   }
   public static Iterable<SNode> sourceNodesQuery_1_0(final SourceSubstituteMacroNodesContext _context) {
@@ -1701,6 +1729,9 @@ public class QueriesGenerated extends QueryProviderBase {
     List<SNode> list = ListSequence.fromList(new ArrayList<SNode>());
     for (SNode participant : ListSequence.fromList(SNodeOperations.getNodeDescendants(_context.getNode(), CONCEPTS.IWorkflowParticipant$QH, false, new SAbstractConcept[]{})).reversedList()) {
       SNode targetTask = IWorkflowParticipant__BehaviorDescriptor.getTargetTask_id5Wv1_bQ1rcK.invoke(participant);
+      if (SNodeOperations.is(targetTask, new SNodePointer("r:0d66e868-9778-4307-b6f9-4795c00f662f(jetbrains.mps.build.workflow.preset.general)", "4701820937132277082")) && (ParallelLayoutHelper.containingBranch(participant) != null)) {
+        continue;
+      }
       if (MapSequence.fromMap(participantForTask).get(targetTask) == null) {
         MapSequence.fromMap(participantForTask).put(targetTask, SConceptOperations.createNewNode(MetaAdapterFactory.getConcept(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x5f1f0652f6049405L, "jetbrains.mps.build.structure.GeneratorInternal_IWorkfowParticipants")));
         SLinkOperations.setTarget(MapSequence.fromMap(participantForTask).get(targetTask), LINKS.for$UmSz, targetTask);
@@ -1719,12 +1750,15 @@ public class QueriesGenerated extends QueryProviderBase {
     return ((FDP2) _context.getVariable("var:deps2unpack")).dependencyLayoutNodeWithContent();
   }
   public static Iterable<SNode> sourceNodesQuery_1_11(final SourceSubstituteMacroNodesContext _context) {
-    return SNodeOperations.getNodeDescendants(SLinkOperations.getTarget(_context.getNode(), LINKS.layout$r7bw), CONCEPTS.BuildLayout_Node$Rb, false, new SAbstractConcept[]{});
+    return ParallelLayoutHelper.layoutNodes(SLinkOperations.getTarget(_context.getNode(), LINKS.layout$r7bw), false);
   }
   public static Iterable<SNode> sourceNodesQuery_1_12(final SourceSubstituteMacroNodesContext _context) {
-    return ((List<SNode>) _context.getVariable("var:dependency"));
+    return ParallelLayoutHelper.parallelContainers(SLinkOperations.getTarget(_context.getNode(), LINKS.layout$r7bw));
   }
   public static Iterable<SNode> sourceNodesQuery_1_13(final SourceSubstituteMacroNodesContext _context) {
+    return ((List<SNode>) _context.getVariable("var:dependency"));
+  }
+  public static Iterable<SNode> sourceNodesQuery_1_14(final SourceSubstituteMacroNodesContext _context) {
     return SLinkOperations.getChildren(_context.getNode(), LINKS.plugins$AsCR);
   }
   public static Iterable<SNode> sourceNodesQuery_2_0(final SourceSubstituteMacroNodesContext _context) {
@@ -1781,8 +1815,24 @@ public class QueriesGenerated extends QueryProviderBase {
   public static Iterable<SNode> sourceNodesQuery_16_0(final SourceSubstituteMacroNodesContext _context) {
     return FileSetUtil.getExplicitFilemodeRoots(_context.getNode());
   }
+  public static Iterable<SNode> sourceNodesQuery_18_0(final SourceSubstituteMacroNodesContext _context) {
+    return ParallelLayoutHelper.layoutNodes(_context.getNode(), true);
+  }
+  public static Iterable<SNode> sourceNodesQuery_18_1(final SourceSubstituteMacroNodesContext _context) {
+    return ParallelLayoutHelper.parallelContainers(_context.getNode());
+  }
+  public static Iterable<SNode> sourceNodesQuery_18_2(final SourceSubstituteMacroNodesContext _context) {
+    return ParallelLayoutHelper.branches(_context.getNode());
+  }
+  public static Iterable<SNode> sourceNodesQuery_18_3(final SourceSubstituteMacroNodesContext _context) {
+    return ParallelLayoutHelper.assembleParticipants(_context.getNode());
+  }
   public static SNode weavingRule_ContextQuery_0_0(final WeavingMappingRuleContext _context) {
     return Sequence.fromIterable(SNodeOperations.ofConcept(SLinkOperations.getChildren(_context.getOutputNodeByInputNodeAndMappingLabel(SNodeOperations.getNodeAncestor(_context.getNode(), CONCEPTS.BuildProject$ae, false, false), "buildProjectToBwfProject"), LINKS.parts$$VTL), CONCEPTS.BwfTaskPart$sR)).findFirst((it) -> SLinkOperations.hasPointer(it, LINKS.task$ai78, new SNodePointer("r:0d66e868-9778-4307-b6f9-4795c00f662f(jetbrains.mps.build.workflow.preset.general)", "4701820937132277082")));
+  }
+  public static SNode weavingRule_ContextQuery_0_1(final WeavingMappingRuleContext _context) {
+    SNode branch = ParallelLayoutHelper.containingBranch(_context.getNode());
+    return _context.getOutputNodeByInputNodeAndMappingLabel(SNodeOperations.as(branch, CONCEPTS.BuildLayout_Node$Rb), "layoutBranch");
   }
   public static void mappingScript_CodeBlock_17(final MappingScriptContext _context) {
     final Context ctx = Context.defaultContext(_context);
@@ -1862,7 +1912,7 @@ public class QueriesGenerated extends QueryProviderBase {
   }
   public static Object varMacro_Value_1_3(final TemplateVarContext _context) {
     List<Tuples._2<SNode, String>> dependencies = new ProjectDependency(_context, _context.getNode()).collectDependencies().getDependencies();
-    return ListSequence.fromList(dependencies).select((it) -> createGeneratorInternal_ProjectDependency_x583g4_a0a0a0a1a364(it._1(), it._0())).toList();
+    return ListSequence.fromList(dependencies).select((it) -> createGeneratorInternal_ProjectDependency_x583g4_a0a0a0a1a874(it._1(), it._0())).toList();
   }
   public static Object varMacro_Value_1_4(final TemplateVarContext _context) {
     return Context.defaultContext(_context).getMacros(_context.getNode());
@@ -2002,15 +2052,15 @@ public class QueriesGenerated extends QueryProviderBase {
     public boolean check(ReductionRuleQueryContext ctx) throws GenerationFailureException {
       switch (methodKey) {
         case 0:
-          return QueriesGenerated.rule_Condition_0_1(ctx);
-        case 1:
-          return QueriesGenerated.rule_Condition_0_2(ctx);
-        case 2:
           return QueriesGenerated.rule_Condition_0_3(ctx);
-        case 3:
+        case 1:
           return QueriesGenerated.rule_Condition_0_4(ctx);
+        case 2:
+          return QueriesGenerated.rule_Condition_0_5(ctx);
+        case 3:
+          return QueriesGenerated.rule_Condition_0_6(ctx);
         case 4:
-          return QueriesGenerated.rule_Condition_0_7(ctx);
+          return QueriesGenerated.rule_Condition_0_9(ctx);
         case 5:
           return QueriesGenerated.rule_Condition_2_0(ctx);
         case 6:
@@ -2024,6 +2074,7 @@ public class QueriesGenerated extends QueryProviderBase {
   {
     int i = 0;
     wrcnMethods.put("8944013247820367858", new WRQ(i++));
+    wrcnMethods.put("4034704809140814535", new WRQ(i++));
   }
   @Override
   @NotNull
@@ -2052,7 +2103,9 @@ public class QueriesGenerated extends QueryProviderBase {
     public boolean check(@NotNull WeavingMappingRuleContext ctx) throws GenerationFailureException {
       switch (methodKey) {
         case 0:
-          return true;
+          return QueriesGenerated.rule_Condition_0_0(ctx);
+        case 1:
+          return QueriesGenerated.rule_Condition_0_1(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no condition method for rule %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -2062,6 +2115,8 @@ public class QueriesGenerated extends QueryProviderBase {
       switch (methodKey) {
         case 0:
           return QueriesGenerated.weavingRule_ContextQuery_0_0(ctx);
+        case 1:
+          return QueriesGenerated.weavingRule_ContextQuery_0_1(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no context node query method for weaving rule %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -2072,6 +2127,8 @@ public class QueriesGenerated extends QueryProviderBase {
     public SNode anchorNode(WeavingAnchorContext ctx) throws GenerationFailureException {
       switch (methodKey) {
         case 0:
+          return null;
+        case 1:
           return null;
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no anchor query method for rule %s (key: #%d)", ctx.getTemplateReference(), methodKey));
@@ -2228,6 +2285,7 @@ public class QueriesGenerated extends QueryProviderBase {
     snsqMethods.put("7866279537988669091", new SNsQ(i++));
     snsqMethods.put("4701820937132337458", new SNsQ(i++));
     snsqMethods.put("4701820937132337542", new SNsQ(i++));
+    snsqMethods.put("6188575748351424119", new SNsQ(i++));
     snsqMethods.put("6837653846148442091", new SNsQ(i++));
     snsqMethods.put("6837653846148442133", new SNsQ(i++));
     snsqMethods.put("6837653846148442156", new SNsQ(i++));
@@ -2243,6 +2301,7 @@ public class QueriesGenerated extends QueryProviderBase {
     snsqMethods.put("6854204111265839256", new SNsQ(i++));
     snsqMethods.put("1468765359385375763", new SNsQ(i++));
     snsqMethods.put("1117643560963267906", new SNsQ(i++));
+    snsqMethods.put("6188575748351424196", new SNsQ(i++));
     snsqMethods.put("6520682027041196812", new SNsQ(i++));
     snsqMethods.put("6647099934206970591", new SNsQ(i++));
     snsqMethods.put("6789562173791401780", new SNsQ(i++));
@@ -2261,6 +2320,10 @@ public class QueriesGenerated extends QueryProviderBase {
     snsqMethods.put("2750015747481074590", new SNsQ(i++));
     snsqMethods.put("2750015747481074656", new SNsQ(i++));
     snsqMethods.put("3392343135648139880", new SNsQ(i++));
+    snsqMethods.put("6188575748351270172", new SNsQ(i++));
+    snsqMethods.put("6188575748351270180", new SNsQ(i++));
+    snsqMethods.put("6188575748351270164", new SNsQ(i++));
+    snsqMethods.put("4034704809141189064", new SNsQ(i++));
   }
   @NotNull
   @Override
@@ -2345,65 +2408,77 @@ public class QueriesGenerated extends QueryProviderBase {
         case 33:
           return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_0_33(ctx));
         case 34:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_0(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_0_34(ctx));
         case 35:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_1(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_0(ctx));
         case 36:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_2(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_1(ctx));
         case 37:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_3(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_2(ctx));
         case 38:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_4(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_3(ctx));
         case 39:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_5(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_4(ctx));
         case 40:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_6(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_5(ctx));
         case 41:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_7(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_6(ctx));
         case 42:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_8(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_7(ctx));
         case 43:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_9(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_8(ctx));
         case 44:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_10(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_9(ctx));
         case 45:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_11(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_10(ctx));
         case 46:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_12(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_11(ctx));
         case 47:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_13(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_12(ctx));
         case 48:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_0(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_13(ctx));
         case 49:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_1(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_1_14(ctx));
         case 50:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_2(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_0(ctx));
         case 51:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_3(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_1(ctx));
         case 52:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_4(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_2(ctx));
         case 53:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_5(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_3(ctx));
         case 54:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_6(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_4(ctx));
         case 55:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_7(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_5(ctx));
         case 56:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_4_0(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_6(ctx));
         case 57:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_4_1(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_2_7(ctx));
         case 58:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_0(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_4_0(ctx));
         case 59:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_1(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_4_1(ctx));
         case 60:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_2(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_0(ctx));
         case 61:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_3(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_1(ctx));
         case 62:
-          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_4(ctx));
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_2(ctx));
         case 63:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_3(ctx));
+        case 64:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_10_4(ctx));
+        case 65:
           return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_16_0(ctx));
+        case 66:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_18_0(ctx));
+        case 67:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_18_1(ctx));
+        case 68:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_18_2(ctx));
+        case 69:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_18_3(ctx));
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -2611,6 +2686,8 @@ public class QueriesGenerated extends QueryProviderBase {
     pvqMethods.put("3392343135648139841", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "755"));
     pvqMethods.put("3392343135648139850", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54cfd1fL, 0x5c842a42c54cfd20L, "text"), "folder1"));
     pvqMethods.put("3392343135648170366", new PVQ(i++, MetaAdapterFactory.getProperty(0x479c7a8c02f943b5L, 0x9139d910cb22f298L, 0x5c842a42c54b10b2L, 0x5c842a42c54b10b6L, "tagName"), "zipfileset"));
+    pvqMethods.put("6188575748351270121", new PVQ(i++, MetaAdapterFactory.getProperty(0xceab519525ea4f22L, 0x9b92103b95ca8c0cL, 0x110396eaaa4L, 0x110396ec041L, "name"), "parallel"));
+    pvqMethods.put("2597035710106934694", new PVQ(i++, MetaAdapterFactory.getProperty(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2dbf60a9d696d2b0L, 0x240a8637f9d9549cL, "threadCount"), null));
   }
   @NotNull
   @Override
@@ -3025,6 +3102,10 @@ public class QueriesGenerated extends QueryProviderBase {
           return QueriesGenerated.propertyMacro_GetValue_16_3(ctx);
         case 198:
           return QueriesGenerated.propertyMacro_GetValue_16_4(ctx);
+        case 199:
+          return QueriesGenerated.propertyMacro_GetValue_18_0(ctx);
+        case 200:
+          return QueriesGenerated.propertyMacro_GetValue_18_1(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -3128,6 +3209,8 @@ public class QueriesGenerated extends QueryProviderBase {
     imcMethods.put("3392343135648139813", new IfMC(i++));
     imcMethods.put("3392343135648139831", new IfMC(i++));
     imcMethods.put("3392343135648139870", new IfMC(i++));
+    imcMethods.put("6188575748351270128", new IfMC(i++));
+    imcMethods.put("6188575748351270152", new IfMC(i++));
   }
   @NotNull
   @Override
@@ -3333,6 +3416,10 @@ public class QueriesGenerated extends QueryProviderBase {
           return QueriesGenerated.ifMacro_Condition_16_1(ctx);
         case 94:
           return QueriesGenerated.ifMacro_Condition_16_2(ctx);
+        case 95:
+          return QueriesGenerated.ifMacro_Condition_18_0(ctx);
+        case 96:
+          return QueriesGenerated.ifMacro_Condition_18_1(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no condition method for if macro %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -3364,11 +3451,11 @@ public class QueriesGenerated extends QueryProviderBase {
     public boolean check(@NotNull InlineSwitchCaseContext ctx) throws GenerationFailureException {
       switch (methodKey) {
         case 0:
-          return QueriesGenerated.rule_Condition_0_0(ctx);
+          return QueriesGenerated.rule_Condition_0_2(ctx);
         case 1:
-          return QueriesGenerated.rule_Condition_0_5(ctx);
+          return QueriesGenerated.rule_Condition_0_7(ctx);
         case 2:
-          return QueriesGenerated.rule_Condition_0_6(ctx);
+          return QueriesGenerated.rule_Condition_0_8(ctx);
         case 3:
           return QueriesGenerated.rule_Condition_2_2(ctx);
         case 4:
@@ -3416,6 +3503,8 @@ public class QueriesGenerated extends QueryProviderBase {
     rtqMethods.put("144710003695561044", new RTQ(29, "library"));
     rtqMethods.put("4821808014881207364", new RTQ(30, "module1"));
     rtqMethods.put("8944013247822378624", new RTQ(31, "anchor"));
+    rtqMethods.put("6188575748351270137", new RTQ(32, "anchor"));
+    rtqMethods.put("6188575748351270145", new RTQ(33, "anchor"));
   }
   @NotNull
   @Override
@@ -3496,6 +3585,10 @@ public class QueriesGenerated extends QueryProviderBase {
           return QueriesGenerated.referenceMacro_GetReferent_5_0(ctx);
         case 31:
           return QueriesGenerated.referenceMacro_GetReferent_14_0(ctx);
+        case 32:
+          return QueriesGenerated.referenceMacro_GetReferent_18_0(ctx);
+        case 33:
+          return QueriesGenerated.referenceMacro_GetReferent_18_1(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -3686,7 +3779,7 @@ public class QueriesGenerated extends QueryProviderBase {
       }
     }
   }
-  private static SNode createGeneratorInternal_ProjectDependency_x583g4_a0a0a0a1a364(String p0, SNode p1) {
+  private static SNode createGeneratorInternal_ProjectDependency_x583g4_a0a0a0a1a874(String p0, SNode p1) {
     SNodeBuilder n0 = new SNodeBuilder().init(CONCEPTS.GeneratorInternal_ProjectDependency$bb);
     n0.setProperty(PROPS.path$URGX, p0);
     n0.setReferenceTarget(LINKS.project$ciHu, p1);
@@ -3857,6 +3950,7 @@ public class QueriesGenerated extends QueryProviderBase {
     /*package*/ static final SProperty path$URGX = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x5830b38e16a0164cL, 0x5830b38e16a017bdL, "path");
     /*package*/ static final SProperty filemode$nJ9V = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x6c4335df4e838e40L, 0x6c4335df4e838e44L, "filemode");
     /*package*/ static final SProperty dirmode$nJoW = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x6c4335df4e838e40L, 0x6c4335df4e838e45L, "dirmode");
+    /*package*/ static final SProperty threadCount$vTKB = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x4140393b234482c3L, 0x240a8637f9d95489L, "threadCount");
     /*package*/ static final SProperty removeEOF$dGDE = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x3a43b020f623c9acL, 0x3a43b020f625d95cL, "removeEOF");
     /*package*/ static final SProperty copyResources$RxdV = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0xcdff0e1a96739c2L, 0xcdff0e1a96739c6L, "copyResources");
     /*package*/ static final SProperty compression$4G8o = MetaAdapterFactory.getProperty(0x798100da4f0a421aL, 0xb99171f8c50ce5d2L, 0x75cdd58690c86fecL, 0x4d151d57a87c7ac1L, "compression");

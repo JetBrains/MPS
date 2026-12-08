@@ -32,8 +32,9 @@ public final class BuildLayout_Node__BehaviorDescriptor extends BaseBHDescriptor
   public static final SMethod<Boolean> isFolder_id1bWeed$oPYW = new SMethodBuilder<>(Boolean.TYPE).name("isFolder").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(1368030936106753980L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
   public static final SMethod<Boolean> isFile_id1bWeed$oPZ2 = new SMethodBuilder<>(Boolean.TYPE).name("isFile").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(1368030936106753986L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
   public static final SMethod<Void> appendName_internal_id1bWeed$oEMe = new SMethodBuilder<>(Void.TYPE).name("appendName_internal").modifiers(1, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(1368030936106708110L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2(SMethodBuilder.createJavaParameter(SNode.class, "node"), SMethodBuilder.createJavaParameter(StringBuilder.class, "sb"));
+  public static final SMethod<Boolean> canAssembleInParallel_id5nyfdFaqsYu = new SMethodBuilder<>(Boolean.TYPE).name("canAssembleInParallel").modifiers(8, AccessPrivileges.PUBLIC).concept(CONCEPT).baseMethodId(6188575748356951966L).languageId(0xb99171f8c50ce5d2L, 0x798100da4f0a421aL).build2();
 
-  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(unpack_id6IqTD4bJTWZ, exports_id5FtnUVJQES1, location_id6b4RkXS8sT2, appendName_id1bWeed$ownT, getPresentation_idhEwIMiw, isFolder_id1bWeed$oPYW, isFile_id1bWeed$oPZ2, appendName_internal_id1bWeed$oEMe);
+  private final List<SMethod<?>> BH_METHODS = Arrays.<SMethod<?>>asList(unpack_id6IqTD4bJTWZ, exports_id5FtnUVJQES1, location_id6b4RkXS8sT2, appendName_id1bWeed$ownT, getPresentation_idhEwIMiw, isFolder_id1bWeed$oPYW, isFile_id1bWeed$oPZ2, appendName_internal_id1bWeed$oEMe, canAssembleInParallel_id5nyfdFaqsYu);
 
 
   /*package*/ static void unpack_id6IqTD4bJTWZ(@NotNull SNode __thisNode__, UnpackHelper helper) {
@@ -69,6 +70,9 @@ public final class BuildLayout_Node__BehaviorDescriptor extends BaseBHDescriptor
     }
     BuildLayout_PathElement__BehaviorDescriptor.appendName_id1bWeed$ownT.invoke(node, parent, sb);
   }
+  /*package*/ static boolean canAssembleInParallel_id5nyfdFaqsYu(@NotNull SNode __thisNode__) {
+    return false;
+  }
 
   /*package*/ BuildLayout_Node__BehaviorDescriptor() {
   }
@@ -97,6 +101,8 @@ public final class BuildLayout_Node__BehaviorDescriptor extends BaseBHDescriptor
         return (T) ((Boolean) isFolder_id1bWeed$oPYW(node));
       case 6:
         return (T) ((Boolean) isFile_id1bWeed$oPZ2(node));
+      case 8:
+        return (T) ((Boolean) canAssembleInParallel_id5nyfdFaqsYu(node));
       default:
         throw new BHMethodNotFoundException(this, method);
     }

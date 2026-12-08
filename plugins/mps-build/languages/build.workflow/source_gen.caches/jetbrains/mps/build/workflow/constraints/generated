@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<product version="3" modelHash="-3oep8bg92fjl9wl5badh3bulcs41cql">
-  <files names="BwfFileSet_Constraints.java:BwfJavaClassPath_Constraints.java:BwfSubTaskDependency_Constraints.java:BwfSubTask_Constraints.java:BwfTaskLibrary_Constraints.java:BwfTask_Constraints.java:ConstraintsAspectDescriptor.java:XmlForeignRefValue_Constraints.java" />
+<product version="3" modelHash="-d4ats7o3468vqgvr82nbzoekt0oelk9">
+  <files names="BwfFileSet_Constraints.java:BwfJavaClassPath_Constraints.java:BwfParallel_Constraints.java:BwfSubTaskDependency_Constraints.java:BwfSubTask_Constraints.java:BwfTaskLibrary_Constraints.java:BwfTask_Constraints.java:ConstraintsAspectDescriptor.java:XmlForeignRefValue_Constraints.java" />
 </product>
 
