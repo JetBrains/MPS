@@ -19,6 +19,147 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1164991038168:jetbrains.mps.baseLanguage.structure.ThrowStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/5351203823916750322:jetbrains.mps.baseLanguage.structure.TryUniversalStatement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1076505808687:jetbrains.mps.baseLanguage.structure.WhileStatement" />
+  <root nodeRef="r:9832fb5f-2578-4b58-8014-a5de79da988e(jetbrains.mps.ide.editor.actions)/1613069136448139645">
+    <file name="SelectEnd_Action.java">
+      <node id="1613069136448139645" at="21,0,22,0" concept="13" trace="ICON" />
+      <node id="1613069136448139645" at="23,29,24,61" concept="15" />
+      <node id="1613069136448139645" at="24,61,25,35" concept="4" />
+      <node id="1613069136448139645" at="25,35,26,44" concept="4" />
+      <node id="1613069136448139645" at="29,32,30,16" concept="10" />
+      <node id="1613069136448139685" at="33,87,34,416" concept="10" />
+      <node id="1613069136448139645" at="37,89,38,85" concept="4" />
+      <node id="1613069136448139645" at="42,53,43,19" concept="10" />
+      <node id="1613069136448139646" at="45,5,46,66" concept="9" />
+      <node id="1613069136448139646" at="46,66,47,56" concept="4" />
+      <node id="1613069136448139647" at="49,5,50,90" concept="9" />
+      <node id="1613069136448139647" at="51,67,52,31" concept="4" />
+      <node id="1613069136448139647" at="53,7,54,75" concept="4" />
+      <node id="1613069136448139648" at="55,36,56,21" concept="10" />
+      <node id="1613069136448139645" at="58,5,59,16" concept="10" />
+      <node id="1613069136448139653" at="63,80,64,156" concept="4" />
+      <node id="1613069136448139671" at="65,12,66,201" concept="4" />
+      <node id="1613069136448139669" at="65,10,67,5" concept="1" />
+      <node id="1613069136448139645" at="41,95,44,5" concept="7" />
+      <node id="1613069136448139647" at="50,90,53,7" concept="7" />
+      <node id="1613069136448139648" at="54,75,57,7" concept="7" />
+      <node id="1613069136448139645" at="28,0,32,0" concept="8" trace="isDumbAware#()Z" />
+      <node id="1613069136448139645" at="32,0,36,0" concept="8" trace="isApplicable#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)Z" />
+      <node id="1613069136448139645" at="36,0,40,0" concept="8" trace="doUpdate#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)V" />
+      <node id="1613069136448139646" at="44,5,48,5" concept="1" />
+      <node id="1613069136448139645" at="23,0,28,0" concept="2" trace="SelectEnd_Action#()V" />
+      <node id="1613069136448139651" at="62,96,67,5" concept="7" />
+      <node id="1613069136448139645" at="61,0,69,0" concept="8" trace="doExecute#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)V" />
+      <node id="1613069136448139647" at="48,5,58,5" concept="1" />
+      <node id="1613069136448139645" at="40,0,61,0" concept="8" trace="collectActionData#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)Z" />
+      <scope id="1613069136448139645" at="29,32,30,16" />
+      <scope id="1613069136448139684" at="33,87,34,416" />
+      <scope id="1613069136448139645" at="37,89,38,85" />
+      <scope id="1613069136448139645" at="42,53,43,19" />
+      <scope id="1613069136448139647" at="51,67,52,31" />
+      <scope id="1613069136448139648" at="55,36,56,21" />
+      <scope id="1613069136448139652" at="63,80,64,156" />
+      <scope id="1613069136448139670" at="65,12,66,201" />
+      <scope id="1613069136448139646" at="45,5,47,56">
+        <var name="p" id="1613069136448139646" />
+      </scope>
+      <scope id="1613069136448139645" at="23,29,26,44" />
+      <scope id="1613069136448139645" at="28,0,32,0" />
+      <scope id="1613069136448139645" at="32,0,36,0">
+        <var name="_params" id="1613069136448139645" />
+        <var name="event" id="1613069136448139645" />
+      </scope>
+      <scope id="1613069136448139645" at="36,0,40,0">
+        <var name="_params" id="1613069136448139645" />
+        <var name="event" id="1613069136448139645" />
+      </scope>
+      <scope id="1613069136448139645" at="23,0,28,0" />
+      <scope id="1613069136448139645" at="62,96,67,5" />
+      <scope id="1613069136448139647" at="49,5,57,7">
+        <var name="editorComponent" id="1613069136448139647" />
+      </scope>
+      <scope id="1613069136448139645" at="61,0,69,0">
+        <var name="_params" id="1613069136448139645" />
+        <var name="event" id="1613069136448139645" />
+      </scope>
+      <scope id="1613069136448139645" at="41,95,59,16" />
+      <scope id="1613069136448139645" at="40,0,61,0">
+        <var name="_params" id="1613069136448139645" />
+        <var name="event" id="1613069136448139645" />
+      </scope>
+      <unit id="1613069136448139645" at="19,0,70,0" name="jetbrains.mps.ide.editor.actions.SelectEnd_Action" />
+    </file>
+  </root>
+  <root nodeRef="r:9832fb5f-2578-4b58-8014-a5de79da988e(jetbrains.mps.ide.editor.actions)/1613069136448139720">
+    <file name="SelectHome_Action.java">
+      <node id="1613069136448139720" at="21,0,22,0" concept="13" trace="ICON" />
+      <node id="1613069136448139720" at="23,30,24,63" concept="15" />
+      <node id="1613069136448139720" at="24,63,25,35" concept="4" />
+      <node id="1613069136448139720" at="25,35,26,44" concept="4" />
+      <node id="1613069136448139720" at="29,32,30,16" concept="10" />
+      <node id="1613069136448139769" at="33,87,34,416" concept="10" />
+      <node id="1613069136448139720" at="37,89,38,85" concept="4" />
+      <node id="1613069136448139720" at="42,53,43,19" concept="10" />
+      <node id="1613069136448139721" at="45,5,46,66" concept="9" />
+      <node id="1613069136448139721" at="46,66,47,56" concept="4" />
+      <node id="1613069136448139722" at="49,5,50,90" concept="9" />
+      <node id="1613069136448139722" at="51,67,52,31" concept="4" />
+      <node id="1613069136448139722" at="53,7,54,75" concept="4" />
+      <node id="1613069136448139723" at="55,36,56,21" concept="10" />
+      <node id="1613069136448139720" at="58,5,59,16" concept="10" />
+      <node id="1613069136448139728" at="63,80,64,157" concept="4" />
+      <node id="1613069136448139746" at="65,12,66,202" concept="4" />
+      <node id="1613069136448139758" at="66,202,67,154" concept="4" />
+      <node id="1613069136448139720" at="41,95,44,5" concept="7" />
+      <node id="1613069136448139722" at="50,90,53,7" concept="7" />
+      <node id="1613069136448139723" at="54,75,57,7" concept="7" />
+      <node id="1613069136448139744" at="65,10,68,5" concept="1" />
+      <node id="1613069136448139720" at="28,0,32,0" concept="8" trace="isDumbAware#()Z" />
+      <node id="1613069136448139720" at="32,0,36,0" concept="8" trace="isApplicable#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)Z" />
+      <node id="1613069136448139720" at="36,0,40,0" concept="8" trace="doUpdate#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)V" />
+      <node id="1613069136448139721" at="44,5,48,5" concept="1" />
+      <node id="1613069136448139720" at="23,0,28,0" concept="2" trace="SelectHome_Action#()V" />
+      <node id="1613069136448139726" at="62,96,68,5" concept="7" />
+      <node id="1613069136448139720" at="61,0,70,0" concept="8" trace="doExecute#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)V" />
+      <node id="1613069136448139722" at="48,5,58,5" concept="1" />
+      <node id="1613069136448139720" at="40,0,61,0" concept="8" trace="collectActionData#(Lcom/intellij/openapi/actionSystem/AnActionEvent;Ljava/util/Map;)Z" />
+      <scope id="1613069136448139720" at="29,32,30,16" />
+      <scope id="1613069136448139768" at="33,87,34,416" />
+      <scope id="1613069136448139720" at="37,89,38,85" />
+      <scope id="1613069136448139720" at="42,53,43,19" />
+      <scope id="1613069136448139722" at="51,67,52,31" />
+      <scope id="1613069136448139723" at="55,36,56,21" />
+      <scope id="1613069136448139727" at="63,80,64,157" />
+      <scope id="1613069136448139721" at="45,5,47,56">
+        <var name="p" id="1613069136448139721" />
+      </scope>
+      <scope id="1613069136448139745" at="65,12,67,154" />
+      <scope id="1613069136448139720" at="23,30,26,44" />
+      <scope id="1613069136448139720" at="28,0,32,0" />
+      <scope id="1613069136448139720" at="32,0,36,0">
+        <var name="_params" id="1613069136448139720" />
+        <var name="event" id="1613069136448139720" />
+      </scope>
+      <scope id="1613069136448139720" at="36,0,40,0">
+        <var name="_params" id="1613069136448139720" />
+        <var name="event" id="1613069136448139720" />
+      </scope>
+      <scope id="1613069136448139720" at="23,0,28,0" />
+      <scope id="1613069136448139720" at="62,96,68,5" />
+      <scope id="1613069136448139722" at="49,5,57,7">
+        <var name="editorComponent" id="1613069136448139722" />
+      </scope>
+      <scope id="1613069136448139720" at="61,0,70,0">
+        <var name="_params" id="1613069136448139720" />
+        <var name="event" id="1613069136448139720" />
+      </scope>
+      <scope id="1613069136448139720" at="41,95,59,16" />
+      <scope id="1613069136448139720" at="40,0,61,0">
+        <var name="_params" id="1613069136448139720" />
+        <var name="event" id="1613069136448139720" />
+      </scope>
+      <unit id="1613069136448139720" at="19,0,71,0" name="jetbrains.mps.ide.editor.actions.SelectHome_Action" />
+    </file>
+  </root>
   <root nodeRef="r:9832fb5f-2578-4b58-8014-a5de79da988e(jetbrains.mps.ide.editor.actions)/1710949916357298946">
     <file name="GoToDeclarationHandlerRegistry.java">
       <node id="1710949916357314995" at="14,0,15,0" concept="13" trace="ourHandlers" />
@@ -751,7 +892,7 @@
   </root>
   <root nodeRef="r:9832fb5f-2578-4b58-8014-a5de79da988e(jetbrains.mps.ide.editor.actions)/3205778618063801970">
     <file name="MPSEditorActions.xml">
-      <unit id="3205778618063801970" at="1,0,408,14" name="jetbrains.mps.ide.editor.actions.MPSEditorActions" />
+      <unit id="3205778618063801970" at="1,0,424,14" name="jetbrains.mps.ide.editor.actions.MPSEditorActions" />
     </file>
   </root>
   <root nodeRef="r:9832fb5f-2578-4b58-8014-a5de79da988e(jetbrains.mps.ide.editor.actions)/3207605520775490121">
