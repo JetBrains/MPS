@@ -8,9 +8,16 @@ import java.io.File;
 import jetbrains.mps.core.platform.Platform;
 import jetbrains.mps.core.platform.PersistenceOnlyPlatform;
 import jetbrains.mps.RuntimeFlags;
+import jetbrains.mps.vfs.IFileSystem;
+import jetbrains.mps.vfs.VFSManager;
+import jetbrains.mps.vfs.IFile;
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade;
 import org.jetbrains.mps.openapi.persistence.ModelFactory;
+import org.jetbrains.mps.openapi.persistence.DataSource;
+import jetbrains.mps.persistence.PreinstalledModelFactoryTypes;
+import jetbrains.mps.persistence.FilePerRootDataSource;
 import jetbrains.mps.util.FileUtil;
+import jetbrains.mps.extapi.persistence.FileDataSource;
 import java.util.List;
 import org.jetbrains.mps.openapi.persistence.ModelLoadingOption;
 import java.util.ArrayList;
@@ -21,13 +28,6 @@ import jetbrains.mps.project.MPSExtentions;
 import org.jetbrains.mps.openapi.persistence.ModelLoadException;
 import java.io.IOException;
 import org.jetbrains.mps.openapi.persistence.ModelSaveException;
-import jetbrains.mps.extapi.persistence.DataSourceBase;
-import org.jetbrains.mps.openapi.persistence.StreamDataSource;
-import org.jetbrains.annotations.NotNull;
-import java.io.InputStream;
-import java.io.FileInputStream;
-import java.io.OutputStream;
-import java.io.FileOutputStream;
 
 @GeneratedClass(nodeId = "7841036633975757760", model = "r:39e596a9-ed2d-4e2f-b055-9544a1f3a151(jetbrains.mps.tool.builder.converter)")
 public final class ConvertToBinaryWorker {
@@ -44,20 +44,30 @@ public final class ConvertToBinaryWorker {
     final Platform platform = new PersistenceOnlyPlatform();
     RuntimeFlags.setMergeDriverMode(true);
     try {
+      IFileSystem fs = platform.findComponent(VFSManager.class).getFileSystem(VFSManager.FILE_FS);
       for (Map.Entry<File, File> entry : myMap.entrySet()) {
-        convertModelToBinary(entry.getKey(), entry.getValue());
+        convertModelToBinary(fs.getFile(entry.getKey()), fs.getFile(entry.getValue()));
       }
     } finally {
       platform.dispose();
     }
   }
 
-  private void convertModelToBinary(File sourceFile, File destFile) {
+  private void convertModelToBinary(IFile sourceFile, IFile destFile) {
     final PersistenceFacade pf = PersistenceFacade.getInstance();
-    ModelFactory modelFactory = pf.getModelFactory(FileUtil.getExtension(sourceFile.getName()));
-    if (modelFactory == null) {
-      // assuming user knows what he's doing and supplied us with a model file, try default factory.
-      modelFactory = pf.getDefaultModelFactory();
+    ModelFactory modelFactory;
+    DataSource source;
+    IFile perRootModelFolder = getPerRootModelFolder(sourceFile);
+    if (perRootModelFolder != null) {
+      modelFactory = pf.getModelFactory(PreinstalledModelFactoryTypes.PER_ROOT_XML);
+      source = new FilePerRootDataSource(perRootModelFolder);
+    } else {
+      modelFactory = pf.getModelFactory(FileUtil.getExtension(sourceFile.getName()));
+      if (modelFactory == null) {
+        // assuming user knows what he's doing and supplied us with a model file, try default factory.
+        modelFactory = pf.getDefaultModelFactory();
+      }
+      source = new FileDataSource(sourceFile);
     }
     try {
       List<ModelLoadingOption> options = new ArrayList<ModelLoadingOption>();
@@ -65,7 +75,7 @@ public final class ConvertToBinaryWorker {
       if (myStripImplementation) {
         options.add(DefaultModelPersistence.ContentLoadingExtentOptions.STRIP_IMPLEMENTATION);
       }
-      SModel model = modelFactory.load(new FileDataSource(sourceFile), options.toArray(new ModelLoadingOption[0]));
+      SModel model = modelFactory.load(source, options.toArray(new ModelLoadingOption[0]));
       pf.getModelFactory(MPSExtentions.MODEL_BINARY).save(model, new FileDataSource(destFile));
     } catch (RuntimeException ex) {
       System.out.printf("Conversion of %s\n", sourceFile);
@@ -80,50 +90,18 @@ public final class ConvertToBinaryWorker {
     }
   }
 
-  private static class FileDataSource extends DataSourceBase implements StreamDataSource {
-    private final File myFile;
-
-    /*package*/ FileDataSource(File file) {
-      // don't bother with DisposableDataSource.delete() as it's beyond the scope of the task
-      myFile = file;
+  /**
+   * 
+   * 
+   * @return the folder of a file-per-root model when {@code file}  is that folder or its model header file, {@code null}  otherwise
+   */
+  private static IFile getPerRootModelFolder(IFile file) {
+    if (file.isDirectory()) {
+      return file;
     }
-
-    @Override
-    @NotNull
-    public InputStream openInputStream() throws IOException {
-      return new FileInputStream(myFile);
+    if (MPSExtentions.DOT_MODEL_HEADER.equals(file.getName())) {
+      return file.getParent();
     }
-
-    @Override
-    @NotNull
-    public OutputStream openOutputStream() throws IOException {
-      myFile.getParentFile().mkdirs();
-      myFile.createNewFile();
-      return new FileOutputStream(myFile);
-    }
-
-
-    @Override
-    public boolean isReadOnly() {
-      // we are not going to write into sourceFile anyway, and have to write into destFile, therefore no reason to bother with actual state
-      return false;
-    }
-
-    @NotNull
-    @Override
-    public String getLocation() {
-      return myFile.getPath();
-    }
-
-    @NotNull
-    @Override
-    public String getStreamName() {
-      return myFile.getName();
-    }
-
-    @Override
-    public boolean exists() {
-      return myFile.exists();
-    }
+    return null;
   }
 }

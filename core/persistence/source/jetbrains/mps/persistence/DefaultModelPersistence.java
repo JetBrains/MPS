@@ -221,7 +221,7 @@ public class DefaultModelPersistence implements ModelFactory, IndexAwareModelFac
    * [atikhomirov]
    */
   @Nullable
-  private ModelLoadingState detectLoadingLevel(@NotNull ModelLoadingOption[] options) {
+  /*package*/ static ModelLoadingState detectLoadingLevel(@NotNull ModelLoadingOption[] options) {
     ModelLoadingState loadingLevel = null;
     if (Arrays.asList(options).contains(ContentLoadingExtentOptions.STRIP_IMPLEMENTATION)) {
       loadingLevel = ModelLoadingState.NO_IMPLEMENTATION;
