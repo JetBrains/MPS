@@ -6553,7 +6553,7 @@
           <property role="Xl_RC" value="util_rt.jar" />
         </node>
         <node concept="Xl_RD" id="3R9KYLtnFca" role="37wK5m">
-          <property role="Xl_RC" value="annotations.jar" />
+          <property role="Xl_RC" value="intellij.libraries.jetbrains.annotations.jar" />
         </node>
       </node>
     </node>
