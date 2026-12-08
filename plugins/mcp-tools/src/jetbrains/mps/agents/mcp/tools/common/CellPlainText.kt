@@ -16,12 +16,13 @@ import javax.swing.JComponent
 import javax.swing.JLabel
 
 /**
- * `renderText()` of a cell tree, except for an indent-layout collection that has a block of several rows among its
- * cells (a vertical list inside an indent line, as in the `ConceptDeclaration` editor).
- * `CellLayout_Indent.doLayoutText` joins its lines with `\n` inside one text row, so the second and later rows of such
- * a block land after the whole collection, padded by its char count. Such a collection is laid out by [IndentLines]
- * instead; every other collection is composed the way its layout's `doLayoutText` does, so a projection without such a
- * block gets exactly `renderText()`.
+ * `renderText()` of a cell tree, except for an indent-layout collection that spans several lines.
+ * `CellLayout_Indent.doLayoutText` joins its lines with `\n` inside one text row. A layout that composes that row with
+ * other cells loses the column: a horizontal one (the indented body of the `ConceptDeclaration` editor) indents only
+ * its first line, and the second and later rows of a block of several rows inside an indent line (a vertical list)
+ * land after the whole collection, padded by its char count. Such a collection is laid out by [IndentLines] into one
+ * text row per line instead; every other collection is composed the way its layout's `doLayoutText` does, so a
+ * projection whose indent collections each fit on one line gets exactly `renderText()`.
  *
  * A Swing component cell (`EditorCell_Component`, e.g. the `...` button after a build script's base directory) is
  * written as its button or label text in brackets, `[...]`, or as `[<component class>]`: its own `renderText()` is
@@ -59,15 +60,19 @@ internal object CellPlainText {
     }
 
     /**
-     * `renderText()`, unless a leaf spans several rows or holds a component cell; then line by line. A text of one row
-     * means no nested collection was laid out line by line (that gives at least two rows, and a horizontal or vertical
-     * composition keeps them), so every leaf text is its `renderText()`, except for component cells (see the class doc).
+     * `renderText()` when it is one line and the collection holds no component cell; else line by line. A leaf that
+     * spans several rows or lines in this rendering does so in `renderText()` too (a block of rows, or an indent
+     * collection's `\n`), so a one-line `renderText()` has every leaf text equal to its `renderText()`, except for
+     * component cells (see the class doc).
      */
     private fun indentText(collection: EditorCell_Collection): TextBuilder {
         val leaves = mutableListOf<EditorCell>()
         collectLeaves(collection, leaves)
+        if (leaves.none(::hasComponentCell)) {
+            val plain = collection.renderText()
+            if (plain.size <= 1 && plain.lines.none { '\n' in it }) return plain
+        }
         val texts = leaves.map(::text)
-        if (texts.all { it.size <= 1 } && leaves.none(::hasComponentCell)) return collection.renderText()
         val lines = IndentLines(EditorCell_Indent.getIndentText())
         var newLineAfter = false
         leaves.forEachIndexed { i, leaf ->
