@@ -125,13 +125,13 @@
     </action>
     <action id="jetbrains.mps.ide.editor.actions.LocalEnd_Action" class="jetbrains.mps.ide.editor.actions.LocalEnd_Action">
       <keyboard-shortcut first-keystroke="ctrl RIGHT" keymap="$default" />
-      <keyboard-shortcut first-keystroke="alt RIGHT" keymap="Mac OS X" />
-      <keyboard-shortcut first-keystroke="alt RIGHT" keymap="Mac OS X 10.5+" />
+      <keyboard-shortcut first-keystroke="alt RIGHT" keymap="Mac OS X" replace-all="true" />
+      <keyboard-shortcut first-keystroke="alt RIGHT" keymap="Mac OS X 10.5+" replace-all="true" />
     </action>
     <action id="jetbrains.mps.ide.editor.actions.LocalHome_Action" class="jetbrains.mps.ide.editor.actions.LocalHome_Action">
       <keyboard-shortcut first-keystroke="ctrl LEFT" keymap="$default" />
-      <keyboard-shortcut first-keystroke="alt LEFT" keymap="Mac OS X" />
-      <keyboard-shortcut first-keystroke="alt LEFT" keymap="Mac OS X 10.5+" />
+      <keyboard-shortcut first-keystroke="alt LEFT" keymap="Mac OS X" replace-all="true" />
+      <keyboard-shortcut first-keystroke="alt LEFT" keymap="Mac OS X 10.5+" replace-all="true" />
     </action>
     <action id="jetbrains.mps.ide.editor.actions.MoveDown_Action" class="jetbrains.mps.ide.editor.actions.MoveDown_Action">
       <keyboard-shortcut first-keystroke=" DOWN" keymap="$default" />
@@ -170,18 +170,32 @@
       <keyboard-shortcut first-keystroke="ctrl shift W" keymap="Mac OS X 10.5+" />
       <keyboard-shortcut first-keystroke="alt DOWN" keymap="Mac OS X 10.5+" replace-all="true" />
     </action>
+    <action id="jetbrains.mps.ide.editor.actions.SelectEnd_Action" class="jetbrains.mps.ide.editor.actions.SelectEnd_Action">
+      <keyboard-shortcut first-keystroke="shift END" keymap="$default" />
+      <keyboard-shortcut first-keystroke="shift END" keymap="Mac OS X" />
+      <keyboard-shortcut first-keystroke="meta shift RIGHT" keymap="Mac OS X" />
+      <keyboard-shortcut first-keystroke="shift END" keymap="Mac OS X 10.5+" />
+      <keyboard-shortcut first-keystroke="meta shift RIGHT" keymap="Mac OS X 10.5+" />
+    </action>
+    <action id="jetbrains.mps.ide.editor.actions.SelectHome_Action" class="jetbrains.mps.ide.editor.actions.SelectHome_Action">
+      <keyboard-shortcut first-keystroke="shift HOME" keymap="$default" />
+      <keyboard-shortcut first-keystroke="shift HOME" keymap="Mac OS X" />
+      <keyboard-shortcut first-keystroke="meta shift LEFT" keymap="Mac OS X" />
+      <keyboard-shortcut first-keystroke="shift HOME" keymap="Mac OS X 10.5+" />
+      <keyboard-shortcut first-keystroke="meta shift LEFT" keymap="Mac OS X 10.5+" />
+    </action>
     <action id="jetbrains.mps.ide.editor.actions.SelectLeft_Action" class="jetbrains.mps.ide.editor.actions.SelectLeft_Action">
       <keyboard-shortcut first-keystroke="shift LEFT" keymap="$default" />
     </action>
     <action id="jetbrains.mps.ide.editor.actions.SelectLocalEnd_Action" class="jetbrains.mps.ide.editor.actions.SelectLocalEnd_Action">
       <keyboard-shortcut first-keystroke="ctrl shift RIGHT" keymap="$default" />
-      <keyboard-shortcut first-keystroke="alt shift RIGHT" keymap="Mac OS X" />
-      <keyboard-shortcut first-keystroke="alt shift RIGHT" keymap="Mac OS X 10.5+" />
+      <keyboard-shortcut first-keystroke="alt shift RIGHT" keymap="Mac OS X" replace-all="true" />
+      <keyboard-shortcut first-keystroke="alt shift RIGHT" keymap="Mac OS X 10.5+" replace-all="true" />
     </action>
     <action id="jetbrains.mps.ide.editor.actions.SelectLocalHome_Action" class="jetbrains.mps.ide.editor.actions.SelectLocalHome_Action">
       <keyboard-shortcut first-keystroke="ctrl shift LEFT" keymap="$default" />
-      <keyboard-shortcut first-keystroke="alt shift LEFT" keymap="Mac OS X" />
-      <keyboard-shortcut first-keystroke="alt shift LEFT" keymap="Mac OS X 10.5+" />
+      <keyboard-shortcut first-keystroke="alt shift LEFT" keymap="Mac OS X" replace-all="true" />
+      <keyboard-shortcut first-keystroke="alt shift LEFT" keymap="Mac OS X 10.5+" replace-all="true" />
     </action>
     <action id="jetbrains.mps.ide.editor.actions.SelectNext_Action" class="jetbrains.mps.ide.editor.actions.SelectNext_Action">
       <keyboard-shortcut first-keystroke="shift DOWN" keymap="$default" />
@@ -284,6 +298,8 @@
       <reference ref="jetbrains.mps.ide.editor.actions.RootHome_Action" />
       <reference ref="jetbrains.mps.ide.editor.actions.SelectAll_Action" />
       <reference ref="jetbrains.mps.ide.editor.actions.SelectDown_Action" />
+      <reference ref="jetbrains.mps.ide.editor.actions.SelectEnd_Action" />
+      <reference ref="jetbrains.mps.ide.editor.actions.SelectHome_Action" />
       <reference ref="jetbrains.mps.ide.editor.actions.SelectLeft_Action" />
       <reference ref="jetbrains.mps.ide.editor.actions.SelectLocalEnd_Action" />
       <reference ref="jetbrains.mps.ide.editor.actions.SelectLocalHome_Action" />

@@ -203,7 +203,9 @@ final class JavaCompilerImpl implements AutoCloseable {
           //     compilation of their dirty peer.
           final ErrorRecord errorRecord = compileModule(jm, tracer.getSender());
           tracer.pop(1);
-          if (errorRecord == null || errorRecord.errors == 0) {
+          if (!jm.hasJavaToCompile()) {
+            tracer.advance(1);
+          } else if (errorRecord == null || errorRecord.errors == 0) {
             // disregard warnings, only errors prevent us from instrumentation
             // XXX perhaps, shall return boolean if any class has been instrumented
             instrumentClasses(moduleCP, classesFromOutput(), tracer.subTracer(1));
@@ -219,12 +221,12 @@ final class JavaCompilerImpl implements AutoCloseable {
       tracer.pop();
       return new MPSCompilationResult(total.errors, total.warnings, false, changedModules.stream().map(BaseModuleContainer.JavaModule::moduleReference).collect(Collectors.toList()));
     } catch (Exception ex) {
-      if (tempDir != null) {
-        FileUtil.delete(tempDir);
-      }
       tracer.getSender().error("Compilation aborted", ex);
       return new MPSCompilationResult(1, 0, true, Collections.emptySet());
     } finally {
+      if (tempDir != null) {
+        FileUtil.delete(tempDir);
+      }
       myFileManagerListener.withoutReporter();
       tracer.done();
     }
