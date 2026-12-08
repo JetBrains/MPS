@@ -287,6 +287,16 @@ Re-pinned 2026-11-27 (round 53 gate, uncommitted until the user says go):
   `check` after `pin`: 62/62 and 67/67 equal.
 - Evidence: `~/MPSProjects/mcp-study/runs/observer/gate.log` and `pins-before/` (moved with the round's runs).
 
+Re-pinned 2026-12-08 (D144):
+- Cause: D144 (`b12c31531ae0`). PLAIN TEXT now lays an indent collection that spans several lines out line by line, so
+  a horizontal parent indents every line. On an unchanged fixture the gate failed only on `text` hashes: 24 roots in
+  `alerts3` (21 structure roots, `AlertBook_Editor`, `Alert_MutedKeyword_Actions`, `Alert_compact_Editor`) and the
+  same 24 plus `Alert_triage_Editor` in `alerts3-hard`. Every `deep` hash and all other roots stayed equal.
+- Environment: plugin `b12c31531ae0`, MPS 261.25134 from sources; each fixture alone on a fresh copy, MAKE first;
+  `check` after `pin`: 62/62 and 67/67 equal.
+- The shipped `<Book>-<view>.txt` and `def-*.txt` prints were not re-printed; no criterion reads them.
+- Evidence: `~/MPSProjects/mcp-study/archive/d144-repin/` (the old `roots.tsv` and the failing `check` output per copy).
+
 ## Step 5 — `alerts3-triage2` (S39a answer key, rev. 2)
 
 A copy of the closed `build/alerts3-triage` (its `workspace.xml` removed), opened alone; the ThresholdRef value display
