@@ -18,11 +18,22 @@ import jetbrains.mps.messages.MessageKind;
 import jetbrains.mps.make.MakeSession;
 import jetbrains.mps.make.IMakeService;
 import jetbrains.mps.make.MakeServiceComponent;
+import jetbrains.mps.messages.Message;
 import java.util.concurrent.Future;
 import jetbrains.mps.make.script.IResult;
 import jetbrains.mps.smodel.resources.ModelsToResources;
 import jetbrains.mps.internal.collections.runtime.Sequence;
 import java.util.concurrent.ExecutionException;
+import com.intellij.openapi.application.ApplicationManager;
+import java.util.ArrayList;
+import com.intellij.openapi.application.ModalityState;
+import jetbrains.mps.classloading.ClassLoaderManager;
+import java.util.List;
+import java.util.function.Supplier;
+import org.jetbrains.mps.openapi.module.SModule;
+import jetbrains.mps.classloading.CLDebugHelper;
+import java.lang.reflect.Method;
+import java.lang.reflect.InvocationTargetException;
 import jetbrains.mps.baseLanguage.closures.runtime._FunctionTypes;
 import jetbrains.mps.ide.findusages.model.SearchResults;
 import jetbrains.mps.ide.project.ProjectHelper;
@@ -44,33 +55,140 @@ public class ConsoleUtil {
     IMessageHandler messageHandler = mvt.newHandler("Console Make", true).restrict(MessageKind.ERROR);
     MakeSession session = new MakeSession(project, messageHandler, true);
     IMakeService makeService = project.getComponent(MakeServiceComponent.class).get();
-    if (makeService.openNewSession(session)) {
-      Future<IResult> future = makeService.make(session, new ModelsToResources(Sequence.<SModel>singleton(model)).canGenerateCondition((SModel m) -> true).resources(), scr);
-      try {
-        return future.get().isSucessful();
-      } catch (InterruptedException e) {
-        if (LOG.isErrorLevel()) {
-          LOG.error("Error on making temporary model", e);
-        }
-      } catch (ExecutionException e) {
-        if (LOG.isErrorLevel()) {
-          LOG.error("Error on making temporary model", e);
-        }
+    if (!(makeService.openNewSession(session))) {
+      messageHandler.handle(new Message(MessageKind.ERROR, "Could not start make of the console command: another make is running, or indices are being built"));
+      return false;
+    }
+    Future<IResult> future = makeService.make(session, new ModelsToResources(Sequence.<SModel>singleton(model)).canGenerateCondition((SModel m) -> true).resources(), scr);
+    try {
+      return future.get().isSucessful();
+    } catch (InterruptedException e) {
+      if (LOG.isErrorLevel()) {
+        LOG.error("Error on making temporary model", e);
+      }
+    } catch (ExecutionException e) {
+      if (LOG.isErrorLevel()) {
+        LOG.error("Error on making temporary model", e);
       }
     }
     return false;
   }
+  /**
+   * 
+   * Makes the console model, loads the class generated from it, and runs the class's execute method.
+   * The outcome is shown as the response to the command. When the command can't be made, loaded or run,
+   * the response tells why.
+   */
+  public static void makeAndExecute(final ConsoleContext context, final ConsoleStream console, final Runnable beforeCallback, final Runnable afterCallback) {
+    ApplicationManager.getApplication().executeOnPooledThread(new Runnable() {
+      public void run() {
+        final SModel model = context.getOutputWindow().getConsoleModel();
+        final boolean made = make(context.getProject(), model);
+        ApplicationManager.getApplication().invokeLater(new Runnable() {
+          public void run() {
+            if (made) {
+              loadAndExecute(context, console, model, beforeCallback, afterCallback);
+            } else {
+              reportProblems(console, beforeCallback, afterCallback, "The console command was not executed because its make failed. See the 'Console Make' tab of the Messages tool window.", new ArrayList<String>());
+            }
+          }
+        }, ModalityState.nonModal());
+      }
+    });
+  }
+  private static void loadAndExecute(final ConsoleContext context, final ConsoleStream console, final SModel model, Runnable beforeCallback, Runnable afterCallback) {
+    final ClassLoaderManager clm = context.getProject().getComponent(ClassLoaderManager.class);
+    final String className = model.getName().getLongName() + ".Main";
+    final List<String> problems = new ArrayList<String>();
+    Class<?> aClass = context.getProject().getModelAccess().computeReadAction(new Supplier<Class<?>>() {
+      public Class<?> get() {
+        SModule module = model.getModule();
+        problems.addAll(new CLDebugHelper(context.getProject()).explainClassLoadingProblems(module));
+        if (!(problems.isEmpty())) {
+          return null;
+        }
+        try {
+          return clm.getClassLoader(module).loadOwnClass(className);
+        } catch (ClassNotFoundException e) {
+          problems.add("class " + className + " not found in module " + module.getModuleName());
+          return null;
+        }
+      }
+    });
+    if (aClass == null) {
+      reportProblems(console, beforeCallback, afterCallback, "The console command was made, but its class could not be loaded:", problems);
+      return;
+    }
+    Method execute = null;
+    try {
+      for (Method m : aClass.getMethods()) {
+        if (m.getName().equals("execute")) {
+          execute = m;
+        }
+      }
+    } catch (LinkageError e) {
+      reportException(console, beforeCallback, afterCallback, "The console command was made, but its class could not be loaded:", e);
+      return;
+    }
+    if (execute == null) {
+      reportProblems(console, beforeCallback, afterCallback, "The console command was made, but its class " + className + " has no execute method", new ArrayList<String>());
+      return;
+    }
+    final Method method = execute;
+    beforeCallback.run();
+    try {
+      context.getProject().getModelAccess().executeCommand(new Runnable() {
+        public void run() {
+          try {
+            method.invoke(null, context, console);
+          } catch (InvocationTargetException e) {
+            console.addText("The console command failed:\n");
+            console.addException(e.getCause());
+          } catch (IllegalAccessException e) {
+            console.addText("The console command could not be run:\n");
+            console.addException(e);
+          } catch (LinkageError e) {
+            console.addText("The console command could not be run:\n");
+            console.addException(e);
+          }
+        }
+      });
+    } finally {
+      afterCallback.run();
+    }
+  }
+  private static void reportProblems(ConsoleStream console, Runnable beforeCallback, Runnable afterCallback, String message, List<String> details) {
+    beforeCallback.run();
+    try {
+      StringBuilder text = new StringBuilder(message);
+      for (String detail : details) {
+        text.append("\n    ").append(detail);
+      }
+      console.addText(text.append("\n").toString());
+    } finally {
+      afterCallback.run();
+    }
+  }
+  private static void reportException(ConsoleStream console, Runnable beforeCallback, Runnable afterCallback, String message, Throwable t) {
+    beforeCallback.run();
+    try {
+      console.addText(message + "\n");
+      console.addException(t);
+    } finally {
+      afterCallback.run();
+    }
+  }
 
   public static void show(Project p, _FunctionTypes._return_P0_E0<? extends SearchResults> results) {
     try {
-      check_xg48a4_a0a0a0c(ProjectHelper.toIdeaProject(p)).show(results.invoke(), "No results to show");
+      check_xg48a4_a0a0a0g(ProjectHelper.toIdeaProject(p)).show(results.invoke(), "No results to show");
     } catch (Exception e) {
       if (LOG.isWarningLevel()) {
         LOG.warning("Exception in showing custom console result", e);
       }
     }
   }
-  private static UsagesViewTool check_xg48a4_a0a0a0c(com.intellij.openapi.project.Project checkedDotOperand) {
+  private static UsagesViewTool check_xg48a4_a0a0a0g(com.intellij.openapi.project.Project checkedDotOperand) {
     if (null != checkedDotOperand) {
       return checkedDotOperand.getService(UsagesViewTool.class);
     }
