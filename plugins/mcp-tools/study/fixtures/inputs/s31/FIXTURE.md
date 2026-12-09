@@ -142,10 +142,21 @@ outer collection `Collection_cm8a2g_a`, `when` `Constant_cm8a2g_b0`, empty condi
 **AlertHeader 581195628549735302** (EditorComponentDeclaration, Alert)
 ```
 editor component AlertHeader
-  applicable concept: Alert
+  overrides:
+    <no EditorComponent>
+  applicable concept:
+    Alert
+
   component cell layout:
-     [- ? muted alert { name } [ { severity } ] -]
+     [- ?^ muted alert { name } [ { severity } ] -]
 ```
+Row text replaced 2026-12-09 (A24 closing check): it was hand-written on 2026-11-01 and never printed
+(`[- ? muted …`, no `overrides` block). Now the PLAIN TEXT print of a fresh `alerts2` copy (sha256 as in `pins.md`,
+opened alone, plugin `0ebeeea57f64`, MPS 2026.1 build 261.25134 from sources); the cells are unchanged, only the
+printed form differs (`?^` marks the rendering-condition prefix). No criterion compares this layout line to the row
+(S31 criterion 3 and S38a criterion 2 name the component and its ids, not its print), so S38a's passes in rounds 53
+and 57 and every earlier verdict stand. The `alerts3` pins (`../s39/prints/alerts3/def-AlertHeader.txt`) already
+carry `?^ muted`.
 Cells: `muted` constant 581195628549735305 (renderingCondition `node.muted`, `parentStyleClass` → Keyword, actionMap →
 Alert_MutedKeyword_Actions, id **mutedKeyword** = EditorCellId 581195628549735312); `alert` constant 581195628549735313
 (ApplyStyleClass Keyword, id **alertKeyword** = 581195628549735316, transformationMenu `TransformationMenuReference_Default{Alert}`
