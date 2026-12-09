@@ -332,6 +332,51 @@ internal const val PARAM_CONCEPT_REFS = "conceptRefs"
 internal val SEARCH_SCOPE_KEYS = ParameterKeys.of("scope", "models", "modules", "roots", "rootsOnly")
 
 /**
+ * The `scope` values [AbstractNodeOps.buildSearchScope] resolves, in the order its rejection lists
+ * them. Keep in step with that `when`: a test probes every value against it.
+ */
+internal val SEARCH_SCOPE_VALUES = listOf("editable", "all", "models", "modules", "roots")
+
+private fun searchScopeDescription(scope: String): String = when (scope) {
+  "editable" -> "default: this project's editable modules"
+  "all" -> "editable modules plus their visible dependencies"
+  "models" -> "with models:[...]"
+  "modules" -> "with modules:[...]"
+  "roots" -> "with roots:[...]"
+  else -> error("no description for scope '$scope'")
+}
+
+/**
+ * The rejection for a `scope` value outside [advertisedScopes] (D129): lists the accepted values,
+ * names the narrowing recipe for one model/module, and adds a hint for the two mistakes seen in
+ * the studies — `project` (the `mps_mcp_search_concepts` word) and a model reference passed as
+ * the scope. [advertisedScopes] only shapes the text; `buildSearchScope` decides what resolves.
+ */
+internal fun unsupportedScopeMessage(value: String, advertisedScopes: List<String> = SEARCH_SCOPE_VALUES): String {
+  val cut = value.length > 200
+  val shown = if (cut) value.take(200) + "..." else value
+  val accepted = advertisedScopes.joinToString(", ") { "'$it' (${searchScopeDescription(it)})" }
+  val hints = mutableListOf<String>()
+  suggestParameterName(value, advertisedScopes)?.let { hints += "Did you mean '$it'?" }
+  if (value.equals("project", ignoreCase = true) && "editable" in advertisedScopes) {
+    hints += "'project' is a scope of mps_mcp_search_concepts; here the project's own modules are 'editable'."
+  }
+  if ("models" in advertisedScopes) {
+    if (value.any { it in ".:(/" }) {
+      // A cut value would hand back a broken reference to copy, so name the placeholder instead.
+      val ref = if (cut) "<model reference>" else value
+      hints += "'$shown' looks like a model or module reference: use scope:\"models\" with models:[\"$ref\"]" +
+        (if ("modules" in advertisedScopes) " (or scope:\"modules\" with modules:[...])." else ".")
+    }
+    else {
+      hints += "To search one model use scope:\"models\" with models:[\"<model reference>\"]" +
+        (if ("modules" in advertisedScopes) "; for one module use scope:\"modules\" with modules:[...]." else ".")
+    }
+  }
+  return "Unsupported scope: '$shown'. Accepted: $accepted." + hints.joinToString("") { " $it" }
+}
+
+/**
  * FIND_INSTANCES' own keys. Lives here rather than beside one dispatcher because two tools route
  * to the same [AbstractNodeOps.opFindInstances]: `mps_mcp_query_nodes` and, still dispatching for
  * pre-move skill copies, `mps_mcp_query_structure`.

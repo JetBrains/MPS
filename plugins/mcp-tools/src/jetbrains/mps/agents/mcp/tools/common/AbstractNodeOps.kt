@@ -3441,7 +3441,9 @@ abstract class AbstractNodeOps : AbstractOps() {
      * node references — non-root references widen to their containing root). The "models"/
      * "modules"/"roots" parameters each accept either a JSON array of references or a single bare
      * reference string (see [scopeRefStrings]). Returns the scope (plus the root filter for scope
-     * "roots") or an error result.
+     * "roots") or an error result. An unknown value is rejected with the accepted list
+     * ([unsupportedScopeMessage]); [advertisedScopes] only shapes that text, for a caller that
+     * does not expose every scope (the root-name search has no "roots").
      *
      * The default "all"/"editable" scopes are rooted at [mpsProject], not at the shared global
      * module repository. Explicit "models"/"modules"/"roots" scopes may name elements from other
@@ -3451,7 +3453,8 @@ abstract class AbstractNodeOps : AbstractOps() {
     protected fun buildSearchScope(
         mpsProject: MPSProject,
         scopeParam: String,
-        params: JsonObject
+        params: JsonObject,
+        advertisedScopes: List<String> = SEARCH_SCOPE_VALUES,
     ): SearchScopeResolution {
         val repo = mpsProject.repository
         return when (scopeParam) {
@@ -3555,7 +3558,9 @@ abstract class AbstractNodeOps : AbstractOps() {
                 }
                 SearchScopeResolution.Ok(filteredScope(repo, allowedModels = modelRefs, allowedModules = null), rootRefs)
             }
-            else -> SearchScopeResolution.Err(errJson("Unsupported scope: $scopeParam"))
+            else -> SearchScopeResolution.Err(
+                errJson(unsupportedScopeMessage(scopeParam, advertisedScopes), McpErrorCode.INVALID_REQUEST)
+            )
         }
     }
 

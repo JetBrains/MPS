@@ -290,7 +290,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
             // iterating every model × root on the EDT would freeze the UI for seconds on
             // realistically-sized projects.
             executeBackgroundRead(mpsProject) {
-                val searchScope = when (val r = buildSearchScope(mpsProject, scope, scopeParams)) {
+                val searchScope = when (val r = buildSearchScope(mpsProject, scope, scopeParams, SEARCH_SCOPE_VALUES - "roots")) {
                     is SearchScopeResolution.Ok -> r.scope
                     is SearchScopeResolution.Err -> return@executeBackgroundRead r.errJson
                 }

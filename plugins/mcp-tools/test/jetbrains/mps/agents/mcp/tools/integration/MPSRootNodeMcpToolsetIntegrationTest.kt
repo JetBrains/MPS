@@ -1778,6 +1778,51 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         assertInvalidScope(empty, "models")
     }
 
+    @Test
+    fun `every advertised scope value resolves and an unknown one is rejected with the accepted list`() {
+        readOnRepo {
+            for (scope in SEARCH_SCOPE_VALUES) {
+                // models/modules/roots fail on their missing selector, which still proves the branch exists.
+                val error = scopeProbe.errorFor(myProject, scope, JsonObject())
+                assertTrue(
+                    "'$scope' is advertised but buildSearchScope does not handle it: $error",
+                    error == null || !error.contains("Unsupported scope"),
+                )
+            }
+            val rejected = scopeProbe.errorFor(myProject, "project", JsonObject())
+            assertInvalidScope(rejected, "Unsupported scope: 'project'")
+            for (scope in SEARCH_SCOPE_VALUES) {
+                assertTrue("'$scope' must be listed: $rejected", rejected!!.contains("'$scope'"))
+            }
+        }
+    }
+
+    @Test
+    fun `query_nodes FIND_INSTANCES names the accepted scopes for an unknown scope`() {
+        val response = runTool(MPSNodeMcpToolset()) {
+            it.mps_mcp_query_nodes(
+                MPSQueryOperation.FIND_INSTANCES,
+                """{"conceptRef":"$conceptDeclarationFqn","scope":"project"}""",
+            )
+        }
+        assertInvalidScope(response, "Unsupported scope: 'project'")
+        for (expected in listOf("'editable'", "'all'", "'models'", "'modules'", "'roots'")) {
+            assertTrue("expected $expected in: $response", response.contains(expected))
+        }
+    }
+
+    @Test
+    fun `root name search names the accepted scopes for an unknown scope without offering roots`() {
+        val response = runTool(toolset) {
+            it.mps_mcp_search_root_node_by_name(JsonOrText("Anything"), scope = "project")
+        }
+        assertInvalidScope(response, "Unsupported scope: 'project'")
+        for (expected in listOf("'editable'", "'all'", "'models'", "'modules'")) {
+            assertTrue("expected $expected in: $response", response.contains(expected))
+        }
+        assertFalse("this tool has no 'roots' scope: $response", response.contains("'roots'"))
+    }
+
     private fun assertInvalidScope(errorJson: String?, expectedText: String) {
         assertNotNull("expected a scope error naming '$expectedText'", errorJson)
         val envelope = JsonParser.parseString(errorJson).asJsonObject
