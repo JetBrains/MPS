@@ -21,8 +21,11 @@ Say in the final report whether the mode is still on.
 This skill changes who does the labor, nothing else. Project rules (`AGENTS.md` / `CLAUDE.md` and the
 `.agents/*.md` files) stay in force. A workflow skill that is also active (`bugfix-workflow`, …)
 keeps its sequence and its gates, such as user authorization before implementation. Where such a
-workflow names a specific agent or model for a step, that wins. Where it defines its own review
-cycle, that cycle is the phase review of this skill: do not run a second one.
+workflow names a specific agent or model for a step, that wins. Independent reviews are not part
+of this mode by default (Reviews on request). When such a workflow defines its own review cycle,
+keep its protocol (rounds, fresh or continued reviewer, inputs, severities, stopping condition):
+this mode only supplies the reviewer agent type and its economical handling of the labor. Do not
+run a second cycle beside it.
 
 ## What stays with you, what goes out
 
@@ -45,18 +48,44 @@ Goes out, as one of four kinds of task:
 Ask a `search` worker for facts, not for conclusions, and do not hand it your hypothesis to confirm.
 The conclusion is yours to draw.
 
-Delegation has a fixed price: the brief you write, and the report and diff you read. Do a task
-yourself when that price is not clearly below the cost of the work: a lookup whose target you
-already know, an edit whose exact text you already hold, one short command. Never delegate a check
-of a worker's result that you can run in one call.
+## The price of delegation
 
-A fresh worker also starts with a fixed load of context before it does anything: 37k to 52k
-tokens in two trials in this checkout (system prompt, project rules, tool lists). Continuing a
-worker with a further task added only a few thousand. In those trials a one-line edit, a single
-command or a single lookup always cost more through a worker than done directly. Delegation pays
-when the worker reads or changes much more than you write in the brief and read in the review:
-many sites, several files, a long log, a suite to wait on. So merge small related jobs into one
-task, and keep the smallest ones for yourself.
+Every delegation costs you the brief you write and the report and diff you read, at your own
+price. On top of that the worker spends its own tokens, at its tier's price. A fresh worker starts
+with a fixed load of context before it does anything: 37k to 52k tokens in two trials in this
+checkout (system prompt, project rules, tool lists). Continuing a worker with a further task
+added only a few thousand.
+
+List prices per token (first-party API, December 2026), relative to Opus 5.5:
+
+| Tier | Price | A fresh worker's fixed load, in Opus tokens |
+|---|---|---|
+| Haiku 5.5 | about 1/40 (1/8 above 100k tokens of prompt) | about 1k |
+| Sonnet 5.5 | about 1/2 | about 20k to 25k |
+
+If you run on another model, scale by its price: on Fable 5.2 ($8 / $40) both tiers are half as
+expensive again relative to you, and the Sonnet threshold below drops to roughly 50k tokens; on a
+Sonnet-class model only Haiku qualifies, at about 1/20.
+
+From this follow two different thresholds:
+
+- **Haiku.** Its own spend is close to nothing, so a Haiku task pays whenever the brief and the
+  review cost you clearly less than doing the work yourself. That covers far more than mechanical
+  edits, as long as you can say exactly what you want (Choosing the tier). Keep each task small
+  enough that its context stays well under 100k tokens: one pattern or one self-contained unit,
+  not a module. The fixed load, plus any skill it loads (`mps-mcp-workflow` is large), already
+  takes about half of that.
+- **Sonnet.** It costs half of what you cost, so it saves at most half of the work, minus its
+  fixed load, your brief and your review. A Sonnet task pays only when it takes over roughly
+  100k tokens of your own work or more: a multi-file implementation, a dozen files to read and fit
+  together, a long log or failure set whose relevant parts must be judged and condensed. Below
+  that, do the task yourself, or split it into Haiku tasks.
+
+Do a task yourself when the delegation price is not clearly below the cost of the work: a lookup
+whose target you already know, an edit whose exact text you already hold, one short command. In
+the two trials a one-line edit, a single command or a single lookup always cost more through a
+worker than done directly. Never delegate a check of a worker's result that you can run in one
+call. Merge small related jobs into one task, and keep the smallest ones for yourself.
 
 ## Procedure
 
@@ -72,8 +101,8 @@ task, and keep the smallest ones for yourself.
 4. **Record the baseline, brief and dispatch** (below), in parallel where the scheduling rules allow.
 5. **Review** each result yourself.
 6. **Correct or take over**: up to three correction rounds, then you do the task.
-7. **Phase review**: an independent reviewer on your own model reads the integrated result of each
-   non-trivial phase, until it reports `settled`.
+7. **Independent review, only when asked for** (Reviews on request). Otherwise your own review of
+   each result is the quality gate.
 8. **Report** to the user, with the delegation ledger.
 
 ## Choosing the tier
@@ -82,13 +111,27 @@ Two worker agent types exist, defined in `.claude/agents/`:
 
 | Agent type | Give it a task when |
 |---|---|
-| `economical-worker-haiku` | The brief can state the result exactly, and there is enough of it to be worth a worker: given text at many given places, one shown pattern repeated over listed sites, copying or propagating files, running a named command and extracting stated lines from long output, locating the usages of a named symbol. |
-| `economical-worker-sonnet` | The worker must read surrounding code to fit the change in: implementing a specified method or class, writing tests for described cases, fixing a diagnosed failure, summarizing a log where relevance must be judged, any MPS model edit. |
+| `economical-worker-haiku` | The default. The brief settles every decision, and what is left is carrying it out: given text at given places, one shown pattern repeated over listed sites, a method body from its signature and the logic in steps, tests from listed cases with an existing test to imitate, a fix whose cause and remedy you state, copying or propagating files, running a named command and extracting stated lines, locating the usages of a named symbol. |
+| `economical-worker-sonnet` | The task is above the Sonnet threshold (The price of delegation) and the worker must still judge how to fit it into code it has to read, in a way you cannot write down at reasonable length; an MPS model edit that clears the Sonnet threshold (a smaller one you do yourself, MPS work). |
 
 - Use only tiers strictly cheaper than the model you run on. On a Sonnet-class model only the Haiku
   worker qualifies. On the cheapest tier this skill has nothing to offer: say so and work normally.
-- Prefer the cheaper tier when the task can be specified tightly enough for it. A tighter brief
-  costs you a few lines once; a wasted round costs a report, a review and a message.
+- **Plan for Haiku first.** Before you give a task to Sonnet, try the two ways to make it a Haiku
+  task:
+  - *Finer granularity.* Split where a decision lies: each piece carries out one pattern (over all
+    its sites) or one self-contained unit, and you settle what lies between the pieces.
+    Independent pieces run in parallel (Scheduling). A piece that needs another's result or works
+    on the same files goes, after the earlier piece is accepted, to the same continued worker as
+    long as its context stays well under 100k tokens, otherwise to a fresh one.
+  - *A fuller brief.* Write in `DO` what a Sonnet worker would have worked out: the exact
+    signature, the logic as numbered steps, the existing code to imitate (path and line range),
+    which helper to call, the edge cases and the pitfalls, and for a fix the cause and the remedy.
+    A Haiku brief may run to twice the length of a Sonnet brief and still be far cheaper.
+
+  Give the task to Sonnet only when neither works without writing the result yourself.
+- A tighter brief costs you some lines once; a wasted round costs a report, a review and a
+  message. When a Haiku worker returns `blocked` with a question, the brief was not yet tight
+  enough: answer it, and write the next brief of the same shape tighter.
 - The tier is fixed for the life of a task: no move to another tier between rounds. After a
   takeover that your brief did not cause, give the remaining tasks of the same shape (the same
   pattern, the same files or aspect) to the higher tier or to yourself.
@@ -107,7 +150,7 @@ KIND: edit | search | run | fix
 GOAL: one sentence: what, and why it is wanted
 PROJECT: the projectPath for IDEA or MPS tool calls; "none" when the task makes no such call
 READ FIRST: paths with line ranges, node references, rule files, skills to load
-DO: exact steps (Haiku) or the outcome and its constraints (Sonnet)
+DO: exact steps with every decision made (Haiku); the outcome and its constraints (Sonnet)
 FENCE: what it may change; "read-only" for search and run
 ACCEPT: the criteria you will check the result against
 VALIDATE: the exact command, tool call or run configuration; or "none, prose only"
@@ -228,35 +271,56 @@ correction round, takeover.
 
   Then finish the task, run `VALIDATE` yourself, and record the takeover in the ledger.
 
-## Phase review
+## Reviews on request
 
-Your review of each task is not independent: you wrote the plan and the briefs. So at the end of
-every non-trivial phase (a set of tasks that delivers one coherent change to code, models, or skill
-and rule text) have the integrated result reviewed by an independent, read-only reviewer subagent
-on **your own** model, not a cheaper one. In Claude Code that is a fresh general agent; name your
-own model in the call if the host has a default subagent model configured.
+An independent reviewer is not a standard step of this mode. Your own review of each result
+(Reviewing a result) is the quality gate. Run independent reviews only when one of these asks for
+them, and then as often and at the points it names:
 
-- Give it the diff range or file list, the phase's goal and acceptance criteria, and the sources to
-  check against. Do not give it your conclusions.
-- Ask for findings tagged `major` / `minor` / `nit`, each with file and line, and a last line of
-  `settled` or `not settled`.
+- the user's request: the prompt that started the task, or a later message of the user;
+- the user's or the project's standing instructions (`CLAUDE.md`, `AGENTS.md`, `.agents/*.md`,
+  saved memory), for example "have every non-trivial phase reviewed by a subagent";
+- another active skill or workflow (`bugfix-workflow`, …).
+
+If nothing asks for a review, do not start one. When a review is asked for without saying when,
+review each non-trivial phase (a set of tasks that delivers one coherent change to code, models,
+or skill and rule text).
+
+The reviewer is the `economical-reviewer` agent type, defined in `.claude/agents/`, on **your
+own** model: the judgment is not sold to a cheaper tier. It works economically in its turn: it
+reads the diff and judges it itself, and hands the read-only labor (sweeping usages, checking
+many files for consistency, running a build or suite, reading long logs) to the economical worker
+agents under this skill's rules. Where the source that asked for the review names a reviewer
+agent or model, that wins. If the agent type is not offered, spawn a general subagent on your own
+model and start its brief with:
+`Read .claude/agents/economical-reviewer.md and follow it as your standing rules.`
+
+- Give it the diff range or file list, the goal and acceptance criteria, the sources to check
+  against, the `PROJECT` path, and whether it may run builds or suites (say which). Do not give it
+  your conclusions.
+- It returns findings tagged `major` / `minor` / `nit`, each with file and line, open questions,
+  its own short delegation ledger, and a last line of `settled` or `not settled`. Open questions
+  do not block `settled`: answer them in the next round or put them to the user.
 - Fold the findings in. The fixes are `fix` tasks for workers under the same rules. If you judge a
   finding wrong, answer it with the reason instead of applying it.
-- Send the new state to the same reviewer, and repeat until it reports `settled`. Do not start the
-  next phase and do not commit on `not settled`.
+- Send the new state to the same reviewer (continued, as for correction rounds), and repeat until
+  it reports `settled`. Do not start the next phase and do not commit on `not settled`.
 - After three reviewer rounds without `settled`, or when the reviewer upholds a finding you
   declined, put the open findings to the user and let them decide.
 - While the reviewer is reading, do not start a task whose fence overlaps the files under review.
-  The fix tasks start after it has reported.
-- A trivial phase (a typo, one mechanical rename) needs no reviewer. Say that you skipped it.
+  If you allowed it builds or suites, start none yourself until it has reported. The fix tasks
+  start after it has reported.
+- A trivial phase (a typo, one mechanical rename) needs no reviewer, even when reviews were asked
+  for, unless the request names that change. Say that you skipped it.
 
 ## MPS work
 
 Load `mps-mcp-workflow` yourself before you plan MPS tasks; its directives decide how the tasks
 must be cut and ordered (for example the structure edit → MAKE → verify chain).
 
-- **Tier.** Model edits go to the Sonnet worker: the skill study in `plugins/mcp-tools/study`
-  measures MPS authoring on Opus and Sonnet only. The Haiku worker gets MPS work only as read-only
+- **Tier.** A model edit that clears the Sonnet threshold goes to the Sonnet worker, never to
+  Haiku: the skill study in `plugins/mcp-tools/study` measures MPS authoring on Opus and Sonnet
+  only. A smaller one you do yourself. The Haiku worker gets MPS work only as read-only
   calls that you spell out (print a named root, find the usages of a named concept, check listed
   roots).
 - **Price.** You load `mps-mcp-workflow` and re-read every touched root yourself, and each fresh
@@ -279,8 +343,8 @@ must be cut and ordered (for example the structure edit → MAKE → verify chai
   `mps_mcp_check_root_node_problems` yourself, reading `warnings` and `details.uncheckedSubtrees`
   as well as the verdict. For a change exercised in the running MPS, read the IDE log too
   (`mps_mcp_read_ide_log`, `minLevel="WARN"`).
-- **Phase review.** Give the reviewer the `projectPath` and the root node references instead of a
-  diff range. It reads them with `mps_mcp_print_node`, never as text.
+- **Reviews.** When a review is asked for, give the reviewer the `projectPath` and the root node
+  references instead of a diff range. It reads them with `mps_mcp_print_node`, never as text.
 - **Undo.** Undo a worker's model changes through the MPS tools, with surgical edits that keep the
   node ids. If only restoring the model files from git would do, ask the user first: MPS holds
   those models in memory.
@@ -303,9 +367,15 @@ the first delivery was accepted. Where the host reports a worker's token usage, 
 | … | edit | sonnet | 1 | accepted |
 | … | fix | haiku | 3 | taken over |
 | … | edit | main | – | below the delegation price |
+| phase 1 review | review | main | 2 | settled (its workers: 2 haiku) |
+
+For a review row, `Rounds` counts reviewer rounds. State in the report whether an independent
+review ran and, if it did, which instruction asked for it.
 
 ## Maintenance
 
 This skill is checkout-local: `.agents/skills/economical/` and `.claude/skills/economical/` must
-stay byte-identical (`SkillCatalogReplicationTest`). The two worker definitions in `.claude/agents/`
-belong to the skill: commit them with it, and change both together, because they share their rules.
+stay byte-identical (`SkillCatalogReplicationTest`). The three agent definitions in
+`.claude/agents/` (`economical-worker-haiku`, `economical-worker-sonnet`, `economical-reviewer`)
+belong to the skill: commit them with it. Change the two worker definitions together, because
+they share their rules.

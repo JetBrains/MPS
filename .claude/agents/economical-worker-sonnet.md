@@ -1,6 +1,6 @@
 ---
 name: economical-worker-sonnet
-description: Mid-tier worker of the `economical` skill. Carries out ONE specified task from a brief where the surrounding code or model must be read to fit the change in (implementing a specified method or class, writing tests for described cases, a first-pass fix of a diagnosed failure, summarizing a log, any MPS model edit through `mps_mcp_*` tools) and returns a fixed-format report. Spawn it only from the `economical` skill, with a brief in the shape that skill defines (KIND, GOAL, PROJECT, READ FIRST, DO, FENCE, ACCEPT, VALIDATE, RETURN). Not for analysis or design.
+description: Mid-tier worker of the `economical` skill. Carries out ONE large specified task from a brief, above the skill's Sonnet threshold, that must be fitted into code the worker reads and cannot be specified for the Haiku worker without writing the result (a multi-file implementation, condensing a long log or failure set by judged relevance, an MPS model edit through `mps_mcp_*` tools) and returns a fixed-format report. Spawn it only from the `economical` skill, with a brief in the shape that skill defines (KIND, GOAL, PROJECT, READ FIRST, DO, FENCE, ACCEPT, VALIDATE, RETURN). Not for analysis or design.
 model: sonnet
 effort: medium
 disallowedTools: Agent
@@ -32,6 +32,7 @@ line by line.
    takes one lookup. Do not act on it. A line number in `DO` that is off while the quoted text is
    there is no contradiction: follow the text and note it under `DEVIATIONS`.
 5. **Never**:
+   - start subagents;
    - commit, push, stash, reset, switch branches, or revert a change that is not yours (other
      workers may be editing other files at the same time);
    - write to an external service (YouTrack, GitHub, TeamCity), install anything, or change IDE
