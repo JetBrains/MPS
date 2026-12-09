@@ -676,6 +676,99 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
     }
 
+    /**
+     * Whether [link] is deprecated: by its language runtime's concept presentation (no structure
+     * model needed; registered on the link's owner, as `ClassConcept.staticMethod` is), else by the
+     * `@Deprecated` annotation of its declaration, for a language not regenerated since. An editor
+     * migrated off such a role no longer has a cell for it, so children stored there are invisible
+     * in the editor, while checks, tests and the generator still see them (D274).
+     */
+    protected fun isDeprecatedContainmentLink(link: SContainmentLink, repository: SRepository?): Boolean {
+        if (!link.isValid) return false
+        val presentation = ConceptRegistry.getInstance().getConceptProperties(link.owner)
+        if (presentation?.isDeprecated(link) == true) return true
+        // A deployed (read-only) language is generated from its declaration, so its runtime says it all;
+        // only an editable one may have a deprecation that is not regenerated yet.
+        if (presentation != null && repository != null && languageModuleOf(repository, link.owner.language)?.isReadOnly != false) return false
+        return getDeprecationInfo(link.sourceNode?.resolve(repository)).startsWith("true")
+    }
+
+    /**
+     * The links of [concept] a child of the deprecated [link] belongs in instead: not deprecated,
+     * not generic (owned by or targeting BaseConcept), accepting [link]'s target concept, those of
+     * the same cardinality first (`member` for `ClassConcept.staticMethod`).
+     */
+    private fun replacementLinks(concept: SAbstractConcept, link: SContainmentLink, repository: SRepository?): List<SContainmentLink> {
+        val fitting = concept.containmentLinks.filter {
+            it != link && it.owner != SNodeUtil.concept_BaseConcept && it.targetConcept != SNodeUtil.concept_BaseConcept &&
+                link.targetConcept.isSubConceptOf(it.targetConcept) && !isDeprecatedContainmentLink(it, repository)
+        }
+        return fitting.filter { it.isMultiple == link.isMultiple }.ifEmpty { fitting }
+    }
+
+    /** " Use 'a' instead, which accepts T." for [replacementLinks], or "". */
+    private fun useInsteadClause(concept: SAbstractConcept, link: SContainmentLink, repository: SRepository?): String {
+        val replacements = replacementLinks(concept, link, repository)
+        if (replacements.isEmpty()) return ""
+        val verb = if (replacements.size == 1) "accepts" else "accept"
+        return " Use ${replacements.joinToString(" or ") { "'${it.name}'" }} instead, which $verb ${link.targetConcept.name}."
+    }
+
+    /**
+     * The warning for a write into the deprecated [link] of [concept] (stored, or with [dryRun] to
+     * be stored), naming its replacement; null when [link] is not deprecated.
+     */
+    protected fun deprecatedChildRoleWarning(
+        concept: SAbstractConcept,
+        link: SContainmentLink,
+        repository: SRepository?,
+        dryRun: Boolean = false,
+    ): String? {
+        if (!isDeprecatedContainmentLink(link, repository)) return null
+        val reason = getDeprecationInfo(link.sourceNode?.resolve(repository)).removePrefix("true").removePrefix(": ")
+        return "Child role '${concept.name}.${link.name}' is deprecated${if (reason.isNotEmpty()) " ($reason)" else ""}; " +
+            "the node${if (dryRun) " would be" else " is"} stored there, but MPS's editor may not show that role, " +
+            "while checks and the generator still see it." + useInsteadClause(concept, link, repository)
+    }
+
+    /** Adds [deprecatedChildRoleWarning] to [warnings] once per call. */
+    private fun addDeprecatedChildRoleWarning(
+        warnings: MutableList<String>?,
+        concept: SAbstractConcept,
+        link: SContainmentLink,
+        repository: SRepository?,
+        dryRun: Boolean,
+    ) {
+        if (warnings == null) return
+        val warning = deprecatedChildRoleWarning(concept, link, repository, dryRun) ?: return
+        if (warning !in warnings) warnings += warning
+    }
+
+    /**
+     * One line per node of [roots]' subtrees that holds children in a deprecated containment link,
+     * up to [limit] lines plus a count of the rest, for `check_root_node_problems`: the MPS checkers
+     * do not report such children, and the editor may not show them (D274).
+     */
+    protected fun deprecatedRoleContentWarnings(roots: Iterable<SNode>, repository: SRepository?, limit: Int = 5): List<String> {
+        val deprecated = HashMap<SContainmentLink, Boolean>()
+        val found = ArrayList<String>()
+        var more = 0
+        for (root in roots) {
+            for (node in org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(root)) {
+                val byLink = node.children.groupingBy { it.containmentLink }.eachCount()
+                for ((link, count) in byLink) {
+                    if (link == null || !deprecated.getOrPut(link) { isDeprecatedContainmentLink(link, repository) }) continue
+                    if (found.size >= limit) { more++; continue }
+                    found += "Node '${node.name ?: node.presentation}' (${PersistenceFacade.getInstance().asString(node.reference)}) " +
+                        "holds $count child${if (count == 1) "" else "ren"} in the deprecated role '${node.concept.name}.${link.name}', " +
+                        "which MPS's editor may not show." + useInsteadClause(node.concept, link, repository)
+                }
+            }
+        }
+        if (more > 0) found += "$more more deprecated-role holdings not listed"
+        return found
+    }
+
     private fun describeHandlerException(e: Exception): String =
         e.javaClass.simpleName + (e.message?.let { " ('$it')" } ?: "")
 
@@ -1456,6 +1549,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 node.getChildren(link).toList().forEach { it.delete() }
             }
             if (!dryRun && childNodes.size() > 0) deferredWrites?.blueprintRoles?.add(node to link)
+            if (childNodes.size() > 0) addDeprecatedChildRoleWarning(warnings, sConcept, link, model.repository, dryRun)
             childNodes.forEachIndexed { nodeIndex, nodeElement ->
                 val childPath = "$rolePath.nodes[$nodeIndex]"
                 val childObject = nodeElement.asBlueprintObject(childPath)
@@ -2249,6 +2343,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                             throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
                         }
                         if (!dryRun) node.addChild(link, childNode)
+                        if (nodeIndex == 0) addDeprecatedChildRoleWarning(warnings, sConcept, link, model.repository, dryRun)
                         stagedChildren += link to childNode
                         deferredWrites?.blueprintRoles?.add(node to link)
                         fillChildren(
@@ -2486,6 +2581,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             return invalidJson(e.message)
         }
         val nodeWarnings = mutableListOf<String>()
+        deprecatedChildRoleWarning(parent.concept, role, model.repository, dryRun)?.let(nodeWarnings::add)
         val errorPrefix = "Failed to instantiate new child node from JSON"
         val gate = ConceptGate(mpsProject)
         gate.require(parent.concept, "Concept '${structureQualifiedName(parent.concept)}' of parent node '${PersistenceFacade.getInstance().asString(parent.reference)}'", NODE_EDIT_NOT_BUILT)
@@ -2645,6 +2741,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             return invalidJson(e.message)
         }
         val nodeWarnings = mutableListOf<String>()
+        deprecatedChildRoleWarning(parent.concept, role, model.repository, dryRun)?.let(nodeWarnings::add)
         val errorPrefix = "Failed to instantiate child node from JSON"
         // The slot the child takes, for its node factory: a single-cardinality role has only slot 0.
         val index = when {

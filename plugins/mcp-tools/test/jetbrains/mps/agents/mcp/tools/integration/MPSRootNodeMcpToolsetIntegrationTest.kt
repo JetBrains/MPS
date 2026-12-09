@@ -770,6 +770,60 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `a write into a deprecated child role warns with its replacement and the check lists it (D274)`() {
+        val solution = createSolution()
+        val target = createModel(solution, "test.deprecatedrole${System.nanoTime()}")
+        val json = """
+            { "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Probe",
+              "children": [ { "role": "staticMethod", "nodes": [ {
+                  "concept": "jetbrains.mps.baseLanguage.structure.StaticMethodDeclaration", "name": "m",
+                  "children": [
+                      { "role": "returnType", "nodes": [ { "concept": "jetbrains.mps.baseLanguage.structure.VoidType" } ] },
+                      { "role": "body", "nodes": [ { "concept": "jetbrains.mps.baseLanguage.structure.StatementList" } ] }
+                  ] } ] } ] }
+        """.trimIndent()
+        val dry = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(json), dryRun = true)
+        }).asJsonObject
+        assertTrue(
+            "a dry run says the node would be stored there: $dry",
+            dry.getAsJsonArray("warnings")?.any { it.asString.contains("staticMethod' is deprecated") && it.asString.contains("would be stored") } == true,
+        )
+        // Two roots of one batch writing the same deprecated role get one warning.
+        val inserted = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText("[" + json + "," + json.replace("\"Probe\"", "\"ProbeB\"") + "]"), responseDetail = "full")
+        }).asJsonObject
+        assertTrue("the insert is kept: $inserted", inserted.get("ok").asBoolean)
+        val warnings = inserted.getAsJsonArray("warnings")?.map { it.asString }.orEmpty()
+        assertEquals(
+            "one warning naming the replacement role: $warnings",
+            1, warnings.count { it.contains("Child role 'ClassConcept.staticMethod' is deprecated") && it.contains("'member'") },
+        )
+        val rootRef = inserted.getAsJsonArray("data")[0].asJsonObject.get("reference").asString
+        val moduleRef = readOnRepo { org.jetbrains.mps.openapi.persistence.PersistenceFacade.getInstance().asString(solution.moduleReference) }
+
+        for (scope in listOf(rootRef, modelRefOf(target), moduleRef)) {
+            val checked = JsonParser.parseString(runTool(MPSNodeMcpToolset()) { it.mps_mcp_check_root_node_problems(scope) }).asJsonObject
+            assertTrue("check ok for $scope: $checked", checked.get("ok").asBoolean)
+            val checkWarnings = checked.getAsJsonArray("warnings")?.map { it.asString }.orEmpty()
+            assertTrue(
+                "the check lists the children in the deprecated role for $scope: $checked",
+                checkWarnings.any { it.contains("Node 'Probe'") && it.contains("holds 1 child in the deprecated role 'ClassConcept.staticMethod'") && it.contains("'member'") },
+            )
+        }
+
+        // The replacement role gets no warning.
+        val viaMember = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(json.replace("\"staticMethod\"", "\"member\"").replace("\"Probe\"", "\"ProbeC\"")))
+        }).asJsonObject
+        assertTrue("insert into member: $viaMember", viaMember.get("ok").asBoolean)
+        assertTrue(
+            "no deprecation warning for 'member': $viaMember",
+            viaMember.getAsJsonArray("warnings")?.none { it.asString.contains("deprecated") } ?: true,
+        )
+    }
+
+    @Test
     fun `insert_root_node_from_json keeps the Unknown property rejection for a built concept`() {
         // Stale-branch guard: the property is declared nowhere, so a built concept still gets the authoring error.
         val target = createModel(createSolution(), "test.builtunknown${System.nanoTime()}")

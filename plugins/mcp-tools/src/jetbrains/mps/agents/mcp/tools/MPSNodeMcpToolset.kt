@@ -1155,7 +1155,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         if (node != null) {
             val nodeScopeWarnings = listOfNotNull(
                 if (perRoot) "perRoot applies only to model and module references; ignored for node reference '$nodeReference'" else null,
-            )
+            ) + deprecatedRoleContentWarnings(listOf(node), repo)
             val nodeRef = node.reference
             val root = node.containingRoot
             val rootRef = root.reference
@@ -1269,6 +1269,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 }
             }
             val check = checkModel(mpsProject, model)
+            warnings += deprecatedRoleContentWarnings(check.roots, mpsProject.repository)
             val details = mutableMapOf<String, Any?>("scope" to "model", "rootsChecked" to check.roots.size)
             val unchecked = check.uncheckedSubtrees.sum()
             if (unchecked > 0) details["uncheckedSubtrees"] = unchecked
@@ -1426,6 +1427,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
             slowest = maxOf(slowest, System.nanoTime() - start)
         }
         val notChecked = models.drop(checks.size)
+        warnings += deprecatedRoleContentWarnings(checks.flatMap { it.roots }, mpsProject.repository)
 
         val details = mutableMapOf<String, Any?>(
             "scope" to "module",
@@ -2335,6 +2337,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         warnings = listOfNotNull(
                             emptiedRequiredRoleWarning(previousParent, previousLink),
                             incomingUsagesWarning(node).takeIf { crossModel },
+                            deprecatedChildRoleWarning(newParent.concept, containmentLink, repo),
                             warn,
                         ),
                         details = details + addedUsedLanguagesDetails(addedLanguages, mpsProject),
