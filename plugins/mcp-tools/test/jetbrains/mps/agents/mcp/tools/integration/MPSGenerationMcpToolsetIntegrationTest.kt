@@ -268,6 +268,9 @@ class MPSGenerationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         val main = data.output()
         assertEquals(main.toString(), "java", main.str("facet"))
         assertTrue(main.toString(), main.str("root")!!.endsWith("source_gen"))
+        assertEquals("the model folder is the root plus the model's namespace: $main",
+            main.str("root") + "/test/gen/input", main.str("modelFolder"))
+        assertFalse(main.has("location"))
         assertFalse(main.has("targetFacet"))
 
         val (plain, bare, tests, doc, gen) = forks(data)

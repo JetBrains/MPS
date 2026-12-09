@@ -602,9 +602,10 @@ internal object GenerationOps {
     }
 
     /**
-     * `{facet, root, location, targetFacet?, targetFacetApplied?, targetFacetIgnoredBecause?}` for a branch of [model] whose
+     * `{facet, root, modelFolder, targetFacet?, targetFacetApplied?, targetFacetIgnoredBecause?}` for a branch of [model] whose
      * `targetFacet` attribute is [targetFacet]; [who] names the branch in [warnings]. A null `root` means make writes none of
-     * the branch's files (`ModuleStaleFileManager.forOutputModel`); files land in `location`.
+     * the branch's files (`ModuleStaleFileManager.forOutputModel`). Files land under `root` by their package (or textgen
+     * path); `modelFolder` is `root` plus the model's namespace, where only roots of the model's own package land.
      */
     private fun outputJson(model: SModel, targetFacet: String?, who: String, warnings: MutableList<String>): JsonObject {
         val (facet, ignored) = outputFacetOf(model, targetFacet)
@@ -612,7 +613,7 @@ internal object GenerationOps {
         val json = JsonObject().apply {
             addProperty("facet", facet?.facetType)
             addProperty("root", root)
-            addProperty("location", facet?.getOutputLocation(model)?.path)
+            addProperty("modelFolder", facet?.getOutputLocation(model)?.path)
             if (targetFacet != null) {
                 addProperty("targetFacet", targetFacet)
                 addProperty("targetFacetApplied", ignored == null)

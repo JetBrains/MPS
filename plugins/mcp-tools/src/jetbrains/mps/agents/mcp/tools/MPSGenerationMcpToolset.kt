@@ -59,8 +59,9 @@ class MPSGenerationMcpToolset : AbstractOps() {
         contribution?, problem?, resolved?, applied}]; a facet plan shadows DevKit plans), externalPlanIgnored,
         planDiagnostics:[{kind, text, reference?}], modelAttributes? (what the main plan's InitModelAttributes set, e.g.
         targetFacet; modelAttributesKnown:false when unobservable), output? (where make writes the main branch's files:
-        {facet, root, location, targetFacet?, targetFacetApplied?, targetFacetIgnoredBecause? TESTS_MODEL|NO_SUCH_FACET|
-        NOT_A_GENERATION_TARGET}; a null root means make writes none; absent when not generatable), steps, generators,
+        {facet, root, modelFolder, targetFacet?, targetFacetApplied?, targetFacetIgnoredBecause? TESTS_MODEL|NO_SUCH_FACET|
+        NOT_A_GENERATION_TARGET}; files land under root by their package, modelFolder is root plus the model's namespace and
+        holds only roots of that package; a null root means make writes none; absent when not generatable), steps, generators,
         usedLanguages, conflicts?, ignoredPriorityRules?, engagedGeneratorTrace, notes}. A plan MPS cannot build gives
         `planComputed`:false with `planError` (make fails the same way). `detail`:"steps" keeps the plan's identity, steps (transformations without template references and mapping
         configurations), usedLanguages and conflict counts, and drops generators, engagedGeneratorTrace and notes: use it to
