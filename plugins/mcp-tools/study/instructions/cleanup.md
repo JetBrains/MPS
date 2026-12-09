@@ -88,7 +88,9 @@ A scratch is eligible only when all of these hold:
    the run id alone is not enough to decide, and it is enough to keep.
 4. It is not one of the two newest stamped scratches of that fixture name and sha256. "Newest"
    is the stamp's file date, not the directory suffix sorted as text (`r10` < `r3`). If the
-   family cannot be told, keep it.
+   family cannot be told, keep it. Stamps under `archive/workspace/` count as well as those under
+   `workspace/`: the two newest are taken across both trees, so a `workspace/` scratch with two newer
+   stamped scratches of the same fixture and sha256 in `archive/workspace/` is not kept by this rule.
 5. MPS does not have it open, by the check above.
 
 After the active round's eval is saved, move `workspace/<id>` to

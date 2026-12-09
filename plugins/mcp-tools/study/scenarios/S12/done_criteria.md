@@ -3,6 +3,9 @@
 **Prompt frozen 2026-10-08** (`promptSha256` `4d7270af8ab3…`) after the round-30 rehearsal: `S12-opus-1`
 and `S12-sonnet-1` both passed, neither misread the prompt, and every pinned answer below matched both
 left-behind states (`study/HOTSPOT_REPORT_round30.md`).
+2026-12-09, after round 57: criterion 5 accepts one extra documented probe model beside `scratch` (the
+`true + 1` probe kept out of `Probe`; `S12-opus-1` of r53 and r57 failed only on that); it only loosens,
+earlier runs keep their verdicts.
 
 Fixture: `expressions.tar.gz`, as S11 (`../../instructions/fixtures.md`). In the fixture `Bool <: Number`
 is false. The loop this cell replays was run live on `samples/expressions` on 2026-10-07 (MPS
@@ -77,7 +80,9 @@ the language that included the new rule, read from the transcript.
 5. **Nothing else changed.** `mps_mcp_get_project_structure(startingPoint=<sandbox>, includeRootNodes=true)` (the model reference)
    lists exactly `Main`, `Simple` and `TypeError`; `check_root_node_problems` on the sandbox model is
    as in the fixture (no errors, `uncheckedSubtrees: 1`). The `.mps` files that differ from the
-   fixture are `languageModels/typesystem.mps` and the new scratch model only. Module descriptors
+   fixture are `languageModels/typesystem.mps` and the new scratch model only, plus at most one
+   extra probe model in the sandbox solution (`scratchplus` with `var t = true + 1`, say) that
+   `EVIDENCE.md` names together with what it probes; record it. Module descriptors
    (`.mpl`, `.msd`), `.mps/` directory files that MPS rewrites on opening, and generated
    `source_gen*` / `classes_gen` output of any module do not count.
 

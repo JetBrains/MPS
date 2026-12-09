@@ -1230,6 +1230,48 @@ class FamiliesTest(unittest.TestCase):
         path.write_text("".join(json.dumps(e) + "\n" for e in events))
         self.assertCounts(families.fam(str(path)), MG_tighten_in_place=1, MG_pure_scripts=1, MG_move_ref=1)
 
+    def test_a26_blueprints_are_read_from_the_moved_worker_tmpdir_by_relative_path_or_basename(self) -> None:
+        # The run's TMPDIR (meta `workerTmpdir`) was moved to `<id>-worker-tmp/` after the evaluation.
+        tmpdir = "/var/folders/xy/T/mcp-study/S29-opus-1"
+        pure = {"concept": "PureMigrationScript", "children": [{"role": "part", "nodes": [{"concept": "MoveReferenceLink"}]}]}
+        events = (write("m1", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                     "json": tmpdir + "/sub/pms.json"})
+                  # same basename in another subfolder: the relative path picks the right one
+                  + write("m2", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/private" + tmpdir + "/other/pms.json"})
+                  # a /tmp file the observer moved in with it (here under /gone): found by its unique basename
+                  + write("m3", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/gone/tmp/kaja/class.json"})
+                  # an ambiguous basename outside workerTmpdir is not guessed
+                  + write("m4", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/gone/tmp/pms.json"}))
+        moved = self.runs / "S29-opus-1-worker-tmp"
+        (moved / "sub").mkdir(parents=True)
+        (moved / "other").mkdir()
+        (moved / "sub" / "pms.json").write_text(json.dumps(pure))
+        (moved / "other" / "pms.json").write_text(json.dumps({"concept": "PureMigrationScript"}))
+        (moved / "class.json").write_text(json.dumps({"concept": "jetbrains.mps.lang.migration.structure.MigrationScript"}))
+        (self.runs / "S29-opus-1.meta.json").write_text(json.dumps({"workerTmpdir": tmpdir + "/"}))
+        path = self.runs / "S29-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_pure_scripts=2, MG_move_ref=1, MG_class_scripts=1)
+
+    def test_a26_worker_tmp_without_meta_falls_back_to_basename_and_blueprints_still_win(self) -> None:
+        events = (write("m1", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                     "json": "/gone/tmp/pms.json"})
+                  + write("m2", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/gone/tmp/deep.json"}))
+        (self.runs / "S29-opus-1-blueprints").mkdir()
+        (self.runs / "S29-opus-1-blueprints" / "pms.json").write_text(json.dumps(
+            {"concept": "PureMigrationScript", "children": [{"role": "part", "nodes": [{"concept": "MoveReferenceLink"}]}]}))
+        (self.runs / "S29-opus-1-worker-tmp" / "a" / "b").mkdir(parents=True)
+        (self.runs / "S29-opus-1-worker-tmp" / "pms.json").write_text(json.dumps({"concept": "Other"}))
+        (self.runs / "S29-opus-1-worker-tmp" / "a" / "b" / "deep.json").write_text(json.dumps(
+            {"concept": "jetbrains.mps.lang.migration.structure.MigrationScript"}))
+        path = self.runs / "S29-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_pure_scripts=1, MG_move_ref=1, MG_class_scripts=1)
+
     def test_a16_adhoc_python_counts_inline_code_after_switches(self) -> None:
         inline = ["python3 -c 'print(1)'", "python3 -I -c 'import json'", "python3 -I - <<'PY'\nprint(1)\nPY",
                   "cat r.json | python3 -I -", "python3 -IS -c 'x'", "python3 -Ic 'x'", "python -u -X utf8 -c 'x'",

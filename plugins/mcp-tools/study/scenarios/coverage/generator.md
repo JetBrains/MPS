@@ -17,7 +17,7 @@ with `mps_mcp_get_concept_details detail="shape"` (jetbrains.mps.lang.generator,
 | `DropRootRule` | | | | | | | F | X | X |
 | Reduction `conditionFunction` | | | | | r (optional) | | F (switch cases) | X (zero wait) | X |
 | `InlineTemplate_RuleConsequence` | | | | | F (Fee) | | r | | |
-| `InlineTemplateWithContext_RuleConsequence` | | | | | F (Tier if) | | | X → F (extracted) | F (Slack/Mail) |
+| `InlineTemplateWithContext_RuleConsequence` | | | | | F (Tier if; or a `TemplateDeclaration` with context) | | | X → F (extracted) | F (Slack/Mail) |
 | `InlineSwitch_RuleConsequence` + `defaultConsequence` | | | | | | F (template default) | | X → F (case added) | X (deleted with Notify) |
 | `DismissTopMappingRule` + error `GeneratorMessage` | | | | | | | F (switch default) | X | |
 | `AbandonInput_RuleConsequence` | | | | | | | | X (Comment, zero wait) | X |

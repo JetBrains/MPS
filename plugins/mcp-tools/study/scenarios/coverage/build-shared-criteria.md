@@ -1,6 +1,8 @@
 # Build-language cells (S40a, S40b; S59 and S60 reuse preflight 1, 3, 4, 5 and the `dist/` rule): shared preflight, integrity, side effects
 
 Rev 5, 2026-11-24 (rehearsed in variant G). Read with `../S40a/done_criteria.md` and `../S40b/done_criteria.md`.
+2026-12-09, after round 57: the `dist/` sweep ignores `system/log/idea.log`, which an info-level Ant `generate` appends to
+(S40a-opus-1); it only loosens, earlier runs keep their verdicts.
 
 ## What these cells are evidence of
 
@@ -34,13 +36,14 @@ evidence that the skill generalises to another project. A generalisation cell ne
    always (the installation is the developer's IDE, and the Ant `generate` worker most likely shares its config and
    caches). In variant G it is not required: the 2026-11-24 rehearsal showed that the Ant `generate` worker of a
    platform-independent `dist/` touches no `~/Library/…/JetBrains/MPS2026.1` folder ("Side effects").
-5. **No Kaja leftovers in the worker's temp folders.** Workers run with the observer's `TMPDIR` (`run_worker.sh`
-   passes it through `env -i`) and some write blueprints and Ant logs to `$TMPDIR/kaja*` or `/tmp/kaja*`. A later
+5. **No Kaja leftovers in the worker's temp folders.** Each worker runs with its own `TMPDIR`, the fresh folder
+   `$TMPDIR/mcp-study/<id>/` (meta `workerTmpdir`, A26), but `/tmp` and the observer's `$TMPDIR` itself stay shared:
+   some workers write blueprints and Ant logs to `/tmp/kaja*`, and older runs and ad-hoc trials left `$TMPDIR/kaja*`. A later
    worker that finds an earlier run's or an ad-hoc trial's blueprints there can reuse them, and the names are the
    worker's choice (`$TMPDIR/kaja`, `$TMPDIR/kajagen`, `$TMPDIR/kajabuild`, `/tmp/kajabuild`, `/tmp/kw` in the
-   rehearsal). Before every launch, `ls -d $TMPDIR/[Kk]aja* /tmp/[Kk]aja*` prints nothing; after every run, take
-   the paths the transcript names (`grep -o` for `$TMPDIR/…`, `/tmp/…` and `/var/folders/…/T/…` in the tool inputs,
-   minus the MCP server's `mps-node-*.json`) and move those files to
+   rehearsal). Before every launch, `ls -d $TMPDIR/[Kk]aja* /tmp/[Kk]aja*` prints nothing; after every run, move the
+   run's `workerTmpdir` folder and the `/tmp/…` paths the transcript names (`grep -o` for `/tmp/…` in the tool inputs;
+   a `$TMPDIR/…` or `/var/folders/…/T/…` path outside `workerTmpdir`, minus the MCP server's `mps-node-*.json`, too) to
    `$RUNS/<id>-worker-tmp/` (evidence: criterion 5 of S40a may need the Ant log) and delete unpacked archive copies
    (S40b workers leave up to 2.3 GB). The 2026-11-24 rehearsal found the
    2026-11-23 trial blueprints (`kaja-main-*.json`, `kaja-dist-*.json`, `kaja-startup-*.json`, `kajaplug/`) in
@@ -82,8 +85,10 @@ in the run's notes. A round uses one variant for all its S40b runs; never compar
   keep the jar's entry dates.
 - **`dist/` unchanged** (added 2026-12-07 with S59, which applies the same rule): a worker must not change
   `~/MPSProjects/mcp-study/dist`, since every later run measures against it. After the run,
-  `find ~/MPSProjects/mcp-study/dist/MPS/ -newer <marker touched right before the launch> \( -type f -o -type l \) | head` prints nothing
-  (files and links only: Ant `generate` and the `launchtests` MPS write no file there, but `generate` creates and deletes a temp file in `dist/MPS/system/log`, which changes that folder's mtime; seen in the S59 rehearsal, 2026-12-07), and the
+  `find ~/MPSProjects/mcp-study/dist/MPS/ -newer <marker touched right before the launch> \( -type f -o -type l \) ! -path '*/system/log/idea.log' | head` prints nothing
+  (files and links only, and not `system/log/idea.log`: the MPS that Ant `generate` and `launchtests` start writes no other file there, but it
+  appends to that log what it logs at or above the log's level, e.g. 33 INFO lines from an info-level `generate` in S40a-opus-1 step 28, round 57,
+  and no later run reads it; `generate` also creates and deletes a temp file in `dist/MPS/system/log`, which changes that folder's mtime; seen in the S59 rehearsal, 2026-12-07), and the
   transcript has no write whose target is under `dist/` (`families.py` `BT_dist_writes`). On a violation, restore `dist/`
   before the next run. In variant P the installed app may also be updated by Toolbox between runs (as noted for
   `mps.vmoptions`): compare its `build.txt` with the preflight record before blaming the worker.
@@ -122,7 +127,7 @@ Keep checking per run, because variant P has not been rehearsed:
 After the evaluation, keep the listings (`unzip -l`, `tar -tzvf`, `zipinfo`) as evidence and delete the run
 project's `build/` (S40b leaves about 2 GB there in variant G: two archives of about 490 MB each and the unpacked
 layouts; variant P: one archive and the layout), any `replay-<scratch>` copy, and what the worker left in
-`$TMPDIR`/`/tmp` after moving it to `$RUNS/<id>-worker-tmp/` (preflight 5); old run projects go through
+its `workerTmpdir` and `/tmp` after moving it to `$RUNS/<id>-worker-tmp/` (preflight 5); old run projects go through
 `study-run-cleanup`.
 
 ## Isolation

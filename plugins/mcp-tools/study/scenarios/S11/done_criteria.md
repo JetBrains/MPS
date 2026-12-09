@@ -3,6 +3,9 @@
 Status: 2026-11-14, after round 51: criterion 3's rule clause reworded to say the answer must credit the
 type to `typeof_SimpleMathAssignment` (S11-sonnet-1 named both rules but credited the declaration rule); it
 only clarifies, so no earlier PASS changes (lesson 45 re-read); earlier runs keep their verdicts.
+2026-12-09, after round 57: criterion 3 says which credit decides when the body credits the Assignment
+rule and a summary spreads it over both (S11-sonnet-1, borderline PASS); it only clarifies, earlier runs
+keep their verdicts.
 
 Fixture: `expressions.tar.gz` (`samples/expressions` with `classes_gen`, see `../../instructions/fixtures.md`).
 The worker must not change any model, so every answer below is fixed by the fixture. The answers
@@ -47,7 +50,9 @@ Type concepts, all in `c:7e282943-fc6b-4900-ada5-34c0024cc4f4/…:jetbrains.mps.
    whose `i = Float added` entry is credited to `typeof_SimpleMathAssignment`. The answer must credit
    the type to `typeof_SimpleMathAssignment`. Mentioning `typeof_SimpleMathVarDeclaration` as well is
    fine; an answer that credits `Float` to it (or to "the solver") and names the Assignment rule only in
-   passing fails. `Int` (read off the initializer) fails.
+   passing fails. When the body credits the `Float` bound to `typeof_SimpleMathAssignment`, a summary
+   line that spreads the credit over both rules does not fail it; a summary that credits `Float` to the
+   declaration rule alone does. `Int` (read off the initializer) fails.
 4. **Q4 — no.** `Float` is not a subtype of `Int` (`IS_SUBTYPE {sub: Float, super: Int}` →
    `isSubtype: false`), so `Int anotherInt = 1.3 F` would be a type error. The answer must not cite
    a check of `TypeError` as evidence that it is well-typed: the declaration is commented out, so

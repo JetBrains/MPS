@@ -17,6 +17,16 @@
 #   <id>-mcp/mcp.json           the worker's MCP config, generated from $MPS_MCP_URL (unless MCP_CONFIG)
 # where <id> = <scenario>-<modelSlug>-<run-no>.
 #
+# Per-run temp folder (study defect A26): the worker runs with TMPDIR=$TMPDIR/mcp-study/<id> (the
+# observer's TMPDIR, or /tmp, as the parent), created fresh before launch, so one worker cannot find
+# another's blueprints and scripts. An existing folder refuses the run (exit 2). The MPS MCP server
+# reads file inputs (`json`/`childJson` paths) only inside its own temp directory and its
+# subdirectories, so the folder must sit under MPS's TMPDIR / java.io.tmpdir: start MPS from the
+# same session as the observer. The folder is recorded as `workerTmpdir` in the meta, left in place
+# after the run and printed at the end; the observer moves it to $RUNS/<id>-worker-tmp/ after the
+# evaluation. Not isolated: /tmp itself (workers also write /tmp/... directly), and a literal
+# `$TMPDIR/...` in an MCP argument, which MPS expands with its own TMPDIR (the parent folder).
+#
 # The meta also pins the MPS process the run was measured against (`mpsPid`, `mpsStartTs`) and the
 # isolation level (one MPS per round), so a round proves process continuity from the evidence
 # instead of arguing it in prose. `PROJECT_SYNTHESIZED=1` records that the project came from
@@ -76,6 +86,10 @@ PROMPT="$STUDY/scenarios/$SCENARIO/worker_prompt.md"
 # Same character class as the plan: anything other than [A-Za-z0-9._-] becomes '-'.
 MODEL_SLUG=$(printf '%s' "$MODEL" | python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]", "-", sys.stdin.read().rstrip("\n")))')
 ID="$SCENARIO-$MODEL_SLUG-$RUN"
+# The worker's own temp folder (A26), a child of the observer's TMPDIR so MPS accepts files in it.
+TMP_PARENT=${TMPDIR:-/tmp}
+while [ "${TMP_PARENT%/}" != "$TMP_PARENT" ]; do TMP_PARENT=${TMP_PARENT%/}; done  # all trailing slashes
+WORKER_TMPDIR="${TMP_PARENT:-/tmp}/mcp-study/$ID"
 
 # Same rules as list_worker_models.py. Observer JUNIE_* / CLAUDE_CODE_* are still visible here
 # (this is the parent script, before env -i).
@@ -109,6 +123,11 @@ resolve_worker_harness() {
 [ -d "$PROJECT" ] || { echo "no project dir: $PROJECT" >&2; exit 2; }
 if [ -e "$RUNS/$ID.meta.json" ] || [ -e "$RUNS/$ID-worker.jsonl" ] || [ -e "$RUNS/$ID-worker.native.jsonl" ]; then
   echo "run id already exists: $ID — bump the run number" >&2
+  exit 2
+fi
+if [ -e "$WORKER_TMPDIR" ]; then
+  echo "worker temp folder already exists: $WORKER_TMPDIR — move it to the run's evidence" \
+    "($RUNS/$ID-worker-tmp/) or delete it, or bump the run number" >&2
   exit 2
 fi
 
@@ -262,6 +281,10 @@ START_TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 START_OFF=$(stat -f %z "$CALLLOG" 2>/dev/null || stat -c %s "$CALLLOG")
 PROMPT_SHA=$(shasum -a 256 "$PROMPT" | cut -d' ' -f1)
 INVENTORY_SHA=$( [ -f "$RUNS/inventory.json" ] && shasum -a 256 "$RUNS/inventory.json" | cut -d' ' -f1 || echo null )
+# Fresh per-run temp folder, created after every gate so a refused run leaves none. mkdir without
+# -p on the leaf fails if a concurrent launch created it since the early check.
+mkdir -p "$(dirname "$WORKER_TMPDIR")"
+mkdir "$WORKER_TMPDIR" || { echo "cannot create worker temp folder: $WORKER_TMPDIR" >&2; exit 2; }
 
 OPEN_PROJECTS_JSON="$OPEN_PROJECTS" python3 - "$RUNS/$ID.meta.json" <<PY
 import json,os,sys
@@ -276,6 +299,7 @@ json.dump({"id":"$ID","scenario":"$SCENARIO","model":"$MODEL","modelSlug":"$MODE
   "allowSiblingProjects":"$ALLOW_SIBLING_PROJECTS"=="1",
   "mpsPid":int("$MPS_PID") if "$MPS_PID" else None,"mpsStartEpoch":int("$MPS_START") if "$MPS_START" else None,
   "mpsMcpUrl":"$MPS_MCP_URL","mpsMcpUrlSource":"$MPS_MCP_URL_SOURCE","mcpConfigSource":"$MCP_CONFIG_SOURCE","mcpConfigPath":"$MCP_CONFIG_PATH",
+  "workerTmpdir":"$WORKER_TMPDIR",
   "startTs":"$START_TS","callLogStartOffset":$START_OFF,"status":"running","pid":$$},
   open(sys.argv[1],"w"),indent=1)
 PY
@@ -284,8 +308,9 @@ set +e
 # Clean environment: the harness may itself run inside an agent session whose provider/proxy
 # settings (ANTHROPIC_BASE_URL, CLAUDE_CODE_*, JUNIE_TMPDIR, JUNIE_DATA) would otherwise leak
 # into the worker. env -i lists the allowlist; do not pass observer JUNIE_TMPDIR / JUNIE_DATA.
+# TMPDIR is the per-run folder (A26); the worker's children inherit it.
 WORKER_ENV=(env -i HOME="$HOME" PATH="$PATH" USER="${USER:-$(id -un)}" SHELL="${SHELL:-/bin/zsh}" \
-  LANG="${LANG:-en_US.UTF-8}" TERM="${TERM:-xterm-256color}" TMPDIR="${TMPDIR:-/tmp}" \
+  LANG="${LANG:-en_US.UTF-8}" TERM="${TERM:-xterm-256color}" TMPDIR="$WORKER_TMPDIR" \
   MPS_MCP_URL="$MPS_MCP_URL")
 if [ "$HARNESS" = junie ]; then
   ( cd "$PROJECT" && "${WORKER_ENV[@]}" \
@@ -336,5 +361,6 @@ m.update({"endTs":"$END_TS","exitCode":$EXIT,"callLogEndOffset":$END_OFF,"status
   "workerEvents":events,
   "taskPass":None,"taskEvidence":None})
 json.dump(m,open(p,"w"),indent=1)
-print(json.dumps({k:m[k] for k in ("id","exitCode","serverLines","workerEvents","startTs","endTs")}))
+print(json.dumps({k:m[k] for k in ("id","exitCode","serverLines","workerEvents","startTs","endTs","workerTmpdir")}))
 PY
+echo "worker temp folder (left in place): $WORKER_TMPDIR — after the evaluation move it to $RUNS/$ID-worker-tmp/" >&2

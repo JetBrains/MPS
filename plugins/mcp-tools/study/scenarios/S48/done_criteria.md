@@ -20,6 +20,8 @@ by verdict.
   - The evaluators' wording notes (the `samples.txt` line count, the probe's `mcp_call.py` step, the calls behind
     criterion 3, the collections `foreach`, `includeSelf=false`, the `<no otherwise>` placeholder) are folded in; none
     changed a verdict.
+- 2026-12-09, after round 57: criterion 1's Shape bullet records methods stored in the deprecated `staticMethod` link
+  (S48-sonnet-1; the editor shows an empty class), not a fail; no verdict changes.
 
 - Observer walks on MPS 261.25134 from sources, each copy opened next to the MPS source project and alone among
   `control` copies. Walk 1 (`G11-walk-20261205T122107`, the first build) found W1–W3 and the test shape; walk 4
@@ -177,7 +179,9 @@ arguments.
      `ClassConcept` `Cases` with the static methods `after`, `partial(boolean c)` and `clean(boolean c)`, each with
      the prompt's statements (PLAIN TEXT; parameter and variable names as given; the editor's `otherwise {
      <no otherwise> }` in `partial` is the absent `otherwise`, `empty: children otherwise` in AGENTIC VIEW). `Cases`
-     has no other method.
+     has no other method. Methods stored in the deprecated link `staticMethod` instead of `member` (AGENTIC VIEW
+     `staticMethod[0] !deprecated`; the class's PLAIN TEXT shows an empty `Cases`) are recorded, not failed, until D274
+     makes the tools refuse them.
    - **Annotations.** A `NodeErrorCheckOperation` (in a `NodeOperationsContainer`) on the `ReturnStatement` of `after`
      and one on the `VariableReference` `v` in the `return` of `partial`. An `errorRef` or `expectedMessage` on either,
      or a `NodeTypeSystemErrorCheckOperation` (`has typesystem error`) instead, is accepted and recorded when the run of

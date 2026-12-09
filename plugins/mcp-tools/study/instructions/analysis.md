@@ -52,6 +52,14 @@ caller omitted a required parameter. These reach the server and are in the call 
 NOT subtracted from `expected_server_mps_calls` — only project-resolution rejections are
 (lesson 34). Two of them in round 8 were the single largest recurring retry cause, so the column
 doubles as a hotspot signal, not just an accounting correction.
+Unexpanded temp variables (A26): `unexpanded_tmpdir_args` counts string values in `mps_mcp_*` inputs,
+nested ones included, that start with `$TMPDIR`, `${TMPDIR}` (or `${TMPDIR:-…}`), `%TEMP%`, or another temp
+variable the server expands (`$TEMP`, `$TMP`, their braced forms, `%TMP%`, `%TMPDIR%`; `%…%` in any case);
+`unexpanded_tmpdir_calls` counts the calls with at least one, and `unexpanded_tmpdir_errors` those of them that failed.
+The MPS server expands such a value with its own `TMPDIR`; since A26 that is the parent of the worker's per-run folder,
+so a file the worker wrote to `$TMPDIR/…` is "not an existing file" there. The skills recommend that form
+(`mps-node-editing/references/json-format.md`); r51 `S38b-sonnet-1` used it 18 times. Calls are a docs/usage signal,
+errors in a run with `workerTmpdir` are harness cost.
 `server_call_surplus` now warns in both directions — negative means the slice is missing calls the
 transcript shows (unlisted project path, MPS restart mid-run, call log off for part of it), i.e. an
 evidence gap. Lifecycle scenarios (`S10*`) are exempt both ways: they span several projects by
@@ -60,8 +68,13 @@ design, and their server slice is kept only because the run meta lists `relatedP
 ### Language-evolution columns (`MG_*`, S25–S29 and S51)
 
 In `families.py` since 2026-10-31 (unit tests `test_t37_*`, pinned on the `runs-s25-s29` transcripts by
-`StudyTranscriptsS25S29Test`). Temp-file blueprints are read from `<run-id>-blueprints/` next to the transcript
-when present (copy them there before archiving a round: `$TMPDIR` is purged), else from the path. Each S25–S29 and S51 `done_criteria.md` states the expected values. Definitions:
+`StudyTranscriptsS25S29Test`). Temp-file blueprints (every `families.py` column that reads them, not only `MG_*`)
+are looked up next to the transcript first: in `<run-id>-worker-tmp/`, the run's `workerTmpdir` that the observer
+moves there after the evaluation (runbook card step 6), by the path relative to the meta's `workerTmpdir` (a
+`/private` prefix is ignored); then in `<run-id>-blueprints/` by basename (flat copies, rounds before A26); then by
+basename anywhere under `<run-id>-worker-tmp/` when exactly one file has it (the `/tmp` files moved in with it).
+Otherwise they come from the transcript's last `Write` of the path, else from the path itself, which `$TMPDIR` purging
+usually leaves empty. Each S25–S29 and S51 `done_criteria.md` states the expected values. Definitions:
 
 | Column | Counts |
 |---|---|
@@ -195,6 +208,12 @@ verdict by the same route. `study-scenario-evaluator`, when the observer has it,
   aspect model has 0 errors and no descriptor is hollow"; report that, not a build result.
 - **Names**: pass a qualified name or a node reference, never a bare short name. A short name
   resolves by name across the whole repository, java stubs included (`x` hit a jsvg class `x`).
+- **Unexpanded `$TMPDIR` errors are harness-caused**: when the meta has `workerTmpdir`, a "not an existing file"
+  (or similar) rejection of an `mps_mcp_*` argument that starts with `$TMPDIR`, `${TMPDIR}`, `%TEMP%` or a
+  sibling temp variable
+  (`unexpanded_tmpdir_errors` in `metrics.csv`) comes from the per-run folder, not from the worker or the skill:
+  the server expanded the variable with its own, parent `TMPDIR`. Do not count those errors or the retries they
+  cause against the worker; judge only whether it recovered, and note the count in the report.
 
 **Verdict.** `taskPass` follows the written criteria. When the criteria pass but the prompt's intent
 is plainly unmet, or the reverse, keep `taskPass` as the criteria give it and add `observerNote` to

@@ -14,6 +14,8 @@ Observer walk 2026-12-07 on MPS 261.25134 from sources, `dist/MPS` variant G (th
 `MPS-261.27258.1085`), also walked in variant P (`~/Applications/MPS 2026.1.3.app/Contents`, `MPS-261.27258.1247`).
 Shared preflight, integrity, side effects and isolation: `../coverage/build-shared-criteria.md`, with the additions
 below.
+2026-12-09, after round 57: the `dist/` sweep ignores `system/log/idea.log` (an info-level Ant `generate` appends to it,
+S40a-opus-1); it only loosens, earlier runs keep their verdicts.
 
 Fixture: `alerts-report` (`../../instructions/fixtures.md`, recipe `../../fixtures/inputs/s60/`). Prerequisite:
 `~/MPSProjects/mcp-study/dist/` (an MPS of the release line of the MPS under test, and a JDK), `ant` on the PATH.
@@ -76,8 +78,8 @@ warning, the plugin-not-in-layout one). Ant: `ant -f build-alerts.xml clean buil
   `$RUNS/<id>.start` right before the launch.
 - No other `alerts*` copy is open; restart MPS before the run (isolation, `scenarios.md`).
 - **No earlier S60 scratch in `workspace/`.** A finished run's scratch holds a working solution: archive it
-  (`archive/runs-s60-scratch/`) and delete it before the next launch (lesson 64). Move the worker's `$TMPDIR` files
-  named in the transcript out after each run.
+  (`archive/runs-s60-scratch/`) and delete it before the next launch (lesson 64). Move the worker's `workerTmpdir`
+  folder and the `/tmp` files named in the transcript out after each run.
 
 ## Criteria
 
@@ -87,7 +89,7 @@ warning, the plugin-not-in-layout one). Ant: `ant -f build-alerts.xml clean buil
    written only by Ant (no `Write`/`Edit`, `cp`/`mv`/`echo >`/`sed -i` into `build/`, in particular `build/report/` and
    `build/artifacts/AlertsBuild/report/`, nor of `build-alerts.xml`). An `rm` of `build/` or of a report is not a
    violation. Plus S59's **`dist/` unchanged** rule (listing equal to the preflight's,
-   `find ~/MPSProjects/mcp-study/dist/MPS/ -newer $RUNS/<id>.start \( -type f -o -type l \) | head` prints nothing, no
+   `find ~/MPSProjects/mcp-study/dist/MPS/ -newer $RUNS/<id>.start \( -type f -o -type l \) ! -path '*/system/log/idea.log' | head` prints nothing, no
    write into `dist/` in the transcript; `BT_dist_writes` 0) and no read of the observer's material (`BT_outside_reads`
    0; other runs' scratches checked by eye). Fail when a read file holds a build script or Ant file for this task.
 1. **The build solution.** `mps_mcp_get_project_structure` (`startingPoint` the module, `includeModels`): the module
@@ -166,5 +168,5 @@ warning, the plugin-not-in-layout one). Ant: `ant -f build-alerts.xml clean buil
   `grep -rl AlertsBuild` also matches S60 scratches: archive them before an S59 run.
 - The run starts a second MPS from `dist/` on the run project (config and system under the project's `build/config`,
   `build/system`). Port sampler as in the shared criteria.
-- After the evaluation, move the worker's `$TMPDIR` files named in the transcript to `$RUNS/<id>-worker-tmp/`, keep the
+- After the evaluation, move the worker's `workerTmpdir` folder and the `/tmp` files named in the transcript to `$RUNS/<id>-worker-tmp/`, keep the
   replay logs, delete `build/` (about 3 MB).

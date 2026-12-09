@@ -98,29 +98,29 @@ section({ side transform : left }) {
       new arraylist<string>{"heading", "mark", "full", "wall", "looking"};
     }
     action
-  text (parameterObject, editorContext, node, model, pattern)->string {
-    parameterObject;
-  }
-  can execute <always>
-  execute (parameterObject, editorContext, node, model, pattern)->void {
-    node<LogicalExpression> expression;
-    if (parameterObject.equals("heading")) {
-      expression = new node<Heading>();
-    } else if (parameterObject.equals("mark")) {
-      expression = new node<IsMark>();
-    } else if (parameterObject.equals("full")) {
-      expression = new node<IsFull>();
-    } else if (parameterObject.equals("wall")) {
-      expression = new node<IsWall>();
-    } else if (parameterObject.equals("looking")) {
-      expression = new node<Looking>();
-    } else {
-      throw new  IllegalArgumentException("Cannot find a match for " + parameterObject);
-    }
-    node<LogicalExpression> node = node.replace with(expression);
-    node.select[in: editorContext, cell: MOST_RELEVANT, selectionStart: -1];
-  }
-  <no additional features>
+      text (parameterObject, editorContext, node, model, pattern)->string {
+        parameterObject;
+      }
+      can execute <always>
+      execute (parameterObject, editorContext, node, model, pattern)->void {
+        node<LogicalExpression> expression;
+        if (parameterObject.equals("heading")) {
+          expression = new node<Heading>();
+        } else if (parameterObject.equals("mark")) {
+          expression = new node<IsMark>();
+        } else if (parameterObject.equals("full")) {
+          expression = new node<IsFull>();
+        } else if (parameterObject.equals("wall")) {
+          expression = new node<IsWall>();
+        } else if (parameterObject.equals("looking")) {
+          expression = new node<Looking>();
+        } else {
+          throw new  IllegalArgumentException("Cannot find a match for " + parameterObject);
+        }
+        node<LogicalExpression> node = node.replace with(expression);
+        node.select[in: editorContext, cell: MOST_RELEVANT, selectionStart: -1];
+      }
+      <no additional features>
 }
 
 additional methods
@@ -381,9 +381,9 @@ actions:
   action DELETE description : <no description>
                 can execute : true
                 execute : (editorContext, node)->void {
-  if (node.approveDelete [in: editorContext, cell: notKeyword]) { return ; }
-  node.replace with(node.original);
-}
+                            if (node.approveDelete [in: editorContext, cell: notKeyword]) { return ; }
+                            node.replace with(node.original);
+                          }
 
 Step_Editor 3265739055509559139
 <default> editor for concept Step
@@ -413,14 +413,23 @@ Repeat_Editor 3308300503039660369
 <default> editor for concept Repeat
   node cell layout:
      [-
- # alias # { count } times
-   % body %
- end
- -]
+      # alias # { count } times
+        % body %
+      end
+      -]
 
   inspected cell layout:
     <choose cell model>
 ```
+
+Re-pinned 2026-12-09 (D144, round 57 A24):
+- Cause: D144 (`b12c31531ae0`). PLAIN TEXT now lays an indent collection that spans several lines out line by line, so
+  a horizontal parent indents every line. On an unchanged fixture three pins differed in leading whitespace only:
+  `NegateAndAlter` (the parameterized action's `text` … `<no additional features>` lines), `RemoveNot` (the `execute`
+  body) and `Repeat_Editor` (the node cell layout collection). The other ten roots and Patrol were not touched.
+- Environment: plugin `2525a72b3e3c`, MPS 2026.1 from sources; `kaja-editor` (sha256 as in `pins.md`) alone on a fresh
+  copy, no MAKE (the prints are of lang.editor/lang.actions roots); all 13 pinned roots printed and compared after the
+  pin: 13/13 equal (trailing blanks stripped).
 
 ## Deviations
 

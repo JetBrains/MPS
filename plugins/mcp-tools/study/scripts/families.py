@@ -877,6 +877,51 @@ def read_blueprint_file(path, written_files):
         return ""
 
 
+def without_private(path):
+    """`path` without macOS's `/private` prefix (`/private/var/folders/...` is `/var/folders/...`)."""
+    return path[len("/private"):] if path.startswith("/private/") else path
+
+
+def blueprint_snapshots(transcript):
+    """A lookup from a temp-file path the worker passed to the observer's copy of that file, or None.
+    Two folders sit next to `<id>-worker.jsonl`: `<id>-worker-tmp/`, the worker's whole per-run TMPDIR
+    (the meta's `workerTmpdir`, A26) moved there after the evaluation, searched recursively; and
+    `<id>-blueprints/`, flat copies (rounds before A26). Order: the path relative to `workerTmpdir`
+    under `-worker-tmp/`, then the basename in `-blueprints/`, then the basename anywhere under
+    `-worker-tmp/` when exactly one file has it (the observer moves `/tmp` files the transcript names
+    there too)."""
+    stem = os.path.splitext(transcript)[0][:-len("-worker")]
+    worker_tmp, blueprints = stem + "-worker-tmp", stem + "-blueprints"
+    tmpdir = ""
+    try:
+        with open(stem + ".meta.json") as fh:
+            meta = json.load(fh)
+        tmpdir = (meta.get("workerTmpdir") or "") if isinstance(meta, dict) else ""
+    except (OSError, ValueError):
+        pass
+    tmpdir = without_private(str(tmpdir).rstrip("/")) if tmpdir else ""
+    by_name = collections.defaultdict(list)
+    if os.path.isdir(worker_tmp):
+        for folder, _, files in os.walk(worker_tmp):
+            for name in files:
+                by_name[name].append(os.path.join(folder, name))
+
+    def lookup(value):
+        candidate = without_private(value)
+        if tmpdir and candidate.startswith(tmpdir + "/"):
+            snap = os.path.join(worker_tmp, candidate[len(tmpdir) + 1:])
+            if os.path.isfile(snap):
+                return snap
+        name = os.path.basename(value)
+        snap = os.path.join(blueprints, name)
+        if name and os.path.isfile(snap):
+            return snap
+        matches = by_name.get(name, [])
+        return matches[0] if len(matches) == 1 else None
+
+    return lookup
+
+
 def note_reductions(name, inp, written_files):
     """S54: the `Reduction_MappingRule` nodes of a write's blueprint(s) whose own `applicableConcept` is StepNote.
     A `SET REFERENCE applicableConcept` retarget is not counted: the triplet does not say which rule it is on."""
@@ -986,15 +1031,17 @@ def fam(path):
     roles = {key: key for key in FIXTURE_ROLES.get(scenario, {})}  # (concept, live name) -> fixture key, or None
     console_text, structure_touched = "", False
     first_null_target = None
-    snapshots = os.path.splitext(path)[0][:-len("-worker")] + "-blueprints"
-    if os.path.isdir(snapshots):  # temp-file blueprints the observer copied next to the transcript (TMPDIR is purged)
-        for u in uses:
-            for key in ("json", "childJson"):
-                value = (u.get("input") or {}).get(key)
-                snap = os.path.join(snapshots, os.path.basename(value.strip())) if isinstance(value, str) else ""
-                if value and value.strip().startswith("/") and os.path.isfile(snap):
+    snapshot = blueprint_snapshots(path)
+    for u in uses:  # temp-file blueprints the observer kept next to the transcript (TMPDIR is purged)
+        for key in ("json", "childJson"):
+            value = (u.get("input") or {}).get(key)
+            snap = snapshot(value.strip()) if isinstance(value, str) and value.strip().startswith("/") else None
+            if snap:
+                try:
                     with open(snap) as fh:
                         written_files.setdefault(value.strip(), fh.read())
+                except (OSError, UnicodeDecodeError):
+                    pass
     for i, u in enumerate(uses):
         n = u["name"].split("__")[-1]
         inp = u.get("input", {})

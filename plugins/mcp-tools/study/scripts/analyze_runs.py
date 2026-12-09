@@ -69,6 +69,11 @@ TEMP_RESULT_RE = re.compile(r"mps-node-\d+\.json|/T/mps-[a-z-]*\d+|mps-mcp-resul
 # The basename of one temp result file, used to key re-reads. TEMP_RESULT_RE stays the Bash
 # classifier: its bare `mps-mcp-result` alternative would key every such file under one name.
 TEMP_FILE_NAME_RE = re.compile(r"mps-node-\d+\.json")
+# An MCP argument that starts with an unexpanded temp-directory variable. The MPS server expands
+# `$TMPDIR/...` with ITS OWN TMPDIR, which is the parent of the worker's per-run folder (A26), so a
+# file the worker wrote there is "not an existing file" for the server: a harness-only failure.
+# The server expands the same set (mps-node-editing json-format.md): $TMPDIR/$TEMP/$TMP, braced, and %…%.
+UNEXPANDED_TMPDIR_RE = re.compile(r"\s*(?:\$(?:TMPDIR|TEMP|TMP)(?!\w)|\$\{(?:TMPDIR|TEMP|TMP)[}:]|(?i:%(?:TMPDIR|TEMP|TMP)%))")
 BLUEPRINT_WRITE_RE = re.compile(r"cat\s*>|tee\s|open\([^)]*['\"]w['\"]|json\.dump\(|>\s*\S+\.json")
 # Rejected by the platform BEFORE the call is dispatched, so `ToolCallListener` never fires and the
 # call is absent from the server call log. Only project resolution behaves this way.
@@ -370,6 +375,18 @@ def temp_paths(call: dict) -> set[str]:
     if call["name"] == "Bash":
         return set(TEMP_FILE_NAME_RE.findall(str(inp.get("command", ""))))
     return set()
+
+
+def unexpanded_tmpdir_args(value) -> int:
+    """String values, nested ones included, that start with `$TMPDIR`, `${TMPDIR}`, `%TEMP%` or another
+    temp variable the server expands (`$TEMP`, `$TMP`, braced, `%TMP%`, `%TMPDIR%`)."""
+    if isinstance(value, str):
+        return 1 if UNEXPANDED_TMPDIR_RE.match(value) else 0
+    if isinstance(value, dict):
+        return sum(unexpanded_tmpdir_args(v) for v in value.values())
+    if isinstance(value, list):
+        return sum(unexpanded_tmpdir_args(v) for v in value)
+    return 0
 
 
 def temp_rereads(calls: list[dict], compactions: list[dict]) -> list[dict]:
@@ -870,6 +887,8 @@ def analyse_run(run_id: str, runs: Path):
                             "welcome_rejection": False, "modal_blocked": False,
                             "assignability_error": False, "assignability_hinted": False,
                             "parent_event": not is_child_event(ev),
+                            "unexpanded_tmpdir_args": (unexpanded_tmpdir_args(inp)
+                                                       if name.startswith("mps_mcp_") else 0),
                             "skill_read": (name == "Read" and isinstance(inp, dict)
                                            and bool(SKILL_DIR_RE.search(str(inp.get("file_path", "")))))
                                           or (name == "Bash" and isinstance(inp, dict)
@@ -1001,6 +1020,9 @@ def analyse_run(run_id: str, runs: Path):
         "bash_temp_result_reads": sum(1 for c in calls if c["bash_kind"] == "temp_result_read"),
         "bash_blueprint_writes": sum(1 for c in calls if c["bash_kind"] == "blueprint_write"),
         "temp_file_envelopes": sum(1 for c in calls if c["name"].startswith("mps_mcp_") and c["result_is_temp_file"]),
+        "unexpanded_tmpdir_args": sum(c["unexpanded_tmpdir_args"] for c in calls),
+        "unexpanded_tmpdir_calls": sum(1 for c in calls if c["unexpanded_tmpdir_args"]),
+        "unexpanded_tmpdir_errors": sum(1 for c in calls if c["unexpanded_tmpdir_args"] and c["error"]),
         "errors": sum(1 for c in calls if c["error"]), "retries": len(retries),
         "validation_loops": len(loops), "stale_incidents": stale,
         "unloaded_schema_calls": sum(1 for c in calls if c.get("unloaded_schema")) if schemas_deferred else None,

@@ -465,3 +465,36 @@
     The same walk's preflight pattern `*g32*` matched the test suites' `mcp-calllog32…` temp folders. → When a prompt asks
     for a check that deletes or rewrites artifacts, gate the artifacts by content and the route by a clean-room replay,
     not by which run wrote them last; anchor preflight name patterns (`g32*`, not `*g32*`).
+
+## From round 57 (2026-12-08/09; full study S1–S60, opus and sonnet medium, n=1)
+
+66. **A renderer change moves every pin of its output, not only the pins the gate checks.** D144 changed the leading
+    whitespace of PLAIN TEXT. The step-1a gate re-pinned S39 (62/62, 67/67). The S35 `FIXTURE.md` pins and the S38a
+    AlertBook_Editor pin went stale anyway, and two evaluators had to argue "whitespace only" (A24). → After any
+    `print_node` change, list every pin of that output in `fixtures/inputs/*/` and `scenarios/*/done_criteria.md`, and
+    gate all of them before the round. Lesson 58 asks the same for stored values.
+67. **A shared `TMPDIR` is a shared workspace, and a sweep does not make it private.** Lesson 53's sweep ran. Even so,
+    `S41-sonnet-1` found the `$TMPDIR/gw` that `S41-opus-1` had left minutes earlier (generator script, expected output,
+    blueprints). `bp` held 18 stale files, and S35's `kaja` leftovers reached S40's preflight. The same sharing lost
+    evidence: `S60-opus-1`'s blueprint file was gone before the analysis, so its `RC_*` counters read 0 (A26). → Give
+    each worker its own temp folder and archive it with the run. Until that exists, copy each run's temp-file
+    blueprints into `<run-id>-blueprints/` right after the run, not at archive time. (Since 2026-12-09 it exists:
+    `run_worker.sh` sets a per-run `TMPDIR`, the observer moves it to `<id>-worker-tmp/`, and `families.py` reads
+    blueprints there as well as in `<run-id>-blueprints/`.)
+68. **Old scratch copies in `workspace/` are one path completion away from the wrong evaluation.** Before
+    `S55-opus-1`'s evaluation, a 12-07 rehearsal copy of the same cell was opened instead of the run's scratch. Both
+    names start with `S55-opus-1-`. It cost an extra MPS restart. → Before a round, archive every scratch from earlier
+    days (lesson 64 covers same-day runs), and open evaluation projects only by the exact path in `projects.txt`.
+69. **In zsh, an unmatched glob aborts the whole command line, and unquoted variables are not split into words.**
+    Workers still hit the glob abort (`S39a-opus-1:84`, `S38b-opus-1:36`), and so did this wrap-up. A loop over
+    `archive/runs/r53/S*-sonnet-1-worker.jsonl` aborted with "no matches found" (round 53 ran opus only). A
+    `set -- $a` loop handed one word to `show_steps.py`. → In observer and analysis shell code, glob through `find`
+    or Python's `glob`, or `setopt null_glob` first. Read argument lists with `while read`, not with word splitting.
+70. **An observer's candidate list is a list of hypotheses.** Of 73 candidates, two fell on reading the evidence:
+    - `S43-opus-1:30`, "a quick fix applied without reporting it": the answer carries `details.appliedQuickFixes`;
+    - the "caret cell ids inside a component" docs gap: it is documented in `cell-ids.md:7` and routed from two
+      files.
+
+    The PLAUSIBLE D249 interaction (`S50-sonnet-1`) turned out to be D86's old gap. → Before filing, open the tool
+    result at full length with `show_steps.py` and grep the skills for the claimed gap. File what is left, and name the
+    refuted candidates in the report. This is lesson 52 (claims about analysis tools) applied to product claims.

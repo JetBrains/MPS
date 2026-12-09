@@ -215,7 +215,8 @@ RUNS=$HOME/MPSProjects/mcp-study/runs
     stopped over MCP; delete any `<proj>-target` directory an S10 run left and any `<run>-probe` copy an S51 probe left (`fixtures/inputs/s51r2/probe_customer.py` deletes its own; a leftover means it could not shut MPS down); clean
     `~/MPSProjects/mcp-study/workspace/`, `~/.claude.json` project entries, and
     `~/.claude/projects/-…-mcp-study-workspace-*/` memory dirs (also any older `mcp-study-proj-` prefix); Junie workers may leave
-    `~/.junie/sessions` — do not auto-delete them; keep the call-log listener. The capture
+    `~/.junie/sessions` — do not auto-delete them; keep the call-log listener. `$TMPDIR/mcp-study/` must be empty:
+    move a run folder still there to `$RUNS/<id>-worker-tmp/` before the `$RUNS` move. The capture
     file lives in `$TMPDIR`, outside that cleanup, so a later round can still relaunch.
 
 
@@ -331,6 +332,17 @@ is `<scenario>-<modelSlug>-<run-no>` (`modelSlug` replaces characters other than
 with `-`). Writes `<id>.meta.json` (includes `harness` and `modelSlug`), `<id>-worker.jsonl`,
 `<id>-worker.stderr`, `<id>-server.jsonl` (call-log slice by byte offsets), `<id>-install.json`,
 `<id>-mcp/mcp.json` (the worker's MCP config, unless `MCP_CONFIG` is set).
+Each worker gets its own temp folder (defect A26): `run_worker.sh` creates `$TMPDIR/mcp-study/<id>/`
+(the observer's `TMPDIR`, else `/tmp`, as the parent) after every gate and launches the worker with
+`TMPDIR` set to it, so blueprints, scripts and logs of one run cannot be found by the next; an existing
+folder exits 2 before any side effect. The meta records it as `workerTmpdir`, the last stdout line
+and stderr repeat it, and the folder is left in place for the evaluator. The MPS MCP server reads
+`json`/`childJson` file inputs anywhere inside its own temp directory (`java.io.tmpdir`, its
+`TMPDIR`/`TEMP`/`TMP`, on macOS also `/tmp`), subdirectories included, so start MPS from the observer's
+session (`mps_control.sh`), where both share one `TMPDIR`. Not isolated: `/tmp` itself (workers also
+write `/tmp/...` directly), the server's own result files (`mps-node-*.json` in MPS's temp
+directory), and a literal `$TMPDIR/...` passed in an MCP argument, which the server expands with
+its own `TMPDIR`, the parent folder, so the file the worker wrote is not found there.
 The MCP URL is resolved once, before anything talks to MPS. A non-empty `MPS_MCP_URL` is used as
 given and must answer the MCP handshake (`tools_inventory.py --out /dev/null`). Otherwise
 `mps_mcp_url.py --json` detects it and the result must be `confirmed: true` (the server answered as
@@ -384,7 +396,7 @@ bound for Junie: Junie 3452.1 has no `--max-turns` (and no `--verbose` / `--perm
 `--brave` is interactive-only). The meta file's `pid` is
 `run_worker.sh`'s own pid (useful for `kill`), not the worker CLI process. Re-running an id is
 refused (exit 2) — bump the run number instead. Worker prompts use the cwd as `projectPath`.
-The child CLI runs under `env -i HOME PATH USER SHELL LANG TERM TMPDIR` because an agent session
+The child CLI runs under `env -i HOME PATH USER SHELL LANG TERM TMPDIR` (`TMPDIR` = the per-run folder above) because an agent session
 leaks `ANTHROPIC_BASE_URL` / `CLAUDE_CODE_*` / `JUNIE_TMPDIR` / `JUNIE_DATA` (do not pass observer
 Junie temp dirs); `MPS_MCP_URL` is forwarded. Claude: `--permission-mode bypassPermissions
 --mcp-config $RUNS/<id>-mcp/mcp.json --strict-mcp-config --output-format stream-json --verbose
@@ -792,6 +804,6 @@ line; it does not detect the port itself.
    (SMOKE), reopen `<proj>`, record the pid; the evaluator runs criteria 2–5 (criterion 2 through
    `fixtures/inputs/s57/structure_check.py`), then the hidden probe (`fixtures/inputs/s57/probe_calc_fn.py`, never `--keep`)
    last; S57 has no test run.
-6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. 7. Tell the user the path, then
+6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. Then move the run's `workerTmpdir` (`$TMPDIR/mcp-study/<id>/`) to `$RUNS/<id>-worker-tmp/`, and the `/tmp/...` files the transcript names with it (`/tmp` is shared). 7. Tell the user the path, then
    close with `mps_mcp_close_project` (`force=false`; `MODAL_BLOCKED` → user dismisses the dialog);
    for S10 close and delete `<proj>-target` as well.

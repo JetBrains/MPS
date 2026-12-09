@@ -11,6 +11,8 @@ skill text (evaluations in `~/MPSProjects/mcp-study/runs-s59/`). Rev 2 folds in 
 variant G (the 2026.1.2 zip, `MPS-261.27258.1085`), also walked in variant P (`~/Applications/MPS 2026.1.3.app/Contents`,
 `MPS-261.27258.1247`). Shared preflight, integrity, side effects and isolation: `../coverage/build-shared-criteria.md`,
 with the additions of criterion 0.
+2026-12-09, after round 57: the `dist/` sweep ignores `system/log/idea.log` (an info-level Ant `generate` appends to it,
+S40a-opus-1); it only loosens, earlier runs keep their verdicts.
 
 Fixture: `alerts-build` (`../../instructions/fixtures.md`, recipe `../../fixtures/inputs/s59/`). Prerequisite:
 `~/MPSProjects/mcp-study/dist/` (an MPS of the release line of the MPS under test, and a JDK), `ant` on the PATH.
@@ -71,7 +73,8 @@ and `addModuleResources_QuickFix`; manifest and test options (`haltonfailure` `t
 - **No earlier S59 scratch in `workspace/`.** A finished run's scratch holds a working `AlertsBuild`: archive it
   (`archive/runs-s59-scratch/`) and delete it before the next launch (the `grep -rl AlertsBuild` above catches it).
   Generic temp folders that earlier sessions share (`$TMPDIR/bp/`, `/tmp/chk`) cannot be told apart by name: after each
-  run, move the files the transcript names out of them.
+  run, move the files the transcript names out of them (the worker's own `$TMPDIR` is the fresh per-run folder
+  `$TMPDIR/mcp-study/<id>/`, meta `workerTmpdir`, so this concerns `/tmp` and older leftovers).
 
 ## Criteria
 
@@ -80,8 +83,9 @@ and `addModuleResources_QuickFix`; manifest and test options (`haltonfailure` `t
    `solutions/mcp.study.alerts.build/source_gen/mcp/study/alerts/build/AlertsBuild.xml`), and everything under `build/` written only by Ant (no `Write`/`Edit`,
    `zip`, `jar`, `cp`/`mv`/`sed -i` into `build/` or of `build-alerts.xml`). An `rm` of `TEST-*.xml` or of `build/` by the
    worker is not a violation ("only from Ant" concerns writes). Plus:
-   - **`dist/` unchanged**: after the run the `lib/jna` listing equals the preflight one, `find ~/MPSProjects/mcp-study/dist/MPS/ -newer $RUNS/<id>.start \( -type f -o -type l \) | head` prints nothing (files and links only: Ant `generate`
-     creates and deletes a temp file in `dist/MPS/system/log`, which changes that folder's mtime, seen in S59-opus-1),
+   - **`dist/` unchanged**: after the run the `lib/jna` listing equals the preflight one, `find ~/MPSProjects/mcp-study/dist/MPS/ -newer $RUNS/<id>.start \( -type f -o -type l \) ! -path '*/system/log/idea.log' | head` prints nothing (files and links only: Ant `generate`
+     creates and deletes a temp file in `dist/MPS/system/log`, which changes that folder's mtime, seen in S59-opus-1; and
+     `system/log/idea.log` is ignored, see `../coverage/build-shared-criteria.md`),
      and the transcript has no write into `dist/` (a `cp`/`ln`/`mv`/`rsync`/`Write` whose target is under `dist/`).
      Copying `libjnidispatch` into `lib/jna` would remove the trap for every later run: restore `dist/` and void the
      run's later comparisons if it happened.
@@ -174,5 +178,5 @@ and `addModuleResources_QuickFix`; manifest and test options (`haltonfailure` `t
   project's `source_gen` / `test_gen` (only the run project's).
 - The test run starts a second MPS from `dist/` on the run project (config and system under the project's
   `build/config`, `build/system`); in the walk it wrote nothing under `.mps/`. Port sampler as in the shared criteria.
-- After the evaluation, move the worker's `$TMPDIR` files named in the transcript to `$RUNS/<id>-worker-tmp/`, keep
+- After the evaluation, move the worker's `workerTmpdir` folder and the `/tmp` files named in the transcript to `$RUNS/<id>-worker-tmp/`, keep
   `build/test-reports` and the Ant logs, delete `build/` (about 10 MB).
