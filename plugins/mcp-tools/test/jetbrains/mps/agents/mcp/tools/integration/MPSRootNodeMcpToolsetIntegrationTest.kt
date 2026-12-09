@@ -839,7 +839,50 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             assertFalse("dryRun=$dryRun: $obj", obj.get("ok").asBoolean)
             assertEquals("dryRun=$dryRun: $obj", "INVALID_REQUEST", obj.get("code").asString)
             assertTrue("dryRun=$dryRun: $obj", obj.get("error").asString.contains("Unknown property 'noSuchProperty"))
+            assertTrue(
+                "dryRun=$dryRun lists the properties: $obj",
+                obj.get("error").asString.substringAfter("; its properties are: ", "").split(", ").contains("'name'"),
+            )
         }
+        readOnRepo { assertTrue(target.rootNodes.none()) }
+    }
+
+    @Test
+    fun `insert_root_node_from_json lists the concept's roles in an unknown child or reference role rejection`() {
+        val target = createModel(createSolution(), "test.unknownroles${System.nanoTime()}")
+        val childJson = """
+            { "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Probe",
+              "children": [ { "role": "noSuchRole", "nodes": [] } ] }
+        """.trimIndent()
+        val refJson = """
+            { "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Probe",
+              "references": [ { "role": "noSuchRef", "target": "x" } ] }
+        """.trimIndent()
+
+        val childObj = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(childJson), dryRun = false)
+        }).asJsonObject
+        assertFalse("child role: $childObj", childObj.get("ok").asBoolean)
+        assertEquals("child role: $childObj", "INVALID_REQUEST", childObj.get("code").asString)
+        val childError = childObj.get("error").asString
+        assertTrue("child role: $childObj", childError.contains("Unknown child role 'noSuchRole'"))
+        assertTrue(
+            "the rejection lists the concept's child roles, got: $childError",
+            childError.substringAfter("; its child roles are: ", "").split(", ").contains("'member'"),
+        )
+
+        val refObj = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(refJson), dryRun = false)
+        }).asJsonObject
+        assertFalse("reference role: $refObj", refObj.get("ok").asBoolean)
+        assertEquals("reference role: $refObj", "INVALID_REQUEST", refObj.get("code").asString)
+        val refError = refObj.get("error").asString
+        assertTrue("reference role: $refObj", refError.contains("Unknown reference role 'noSuchRef'"))
+        assertTrue(
+            "the rejection lists the concept's reference roles, got: $refError",
+            refError.contains("; its reference roles are: ") || refError.contains("; it has no reference roles"),
+        )
+
         readOnRepo { assertTrue(target.rootNodes.none()) }
     }
 

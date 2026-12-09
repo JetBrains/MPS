@@ -1465,7 +1465,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                     }
                     throw McpInvalidRequestException(
                         "Unknown property '$propName' at $propPath: " +
-                                "concept '${sConcept.name}' has no such property"
+                                "concept '${sConcept.name}' has no such property" + knownPropertiesSuffix(sConcept)
                     )
                 }
                 if (isUnsetDefaultProperty(propObject, sProperty, propValue)) {
@@ -1516,7 +1516,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         undeclaredRoleRejection("Reference role", roleName, refPath, sConcept, "stored reference")
                     } else McpInvalidRequestException(
                         "Unknown reference role '$roleName' at $refPath: " +
-                                "concept '${sConcept.name}' has no such reference link"
+                                "concept '${sConcept.name}' has no such reference link" + knownReferenceRolesSuffix(sConcept)
                     )
                 if (!targetRefStr.isNullOrEmpty()) {
                     val factoryTarget = if (deferred != null) previousTargetOf(newNode, link) else null
@@ -1597,7 +1597,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                     undeclaredRoleRejection("Child role", roleName, rolePath, sConcept, "stored children")
                 } else McpInvalidRequestException(
                     "Unknown child role '$roleName' at $rolePath: " +
-                            "concept '${sConcept.name}' has no such containment link"
+                            "concept '${sConcept.name}' has no such containment link" + knownChildRolesSuffix(sConcept)
                 )
             // The blueprint is authoritative for the roles it names: drop whatever the node factory
             // put in this role so the two don't accumulate. Roles the blueprint does NOT name keep
@@ -2192,7 +2192,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: throw McpInvalidRequestException("Missing 'name' at $path")
             val property = concept.properties.find { it.name == propName }
                 ?: throw if (isMarkedUndeclared(entry)) undeclaredTypeFeature("Property", propName, path, concept)
-                else McpInvalidRequestException("Unknown property '$propName' at $path: concept '${concept.name}' has no such property")
+                else McpInvalidRequestException("Unknown property '$propName' at $path: concept '${concept.name}' has no such property" + knownPropertiesSuffix(concept))
             val propValue = entry.optionalBlueprintPropertyValue("value", path)
             if (isUnsetDefaultProperty(entry, property, propValue)) {
                 node.setProperty(property, null)
@@ -2208,7 +2208,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: throw McpInvalidRequestException("Missing 'role' at $path")
             val link = concept.referenceLinks.find { it.name == roleName }
                 ?: throw if (isMarkedUndeclared(entry)) undeclaredTypeFeature("Reference role", roleName, path, concept)
-                else McpInvalidRequestException("Unknown reference role '$roleName' at $path: concept '${concept.name}' has no such reference link")
+                else McpInvalidRequestException("Unknown reference role '$roleName' at $path: concept '${concept.name}' has no such reference link" + knownReferenceRolesSuffix(concept))
             if (entry.get("target")?.isJsonNull == true) {
                 throw McpInvalidRequestException(
                     "Reference '$roleName' at $path has target null: it was unresolved when printed, so the type cannot be rebuilt from it"
@@ -2244,7 +2244,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: throw McpInvalidRequestException("Missing 'role' at $rolePath")
             val link = concept.containmentLinks.find { it.name == roleName }
                 ?: throw if (isMarkedUndeclared(entry)) undeclaredTypeFeature("Child role", roleName, rolePath, concept)
-                else McpInvalidRequestException("Unknown child role '$roleName' at $rolePath: concept '${concept.name}' has no such containment link")
+                else McpInvalidRequestException("Unknown child role '$roleName' at $rolePath: concept '${concept.name}' has no such containment link" + knownChildRolesSuffix(concept))
             // A role printed as summaries (a depth-limited print_node) does not carry the child trees.
             if (!entry.has("nodes")) {
                 throw McpInvalidRequestException(
@@ -2351,7 +2351,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         }
                         throw McpInvalidRequestException(
                             "Unknown property '$propName' at $propPath: " +
-                                    "concept '${sConcept.name}' has no such property"
+                                    "concept '${sConcept.name}' has no such property" + knownPropertiesSuffix(sConcept)
                         )
                     }
                 if (isUnsetDefaultProperty(propObject, sProperty, propValue)) {
@@ -2390,7 +2390,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                             undeclaredRoleRejection("Child role", roleName, rolePath, sConcept, "stored children")
                         } else McpInvalidRequestException(
                             "Unknown child role '$roleName' at $rolePath: " +
-                                    "concept '${sConcept.name}' has no such containment link"
+                                    "concept '${sConcept.name}' has no such containment link" + knownChildRolesSuffix(sConcept)
                         )
                     childNodes.forEachIndexed { nodeIndex, nodeElement ->
                         val childPath = "$rolePath.nodes[$nodeIndex]"
@@ -2431,7 +2431,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                             undeclaredRoleRejection("Reference role", roleName, refPath, sConcept, "stored reference")
                         } else McpInvalidRequestException(
                             "Unknown reference role '$roleName' at $refPath: " +
-                                    "concept '${sConcept.name}' has no such reference link"
+                                    "concept '${sConcept.name}' has no such reference link" + knownReferenceRolesSuffix(sConcept)
                         )
                     if (targetRefStr.isNullOrEmpty()) return@forEachIndexed
 
@@ -2776,7 +2776,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         gate.require(parent.concept, "Concept '${structureQualifiedName(parent.concept)}' of parent node '$nodeReference'", NODE_EDIT_NOT_BUILT)
         val role = parent.concept.containmentLinks.find { it.name == childRole }
             ?: gate.staleFeature(parent.concept, StructureDeclarations.FeatureKind.CHILD, childRole, "parameter childRole", NODE_EDIT_NOT_BUILT)?.let { throw it }
-            ?: return errJson("Child role '$childRole' not found in concept '${parent.concept.name}'", McpErrorCode.NOT_FOUND)
+            ?: return errJson("Child role '$childRole' not found in concept '${parent.concept.name}'" + knownChildRolesSuffix(parent.concept), McpErrorCode.NOT_FOUND)
 
         // Snapshot existing children only for multi-cardinality roles; for 0..1 / 1 the
         // count and order are irrelevant — the role either replaces or rejects.
@@ -2901,7 +2901,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             gate.require(node.concept, "Concept '${structureQualifiedName(node.concept)}' of node '$nodeReference'", NODE_EDIT_NOT_BUILT)
             val sReferenceLink = node.concept.referenceLinks.find { it.name == referenceRole }
                 ?: gate.staleFeature(node.concept, StructureDeclarations.FeatureKind.REFERENCE, referenceRole, "parameter referenceRole", NODE_EDIT_NOT_BUILT)?.let { throw it }
-                ?: return@executeShortCommandOnEdt errJson("Reference link '$referenceRole' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
+                ?: return@executeShortCommandOnEdt errJson("Reference link '$referenceRole' not found in concept '${node.concept.name}'" + knownReferenceRolesSuffix(node.concept), McpErrorCode.NOT_FOUND)
 
             var fixResult: FixReferencesResult? = null
             val warnings = mutableListOf<String>()

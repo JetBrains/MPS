@@ -352,6 +352,22 @@ abstract class AbstractOps : McpToolset {
         internal fun structureQualifiedName(concept: SAbstractConcept): String {
             return concept.language.qualifiedName + ".structure." + concept.name
         }
+
+        /**
+         * Suffixes for an unknown-feature rejection that name the features [concept] does have,
+         * inherited ones included, so the retry needs no mps_mcp_get_concept_details call (D128).
+         */
+        internal fun knownPropertiesSuffix(concept: SAbstractConcept): String =
+            knownFeaturesSuffix("properties", concept.properties.map { it.name })
+
+        internal fun knownChildRolesSuffix(concept: SAbstractConcept): String =
+            knownFeaturesSuffix("child roles", concept.containmentLinks.map { it.name })
+
+        internal fun knownReferenceRolesSuffix(concept: SAbstractConcept): String =
+            knownFeaturesSuffix("reference roles", concept.referenceLinks.map { it.name })
+
+        private fun knownFeaturesSuffix(kind: String, names: List<String>): String =
+            if (names.isEmpty()) "; it has no $kind" else "; its $kind are: " + names.distinct().joinToString(", ") { "'$it'" }
     }
 
     // ---- helpers ----

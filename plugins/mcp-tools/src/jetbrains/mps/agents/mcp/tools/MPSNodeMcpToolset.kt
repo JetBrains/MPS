@@ -2000,7 +2000,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
     ): String {
         val conceptName = node.concept.name
         val stored = node.properties.find { it.name == propertyName }
-            ?: return errJson("Property '$propertyName' not found in concept '$conceptName'", McpErrorCode.NOT_FOUND)
+            ?: return errJson("Property '$propertyName' not found in concept '$conceptName'" + knownPropertiesSuffix(node.concept), McpErrorCode.NOT_FOUND)
         val value = node.getProperty(stored)
         if (propertyValue != null) {
             return errJson(
@@ -2101,7 +2101,8 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         ?: gate.staleFeature(parent.concept, StructureDeclarations.FeatureKind.CHILD, childRole, "parameter childRole", NODE_EDIT_NOT_BUILT)?.let { throw it }
                         ?: return@executeShortCommandOnEdt errJson(
                             "Child role '$childRole' not found in concept '${parent.concept.name}'" +
-                                (if (parentGiven) "" else " (the parent inferred from '$effectiveChildRef')"),
+                                (if (parentGiven) "" else " (the parent inferred from '$effectiveChildRef')") +
+                                knownChildRolesSuffix(parent.concept),
                             McpErrorCode.NOT_FOUND
                         )
                     if (childNode.containmentLink != found) {

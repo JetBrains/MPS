@@ -555,7 +555,7 @@ class MPSJavaMcpToolset : AbstractNodeOps() {
         val requestedLink = requestedParent.concept.containmentLinks.find { it.name == roleName }
             ?: gate.staleFeature(requestedParent.concept, StructureDeclarations.FeatureKind.CHILD, roleName, "insert.role", NODE_EDIT_NOT_BUILT)?.let { throw it }
             ?: return InsertOutcome.Err(errJson(
-                "Child role '$roleName' not found in concept '${requestedParent.concept.name}'",
+                "Child role '$roleName' not found in concept '${requestedParent.concept.name}'" + knownChildRolesSuffix(requestedParent.concept),
                 McpErrorCode.NOT_FOUND
             ))
 

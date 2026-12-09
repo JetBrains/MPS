@@ -1190,7 +1190,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
             val node = sNodeRef.resolve(repo)
                 ?: return@executeShortReadOnEdt errJson("Node '$nodeReference' not found", McpErrorCode.NOT_FOUND)
             val sProperty = node.concept.properties.find { it.name == propertyName }
-                ?: return@executeShortReadOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
+                ?: return@executeShortReadOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'" + knownPropertiesSuffix(node.concept), McpErrorCode.NOT_FOUND)
             val type = sProperty.type
             if (type is SEnumeration) {
                 val list = type.literals.map { literal ->

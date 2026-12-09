@@ -124,6 +124,10 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val response = runTool(toolset) { it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(ref, "no_such_property", null))) }
         val rowError = expectBatchRowError(response, 0)
         assertTrue("inner row error must mention 'not found', got: $rowError", rowError.contains("not found"))
+        assertTrue(
+            "the rejection lists the concept's properties, got: $rowError",
+            rowError.substringAfter("; its properties are: ", "").split(", ").contains("'name'"),
+        )
     }
 
     // ── reference setters ────────────────────────────────────────────────────────
@@ -171,6 +175,10 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val response = runTool(toolset) { it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(ref, "no_such_role", null))) }
         val rowError = expectBatchRowError(response, 0)
         assertTrue("inner row error must mention 'not found', got: $rowError", rowError.contains("not found"))
+        assertTrue(
+            "the rejection lists the concept's reference roles, got: $rowError",
+            rowError.substringAfter("; its reference roles are: ", "").split(", ").contains("'extends'"),
+        )
     }
 
     @Test
