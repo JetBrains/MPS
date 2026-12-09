@@ -208,6 +208,7 @@ abstract class AbstractOps : McpToolset {
         protected const val MAX_PROBLEM_NODES_PER_MESSAGE: Int = 5
         protected const val MAX_INFO_QUICK_FIX_IDS: Int = 3
         protected const val MAX_PROBLEM_MESSAGE_CHARS: Int = 300
+        protected const val MAX_PROBLEM_NODE_NAME_CHARS: Int = 80
         protected const val MAX_INTERNAL_ERROR_DETAIL_CHARS: Int = 500
 
         /**
@@ -2813,11 +2814,19 @@ abstract class AbstractOps : McpToolset {
     protected data class ProblemCounts(val errors: Int, val warnings: Int)
 
     /**
+     * Concept short name and name (stored name, else presentation, cut at [MAX_PROBLEM_NODE_NAME_CHARS];
+     * null when blank) of a node a [ProblemTally] lists (D126).
+     */
+    protected class ProblemNodeLabel(val concept: String, val name: String?)
+
+    /**
      * One distinct `(severity, message)` group in a [ProblemSummary], in first-occurrence order.
      * [count] counts report items; [nodes] holds the distinct reporting nodes in first-occurrence
      * order, so it can be shorter than [count] (a node reporting the text twice, or model-level
      * items without a node). [node] is the first of them (D119). [quickFixIds] is filled only by
-     * [infoSummary]: the quick-fix ids found on [node] (D118).
+     * [infoSummary]: the quick-fix ids found on [node] (D118). [labels] holds a [ProblemNodeLabel]
+     * for each node of [nodes] that was at hand when it was tallied (D126); a node without one is
+     * rendered by reference only.
      */
     protected class ProblemTally(
         val severity: MessageStatus,
@@ -2826,12 +2835,24 @@ abstract class AbstractOps : McpToolset {
         val nodes: LinkedHashSet<SNodeReference>,
         var hasQuickFix: Boolean,
         val quickFixIds: LinkedHashSet<String> = LinkedHashSet(),
+        val labels: HashMap<SNodeReference, ProblemNodeLabel> = HashMap(),
     ) {
         constructor(severity: MessageStatus, message: String, count: Int, node: SNodeReference?, hasQuickFix: Boolean) :
             this(severity, message, count, LinkedHashSet<SNodeReference>().also { if (node != null) it.add(node) }, hasQuickFix)
 
         val node: SNodeReference?
             get() = nodes.firstOrNull()
+    }
+
+    /** The [ProblemNodeLabel] of [node]; a presentation that throws yields no name, never a failed check (D126). */
+    protected fun problemNodeLabel(node: SNode): ProblemNodeLabel {
+        val name = node.name ?: try {
+            node.presentation
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+        return ProblemNodeLabel(node.concept.name, name?.takeIf { it.isNotBlank() }?.let { truncateProblemMessage(it, MAX_PROBLEM_NODE_NAME_CHARS) })
     }
 
     /** Error/warning counts plus distinct-message [tallies] (in first-occurrence order) for [problemSummary]. */
@@ -2860,7 +2881,8 @@ abstract class AbstractOps : McpToolset {
         var warnings = 0
         val tallies = LinkedHashMap<Pair<MessageStatus, String>, ProblemTally>()
 
-        fun record(severity: MessageStatus, message: String, nodeRef: SNodeReference?, hasQuickFix: Boolean) {
+        fun record(severity: MessageStatus, message: String, n: SNode, hasQuickFix: Boolean) {
+            val nodeRef = n.reference
             when (severity) {
                 MessageStatus.ERROR -> errors++
                 MessageStatus.WARNING -> warnings++
@@ -2871,30 +2893,32 @@ abstract class AbstractOps : McpToolset {
             val existing = tallies[key]
             if (existing != null) {
                 existing.count++
-                if (nodeRef != null) existing.nodes.add(nodeRef)
+                existing.nodes.add(nodeRef)
+                existing.labels.getOrPut(nodeRef) { problemNodeLabel(n) }
                 if (hasQuickFix) existing.hasQuickFix = true
             } else {
-                tallies[key] = ProblemTally(severity, message, 1, nodeRef, hasQuickFix)
+                val created = ProblemTally(severity, message, 1, nodeRef, hasQuickFix)
+                created.labels[nodeRef] = problemNodeLabel(n)
+                tallies[key] = created
             }
         }
 
         fun visit(n: SNode) {
             val nodeProblems = problems[n] ?: emptyList()
-            val nodeRef = n.reference
             for (item in nodeProblems) {
                 if (isProblemSeverity(item.severity)) {
                     val hasFix = QuickFixReportItem.FLAVOUR_QUICKFIX.getCollection(item).isNotEmpty()
-                    record(item.severity, item.message, nodeRef, hasFix)
+                    record(item.severity, item.message, n, hasFix)
                 }
             }
             for (prop in n.concept.properties) {
                 val propertyState = getPropertyState(n, prop)
                 if (propertyState.isEmptyEnum) {
-                    record(MessageStatus.ERROR, "Empty enumeration property: '${prop.name}'", nodeRef, false)
+                    record(MessageStatus.ERROR, "Empty enumeration property: '${prop.name}'", n, false)
                 }
                 val propProblems = nodeProblems.filter { (it.messageTarget as? PropertyMessageTarget)?.role == prop.name }
                 if (propertyState.isInvalid && propProblems.none { it.message.contains("invalid", ignoreCase = true) }) {
-                    record(MessageStatus.ERROR, "Property value is invalid: '${prop.name}'", nodeRef, false)
+                    record(MessageStatus.ERROR, "Property value is invalid: '${prop.name}'", n, false)
                 }
             }
             for (child in n.children) visit(child)
@@ -2914,8 +2938,9 @@ abstract class AbstractOps : McpToolset {
      * Counts and tallies `ERROR`/`WARNING` model-level problems for a module `perRoot` row (D83 §2).
      * For a [NodeReportItem], `node` is its node; otherwise `node` is null. `hasQuickFix` is always
      * false because [modelWithProblemsJsonObject] never lists quick fixes on model-level items (§1).
+     * With [repository], a node item's node is resolved for its [ProblemNodeLabel] (D126).
      */
-    protected fun modelProblemSummary(modelProblems: List<ModelReportItem>): ProblemSummary {
+    protected fun modelProblemSummary(modelProblems: List<ModelReportItem>, repository: SRepository? = null): ProblemSummary {
         var errors = 0
         var warnings = 0
         val tallies = LinkedHashMap<Pair<MessageStatus, String>, ProblemTally>()
@@ -2926,18 +2951,19 @@ abstract class AbstractOps : McpToolset {
                 else -> continue
             }
             val key = problem.severity to problem.message
-            val existing = tallies[key]
-            if (existing != null) {
-                existing.count++
-                (problem as? NodeReportItem)?.node?.let { existing.nodes.add(it) }
-            } else {
-                tallies[key] = ProblemTally(
-                    problem.severity,
-                    problem.message,
-                    1,
-                    (problem as? NodeReportItem)?.node,
-                    false,
-                )
+            val ref = (problem as? NodeReportItem)?.node
+            val tally = tallies[key]?.also {
+                it.count++
+                ref?.let { r -> it.nodes.add(r) }
+            } ?: ProblemTally(problem.severity, problem.message, 1, ref, false).also { tallies[key] = it }
+            if (ref != null && repository != null && ref !in tally.labels) {
+                val resolved = try {
+                    ref.resolve(repository)
+                } catch (e: Exception) {
+                    rethrowIfCancellation(e)
+                    null
+                }
+                if (resolved != null) tally.labels[ref] = problemNodeLabel(resolved)
             }
         }
         return ProblemSummary(errors, warnings, tallies)
@@ -2953,10 +2979,19 @@ abstract class AbstractOps : McpToolset {
             if (existing != null) {
                 existing.count += t.count
                 existing.nodes.addAll(t.nodes)
+                t.labels.forEach { (ref, label) -> existing.labels.putIfAbsent(ref, label) }
                 if (t.hasQuickFix) existing.hasQuickFix = true
                 // An existing key keeps its own quickFixIds: they are its first node's (D118).
             } else {
-                into[key] = ProblemTally(t.severity, t.message, t.count, LinkedHashSet(t.nodes), t.hasQuickFix, LinkedHashSet(t.quickFixIds))
+                into[key] = ProblemTally(
+                    severity = t.severity,
+                    message = t.message,
+                    count = t.count,
+                    nodes = LinkedHashSet(t.nodes),
+                    hasQuickFix = t.hasQuickFix,
+                    quickFixIds = LinkedHashSet(t.quickFixIds),
+                    labels = HashMap(t.labels),
+                )
             }
         }
     }
@@ -2983,6 +3018,8 @@ abstract class AbstractOps : McpToolset {
                     it.nodes.add(nodeRef)
                 } ?: ProblemTally(item.severity, item.message, 1, nodeRef, false).also { tallies[key] = it }
                 if (tally.node == nodeRef) {
+                    // infoMessages write only `node` (D126): label just that one.
+                    tally.labels.getOrPut(nodeRef) { problemNodeLabel(n) }
                     QuickFixReportItem.FLAVOUR_QUICKFIX.getCollection(item).mapTo(tally.quickFixIds) { quickFixId(it) }
                 }
             }
@@ -2993,8 +3030,8 @@ abstract class AbstractOps : McpToolset {
     }
 
     /**
-     * Adds `infoMessages` (at most [MAX_PROBLEM_MESSAGES_PER_ROW] groups, `node` and `moreNodes` only,
-     * up to [MAX_INFO_QUICK_FIX_IDS] `quickFixIds` each) and `moreInfoMessages` to [details]. No-op
+     * Adds `infoMessages` (at most [MAX_PROBLEM_MESSAGES_PER_ROW] groups, `node` (with `nodeConcept` /
+     * `nodeName`) and `moreNodes` only, up to [MAX_INFO_QUICK_FIX_IDS] `quickFixIds` each) and `moreInfoMessages` to [details]. No-op
      * when [tallies] is empty (D118).
      */
     protected fun addInfoMessages(details: MutableMap<String, Any?>, tallies: Collection<ProblemTally>) {
@@ -3026,6 +3063,8 @@ abstract class AbstractOps : McpToolset {
      * (omitted at 1, where it would only repeat `node`) and the distinct nodes not listed in
      * `node`/`nodes` in `moreNodes` (D119). With [quickFixIdsPerMessage] > 0, a tally's non-empty
      * [ProblemTally.quickFixIds] are listed (first [quickFixIdsPerMessage]) in `quickFixIds` (D118).
+     * Beside `node` it writes `nodeConcept` and `nodeName` (when known); each `nodes` entry is
+     * `{reference, concept?, name?}` (D126).
      */
     protected fun messagesJsonArray(
         tallies: Collection<ProblemTally>,
@@ -3044,10 +3083,22 @@ abstract class AbstractOps : McpToolset {
                 addProperty("message", truncateProblemMessage(tally.message))
                 addProperty("count", tally.count)
                 tally.node?.let { addProperty("node", PersistenceFacade.getInstance().asString(it)) }
+                tally.node?.let { tally.labels[it] }?.let { label ->
+                    addProperty("nodeConcept", label.concept)
+                    if (label.name != null) addProperty("nodeName", label.name)
+                }
                 if (tally.nodes.size > 1) {
                     if (nodesPerMessage > 1) {
                         add("nodes", JsonArray().also { nodes ->
-                            tally.nodes.take(nodesPerMessage).forEach { nodes.add(PersistenceFacade.getInstance().asString(it)) }
+                            tally.nodes.take(nodesPerMessage).forEach { ref ->
+                                nodes.add(jsonObject {
+                                    addProperty("reference", PersistenceFacade.getInstance().asString(ref))
+                                    tally.labels[ref]?.let { label ->
+                                        addProperty("concept", label.concept)
+                                        if (label.name != null) addProperty("name", label.name)
+                                    }
+                                })
+                            }
                         })
                     }
                     if (tally.nodes.size > nodesPerMessage) addProperty("moreNodes", tally.nodes.size - nodesPerMessage)
@@ -3085,8 +3136,8 @@ abstract class AbstractOps : McpToolset {
      * Picks the inline `perRoot` form that fits [maxInlineBytes] (D83 §3, D119):
      * 1. Up to [MAX_PROBLEM_MESSAGES_PER_ROW] (5) distinct messages per row, each with up to
      *    [MAX_PROBLEM_NODES_PER_MESSAGE] (5) distinct nodes.
-     * 2. 5 messages per row with 1 node each (no `nodes`, only `moreNodes`) if form 1 exceeds
-     *    [maxInlineBytes] and some message has more than one node — nodes are cut before messages.
+     * 2. 5 messages per row with 1 node each (no `nodes`, only `moreNodes`; `node` keeps `nodeConcept` /
+     *    `nodeName`) if form 1 exceeds [maxInlineBytes] and some message has more than one node — nodes are cut before messages.
      * 3. Up to 1 message per row (plus `moreMessages`) with 1 node each.
      * 4. Form 1 again when form 3 also exceeds [maxInlineBytes], so [finalizeResult] writes the full
      *    payload to the temp file.

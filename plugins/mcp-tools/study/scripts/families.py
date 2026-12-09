@@ -727,6 +727,11 @@ def plain_ref(ref):
     return MODULE_PREFIX.sub("", ref) if isinstance(ref, str) else ""
 
 
+def listed_ref(entry):
+    """The node ref of a perRoot `nodes` entry: a string (D119) or `{reference, concept, name}` (D126)."""
+    return entry.get("reference") if isinstance(entry, dict) else entry
+
+
 def node_sampled(message, lists_nodes):
     """Whether a perRoot message names only some of its nodes (D119)."""
     if lists_nodes:
@@ -746,7 +751,7 @@ def after_summary_column(inp, rows, lists_nodes):
             return "C_after_node_sample" if row_sampled(r) else "C_after_summary"
     for r in rows:
         for m in messages(r):
-            if ref and ref in [plain_ref(m.get("node"))] + [plain_ref(n) for n in m.get("nodes") or []]:
+            if ref and ref in [plain_ref(m.get("node"))] + [plain_ref(listed_ref(n)) for n in m.get("nodes") or []]:
                 return "C_after_node_sample" if complete(r) and node_sampled(m, lists_nodes) else "C_after_summary"
     for r in rows:
         model = plain_ref(r.get("model"))

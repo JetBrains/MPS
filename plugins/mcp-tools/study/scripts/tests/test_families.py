@@ -1359,6 +1359,14 @@ class NodeSampleTest(unittest.TestCase):
         cut = {**UNREACHABLE, "count": 7, "nodes": [f"{MODEL}/a{i}" for i in range(5)], "moreNodes": 2}
         self.assertEqual((0, 1), self.columns(ok([sampled_row("a", cut)], scope="model", nodesPerMessage=5), ROOT_A))
 
+    def test_a3a_object_entries_attribute_the_check_to_their_message(self) -> None:
+        # D126 entries are objects: a check of a listed (not the first) node of a node-sampled message
+        # is attributed through `nodes[].reference`
+        cut = {**UNREACHABLE, "count": 7, "moreNodes": 2,
+               "nodes": [{"reference": f"{MODEL}/a{i}", "concept": "Drop", "name": "drop"} for i in range(1, 6)]}
+        answer = ok([sampled_row("a", cut)], scope="model", nodesPerMessage=5)
+        self.assertEqual((0, 1), self.columns(answer, f"{MODEL}/a3"))
+
     def test_a3b_count_above_one_without_more_nodes_is_not_sampled_on_a_listing_server(self) -> None:
         # one node, or nodeless model-level items mixed in: the server gives only `node`
         self.assertEqual((1, 0), self.columns(ok([sampled_row("a", UNREACHABLE)], scope="model", nodesPerMessage=5), ROOT_A))

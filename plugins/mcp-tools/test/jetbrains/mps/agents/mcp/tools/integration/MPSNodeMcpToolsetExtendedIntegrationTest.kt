@@ -3286,10 +3286,12 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val repeated = messages.firstOrNull { it.has("nodes") }
         assertNotNull("precondition: a text reported on both links: $rootRow", repeated)
         assertTrue("precondition: the row must have >= 2 distinct messages: $rootRow", messages.size >= 2)
-        assertEquals(linkRefs, repeated!!.getAsJsonArray("nodes").map { it.asString })
+        assertEquals(linkRefs, repeated!!.getAsJsonArray("nodes").map { it.asJsonObject.get("reference").asString })
         assertEquals(linkRefs[0], repeated.get("node").asString)
         assertTrue(repeated.get("count").asInt >= 2)
         assertFalse(repeated.has("moreNodes"))
+        assertEquals("LinkDeclaration", repeated.get("nodeConcept").asString)
+        repeated.getAsJsonArray("nodes").forEach { assertEquals("LinkDeclaration", it.asJsonObject.get("concept").asString) }
         val form1Length = uncapped.get("data").toString().length
 
         val oneNode = okEnvelope(runTool(toolset) {
@@ -3306,6 +3308,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         assertFalse(oneNodeRepeated.has("nodes"))
         assertEquals(linkRefs[0], oneNodeRepeated.get("node").asString)
         assertEquals(1, oneNodeRepeated.get("moreNodes").asInt)
+        assertEquals("LinkDeclaration", oneNodeRepeated.get("nodeConcept").asString)
 
         val form2 = okEnvelope(runTool(toolset) {
             it.mps_mcp_check_root_node_problems(structureModelRef, perRoot = true, maxInlineBytes = oneNode.get("data").toString().length - 1)

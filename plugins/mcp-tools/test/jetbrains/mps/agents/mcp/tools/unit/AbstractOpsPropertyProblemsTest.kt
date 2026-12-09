@@ -32,6 +32,7 @@ import jetbrains.mps.smodel.adapter.structure.concept.SConceptAdapter
 import jetbrains.mps.smodel.runtime.ConceptDescriptor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -121,6 +122,9 @@ class AbstractOpsPropertyProblemsTest {
         }
 
         fun quickFixIdForTest(fix: QuickFixBase) = quickFixId(fix)
+
+        /** `(concept, name)` of [problemNodeLabel] for [node]. */
+        fun problemNodeLabelForTest(node: SNode): Pair<String, String?> = problemNodeLabel(node).let { it.concept to it.name }
         fun nodeWithProblemsToJsonForTest(node: SNode, problems: Map<SNode, List<NodeReportItem>>) =
             nodeWithProblemsToJson(node, problems, deep = false)
 
@@ -646,9 +650,11 @@ class AbstractOpsPropertyProblemsTest {
         val entry = row.getAsJsonArray("messages").single().asJsonObject
         assertEquals(3, entry.get("count").asInt)
         val refs = children.map { PersistenceFacade.getInstance().asString(it.reference) }
-        assertEquals(refs, entry.getAsJsonArray("nodes").map { it.asString })
+        assertEquals(refs, entry.getAsJsonArray("nodes").map { it.asJsonObject.get("reference").asString })
         assertEquals(refs[0], entry.get("node").asString)
         assertFalse(entry.has("moreNodes"))
+        entry.getAsJsonArray("nodes").forEach { assertEquals("TestConcept", it.asJsonObject.get("concept").asString) }
+        assertEquals("TestConcept", entry.get("nodeConcept").asString)
     }
 
     @Test
@@ -671,7 +677,7 @@ class AbstractOpsPropertyProblemsTest {
         assertEquals(3, entry.get("count").asInt)
         assertEquals(
             listOf(a, b).map { PersistenceFacade.getInstance().asString(it.reference) },
-            entry.getAsJsonArray("nodes").map { it.asString },
+            entry.getAsJsonArray("nodes").map { it.asJsonObject.get("reference").asString },
         )
     }
 
@@ -706,14 +712,67 @@ class AbstractOpsPropertyProblemsTest {
         val refs = children.map { PersistenceFacade.getInstance().asString(it.reference) }
 
         val capped = ops.problemSummaryForTest(root, problems).third.getAsJsonArray("messages").single().asJsonObject
-        assertEquals(refs.take(5), capped.getAsJsonArray("nodes").map { it.asString })
+        assertEquals(refs.take(5), capped.getAsJsonArray("nodes").map { it.asJsonObject.get("reference").asString })
         assertEquals(2, capped.get("moreNodes").asInt)
 
         val oneNode = ops.problemSummaryForTest(root, problems, nodesPerMessage = 1).third
             .getAsJsonArray("messages").single().asJsonObject
         assertFalse("nodes would only repeat node: $oneNode", oneNode.has("nodes"))
         assertEquals(refs[0], oneNode.get("node").asString)
+        assertEquals("TestConcept", oneNode.get("nodeConcept").asString)
         assertEquals(6, oneNode.get("moreNodes").asInt)
+    }
+
+    @Test
+    fun problemNodeLabelUsesStoredNameAndCutsItAt80Chars_D126() {
+        val namedConceptNameProp = object : jetbrains.mps.smodel.adapter.structure.property.SPropertyAdapterById(
+            (jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name as jetbrains.mps.smodel.adapter.structure.property.SPropertyAdapterById).id,
+            "name",
+        ) {
+            override fun getPropertyDescriptor(): jetbrains.mps.smodel.runtime.PropertyDescriptor? = null
+            override fun getType(): SDataType = jetbrains.mps.smodel.adapter.structure.types.SPrimitiveTypes.STRING
+        }
+        val namedConcept = TestConcept(listOf(namedConceptNameProp), named = true)
+        val longNamed = jetbrains.mps.smodel.SNode(namedConcept).also { it.setId(SNodeId.Regular(210L)) }
+        longNamed.setProperty(namedConceptNameProp, "x".repeat(100))
+        val (conceptName, longName) = ops.problemNodeLabelForTest(longNamed)
+        assertEquals("TestConcept", conceptName)
+        assertEquals(80, longName!!.length)
+        assertTrue("the cut name ends with an ellipsis: $longName", longName.endsWith("…"))
+
+        val shortNamed = jetbrains.mps.smodel.SNode(namedConcept).also { it.setId(SNodeId.Regular(211L)) }
+        shortNamed.setProperty(namedConceptNameProp, "Short")
+        assertEquals("Short", ops.problemNodeLabelForTest(shortNamed).second)
+    }
+
+    @Test
+    fun problemNodeLabelFallsBackToPresentationForAnUnnamedNode_D126() {
+        val namedConceptNameProp = object : jetbrains.mps.smodel.adapter.structure.property.SPropertyAdapterById(
+            (jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name as jetbrains.mps.smodel.adapter.structure.property.SPropertyAdapterById).id,
+            "name",
+        ) {
+            override fun getPropertyDescriptor(): jetbrains.mps.smodel.runtime.PropertyDescriptor? = null
+            override fun getType(): SDataType = jetbrains.mps.smodel.adapter.structure.types.SPrimitiveTypes.STRING
+        }
+        val namedConcept = TestConcept(listOf(namedConceptNameProp), named = true)
+        val unnamed = jetbrains.mps.smodel.SNode(namedConcept).also { it.setId(SNodeId.Regular(212L)) }
+        assertNull("precondition: no stored name", unnamed.name)
+        val (conceptName, name) = ops.problemNodeLabelForTest(unnamed)
+        assertEquals("TestConcept", conceptName)
+        assertNotNull("an unnamed node is labelled by its presentation", name)
+        assertEquals(unnamed.presentation, name)
+    }
+
+    @Test
+    fun infoMessagesCarryNodeConcept_D126() {
+        val (root, children) = nodeWithChildren(213L, 1)
+        val child = children.single()
+        val details = ops.infoDetailsForTest(
+            root to mapOf(child to listOf(stubNodeReportItem(child, MessageStatus.OK, "Info: advice"))),
+        )
+        val entry = (details.getValue("infoMessages") as JsonArray).first().asJsonObject
+        assertEquals("TestConcept", entry.get("nodeConcept").asString)
+        assertFalse("infoMessages write no nodes: $entry", entry.has("nodes"))
     }
 
     @Test
@@ -1141,10 +1200,15 @@ class AbstractOpsPropertyProblemsTest {
         val byText = merged.getAsJsonArray("messages").associate { it.asJsonObject.get("message").asString to it.asJsonObject }
         val ref = { n: SNode -> PersistenceFacade.getInstance().asString(n.reference) }
         assertEquals("model node first, then the root's", listOf(ref(modelNode), ref(first)),
-            byText.getValue("shared").getAsJsonArray("nodes").map { it.asString })
+            byText.getValue("shared").getAsJsonArray("nodes").map { it.asJsonObject.get("reference").asString })
+        val sharedNodes = byText.getValue("shared").getAsJsonArray("nodes").map { it.asJsonObject }
+        assertEquals("the model node has no repository, so no label: ${sharedNodes[0]}", setOf("reference"), sharedNodes[0].keySet())
+        assertEquals("TestConcept", sharedNodes[1].get("concept").asString)
         assertEquals(ref(modelNode), byText.getValue("shared").get("node").asString)
+        assertFalse("its node is the unlabeled model node: ${byText.getValue("shared")}", byText.getValue("shared").has("nodeConcept"))
         assertFalse("a node on both sides counts once: ${byText["root text"]}", byText.getValue("root text").has("nodes"))
         assertEquals(2, byText.getValue("root text").get("count").asInt)
+        assertEquals("the merge fills the label from the root side", "TestConcept", byText.getValue("root text").get("nodeConcept").asString)
 
         val rootOnly = source.getAsJsonArray("messages").map { it.asJsonObject }.single { it.get("message").asString == "root only" }
         assertFalse("the merge must copy the root tally's node set: $rootOnly", rootOnly.has("nodes"))
@@ -2807,6 +2871,8 @@ class AbstractOpsPropertyProblemsTest {
 
     private class TestConcept(
         private val properties: Collection<SProperty>,
+        /** Counts as a subconcept of `INamedConcept`, so `SNode.getName()` reads the stored name (D126). */
+        private val named: Boolean = false,
     ) : SConceptAdapter("test.lang.structure.TestConcept") {
         private val conceptId = SConceptId(MetaIdFactory.langId(UUID(0L, 1L)), 1L)
 
@@ -2830,7 +2896,8 @@ class AbstractOpsPropertyProblemsTest {
 
         override fun isRootable() = true
 
-        override fun isSubConceptOf(anotherConcept: SAbstractConcept?) = anotherConcept === this
+        override fun isSubConceptOf(anotherConcept: SAbstractConcept?) =
+            anotherConcept === this || (named && anotherConcept == jetbrains.mps.smodel.SNodeUtil.concept_INamedConcept)
 
         override fun isSubConceptOfSpecial(
             thisDescriptor: ConceptDescriptor,
