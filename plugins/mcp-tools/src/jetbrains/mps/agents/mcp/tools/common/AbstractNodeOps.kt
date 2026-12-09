@@ -739,7 +739,7 @@ abstract class AbstractNodeOps : AbstractOps() {
      * offers single links only. Empty for any other link.
      */
     private fun linkListAccessHint(node: SNode, link: SReferenceLink): String =
-        if (link.name == "link" && node.concept.qualifiedName == "jetbrains.mps.lang.smodel.structure.SLinkAccess") {
+        if (link.name == "link" && node.concept.name == "SLinkAccess" && node.concept.language.qualifiedName == "jetbrains.mps.lang.smodel") {
             " (SLinkAccess reads a single link; a link of cardinality 0..n or 1..n is read with " +
                 "jetbrains.mps.lang.smodel.structure.SLinkListAccess)"
         } else {
@@ -1709,6 +1709,7 @@ abstract class AbstractNodeOps : AbstractOps() {
 
     private fun resolveReferenceTarget(mpsProject: MPSProject?, repository: SRepository, targetRefStr: String, errorPath: String): SNodeReference? {
         failIfFeatureIdIsUsed(targetRefStr, errorPath)
+        failIfNodeIdIsAName(repository, targetRefStr, errorPath)
         val isPersistentRef = targetRefStr.startsWith("r:") || targetRefStr.startsWith("i:") || targetRefStr.contains(".")
         if (!isPersistentRef) return null
         if (mpsProject == null) return resolveNodeReference(repository, targetRefStr)
@@ -1750,6 +1751,41 @@ abstract class AbstractNodeOps : AbstractOps() {
         throw McpInvalidReferenceException(
             "$prefix It identifies the $kind '$name' of concept '$conceptName'; a reference to that declaration " +
                 "takes its `sourceNode`: set the target to $declaration."
+        )
+    }
+
+    /**
+     * Rejects a model reference followed by a node **name** where the node id goes
+     * (`r:<uuid>(<model>)/SumExpr`). No node id parses from a name, so the target used to be stored
+     * as a dynamic reference that never resolves, under `ok:true` (D271). The refusal names the
+     * root of that name in that model when there is one.
+     */
+    private fun failIfNodeIdIsAName(repository: SRepository, targetRefStr: String, errorPath: String) {
+        // A nameless `r:<uuid>/SumExpr` is checked in its completed form.
+        val completed = completeNamelessModelReference(repository, targetRefStr)?.text ?: targetRefStr.trim()
+        val match = MODEL_REFERENCE_WITH_NODE_PART.matchEntire(completed) ?: return
+        val (modelText, nodePart) = match.destructured
+        // Only an identifier: no node id has that shape (a regular id is numeric, a foreign one starts
+        // with `~`, a stub one with `^`, a typed one holds `:`), and no escaping is involved.
+        if (!IDENTIFIER.matches(nodePart)) return
+        val facade = PersistenceFacade.getInstance()
+        val model = try {
+            withoutInvalidModule(facade.createModelReference(modelText)).resolve(repository)
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+        val roots = model?.rootNodes?.filter { it.name == nodePart }.orEmpty()
+        val advice = when {
+            roots.size == 1 -> " The root '$nodePart' of model '${model!!.name.value}' is '${facade.asString(roots.single().reference)}': set the target to that reference."
+            roots.size > 1 -> " Model '${model!!.name.value}' has ${roots.size} roots named '$nodePart': " +
+                roots.joinToString(", ") { "'${facade.asString(it.reference)}'" } + "."
+            model != null -> " Model '${model.name.value}' has no root named '$nodePart'; give the node's own reference, or the bare name '$nodePart' to resolve it in the role's scope."
+            else -> ""
+        }
+        throw McpInvalidReferenceException(
+            "Invalid node reference at $errorPath: '$targetRefStr' has '$nodePart' where the node id goes; " +
+                "a node reference ends in the node id (r:<uuid>(<model>)/<numeric id>), not a name.$advice"
         )
     }
 
@@ -3807,6 +3843,9 @@ abstract class AbstractNodeOps : AbstractOps() {
         /** Length a shape rejection is trimmed to by echoing fewer entries; the caller's prefix comes on top. */
         private const val SHAPE_MESSAGE_BUDGET = 550
 
+        /** A model reference with its `(model name)` and a `/<node part>`, as in `r:<uuid>(<model>)/<node id>`. */
+        private val MODEL_REFERENCE_WITH_NODE_PART = Regex("""(r:[^/()\s]+\([^()]+\))/([^/()\s]+)""")
+        private val IDENTIFIER = Regex("""[A-Za-z_][A-Za-z0-9_]*""")
         /** `SPropertyId` / `SContainmentLinkId` / `SReferenceLinkId.serialize()`: language UUID, concept id, feature id. */
         private val FEATURE_ID_SHAPE = Regex("([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/(-?\\d+)/(-?\\d+)")
 

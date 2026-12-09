@@ -183,6 +183,10 @@ abstract class AbstractOps : McpToolset {
         private const val MAX_REJECTION_SUGGESTIONS = 3
         // `c:<language>/<id>:<qualified name>` and `c:<language>/<id>(<qualified name>)`.
         private val NAMED_CONCEPT_REFERENCE = Regex("""c:[0-9a-fA-F-]+/-?\d+(?::(.+)|\((.+)\))""")
+        // Stereotypes of models MPS generates; a near-miss hint does not offer them for a bare name.
+        private val GENERATED_STEREOTYPES = setOf("descriptor", "java_stub")
+        // `r:<uuid>` or `r:<uuid>/<node-id>` without the `(model name)` part (D271).
+        private val NAMELESS_MODEL_REFERENCE = Regex("""(r:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?:/([^/()\s]+))?""")
 
         /**
          * Default inline/temp-file cut-off for read tools that expose a `maxInlineBytes`
@@ -901,7 +905,9 @@ abstract class AbstractOps : McpToolset {
         }
 
         val model = resolveModel(mpsProject.repository, modelReference)
-            ?: return EditableModelResolution.Err(errJson("Model '$modelReference' not found", McpErrorCode.NOT_FOUND))
+            ?: return EditableModelResolution.Err(
+                errJson("Model '$modelReference' not found." + referenceNearMissHint(mpsProject, modelReference), McpErrorCode.NOT_FOUND)
+            )
         transientModelRefusal(mpsProject.repository, model, "Model '$modelReference'")?.let { return EditableModelResolution.Err(it) }
         if (model !is EditableSModel) {
             return EditableModelResolution.Err(errJson("Model '$modelReference' is not editable", McpErrorCode.NOT_EDITABLE))
@@ -4171,6 +4177,9 @@ abstract class AbstractOps : McpToolset {
         repository.modules.filterNot { it is TransientSModule }
 
     protected fun resolveModel(repository: SRepository, modelReference: String): SModel? {
+        completeNamelessModelReference(repository, modelReference)?.let { completed ->
+            return if (completed.isNode) null else resolveModel(repository, completed.text)
+        }
         // 1. Try as a model reference
         try {
             val ref = withoutInvalidModule(PersistenceFacade.getInstance().createModelReference(modelReference))
@@ -4204,6 +4213,9 @@ abstract class AbstractOps : McpToolset {
             (model.name.longName == modelReference && model.name.stereotype.isEmpty())
 
     protected fun resolveModel(mpsProject: MPSProject, modelReference: String, projectOnly: Boolean = true): SModel? {
+        completeNamelessModelReference(mpsProject.repository, modelReference)?.let { completed ->
+            return if (completed.isNode) null else resolveModel(mpsProject, completed.text, projectOnly)
+        }
         // 1. Try as a model reference
         try {
             val ref = withoutInvalidModule(PersistenceFacade.getInstance().createModelReference(modelReference))
@@ -4255,6 +4267,57 @@ abstract class AbstractOps : McpToolset {
     /** Whether a bare [name] addresses the model [ref] points to, by the rules of [modelNameMatches]. */
     protected fun modelReferenceNamed(ref: SModelReference, name: String): Boolean =
         ref.name.value == name || (ref.name.longName == name && ref.name.stereotype.isEmpty())
+
+    /**
+     * [text] as `r:<uuid>` or `r:<uuid>/<node-id>` without the `(model name)` part that
+     * `PersistenceFacade` requires ("Incomplete model reference"), completed with the reference of
+     * the model that has that globally unique id: `r:<uuid>(<model>)` or `r:<uuid>(<model>)/<node-id>`,
+     * without a module part (an `r:` id is globally unique, see [withoutInvalidModule]). The uuid
+     * alone names the model, so the completed form addresses what the caller meant (D271). Null for
+     * any other shape and when no model of [repository] has that id. Run in a read action.
+     */
+    protected fun completeNamelessModelReference(repository: SRepository, text: String): NamelessCompletion? {
+        val match = NAMELESS_MODEL_REFERENCE.matchEntire(text.trim()) ?: return null
+        val modelId = try {
+            PersistenceFacade.getInstance().createModelId(match.groupValues[1])
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            return null
+        }
+        val model = repository.getModel(modelId) ?: return null
+        val facade = PersistenceFacade.getInstance()
+        val modelRef = facade.asString(facade.createModelReference(null, model.reference.modelId, model.name))
+        val nodePart = match.groups[2]?.value
+        return NamelessCompletion(if (nodePart != null) "$modelRef/$nodePart" else modelRef, isNode = nodePart != null)
+    }
+
+    /** [completeNamelessModelReference]'s result: the completed [text], a node reference when [isNode], else a model reference. */
+    protected class NamelessCompletion(val text: String, val isNode: Boolean)
+
+    /**
+     * For a model name or node reference that resolved to nothing, a sentence naming what the
+     * caller most likely meant, or "" (D271). A bare name without its stereotype gets the
+     * stereotyped models it could mean: `a.b.generator.templates` is `a.b.generator.templates@generator`,
+     * and `a.b.tests` (the stereotype written as a name segment) is `a.b@tests`. Not resolved
+     * silently: a deployed language's `<lang>@descriptor` model would then shadow the language
+     * module of that name (see [modelNameMatches]). Project models are offered before the rest.
+     */
+    protected fun referenceNearMissHint(mpsProject: MPSProject, text: String): String {
+        val name = text.trim()
+        if (name.isEmpty() || name.startsWith("r:") || name.startsWith("i:") || name.contains('(') || name.contains('@')) return ""
+        fun candidatesIn(modules: Iterable<SModule>): List<String> = modules.flatMap { it.models }.filter { model ->
+            val modelName = model.name
+            modelName.stereotype.isNotEmpty() && (
+                (modelName.longName == name && modelName.stereotype !in GENERATED_STEREOTYPES) ||
+                    (name.contains('.') && modelName.value == name.substringBeforeLast('.') + "@" + name.substringAfterLast('.'))
+                )
+        }.map { it.name.value }.distinct()
+        val candidates = candidatesIn(mpsProject.projectModulesWithGenerators)
+            .ifEmpty { candidatesIn(nameLookupModules(mpsProject.repository)) }
+        if (candidates.isEmpty()) return ""
+        val shown = candidates.take(5).joinToString(", ") { "'$it'" }
+        return " A stereotyped model is addressed by its full name, stereotype included: did you mean $shown?"
+    }
 
     protected fun resolveModule(repository: SRepository, moduleRef: String): SModule? {
         // 1. Try as a module reference
@@ -4396,6 +4459,9 @@ abstract class AbstractOps : McpToolset {
         if (nodeRefStr.startsWith("c:")) {
             throw McpInvalidReferenceException("Expected a node reference (r:... or i:...), but a concept reference was provided: $nodeRefStr")
         }
+        completeNamelessModelReference(repository, nodeRefStr)?.let { completed ->
+            return if (completed.isNode) resolveNodeReference(repository, completed.text) else null
+        }
         val facade = PersistenceFacade.getInstance()
         try {
             return withoutInvalidModule(facade.createNodeReference(nodeRefStr))
@@ -4436,6 +4502,9 @@ abstract class AbstractOps : McpToolset {
             throw McpInvalidReferenceException("Expected a node reference (r:... or i:...), but a concept reference was provided: $nodeRefStr")
         }
         val repository = mpsProject.repository
+        completeNamelessModelReference(repository, nodeRefStr)?.let { completed ->
+            return if (completed.isNode) resolveNodeReference(mpsProject, completed.text) else null
+        }
         val facade = PersistenceFacade.getInstance()
         try {
             val ref = withoutInvalidModule(facade.createNodeReference(nodeRefStr))

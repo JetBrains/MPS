@@ -1143,9 +1143,9 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
     ): String {
         val repo = mpsProject.repository
 
-        // Try resolving as node reference
+        // Try resolving as node reference; `r:<uuid>/<node-id>` without the model name is completed by its uuid (D271).
         val sNodeRef = try {
-            withoutInvalidModule(PersistenceFacade.getInstance().createNodeReference(nodeReference))
+            withoutInvalidModule(PersistenceFacade.getInstance().createNodeReference(completeNamelessModelReference(repo, nodeReference)?.text ?: nodeReference))
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             null
@@ -1306,7 +1306,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         return errJson(
             "Reference '$nodeReference' resolved to neither a node, a model, nor a module. " +
                 "Pass a node reference (r:<uuid>(model)/<node-id>), a model reference (r:<uuid>(model)) or qualified model name, " +
-                "or a module reference (<uuid>(module)) or module name in nodeReference.",
+                "or a module reference (<uuid>(module)) or module name in nodeReference." + referenceNearMissHint(mpsProject, nodeReference),
             McpErrorCode.NOT_FOUND,
         )
     }
@@ -1513,7 +1513,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         return if (parsedAsNode) {
             errJson("Node '$nodeReference' not found", McpErrorCode.NOT_FOUND)
         } else {
-            invalidReference("Invalid or unresolvable node reference: '$nodeReference'")
+            invalidReference("Invalid or unresolvable node reference: '$nodeReference'." + referenceNearMissHint(mpsProject, nodeReference))
         }
     }
 

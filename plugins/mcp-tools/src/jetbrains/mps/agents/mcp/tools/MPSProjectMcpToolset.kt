@@ -488,7 +488,9 @@ class MPSProjectMcpToolset(
                 resolveModule(repository, startingPoint) != null -> return StartingPoint.Rejected(filteredOutStartingPoint(startingPoint, "module"))
             }
         }
-        return StartingPoint.Rejected(errJson("Starting point '$startingPoint' not found", McpErrorCode.NOT_FOUND))
+        return StartingPoint.Rejected(
+            errJson("Starting point '$startingPoint' not found." + referenceNearMissHint(mpsProject, startingPoint), McpErrorCode.NOT_FOUND)
+        )
     }
 
     /** The transient node, model or module [startingPoint] references persistently, or null for anything else. */
