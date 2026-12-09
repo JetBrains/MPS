@@ -13,3 +13,4 @@ One file per section, each self-contained. Read only the files for your job, and
 | Concept refs (handy for direct insertion) | `references/json-blueprints/concept-refs.md` |
 | Validated root-concept references | `references/json-blueprints/validated-root-concept-references.md` |
 | Minimal `InferenceRule` blueprint | `references/json-blueprints/minimal-inference-rule.md` |
+| A whole `NonTypesystemRule` (checking rule) with a `WarningStatement` | `references/non-typesystem-checking.md` ("Blueprint — warning on a property value") |
