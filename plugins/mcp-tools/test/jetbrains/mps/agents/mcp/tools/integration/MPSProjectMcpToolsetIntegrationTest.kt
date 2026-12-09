@@ -789,6 +789,39 @@ class MPSProjectMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `get-project-structure nodeDetail names with includeNodes drops the role metadata`() {
+        // With includeNodes, `names` used to keep every child role's type, cardinality and doc
+        // (study defect D131). A role is now just its name beside nodes / children.
+        val behaviorRoot = createConceptBehaviorRoot()
+
+        val names = runTool(MPSProjectMcpToolset()) {
+            it.mps_mcp_get_project_structure(
+                startingPoint = behaviorRoot,
+                includeNodes = true,
+                nodeDetail = "names",
+                nodeDepth = 1,
+            )
+        }
+        val namesRoot = readJsonObjectFromOkPath(names)
+        val constructorRole = childRole(namesRoot, "constructor")
+        for (projectedAway in listOf("type", "typeReference", "cardinality", "doc", "deprecated")) {
+            assertFalse("the names projection must not carry '$projectedAway' on a role: $constructorRole", constructorRole.has(projectedAway))
+        }
+        val constructor = constructorRole.getAsJsonArray("nodes").single().asJsonObject
+        assertEquals("ConceptConstructorDeclaration", constructor.get("concept").asString)
+        val bodyRole = childRole(constructor, "body")
+        assertTrue("depth cut-off must still be marked: $bodyRole", bodyRole.get("childrenTruncated").asBoolean)
+        assertFalse("a cut-off role must not carry 'type': $bodyRole", bodyRole.has("type"))
+
+        val full = runTool(MPSProjectMcpToolset()) {
+            it.mps_mcp_get_project_structure(startingPoint = behaviorRoot, includeNodes = true, nodeDepth = 1)
+        }
+        val fullRoot = readJsonObjectFromOkPath(full)
+        assertTrue("the full projection must keep the role metadata", childRole(fullRoot, "constructor").has("cardinality"))
+        assertTrue("the names dump must be smaller than the full one", names.length < full.length)
+    }
+
+    @Test
     fun `get-project-structure nodeDepth default is identical to the unlimited descent`() {
         // Requirement that the whole projection rests on: a caller that does not opt in gets
         // exactly what it got before. -1 is the documented spelling of the default, so the two

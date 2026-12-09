@@ -2360,7 +2360,9 @@ abstract class AbstractOps : McpToolset {
             val childrenInRole = childrenByRole[link] ?: emptyList()
             if (childrenInRole.isEmpty() && link.isOptional) continue
 
-            val childRole = if (link.isValid) {
+            // A `names` projection keeps only the role's name: the link's target type, cardinality
+            // and doc repeat for every role of every node and dominated the payload (study defect D131).
+            val childRole = if (link.isValid && !projection.names) {
                 containmentLinkInfoJsonObject(link, repository, includeDeprecated = true, currentProject = currentProject, cache = c)
             } else {
                 JsonObject().apply { addProperty("role", link.name) }
