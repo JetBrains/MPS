@@ -16,6 +16,7 @@ import jetbrains.mps.agents.mcp.tools.unit.AssignableReferenceServiceTest;
 import jetbrains.mps.agents.mcp.tools.unit.CellGridTextRendererTest;
 import jetbrains.mps.agents.mcp.tools.unit.CellPlainTextTest;
 import jetbrains.mps.agents.mcp.tools.unit.DataflowBuilderFrameTest;
+import jetbrains.mps.agents.mcp.tools.unit.CollapseRepeatedWarningsTest;
 import jetbrains.mps.agents.mcp.tools.unit.ModuleLessReferencesTest;
 
 import org.junit.runner.RunWith;
@@ -55,6 +56,7 @@ import org.junit.runners.Suite;
     AbstractOpsAutoApplyQuickFixesTest.class,
     AssignableReferenceServiceTest.class,
     ModuleLessReferencesTest.class,
+    CollapseRepeatedWarningsTest.class,
 })
 public class McpNodeToolsTestSuite {
 }

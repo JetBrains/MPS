@@ -370,7 +370,7 @@ abstract class AbstractOps : McpToolset {
                 add("details", GSON.toJsonTree(details))
             }
             if (warnings.isNotEmpty()) {
-                add("warnings", GSON.toJsonTree(warnings))
+                add("warnings", GSON.toJsonTree(collapseRepeatedWarnings(warnings)))
             }
         }.toString()
     }
@@ -396,7 +396,7 @@ abstract class AbstractOps : McpToolset {
             obj.add("details", GSON.toJsonTree(details))
         }
         if (warnings.isNotEmpty()) {
-            obj.add("warnings", GSON.toJsonTree(warnings))
+            obj.add("warnings", GSON.toJsonTree(collapseRepeatedWarnings(warnings)))
         }
         return obj.toString()
     }
@@ -5792,6 +5792,32 @@ abstract class AbstractOps : McpToolset {
             logger.warn("Could not count the pending migrations after a language make", e)
             null
         }
+}
+
+private val SHORT_CONCEPT_NAME_WARNING =
+    Regex("""Short concept name '([^']+)' at (\S+) resolved to '([^']+)'; prefer the fully qualified name\.""")
+
+/**
+ * [warnings] with the per-node "Short concept name 'X' at <path> resolved to '…'" warnings of one
+ * name and resolved concept folded into one line that gives the first path and how many more there are, at the place
+ * of the first. A blueprint copied from a template names its concepts by short name throughout:
+ * 447 such lines made a 453-node insert answer 72 KB of warnings around 762 B of data (D273).
+ * Every other warning is kept as it is.
+ */
+internal fun collapseRepeatedWarnings(warnings: List<String>): List<String> {
+    val matches = warnings.map { SHORT_CONCEPT_NAME_WARNING.matchEntire(it) }
+    val counts = matches.filterNotNull().groupingBy { it.groupValues[1] to it.groupValues[3] }.eachCount()
+    if (counts.values.none { it > 1 }) return warnings
+    val emitted = HashSet<Pair<String, String>>()
+    return warnings.indices.mapNotNull { i ->
+        val match = matches[i] ?: return@mapNotNull warnings[i]
+        val key = match.groupValues[1] to match.groupValues[3]
+        if (!emitted.add(key)) return@mapNotNull null
+        val more = counts.getValue(key) - 1
+        if (more == 0) warnings[i]
+        else "Short concept name '${key.first}' at ${match.groupValues[2]} and $more more place${if (more == 1) "" else "s"} " +
+            "resolved to '${key.second}'; prefer the fully qualified name."
+    }
 }
 
 /**
