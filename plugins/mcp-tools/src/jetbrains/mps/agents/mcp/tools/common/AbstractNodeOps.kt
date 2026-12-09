@@ -416,7 +416,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             node.setProperty(property, raw)
             warnings?.add(
                 "A constraint handler or setter changed '${node.concept.name}.${property.name}' to '$now'; the blueprint omits it, " +
-                    "so the current value '${raw ?: "unset"}' was kept (set it in the blueprint to change it)"
+                    (raw?.let { "so the current value '$it' was kept" } ?: "so it was left unset") + " (set it in the blueprint to change it)"
             )
         }
     }
@@ -698,10 +698,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         val oldRef = node.getReference(link)
         if (oldRef == null) {
             restoreReference(node, link, stagedRawTarget)
-            warnings?.add(
-                "Reference $feature did not resolve; " +
-                    "stored the unresolved reference directly and skipped referent set handler"
-            )
+            warnings?.add("Reference $feature did not resolve; stored it unresolved" + linkListAccessHint(node, link))
             return true
         }
         val oldTarget = SNodeOperations.getTargetNodeSilently(oldRef)
@@ -731,10 +728,23 @@ abstract class AbstractNodeOps : AbstractOps() {
         restoreReference(node, link, stagedRawTarget)
         warnings?.add(
             "Reference $feature did not resolve; stored the unresolved reference in place of the previous target ($oldDesc) " +
-                "and skipped onReferenceSet, which has no target node to be given"
+                "and skipped onReferenceSet, which has no target node to be given" + linkListAccessHint(node, link)
         )
         return true
     }
+
+    /**
+     * For an unresolved `SLinkAccess.link` (`node.link`), a pointer to `SLinkListAccess`: a by-name
+     * target that names a link of cardinality 0..n or 1..n is not in `SLinkAccess`'s scope, which
+     * offers single links only. Empty for any other link.
+     */
+    private fun linkListAccessHint(node: SNode, link: SReferenceLink): String =
+        if (link.name == "link" && node.concept.qualifiedName == "jetbrains.mps.lang.smodel.structure.SLinkAccess") {
+            " (SLinkAccess reads a single link; a link of cardinality 0..n or 1..n is read with " +
+                "jetbrains.mps.lang.smodel.structure.SLinkListAccess)"
+        } else {
+            ""
+        }
 
     private fun describePreviousReference(oldRef: SReference?, oldTarget: SNode?): String =
         oldTarget?.let { "'${it.name ?: it.nodeId}'" }
@@ -3144,8 +3154,8 @@ abstract class AbstractNodeOps : AbstractOps() {
     }
 
     private fun keptPropertySuffix(node: SNode, sProperty: SProperty): String =
-        "; kept the previous value (${node.getProperty(sProperty)?.let { "'$it'" } ?: "unset"}); " +
-            "pass runConstraintHandlers=false to store it as given"
+        (node.getProperty(sProperty)?.let { "; kept the previous value '$it'" } ?: "; left it unset") +
+            "; pass runConstraintHandlers=false to store it as given"
 
     /**
      * Why the editor would refuse [value] for [sProperty] of [node], or null when it accepts it. The
@@ -3202,13 +3212,16 @@ abstract class AbstractNodeOps : AbstractOps() {
     ) {
         if (warnings == null) return
         val actualValue = SNodeAccessUtil.getPropertyValue(node, sProperty)
-        if (actualValue != expectedValue) {
-            warnings.add(
-                "Property '${node.concept.name}.${sProperty.name}' reads as '${formatPropertyValue(actualValue)}' " +
-                    "after running its constraint setter with '${formatPropertyValue(expectedValue)}' " +
-                    "(the setter may have normalized, ignored, or thrown an exception — check idea.log if unexpected)"
-            )
-        }
+        if (actualValue == expectedValue) return
+        // A derived getter (`$` + name) reads differently from what is stored: when the stored value
+        // is the one given, the setter did not change it, and the read-back is the getter's own value.
+        val storedValue = sProperty.type.fromString(node.getProperty(sProperty))
+        if (storedValue == expectedValue) return
+        warnings.add(
+            "Property '${node.concept.name}.${sProperty.name}' reads as '${formatPropertyValue(actualValue)}' " +
+                "after running its constraint setter with '${formatPropertyValue(expectedValue)}' " +
+                "(the setter may have normalized, ignored, or thrown an exception — check idea.log if unexpected)"
+        )
     }
 
     private fun formatPropertyValue(value: Any?): String = when (value) {

@@ -4340,7 +4340,9 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                                 { "name": "tag", "type": "string" },
                                 { "name": "count", "type": "integer" },
                                 { "name": "throwingProp", "type": "string" },
-                                { "name": "code", "type": "string" }
+                                { "name": "code", "type": "string" },
+                                { "name": "shown", "type": "string" },
+                                { "name": "upper", "type": "string" }
                             ],
                             "children": [
                                 { "role": "items", "target": "ProbeItem", "multiple": true, "optional": true }
@@ -4432,6 +4434,8 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 val replacingLink = boxConcept.referenceLinks.single { it.name == "replacingRef" }
                 val itemsLink = boxConcept.containmentLinks.single { it.name == "items" }
                 val codeProp = boxConcept.properties.single { it.name == "code" }
+                val shownProp = boxConcept.properties.single { it.name == "shown" }
+                val upperProp = boxConcept.properties.single { it.name == "upper" }
 
                 record(object : BasePropertyConstraintsDescriptor(labelProp, this, false, true, false) {
                     override fun setPropertyValue(node: SNode, value: Any?) {
@@ -4537,6 +4541,15 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                         referenceNode.setProperty(boxConcept.properties.single { it.name == "label" }, "handlerLabel")
                         referenceNode.setProperty(boxConcept.properties.single { it.name == "tag" }, "handlerTag")
                         referenceNode.setProperty(jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name, "handlerName")
+                    }
+                })
+                // A derived getter and no setter, like PropertyPatternVariableDeclaration's `$` + name.
+                record(object : BasePropertyConstraintsDescriptor(shownProp, this, true, false, false) {
+                    override fun getValue(node: SNode): Any? = node.getProperty(shownProp)?.let { "$$it" }
+                })
+                record(object : BasePropertyConstraintsDescriptor(upperProp, this, false, true, false) {
+                    override fun setPropertyValue(node: SNode, value: Any?) {
+                        node.setProperty(upperProp, (value as? String)?.uppercase())
                     }
                 })
                 record(object : BasePropertyConstraintsDescriptor(codeProp, this, false, false, true) {
@@ -4936,7 +4949,12 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             assertTrue("fresh insert with unresolved ref must not run handler: $refEvents", refEvents.isEmpty())
             assertTrue(
                 "fresh insert with unresolved ref must warn: $insertUnresolvedWarnings",
-                insertUnresolvedWarnings.any { it.contains("ref") && it.contains("did not resolve") && it.contains("skipped referent set handler") },
+                insertUnresolvedWarnings.any { it.contains("ref") && it.contains("did not resolve; stored it unresolved") },
+            )
+            // D282: a link that was unset gets no clause about a handler (most links have none).
+            assertTrue(
+                "the warning for a previously unset link must not mention a handler: $insertUnresolvedWarnings",
+                insertUnresolvedWarnings.none { it.contains("did not resolve") && it.contains("handler") },
             )
             readOnRepo {
                 val broken = resolveNode(brokenBoxRef).references.singleOrNull { it.link.name == "ref" }
@@ -5040,7 +5058,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                     runConstraintHandlers = true,
                 )
             })
-            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid integer") && it.contains("kept the previous value") })
+            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid integer") && it.contains("left it unset") && !it.contains("kept the previous value") })
             assertTrue("an unparseable integer must not reach the setter: $boxPropCalls", boxPropCalls.isEmpty())
             readOnRepo {
                 assertNull("an unparseable integer must not be stored", resolveNode(boxRef).getPropertyByName("count"))
@@ -5056,6 +5074,30 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             readOnRepo {
                 assertEquals("a raw write stores the unparseable text as given", "notAnInt", resolveNode(boxRef).getPropertyByName("count"))
             }
+
+            // ── D282: a derived getter's read-back is not a setter change; a normalizing setter still warns ──
+            val derivedWarnings = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(
+                    NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
+                    properties = listOf(listOf(boxRef, "shown", "price")),
+                    runConstraintHandlers = true,
+                )
+            })
+            assertTrue("a value stored as given must not warn because its getter derives another: $derivedWarnings", derivedWarnings.none { it.contains("shown") })
+            readOnRepo {
+                assertEquals("the value is stored as given", "price", resolveNode(boxRef).getProperty(boxConcept.properties.single { it.name == "shown" }))
+            }
+            val normalizedWarnings = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(
+                    NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
+                    properties = listOf(listOf(boxRef, "upper", "low")),
+                    runConstraintHandlers = true,
+                )
+            })
+            assertTrue(
+                "a setter that stores another value must still warn: $normalizedWarnings",
+                normalizedWarnings.any { it.contains("ProbeBox.upper") && it.contains("reads as 'LOW'") && it.contains("'low'") },
+            )
 
             // ── A throwing onReferenceSet or validate must not wipe the links written after it ──
             refEvents.clear()
