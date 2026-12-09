@@ -2581,8 +2581,25 @@ abstract class AbstractOps : McpToolset {
         addContainingProjectIfForeign(obj, currentProject, node, cache = c)
         repository?.let { addContainingProjectIfForeign(obj, currentProject, node.concept, it, "concept", c) }
 
+        // Stored values of properties the concept does not declare (deleted from the structure), listed
+        // below with declared:false. Not for a node whose concept is not loaded: it declares nothing.
+        val declaredPropertyNames = node.concept.properties.mapTo(HashSet()) { it.name }
+        val undeclaredStored = if (!node.concept.isValid) emptyList() else node.properties.filter {
+            it.name !in declaredPropertyNames && !node.getProperty(it).isNullOrEmpty()
+        }
+        val listedPropertyNames = declaredPropertyNames + undeclaredStored.map { it.name }
+        val declaredLinkTargets = (node.concept.referenceLinks + node.concept.containmentLinks).map { ReferenceMessageTarget(it) }
+        // A problem on a feature no entry below shows (the structure checker's "does not belong to the
+        // concept" for an undeclared reference or child role) goes to the node level, so a counted
+        // error always has its message (D275).
         val nodeLevelProblems = problemsByTarget
-            .filter { it.key !is PropertyMessageTarget && it.key !is ReferenceMessageTarget }
+            .filter { (target, _) ->
+                when (target) {
+                    is PropertyMessageTarget -> target.role !in listedPropertyNames
+                    is ReferenceMessageTarget -> declaredLinkTargets.none { target.sameAs(it) }
+                    else -> true
+                }
+            }
             .values
             .flatten()
         obj.add("problems", nodeProblemsJsonArray(nodeLevelProblems, repository))
@@ -2608,6 +2625,17 @@ abstract class AbstractOps : McpToolset {
                 problemArray.add(errorProblemJsonObject("Property value is invalid"))
             }
             propObj.add("problems", problemArray)
+            properties.add(propObj)
+        }
+        // The structure checker reports an undeclared stored property on a PropertyMessageTarget of
+        // its name, which the loop above never reaches, so the error was counted with no message (D275).
+        for (prop in undeclaredStored) {
+            val propProblems = problemsByTarget.filter { (it.key as? PropertyMessageTarget)?.role == prop.name }.values.flatten()
+            val propObj = JsonObject()
+            propObj.addProperty("name", prop.name)
+            propObj.addProperty("declared", false)
+            propObj.addProperty("value", node.getProperty(prop) ?: "")
+            propObj.add("problems", nodeProblemsJsonArray(propProblems, repository))
             properties.add(propObj)
         }
         obj.add("properties", properties)

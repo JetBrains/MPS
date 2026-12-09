@@ -1155,7 +1155,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         if (node != null) {
             val nodeScopeWarnings = listOfNotNull(
                 if (perRoot) "perRoot applies only to model and module references; ignored for node reference '$nodeReference'" else null,
-            ) + deprecatedRoleContentWarnings(listOf(node), repo)
+            ) + deprecatedRoleContentWarnings(listOf(node), repo) + staleLanguageWarnings(listOf(node.containingRoot), mpsProject)
             val nodeRef = node.reference
             val root = node.containingRoot
             val rootRef = root.reference
@@ -1270,6 +1270,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
             }
             val check = checkModel(mpsProject, model)
             warnings += deprecatedRoleContentWarnings(check.roots, mpsProject.repository)
+            warnings += staleLanguageWarnings(check.roots, mpsProject)
             val details = mutableMapOf<String, Any?>("scope" to "model", "rootsChecked" to check.roots.size)
             val unchecked = check.uncheckedSubtrees.sum()
             if (unchecked > 0) details["uncheckedSubtrees"] = unchecked
@@ -1428,6 +1429,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         }
         val notChecked = models.drop(checks.size)
         warnings += deprecatedRoleContentWarnings(checks.flatMap { it.roots }, mpsProject.repository)
+        warnings += staleLanguageWarnings(checks.flatMap { it.roots }, mpsProject)
 
         val details = mutableMapOf<String, Any?>(
             "scope" to "module",
@@ -1732,7 +1734,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         @McpDescription("For ADD CHILD or SET CHILD: JSON blueprint (max 4 KB), sent as real JSON or as its string form, OR an absolute path to a TEMPORARY file (inside the system temp directory) containing the JSON. Prefer the file form for blueprints larger than ~4 KB to avoid MCP transport truncation. For SET CHILD, a null deletes the child — omit this parameter (or send an unquoted JSON null); the string \"null\" is rejected. Fields are arrays, not maps: `properties:[{name,value}]`, `references:[{role,target}]`, `children:[{role,nodes:[…]}]`. If you write a blueprint as JSON rather than through `mps_mcp_parse_java_and_insert`, and it holds a BaseLanguage body or nests more than ~5 node levels, generate it with mps-node-editing's `scripts/blueprint.py` and pass the printed temp-file path.") childJson: JsonOrText? = null,
         @McpDescription("Ref of the child to replace or delete (SET CHILD)") childNodeRef: String? = null,
         @McpDescription("If true, validate without mutating (ADD CHILD, SET CHILD only). A dry run does not look up reference targets given by name, so its warnings list every one, including names that exist; check `fixReferences.stillBroken` of the real write. Default: false.") dryRun: Boolean = false,
-        @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY") properties: List<List<String?>>? = null,
+        @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY. For a name the concept no longer declares (a deleted property), null removes the stored value; any other value is refused.") properties: List<List<String?>>? = null,
         @McpDescription("Batch triplets [nodeRef, referenceRole, targetNodeRefOrName] for SET REFERENCE") references: List<List<String?>>? = null,
         @McpDescription("ADD CHILD only: `summary` for `{added, nodes:[{name, reference, concept}], fixReferences}`, `full` (the default for a single child) for the complete node-info envelope with `index`.") responseDetail: String? = null,
         @McpDescription("Optional, default true: on SET PROPERTY, SET REFERENCE and ADD/SET CHILD blueprints, run property validators, property setters and referent set handlers as the editor does (a value that fails its data type or validator is not written; a rejected `validate`/`keepsReference` keeps the previous target and skips `onReferenceSet`; both are reported in `warnings`; on blueprints the handlers run first, so a value or child the blueprint sets wins over a handler's change, and a target that does not resolve is stored without `onReferenceSet`, with a warning). Scopes and placement rules are still checked only by `mps_mcp_check_root_node_problems`. Pass false to store values and targets as given. Ignored on child deletion; on an ADD/SET CHILD `dryRun`, only the data type and validator checks run on the blueprint's property values (would-be refusals are listed in `warnings`, no setter or handler runs).") runConstraintHandlers: Boolean = true,
@@ -1973,7 +1975,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 gate.require(node.concept, "Concept '${structureQualifiedName(node.concept)}' of node '$nodeReference'", NODE_EDIT_NOT_BUILT)
                 val sProperty = node.concept.properties.find { it.name == propertyName }
                     ?: gate.staleFeature(node.concept, StructureDeclarations.FeatureKind.PROPERTY, propertyName, "parameter propertyName", NODE_EDIT_NOT_BUILT)?.let { throw it }
-                    ?: return@executeShortCommandOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
+                    ?: return@executeShortCommandOnEdt setUndeclaredProperty(node, model, console, propertyName, propertyValue, mpsProject)
 
                 val warnings = mutableListOf<String>()
                 setProperty(node, sProperty, propertyValue, runConstraintHandlers = runConstraintHandlers, warnings = warnings, validateDeletion = true)
@@ -1981,6 +1983,39 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 okJson(nodeInfoJsonObject(node, mpsProject), warnings = warnings + listOfNotNull(warn))
             }
         }
+    }
+
+    /**
+     * SET PROPERTY of a name [node]'s concept does not declare (D275). A value stored under that
+     * name (the property was deleted from the structure) is removed by a null [propertyValue], with
+     * a warning; any other value is refused, as is a name with no stored value.
+     */
+    private fun setUndeclaredProperty(
+        node: SNode,
+        model: EditableSModel,
+        console: ConsoleTarget?,
+        propertyName: String,
+        propertyValue: String?,
+        mpsProject: MPSProject,
+    ): String {
+        val conceptName = node.concept.name
+        val stored = node.properties.find { it.name == propertyName }
+            ?: return errJson("Property '$propertyName' not found in concept '$conceptName'", McpErrorCode.NOT_FOUND)
+        val value = node.getProperty(stored)
+        if (propertyValue != null) {
+            return errJson(
+                "Property '$propertyName' is not declared by concept '$conceptName'; the node stores '$value' under it. " +
+                    "Only its removal is accepted: pass null as the value.",
+                McpErrorCode.INVALID_REQUEST,
+            )
+        }
+        node.setProperty(stored, null)
+        val warn = persistOrRefreshConsole(model, console)
+        return okJson(
+            nodeInfoJsonObject(node, mpsProject),
+            warnings = listOf("Property '$propertyName' is not declared by concept '$conceptName'; removed its stored value '$value'") +
+                listOfNotNull(warn),
+        )
     }
 
     private suspend fun moveNodeChild(

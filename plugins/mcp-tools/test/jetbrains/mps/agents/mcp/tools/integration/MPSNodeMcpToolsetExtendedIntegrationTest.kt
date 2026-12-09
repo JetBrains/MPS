@@ -3633,6 +3633,46 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         PersistenceFacade.getInstance().createNodeReference(ref).resolve(structureModel.repository)
             ?: error("node '$ref' did not resolve")
 
+    @Test
+    fun `a stored value of an undeclared property is reported by the check and removed by SET PROPERTY null (D275)`() {
+        val target = createModel(createSolution(), "test.undeclaredprop${System.nanoTime()}")
+        val rootRef = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                modelRefOf(target),
+                jetbrains.mps.agents.mcp.tools.common.JsonOrText("""{ "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Holder" }"""),
+            )
+        }).get("reference").asString
+        // A property no concept declares, as a deleted property leaves its values behind.
+        val ghost = MetaAdapterFactory.getProperty(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654321L, "ghost")
+        executeCommand { resolveNodeRef(rootRef).setProperty(ghost, "500") }
+
+        val checked = JsonParser.parseString(runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef, onlyNodesWithProblems = false) }).asJsonObject
+        assertTrue("check ok: $checked", checked.get("ok").asBoolean)
+        val ghostEntry = checked.toString()
+        assertTrue("the undeclared stored property is listed with declared:false: $ghostEntry", ghostEntry.contains("\"name\":\"ghost\",\"declared\":false,\"value\":\"500\""))
+        assertTrue("its checker message reaches the caller: $ghostEntry", ghostEntry.contains("does not belong to the concept"))
+        val flat = runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef) }
+        assertTrue("the default flat report lists it too: $flat", flat.contains("\"name\":\"ghost\",\"declared\":false") && flat.contains("does not belong to the concept"))
+
+        val refused = parseRowObject(JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(rootRef, "ghost", "1")))
+        }).asJsonObject.getAsJsonArray("data").get(0))
+        assertFalse("a new value for an undeclared property is refused: $refused", refused.get("ok").asBoolean)
+        assertTrue("the refusal names the stored value: $refused", refused.toString().contains("stores '500'"))
+
+        val removed = parseRowObject(JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(rootRef, "ghost", null)))
+        }).asJsonObject.getAsJsonArray("data").get(0))
+        assertTrue("null removes the stored value: $removed", removed.get("ok").asBoolean)
+        assertTrue("with a warning: $removed", removed.toString().contains("removed its stored value '500'"))
+        readOnRepo { assertTrue("the value is gone", resolveNodeRef(rootRef).properties.none { it.name == "ghost" }) }
+
+        val unknown = parseRowObject(JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(rootRef, "ghost", null)))
+        }).asJsonObject.getAsJsonArray("data").get(0))
+        assertFalse("a name with no stored value stays NOT_FOUND: $unknown", unknown.get("ok").asBoolean)
+    }
+
     /**
      * `set_node_properties` returns ok=true with `data` as a JSON array of per-row envelopes
      * (each entry is itself an envelope JsonObject). Normalises a row element to a JsonObject.

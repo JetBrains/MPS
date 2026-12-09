@@ -769,6 +769,27 @@ abstract class AbstractNodeOps : AbstractOps() {
         return found
     }
 
+    /**
+     * One warning per editable language used in [roots]' subtrees whose structure changed since its
+     * last build, for `check_root_node_problems`: the checkers judge nodes by the built runtime, so a
+     * feature deleted from the structure (a failed MAKE, or none yet) is still declared there and
+     * its stored values are not reported (D275).
+     */
+    protected fun staleLanguageWarnings(roots: Iterable<SNode>, mpsProject: MPSProject): List<String> {
+        val repository = mpsProject.repository
+        val languages = LinkedHashSet<org.jetbrains.mps.openapi.language.SLanguage>()
+        for (root in roots) {
+            for (node in org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(root)) languages += node.concept.language
+        }
+        return languages.mapNotNull { language ->
+            val module = languageModuleOf(repository, language)?.takeUnless { it.isReadOnly } ?: return@mapNotNull null
+            val stale = LanguageReadiness.ofLanguage(module, mpsProject) as? ConceptReadiness.NotBuilt.Stale ?: return@mapNotNull null
+            "Language '${stale.languageName}' changed since its last build: this check judges nodes by its built runtime, " +
+                "so a feature added to or deleted from its structure since is not reported (e.g. the stored values of a deleted property). " +
+                "Run mps_mcp_alter_nodes MAKE on the language, then check again."
+        }
+    }
+
     private fun describeHandlerException(e: Exception): String =
         e.javaClass.simpleName + (e.message?.let { " ('$it')" } ?: "")
 
@@ -1996,7 +2017,7 @@ abstract class AbstractNodeOps : AbstractOps() {
     /** The warning for a skipped `declared:false` property; [stored] is true on the update path. */
     private fun undeclaredPropertyWarning(path: String, propName: String, concept: SAbstractConcept, stored: Boolean): String =
         "$path: property '$propName' is marked declared:false and concept '${concept.name}' does not declare it; " +
-            if (stored) "its stored value was left as it is" else "it was not applied"
+            if (stored) "its stored value was left as it is (mps_mcp_update_node SET PROPERTY '$propName' null removes it)" else "it was not applied"
 
     /**
      * The rejection for a `declared:false` child role or reference. Skipping it would hide that a
