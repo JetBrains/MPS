@@ -183,6 +183,8 @@ abstract class AbstractOps : McpToolset {
         private const val MAX_REJECTION_SUGGESTIONS = 3
         // `c:<language>/<id>:<qualified name>` and `c:<language>/<id>(<qualified name>)`.
         private val NAMED_CONCEPT_REFERENCE = Regex("""c:[0-9a-fA-F-]+/-?\d+(?::(.+)|\((.+)\))""")
+        // The same two forms split into kind (`c` concept, `i` interface concept), language, id and name (D115).
+        private val NAMED_CONCEPT_REFERENCE_PARTS = Regex("""([ci]):([0-9a-fA-F-]+)/(-?\d+)(?::(.+)|\((.+)\))""")
         // Stereotypes of models MPS generates; a near-miss hint does not offer them for a bare name.
         private val GENERATED_STEREOTYPES = setOf("descriptor", "java_stub")
         // `r:<uuid>` or `r:<uuid>/<node-id>` without the `(model name)` part (D271).
@@ -1221,8 +1223,9 @@ abstract class AbstractOps : McpToolset {
      * [ConceptHint] for a `concept` / `conceptReference` pair that resolved to no concept a node can
      * have. A candidate owned by another open project carries the foreign-project markers in
      * `details.suggestions` and ` (project <name>)` in the message; it is only a name to retry with,
-     * never a write target (the writer still resolves the target model in the selected project). Interface concepts are never offered, since no rejecting site accepts one, nor are the
-     * concepts [accept] refuses (a root needs a rootable one). When [concreteRequired], an abstract
+     * never a write target (the writer still resolves the target model in the selected project).
+     * Interface concepts are offered only with [includeInterfaces], since no node-creating site
+     * accepts one, and the concepts [accept] refuses never are (a root needs a rootable one). When [concreteRequired], an abstract
      * candidate is kept but marked, so `Type` tells the caller to name a concrete subconcept rather
      * than vanishing from the list.
      *
@@ -1230,6 +1233,12 @@ abstract class AbstractOps : McpToolset {
      * `c:<language>/<id>(<qualified name>)` reference, else from a [conceptReference] that is not a
      * `c:` reference at all; a bare `c:<language>/<id>` has no name worth matching. A failure while
      * ranking yields [ConceptHint.NONE]: the hint must never replace the rejection it decorates.
+     *
+     * A named `c:` reference whose id names another concept than its name was refused for that
+     * conflict, not because nothing matched (D115): the message then names the id's concept first
+     * (`; its id names <qualified name> (<reference>), not <name>`), and `details.idNames` carries it
+     * as `{qualifiedName, conceptReference}`. [includeInterfaces] lets a site that accepts an
+     * interface concept (FIND_INSTANCES) be offered one.
      */
     protected fun conceptHint(
         repository: SRepository,
@@ -1237,20 +1246,31 @@ abstract class AbstractOps : McpToolset {
         concept: String?,
         conceptReference: String?,
         concreteRequired: Boolean = false,
+        includeInterfaces: Boolean = false,
         accept: (SAbstractConcept) -> Boolean = { true }
     ): ConceptHint {
         val name = concept?.takeIf { it.isNotBlank() } ?: conceptReference?.let { nameInConceptReference(it) } ?: return ConceptHint.NONE
+        val facade = PersistenceFacade.getInstance()
+        val idConflict = conceptReference?.let { conceptNamedOnlyById(repository, it) }
+        val conflictSuffix = idConflict?.let { "; its id names ${structureQualifiedName(it)} (${facade.asString(it)}), not $name" } ?: ""
+        val conflictDetails: Map<String, Any?> = idConflict?.let {
+            mapOf("idNames" to JsonObject().apply {
+                addProperty("qualifiedName", structureQualifiedName(it))
+                addProperty("conceptReference", facade.asString(it))
+            })
+        } ?: emptyMap()
         val cache = ProjectMembershipCache(currentProject)
         val candidates = try {
             conceptSuggestions(repository, cache)
-                .suggest(name, MAX_REJECTION_SUGGESTIONS, ConceptSuggestions.Mode.REJECTION) { it !is SInterfaceConcept && accept(it) }
+                .suggest(name, MAX_REJECTION_SUGGESTIONS, ConceptSuggestions.Mode.REJECTION) {
+                    (includeInterfaces || it !is SInterfaceConcept) && accept(it)
+                }
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             logger.warn("Could not rank concept suggestions for '$name'", e)
-            return ConceptHint.NONE
+            return ConceptHint(conflictSuffix, conflictDetails)
         }
-        if (candidates.isEmpty()) return ConceptHint.NONE
-        val facade = PersistenceFacade.getInstance()
+        if (candidates.isEmpty()) return ConceptHint(conflictSuffix, conflictDetails)
         val markedAbstract = { c: SAbstractConcept -> concreteRequired && c is SConcept && c.isAbstract }
         val suggestions = JsonArray()
         val foreignOwner = { c: SAbstractConcept -> cache.ownerOfConcept(repository, c)?.takeIf { cache.isForeign(it) } }
@@ -1269,7 +1289,7 @@ abstract class AbstractOps : McpToolset {
             structureQualifiedName(c) + (if (markedAbstract(c)) " (abstract)" else "") +
                 (foreignOwner(c)?.let { " (project ${it.name})" } ?: "")
         }
-        return ConceptHint(". Closest concepts: $names", mapOf("suggestions" to suggestions))
+        return ConceptHint("$conflictSuffix. Closest concepts: $names", conflictDetails + ("suggestions" to suggestions))
     }
 
     private fun nameInConceptReference(ref: String): String? {
@@ -3998,7 +4018,80 @@ abstract class AbstractOps : McpToolset {
         return ref
     }
 
-    protected fun resolveConcept(repository: SRepository, conceptRef: String): SAbstractConcept? {
+    /**
+     * A `c:<language>/<id>` reference (`i:` for an interface concept) that also names its concept, in
+     * the serialized `:<qualified name>` form or the node-reference-style `(<qualified name>)` form.
+     * [canonical] is the serialized form whatever the input form was.
+     */
+    private class NamedConceptReference(val canonical: String, val language: String, val name: String) {
+        /** Whether [name] is [concept]'s structure-qualified, language-qualified or short name. */
+        fun names(concept: SAbstractConcept): Boolean =
+            name == structureQualifiedName(concept) ||
+                name == concept.language.qualifiedName + "." + concept.name || name == concept.name
+
+        /** Whether [concept] belongs to the language this reference's id part names. */
+        fun inLanguageOf(concept: SAbstractConcept): Boolean =
+            PersistenceFacade.getInstance().asString(concept).substringAfter(':').substringBefore('/').equals(language, ignoreCase = true)
+
+        companion object {
+            fun parse(ref: String): NamedConceptReference? {
+                val match = NAMED_CONCEPT_REFERENCE_PARTS.matchEntire(ref) ?: return null
+                val (kind, language, id) = match.destructured
+                val name = (match.groups[4] ?: match.groups[5])?.value ?: return null
+                return NamedConceptReference("$kind:$language/$id:$name", language, name)
+            }
+        }
+    }
+
+    /**
+     * Resolves a concept reference through [resolve], holding a [NamedConceptReference]'s id and name
+     * to the same concept (study defect D115). The id decides, as it does for MPS itself, but a hit is
+     * kept only when the name agrees: a mis-copied id that happens to name another concept must not
+     * answer for that concept, so the conflict resolves to nothing and the caller's "not found"
+     * rejection explains it ([conceptHint]). An id that names no concept of a real language falls
+     * back to a qualified name of a concept in that same language: a mistyped concept id is what the
+     * caller got wrong. A short name is too weak to stand in for the id, and a name whose concept
+     * lies in another language than the reference's language part stays unresolved, so a reference
+     * with an invented language is never answered (or imported) by the name it carries. Any other
+     * reference goes to [resolve] unchanged.
+     */
+    private inline fun <T : Any> resolveAgreeingWithName(
+        conceptRef: String,
+        conceptOf: (T) -> SAbstractConcept?,
+        resolve: (String) -> T?
+    ): T? {
+        val named = NamedConceptReference.parse(conceptRef) ?: return resolve(conceptRef)
+        val byId = resolve(named.canonical)
+            ?: return if (named.name.contains('.')) {
+                resolve(named.name)?.takeIf { hit -> conceptOf(hit)?.let { named.inLanguageOf(it) } == true }
+            } else {
+                null
+            }
+        val concept = conceptOf(byId) ?: return byId
+        return byId.takeIf { named.names(concept) }
+    }
+
+    /**
+     * The concept a [NamedConceptReference]'s id names when its name names another one (D115), for the
+     * rejection of a reference [resolveAgreeingWithName] refused; null for any other reference.
+     */
+    private fun conceptNamedOnlyById(repository: SRepository, conceptRef: String): SAbstractConcept? {
+        val named = NamedConceptReference.parse(conceptRef) ?: return null
+        val byId = try {
+            resolveConceptNodeInModulesUnchecked(repository, named.canonical, nameLookupModules(repository)) { true }
+                ?.let { MetaAdapterByDeclaration.getConcept(it) }
+                ?: resolveConceptUnchecked(repository, named.canonical)
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+        return byId?.takeIf { !named.names(it) }
+    }
+
+    protected fun resolveConcept(repository: SRepository, conceptRef: String): SAbstractConcept? =
+        resolveAgreeingWithName(conceptRef, { it }) { resolveConceptUnchecked(repository, it) }
+
+    private fun resolveConceptUnchecked(repository: SRepository, conceptRef: String): SAbstractConcept? {
         refreshRegistries(repository)
         val facade = PersistenceFacade.getInstance()
         var registeredConcept: SAbstractConcept? = null
@@ -4099,6 +4192,15 @@ abstract class AbstractOps : McpToolset {
         }
 
     private fun resolveConceptNodeInModules(
+        repository: SRepository,
+        conceptRef: String,
+        modules: Iterable<SModule>,
+        acceptResolvedNode: (SNode) -> Boolean
+    ): SNode? = resolveAgreeingWithName(conceptRef, { declaration ->
+        if (declaration.concept.isSubConceptOf(SNodeUtil.concept_AbstractConceptDeclaration)) MetaAdapterByDeclaration.getConcept(declaration) else null
+    }) { resolveConceptNodeInModulesUnchecked(repository, it, modules, acceptResolvedNode) }
+
+    private fun resolveConceptNodeInModulesUnchecked(
         repository: SRepository,
         conceptRef: String,
         modules: Iterable<SModule>,

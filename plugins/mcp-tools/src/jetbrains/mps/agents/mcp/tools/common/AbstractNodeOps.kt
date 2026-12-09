@@ -3825,8 +3825,12 @@ abstract class AbstractNodeOps : AbstractOps() {
             val requested = ArrayList<SAbstractConcept>(conceptRefs.size)
             for (ref in conceptRefs) {
                 requested.add(
-                    resolveConceptPreferringProject(mpsProject, ref)
-                        ?: return@executeBackgroundRead errJson("Concept '$ref' not found", McpErrorCode.NOT_FOUND)
+                    resolveConceptPreferringProject(mpsProject, ref) ?: run {
+                        // D115/D125: name the closest concepts, and why a named `c:` reference whose id
+                        // and name disagree was refused. FIND_INSTANCES accepts interface concepts.
+                        val hint = conceptHint(mpsProject.repository, mpsProject, concept = null, conceptReference = ref, includeInterfaces = true)
+                        return@executeBackgroundRead errJson("Concept '$ref' not found" + hint.messageSuffix, McpErrorCode.NOT_FOUND, hint.details)
+                    }
                 )
             }
             val (searchScope, rootFilter) = when (val r = buildSearchScope(mpsProject, scopeParam, params)) {
