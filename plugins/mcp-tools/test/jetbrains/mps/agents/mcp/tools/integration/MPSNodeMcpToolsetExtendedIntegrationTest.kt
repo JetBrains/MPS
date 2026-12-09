@@ -3673,6 +3673,49 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         assertFalse("a name with no stored value stays NOT_FOUND: $unknown", unknown.get("ok").asBoolean)
     }
 
+    @Test
+    fun `a tree report visits children and lists references stored in roles the concept does not declare (D294)`() {
+        val target = createModel(createSolution(), "test.undeclaredrole${System.nanoTime()}")
+        fun insertClass(name: String) = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                modelRefOf(target),
+                jetbrains.mps.agents.mcp.tools.common.JsonOrText("""{ "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "$name" }"""),
+            )
+        }).get("reference").asString
+        val rootRef = insertClass("Keeper")
+        val orphanRef = insertClass("Orphan")
+        // A child role and a reference link no concept declares, as a deleted role leaves its content behind;
+        // the child carries its own problem (a stored value of an undeclared property).
+        val ghostRole = MetaAdapterFactory.getContainmentLink(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654322L, "ghostRole")
+        val ghostRef = MetaAdapterFactory.getReferenceLink(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654323L, "ghostRef")
+        val ghostProp = MetaAdapterFactory.getProperty(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654324L, "ghostInChild")
+        executeCommand {
+            val keeper = resolveNodeRef(rootRef)
+            val orphan = resolveNodeRef(orphanRef)
+            orphan.model!!.removeRootNode(orphan)
+            keeper.addChild(ghostRole, orphan)
+            orphan.setProperty(ghostProp, "7")
+            keeper.setReferenceTarget(ghostRef, keeper)
+        }
+
+        val tree = runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef, onlyNodesWithProblems = false) }
+        assertTrue("check ok: $tree", JsonParser.parseString(tree).asJsonObject.get("ok").asBoolean)
+        assertTrue("the undeclared child role is listed with declared:false: $tree", tree.contains("\"role\":\"ghostRole\",\"declared\":false"))
+        assertTrue("its child is visited, with the child's own problem: $tree", tree.contains("\"name\":\"ghostInChild\",\"declared\":false,\"value\":\"7\""))
+        assertTrue("the undeclared reference is listed with declared:false: $tree", tree.contains("\"role\":\"ghostRef\",\"declared\":false,\"target\":\"Keeper\""))
+        val root = parseDataObject(JsonParser.parseString(tree).asJsonObject.get("data"))
+        assertFalse("the leftovers' messages are not at node level: $root", root.getAsJsonArray("problems").toString().contains("does not belong"))
+        val roleEntry = root.getAsJsonArray("children").map { it.asJsonObject }.single { it.get("role").asString == "ghostRole" }
+        assertTrue("the role entry carries its message: $roleEntry", roleEntry.getAsJsonArray("problems").toString().contains("does not belong"))
+        val refEntry = root.getAsJsonArray("references").map { it.asJsonObject }.single { it.get("role").asString == "ghostRef" }
+        assertTrue("the reference entry carries its message: $refEntry", refEntry.getAsJsonArray("problems").toString().contains("does not belong"))
+        val child = roleEntry.getAsJsonArray("nodes").single().asJsonObject
+        val childProp = child.getAsJsonArray("properties").map { it.asJsonObject }.single { it.get("name").asString == "ghostInChild" }
+        assertTrue("the child's own problem is in its entry: $childProp", childProp.getAsJsonArray("problems").toString().contains("does not belong"))
+        val flat = runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef) }
+        assertTrue("the flat report reaches the child too: $flat", flat.contains("\"name\":\"ghostInChild\",\"declared\":false"))
+    }
+
     /**
      * `set_node_properties` returns ok=true with `data` as a JSON array of per-row envelopes
      * (each entry is itself an envelope JsonObject). Normalises a row element to a JsonObject.

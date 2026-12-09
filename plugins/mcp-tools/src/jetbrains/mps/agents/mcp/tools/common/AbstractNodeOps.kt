@@ -770,24 +770,64 @@ abstract class AbstractNodeOps : AbstractOps() {
     }
 
     /**
-     * One warning per editable language used in [roots]' subtrees whose structure changed since its
-     * last build, for `check_root_node_problems`: the checkers judge nodes by the built runtime, so a
-     * feature deleted from the structure (a failed MAKE, or none yet) is still declared there and
-     * its stored values are not reported (D275).
+     * One warning per editable language used in [roots]' subtrees whose built runtime the checkers
+     * cannot be trusted with, for `check_root_node_problems`: the checkers judge nodes by the built
+     * runtime, so a feature deleted from the structure is still declared there and its stored values
+     * are not reported (D275). Either the structure changed since its last build (a MAKE not run yet,
+     * or one that failed in generation), or a stored feature's declaration is gone although the
+     * structure counts as built: a MAKE that generated the structure but failed later (javac) left the
+     * previous runtime loaded (D294).
      */
     protected fun staleLanguageWarnings(roots: Iterable<SNode>, mpsProject: MPSProject): List<String> {
         val repository = mpsProject.repository
-        val languages = LinkedHashSet<org.jetbrains.mps.openapi.language.SLanguage>()
-        for (root in roots) {
-            for (node in org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(root)) languages += node.concept.language
+        val nodes = roots.flatMap { org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(it) }
+        val editableModule = HashMap<SLanguage, Boolean>()
+        fun isEditable(language: SLanguage) = editableModule.getOrPut(language) {
+            languageModuleOf(repository, language)?.isReadOnly == false
         }
-        return languages.mapNotNull { language ->
-            val module = languageModuleOf(repository, language)?.takeUnless { it.isReadOnly } ?: return@mapNotNull null
-            val stale = LanguageReadiness.ofLanguage(module, mpsProject) as? ConceptReadiness.NotBuilt.Stale ?: return@mapNotNull null
-            "Language '${stale.languageName}' changed since its last build: this check judges nodes by its built runtime, " +
+        val warnings = ArrayList<String>()
+        val staleLanguages = HashSet<SLanguage>()
+        for (language in nodes.mapTo(LinkedHashSet()) { it.concept.language }) {
+            if (!isEditable(language)) continue
+            val module = languageModuleOf(repository, language) ?: continue
+            val stale = LanguageReadiness.ofLanguage(module, mpsProject) as? ConceptReadiness.NotBuilt.Stale ?: continue
+            staleLanguages += language
+            warnings += "Language '${stale.languageName}' changed since its last build: this check judges nodes by its built runtime, " +
                 "so a feature added to or deleted from its structure since is not reported (e.g. the stored values of a deleted property). " +
                 "Run mps_mcp_alter_nodes MAKE on the language, then check again."
         }
+        // Stored features the runtime declares but whose declaration node no longer resolves.
+        val declaredByConcept = HashMap<SAbstractConcept, Set<SConceptFeature>>()
+        val goneLanguage = HashMap<SConceptFeature, SLanguage?>()
+        val deletedByLanguage = LinkedHashMap<SLanguage, MutableMap<String, Int>>()
+        for (node in nodes) {
+            val concept = node.concept
+            if (!concept.isValid) continue
+            val declared = declaredByConcept.getOrPut(concept) {
+                HashSet<SConceptFeature>().apply { addAll(concept.properties); addAll(concept.referenceLinks); addAll(concept.containmentLinks) }
+            }
+            val stored = node.properties.asSequence<SConceptFeature>() + node.references.asSequence().map { it.link } +
+                node.children.asSequence().mapNotNull { it.containmentLink }
+            for (feature in stored) {
+                if (feature !in declared) continue
+                val language = goneLanguage.getOrPut(feature) {
+                    feature.owner.language.takeIf {
+                        it !in staleLanguages && isEditable(it) && feature.sourceNode?.resolve(repository) == null
+                    }
+                } ?: continue
+                deletedByLanguage.getOrPut(language) { LinkedHashMap() }.merge("${feature.owner.name}.${feature.name}", 1, Int::plus)
+            }
+        }
+        for ((language, features) in deletedByLanguage) {
+            val listed = features.entries.joinToString { (feature, count) -> "$feature (stored on $count node${if (count == 1) "" else "s"})" }
+            val one = features.size == 1
+            warnings += "Language '${language.qualifiedName}' is loaded from a build older than its structure: $listed " +
+                "${if (one) "no longer exists" else "no longer exist"} in its structure but ${if (one) "is" else "are"} still declared by the loaded runtime, " +
+                "so ${if (one) "its" else "their"} stored values are not flagged as undeclared (no MAKE of the language since, " +
+                "or one that failed after generating the structure, e.g. in compilation). " +
+                "Run mps_mcp_alter_nodes MAKE on the language (fixing its build errors first), then check again."
+        }
+        return warnings
     }
 
     private fun describeHandlerException(e: Exception): String =

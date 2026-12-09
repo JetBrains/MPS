@@ -2580,23 +2580,35 @@ abstract class AbstractOps : McpToolset {
         obj.addProperty("conceptReference", PersistenceFacade.getInstance().asString(node.concept))
         addContainingProjectIfForeign(obj, currentProject, node, cache = c)
         repository?.let { addContainingProjectIfForeign(obj, currentProject, node.concept, it, "concept", c) }
+        // A concept that is not loaded declares nothing: its stored references and child roles are listed
+        // without `declared`, since they may well be declared once the language is built.
+        val conceptLoaded = node.concept.isValid
+        if (!conceptLoaded) obj.addProperty("conceptLoaded", false)
 
         // Stored values of properties the concept does not declare (deleted from the structure), listed
         // below with declared:false. Not for a node whose concept is not loaded: it declares nothing.
         val declaredPropertyNames = node.concept.properties.mapTo(HashSet()) { it.name }
-        val undeclaredStored = if (!node.concept.isValid) emptyList() else node.properties.filter {
+        val undeclaredStored = if (!conceptLoaded) emptyList() else node.properties.filter {
             it.name !in declaredPropertyNames && !node.getProperty(it).isNullOrEmpty()
         }
         val listedPropertyNames = declaredPropertyNames + undeclaredStored.map { it.name }
-        val declaredLinkTargets = (node.concept.referenceLinks + node.concept.containmentLinks).map { ReferenceMessageTarget(it) }
-        // A problem on a feature no entry below shows (the structure checker's "does not belong to the
-        // concept" for an undeclared reference or child role) goes to the node level, so a counted
-        // error always has its message (D275).
+        // References and child roles the node stores but its concept does not declare, listed after the
+        // declared ones with declared:false (print_node marks them the same way, D89); their children
+        // are visited too, so a tree report does not drop a subtree in a deleted role (D294).
+        val declaredReferenceLinks = node.concept.referenceLinks.toList()
+        val undeclaredReferences = node.references.filter { it.link !in declaredReferenceLinks }
+        val childrenByRole = node.children.groupBy { it.containmentLink }
+        val declaredContainmentLinks = node.concept.containmentLinks.toList()
+        val undeclaredContainmentLinks = childrenByRole.keys.filterNotNull().filter { it !in declaredContainmentLinks }
+        val listedLinkTargets = (declaredReferenceLinks + undeclaredReferences.map { it.link } +
+            declaredContainmentLinks + undeclaredContainmentLinks).map { ReferenceMessageTarget(it) }
+        // A problem on a feature no entry below shows goes to the node level, so a counted error always
+        // has its message (D275).
         val nodeLevelProblems = problemsByTarget
             .filter { (target, _) ->
                 when (target) {
                     is PropertyMessageTarget -> target.role !in listedPropertyNames
-                    is ReferenceMessageTarget -> declaredLinkTargets.none { target.sameAs(it) }
+                    is ReferenceMessageTarget -> listedLinkTargets.none { target.sameAs(it) }
                     else -> true
                 }
             }
@@ -2670,11 +2682,32 @@ abstract class AbstractOps : McpToolset {
             refObj.add("problems", nodeProblemsJsonArray(refProblems, repository))
             references.add(refObj)
         }
+        for (ref in undeclaredReferences) {
+            val link = ref.link
+            val refObj = if (link.isValid) {
+                referenceLinkJsonObject(link, repository, includeDeprecated = false, currentProject = currentProject, cache = c)
+            } else {
+                JsonObject().apply { addProperty("role", link.name) }
+            }
+            if (conceptLoaded) refObj.addProperty("declared", false)
+            val targetNode = SNodeOperations.getTargetNodeSilently(ref)
+            if (targetNode != null) {
+                refObj.addProperty("target", targetNode.name ?: targetNode.presentation)
+                refObj.addProperty("targetReference", PersistenceFacade.getInstance().asString(targetNode.reference))
+                addContainingProjectIfForeign(refObj, currentProject, targetNode, "target", c)
+            }
+            else {
+                refObj.add("target", JsonNull.INSTANCE)
+                refObj.addProperty("targetReference", PersistenceFacade.getInstance().asString(ref.targetNodeReference))
+            }
+            val refTarget = ReferenceMessageTarget(link)
+            refObj.add("problems", nodeProblemsJsonArray(problemsByTarget.filter { it.key.sameAs(refTarget) }.values.flatten(), repository))
+            references.add(refObj)
+        }
         obj.add("references", references)
 
         val children = JsonArray()
-        val childrenByRole = node.children.groupBy { it.containmentLink }
-        for (link in node.concept.containmentLinks) {
+        for (link in declaredContainmentLinks + undeclaredContainmentLinks) {
             val childrenInRole = childrenByRole[link] ?: emptyList()
             // ReferenceMessageTarget wraps an SAbstractLink, so use sameAs to compare by the underlying
             // link rather than by name — a containment link and a reference link can share a name.
@@ -2682,7 +2715,12 @@ abstract class AbstractOps : McpToolset {
             val roleProblems = problemsByTarget.filter { it.key.sameAs(roleTarget) }.values.flatten()
             if (childrenInRole.isEmpty() && link.isOptional && roleProblems.isEmpty()) continue
 
-            val roleObj = containmentLinkInfoJsonObject(link, repository, includeDeprecated = false, currentProject = currentProject, cache = c)
+            val roleObj = if (link.isValid) {
+                containmentLinkInfoJsonObject(link, repository, includeDeprecated = false, currentProject = currentProject, cache = c)
+            } else {
+                JsonObject().apply { addProperty("role", link.name) }
+            }
+            if (conceptLoaded && link in undeclaredContainmentLinks) roleObj.addProperty("declared", false)
             roleObj.add("problems", nodeProblemsJsonArray(roleProblems, repository))
             if (deep) {
                 val nodes = JsonArray()
