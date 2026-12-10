@@ -20,6 +20,7 @@ import com.intellij.ide.FileEditorProvider;
 import com.intellij.ide.SelectInContext;
 import com.intellij.ide.structureView.StructureViewBuilder;
 import com.intellij.openapi.actionSystem.DataSink;
+import com.intellij.openapi.actionSystem.LangDataKeys;
 import com.intellij.openapi.actionSystem.PlatformDataKeys;
 import com.intellij.openapi.actionSystem.UiDataProvider;
 import com.intellij.openapi.editor.Document;
@@ -56,6 +57,7 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 import java.beans.PropertyChangeListener;
 import java.util.List;
+import java.util.Optional;
 
 public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEditor {
 
@@ -355,12 +357,21 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
           edp.uiDataSnapshot(dataSink);
         }
       }
-      dataSink.set(PlatformDataKeys.VIRTUAL_FILE, MPSFileNodeEditor.this.getFile());
+      final VirtualFile file = MPSFileNodeEditor.this.getFile();
+      dataSink.set(PlatformDataKeys.VIRTUAL_FILE, file);
       // MPS-15532, seems that IDEA doesn't expect VF of an editor to change. For MPS tabbed editor,
       //  can't use VF based on SNode of active tab (aspect). Using something like
       //  NodeEditorComponent.getVirtualFile() or CommandContextWithVF.getContextVirtualFile() would lead to
       //  changing VF for an editor (as it used to be with EC.getData(), removed by otherwise erroneous
       //  commit 1fa2b4a8 (original MPS-15532 fix))
+      // MPS-40598, NodeEditorComponent still gives such a VF as VIRTUAL_FILE_ARRAY, which the Structure tool window
+      //  would take as the file to show: the active aspect of a tabbed editor, or, for a node of a module registered
+      //  before the project, a VF instance of another repository than the one this editor is opened for. No editor
+      //  is open for that instance, so the tool window would build a structure view without an editor, which ignores
+      //  clicks. Point the tool window at the file of this editor instead. Never Optional.empty(), it hides the view.
+      if (file != null) {
+        dataSink.set(LangDataKeys.STRUCTURE_VIEW_TARGET_FILE_KEY, Optional.of(file));
+      }
       dataSink.lazy(SelectInContext.DATA_KEY, () -> {
         EditorComponent editorComponent = MPSFileNodeEditor.this.getNodeEditor().getCurrentEditorComponent();
         if (editorComponent == null || editorComponent.getEditedNode() == null) {
