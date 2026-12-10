@@ -14,6 +14,8 @@ import jetbrains.mps.project.MPSProject;
 import jetbrains.mps.ide.project.ProjectHelper;
 import java.awt.GridBagLayout;
 import java.awt.BorderLayout;
+import com.intellij.ui.ClientProperty;
+import com.intellij.ui.components.JBViewport;
 import javax.swing.JScrollPane;
 import com.intellij.ui.ScrollPaneFactory;
 import com.intellij.util.ui.JBUI;
@@ -66,6 +68,8 @@ public abstract class ListPanel<T> extends JBPanel {
 
     myListModel = new MyAbstractListModel();
     myListComponent = new JBList(myListModel);
+    myListComponent.setVisibleRowCount(3);
+    ClientProperty.put(myListComponent, JBViewport.FORCE_VISIBLE_ROW_COUNT_KEY, Boolean.TRUE);
     JScrollPane scrolledListComponent = ScrollPaneFactory.createScrollPane(myListComponent);
     scrolledListComponent.doLayout();
     mainPanel.add(scrolledListComponent, BorderLayout.CENTER);

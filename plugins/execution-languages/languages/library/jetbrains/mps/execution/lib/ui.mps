@@ -9,6 +9,7 @@
     <use id="f2801650-65d5-424e-bb1b-463a8781b786" name="jetbrains.mps.baseLanguage.javadoc" version="3" />
     <use id="7866978e-a0f0-4cc7-81bc-4d213d9375e1" name="jetbrains.mps.lang.smodel" version="19" />
     <use id="f3061a53-9226-4cc5-a443-f952ceaf5816" name="jetbrains.mps.baseLanguage" version="12" />
+    <use id="c7fb639f-be78-4307-89b0-b5959c3fa8c8" name="jetbrains.mps.lang.text" version="0" />
   </languages>
   <imports>
     <import index="w1kc" ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea/java:jetbrains.mps.smodel(MPS.Core/)" />
@@ -42,7 +43,7 @@
     <import index="alof" ref="742f6602-5a2f-4313-aa6e-ae1cd4ffdc61/java:jetbrains.mps.ide.project(MPS.Platform/)" />
     <import index="g1qu" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.util.ui(MPS.IDEA/)" />
     <import index="82uw" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util.function(JDK/)" />
-    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" implicit="true" />
+    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
   </imports>
   <registry>
     <language id="a247e09e-2435-45ba-b8d2-07e93feba96a" name="jetbrains.mps.baseLanguage.tuples">
@@ -2493,6 +2494,36 @@
                   <ref role="3cqZAo" node="1DeqbSMDT0M" resolve="myListModel" />
                 </node>
               </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbF" id="63lonIHeITZ" role="3cqZAp">
+          <node concept="2OqwBi" id="63lonIHeJl2" role="3clFbG">
+            <node concept="37vLTw" id="63lonIHeJ2L" role="2Oq$k0">
+              <ref role="3cqZAo" node="1DeqbSMDT0u" resolve="myListComponent" />
+            </node>
+            <node concept="liA8E" id="63lonIHeJl3" role="2OqNvi">
+              <ref role="37wK5l" to="dxuu:~JList.setVisibleRowCount(int)" resolve="setVisibleRowCount" />
+              <node concept="3cmrfG" id="63lonIHeJl4" role="37wK5m">
+                <property role="3cmrfH" value="3" />
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbF" id="63lonIHeIU2" role="3cqZAp">
+          <node concept="2YIFZM" id="63lonIHeJ79" role="3clFbG">
+            <ref role="1Pybhc" to="lzb2:~ClientProperty" resolve="ClientProperty" />
+            <ref role="37wK5l" to="lzb2:~ClientProperty.put(javax.swing.JComponent,com.intellij.openapi.util.Key,java.lang.Object)" resolve="put" />
+            <node concept="37vLTw" id="63lonIHeJ7a" role="37wK5m">
+              <ref role="3cqZAo" node="1DeqbSMDT0u" resolve="myListComponent" />
+            </node>
+            <node concept="10M0yZ" id="63lonIHeJpq" role="37wK5m">
+              <ref role="1PxDUh" to="qqrq:~JBViewport" resolve="JBViewport" />
+              <ref role="3cqZAo" to="qqrq:~JBViewport.FORCE_VISIBLE_ROW_COUNT_KEY" resolve="FORCE_VISIBLE_ROW_COUNT_KEY" />
+            </node>
+            <node concept="10M0yZ" id="63lonIHeJtK" role="37wK5m">
+              <ref role="1PxDUh" to="wyt6:~Boolean" resolve="Boolean" />
+              <ref role="3cqZAo" to="wyt6:~Boolean.TRUE" resolve="TRUE" />
             </node>
           </node>
         </node>
