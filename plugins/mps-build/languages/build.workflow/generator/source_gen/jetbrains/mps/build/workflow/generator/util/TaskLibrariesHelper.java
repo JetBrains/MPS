@@ -61,6 +61,8 @@ public class TaskLibrariesHelper {
         SNode targetNode = SNodeOperations.getTargetNodeSilently(ref);
         if (map.containsKey(targetNode)) {
           n.setReferenceTarget(ref.getLink(), map.get(targetNode));
+        } else if (targetNode == null) {
+          genContext.showErrorMessage(n, "unresolved reference `" + ref.getLink().getName() + "' to `" + SLinkOperations.getResolveInfo(ref) + "'");
         } else {
           SNode containingRoot = targetNode.getContainingRoot();
           if (jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations.isInstanceOf(containingRoot, CONCEPTS.BwfTaskLibrary$kP)) {
