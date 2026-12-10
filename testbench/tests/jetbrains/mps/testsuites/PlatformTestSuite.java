@@ -70,6 +70,7 @@ import org.junit.runners.model.RunnerBuilder;
     jetbrains.mps.ide.ModuleInBangDirectoryTest.class,
     jetbrains.mps.ide.PasteNodeActionTest.class,
     jetbrains.mps.ide.GoToRootNodeShortcutTest.class,
+    jetbrains.mps.ide.FileStructurePopupTest.class,
     jetbrains.mps.migration.MigrationsTest.class,
     jetbrains.mps.workbench.ProjectCreationTest.class,
     // Needs a live ConceptRegistry to read a node's virtual-package property; see its javadoc.
