@@ -23,523 +23,535 @@
   
   <target name="assemble" depends="fetchDependencies">
     <mkdir dir="${build.layout}" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="crlf" />
-      </filterchain>
-      <globmapper from="*" to="mps.exe.vmoptions" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="crlf" />
-      </filterchain>
-      <globmapper from="*" to="mps64.exe.vmoptions" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f755" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f755">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.sh" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7551" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7551">
-      <fileset file="${basedir}/build/resources/mps-win-64.exe" />
-      <globmapper from="*" to="mps64.exe" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7552" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7552">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.bat" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="crlf" />
-      </filterchain>
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7553" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7553">
-      <fileset file="${basedir}/build/resources/mps-linux-64" />
-      <globmapper from="*" to="mps" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7554" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7554">
-      <fileset file="${basedir}/build/resources/mps-linux-aarch64" />
-      <globmapper from="*" to="mps" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin/mac" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin/mac/Contents" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7555" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7555">
-      <fileset file="${basedir}/build/resources/mps-mac-64" />
-      <globmapper from="*" to="mps-x64" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7556" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7556">
-      <fileset file="${basedir}/build/resources/mps-mac-aarch64" />
-      <globmapper from="*" to="mps-aarch64" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin/mac/Contents">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/Info.plist.xml" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="Info.plist" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-linux-amd64.json" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="product-info.json" />
-    </copy>
-    <zip destfile="${build.layout}/${mps.build.number}.zip">
-      <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
-      <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin/win">
-        <include name="defender-exclusions*" />
-      </zipfileset>
-      <zipfileset dir="${basedir}/bin/win/amd64" prefix="MPS ${mpsBootstrapCore.version}/bin/win" />
-      <zipfileset file="${basedir}/bin/linux/amd64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin/linux" filemode="755" />
-      <zipfileset file="${basedir}/bin/linux/amd64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/linux" filemode="755" />
-      <zipfileset file="${basedir}/bin/linux/aarch64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin/linux-aarch64" filemode="755" />
-      <zipfileset file="${basedir}/bin/linux/aarch64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/linux-aarch64" filemode="755" />
-      <zipfileset file="${basedir}/bin/mac/libnst64.dylib" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" />
-      <zipfileset file="${basedir}/bin/mac/libmacscreenmenu64.dylib" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" />
-      <zipfileset file="${basedir}/bin/mac/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" filemode="755" />
-      <zipfileset file="${basedir}/bin/mac/printenv" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" filemode="755" />
-      <zipfileset file="${basedir}/bin/mac/aarch64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/aarch64" filemode="755" />
-      <zipfileset file="${basedir}/bin/mac/amd64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/amd64" filemode="755" />
-      <zipfileset file="${basedir}/build/resources/mps.icns" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/Contents/Resources" />
-      <zipfileset dir="${basedir}/lib/skiko-awt-runtime-all" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <zipfileset dir="${basedir}/lib/jna/darwin-aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/aarch64" />
-      <zipfileset dir="${basedir}/lib/jna/linux-aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/aarch64" />
-      <zipfileset dir="${basedir}/lib/jna/win32-aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/aarch64" />
-      <zipfileset dir="${basedir}/lib/jna/darwin-x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/amd64" />
-      <zipfileset dir="${basedir}/lib/jna/linux-x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/amd64" />
-      <zipfileset dir="${basedir}/lib/jna/win32-x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/amd64" />
-      <zipfileset dir="${basedir}/lib/pty4j/darwin" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/aarch64" />
-      <zipfileset dir="${basedir}/lib/pty4j/linux/aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/aarch64" />
-      <zipfileset dir="${basedir}/lib/pty4j/win/aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/aarch64" />
-      <zipfileset dir="${basedir}/lib/pty4j/darwin" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/x86-64" />
-      <zipfileset dir="${basedir}/lib/pty4j/linux/x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/x86-64" />
-      <zipfileset dir="${basedir}/lib/pty4j/win/x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/x86-64" />
-      <zipfileset dir="${build.tmp}/deps/unix.x64.tar1" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
-      <zipfileset file="${artifacts.overlay}/__overlay__/mac.aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
-      <zipfileset file="${artifacts.overlay}/__overlay__/win.x64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
-      <zipfileset file="${artifacts.overlay}/__overlay__/unix.x64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
-      <zipfileset file="${artifacts.overlay}/__overlay__/unix.aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/win" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7552" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/win" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7553" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/linux" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7554" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/linux-aarch64" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7555" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/Contents/MacOS" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7556" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/Contents/MacOS" />
-      <fileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip" />
-    </zip>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}/bin" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f755" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f755">
-      <fileset file="${basedir}/build/resources/mps-linux-64" />
-      <globmapper from="*" to="mps" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f7551" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f7551">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.sh" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-linux-amd64.json" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="product-info.json" />
-    </copy>
-    <tar destfile="${build.layout}/${mps.build.number}-linux.tar.gz" compression="gzip" longfile="gnu">
-      <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
-      <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-x64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
-      <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-linux-x64.so" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <tarfileset file="${basedir}/lib/jna/linux-x86-64/libjnidispatch.so" prefix="MPS ${mpsBootstrapCore.version}/lib/jna" />
-      <tarfileset file="${basedir}/lib/pty4j/linux/x86-64/libpty.so" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/linux/x86-64" />
-      <tarfileset file="${basedir}/bin/linux/amd64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
-      <tarfileset file="${basedir}/bin/linux/amd64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
-      <tarfileset src="${artifacts.overlay}/__overlay__/unix.x64.tar" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz" />
-    </tar>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}/bin" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f755" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f755">
-      <fileset file="${basedir}/build/resources/mps-linux-aarch64" />
-      <globmapper from="*" to="mps" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f7551" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f7551">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.sh" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-linux-aarch64.json" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="product-info.json" />
-    </copy>
-    <tar destfile="${build.layout}/${mps.build.number}-linux-aarch64.tar.gz" compression="gzip" longfile="gnu">
-      <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
-      <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
-      <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-linux-arm64.so" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <tarfileset file="${basedir}/lib/jna/linux-aarch64/libjnidispatch.so" prefix="MPS ${mpsBootstrapCore.version}/lib/jna" />
-      <tarfileset file="${basedir}/lib/pty4j/linux/aarch64/libpty.so" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/linux/aarch64" />
-      <tarfileset file="${basedir}/bin/linux/aarch64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
-      <tarfileset file="${basedir}/bin/linux/aarch64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
-      <tarfileset src="${artifacts.overlay}/__overlay__/unix.aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz" />
-    </tar>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}/bin" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="crlf" />
-      </filterchain>
-      <globmapper from="*" to="mps.exe.vmoptions" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="crlf" />
-      </filterchain>
-      <globmapper from="*" to="mps64.exe.vmoptions" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f755" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f755">
-      <fileset file="${basedir}/build/resources/mps-win-64.exe" />
-      <globmapper from="*" to="mps64.exe" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f7551" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f7551">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.bat" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="crlf" />
-      </filterchain>
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-windows-amd64.json" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="crlf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="product-info.json" />
-    </copy>
-    <zip destfile="${build.layout}/${mps.build.number}-windows.zip">
-      <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
-      <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin">
-        <include name="defender-exclusions*" />
-      </zipfileset>
-      <zipfileset dir="${basedir}/bin/win/amd64" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <zipfileset file="${basedir}/build/resources/mps.ico" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <zipfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <zipfileset file="${basedir}/lib/skiko-awt-runtime-all/skiko-windows-x64.dll" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
-      <zipfileset file="${basedir}/lib/jna/win32-x86-64/jnidispatch.dll" prefix="MPS ${mpsBootstrapCore.version}/lib/jna" />
-      <zipfileset dir="${basedir}/lib/pty4j/win/x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/win/x86-64" />
-      <zipfileset dir="${build.tmp}/deps/jbr-windows-x64.tar1/jbr" prefix="MPS ${mpsBootstrapCore.version}/jbr" />
-      <zipfileset dir="${build.tmp}/deps/win.x64.tar1" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
-      <fileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip" />
-    </zip>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents" />
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/Resources" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/Resources">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-macos-aarch64.json" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="product-info.json" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz_f755" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz_f755">
-      <fileset file="${basedir}/build/resources/mps-mac-aarch64" />
-      <globmapper from="*" to="mps" />
-    </copy>
-    <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/bin" />
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/bin">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
-      <filterchain>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <regexpmapper from="mps64.vmoptions" to="mps.vmoptions" />
-    </copy>
-    <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents">
-      <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/Info.plist.xml" />
-      <filterchain>
-        <tokenfilter>
-          <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
-        </tokenfilter>
-        <tokenfilter>
-          <replaceregex pattern="\$platform\$" replace="arm64" flags="g" />
-        </tokenfilter>
-        <fixcrlf eol="lf" eof="remove" />
-      </filterchain>
-      <globmapper from="*" to="Info.plist" />
-    </copy>
-    <tar destfile="${build.layout}/${mps.build.number}-macos-aarch64.tar.gz" compression="gzip" longfile="gnu">
-      <tarfileset dir="${artifacts.mps}" prefix="MPS.app/Contents">
-        <exclude name="build.txt" />
-      </tarfileset>
-      <tarfileset src="${artifacts.resources}/openJDK/jbr-osx-aarch64.tar" prefix="MPS.app/Contents" />
-      <tarfileset file="${artifacts.mps}/build.txt" prefix="MPS.app/Contents/Resources" />
-      <tarfileset file="${basedir}/build/resources/mps.icns" prefix="MPS.app/Contents/Resources" />
-      <tarfileset file="${basedir}/bin/mac/libnst64.dylib" prefix="MPS.app/Contents/bin" />
-      <tarfileset file="${basedir}/bin/mac/libmacscreenmenu64.dylib" prefix="MPS.app/Contents/bin" />
-      <tarfileset file="${basedir}/bin/mac/aarch64/restarter" prefix="MPS.app/Contents/bin" filemode="755" />
-      <tarfileset file="${basedir}/bin/mac/fsnotifier" prefix="MPS.app/Contents/bin" filemode="755" />
-      <tarfileset file="${basedir}/bin/mac/printenv" prefix="MPS.app/Contents/bin" filemode="755" />
-      <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS.app/Contents/lib/skiko-awt-runtime-all" />
-      <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-macos-arm64.dylib" prefix="MPS.app/Contents/lib/skiko-awt-runtime-all" />
-      <tarfileset file="${basedir}/lib/jna/darwin-aarch64/libjnidispatch.jnilib" prefix="MPS.app/Contents/lib/jna" />
-      <tarfileset file="${basedir}/lib/pty4j/darwin/libpty.dylib" prefix="MPS.app/Contents/lib/pty4j/darwin" />
-      <tarfileset src="${artifacts.overlay}/__overlay__/mac.aarch64.tar" prefix="MPS.app/Contents/plugins" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz_f755" filemode="755" prefix="MPS.app/Contents/MacOS" />
-      <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz" />
-    </tar>
+    <parallel threadCount="4">
+      <sequential>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="crlf" />
+          </filterchain>
+          <globmapper from="*" to="mps.exe.vmoptions" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="crlf" />
+          </filterchain>
+          <globmapper from="*" to="mps64.exe.vmoptions" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f755" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f755">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.sh" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7551" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7551">
+          <fileset file="${basedir}/build/resources/mps-win-64.exe" />
+          <globmapper from="*" to="mps64.exe" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7552" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7552">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.bat" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="crlf" />
+          </filterchain>
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7553" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7553">
+          <fileset file="${basedir}/build/resources/mps-linux-64" />
+          <globmapper from="*" to="mps" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7554" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7554">
+          <fileset file="${basedir}/build/resources/mps-linux-aarch64" />
+          <globmapper from="*" to="mps" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin/mac" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin/mac/Contents" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7555" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7555">
+          <fileset file="${basedir}/build/resources/mps-mac-64" />
+          <globmapper from="*" to="mps-x64" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7556" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7556">
+          <fileset file="${basedir}/build/resources/mps-mac-aarch64" />
+          <globmapper from="*" to="mps-aarch64" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}/bin/mac/Contents">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/Info.plist.xml" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="Info.plist" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip/MPS ${mpsBootstrapCore.version}">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-linux-amd64.json" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="product-info.json" />
+        </copy>
+        <zip destfile="${build.layout}/${mps.build.number}.zip">
+          <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin/win">
+            <include name="defender-exclusions*" />
+          </zipfileset>
+          <zipfileset dir="${basedir}/bin/win/amd64" prefix="MPS ${mpsBootstrapCore.version}/bin/win" />
+          <zipfileset file="${basedir}/bin/linux/amd64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin/linux" filemode="755" />
+          <zipfileset file="${basedir}/bin/linux/amd64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/linux" filemode="755" />
+          <zipfileset file="${basedir}/bin/linux/aarch64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin/linux-aarch64" filemode="755" />
+          <zipfileset file="${basedir}/bin/linux/aarch64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/linux-aarch64" filemode="755" />
+          <zipfileset file="${basedir}/bin/mac/libnst64.dylib" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" />
+          <zipfileset file="${basedir}/bin/mac/libmacscreenmenu64.dylib" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" />
+          <zipfileset file="${basedir}/bin/mac/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" filemode="755" />
+          <zipfileset file="${basedir}/bin/mac/printenv" prefix="MPS ${mpsBootstrapCore.version}/bin/mac" filemode="755" />
+          <zipfileset file="${basedir}/bin/mac/aarch64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/aarch64" filemode="755" />
+          <zipfileset file="${basedir}/bin/mac/amd64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/amd64" filemode="755" />
+          <zipfileset file="${basedir}/build/resources/mps.icns" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/Contents/Resources" />
+          <zipfileset dir="${basedir}/lib/skiko-awt-runtime-all" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <zipfileset dir="${basedir}/lib/jna/darwin-aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/aarch64" />
+          <zipfileset dir="${basedir}/lib/jna/linux-aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/aarch64" />
+          <zipfileset dir="${basedir}/lib/jna/win32-aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/aarch64" />
+          <zipfileset dir="${basedir}/lib/jna/darwin-x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/amd64" />
+          <zipfileset dir="${basedir}/lib/jna/linux-x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/amd64" />
+          <zipfileset dir="${basedir}/lib/jna/win32-x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/jna/amd64" />
+          <zipfileset dir="${basedir}/lib/pty4j/darwin" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/aarch64" />
+          <zipfileset dir="${basedir}/lib/pty4j/linux/aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/aarch64" />
+          <zipfileset dir="${basedir}/lib/pty4j/win/aarch64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/aarch64" />
+          <zipfileset dir="${basedir}/lib/pty4j/darwin" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/x86-64" />
+          <zipfileset dir="${basedir}/lib/pty4j/linux/x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/x86-64" />
+          <zipfileset dir="${basedir}/lib/pty4j/win/x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/x86-64" />
+          <zipfileset dir="${build.tmp}/deps/unix.x64.tar1" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
+          <zipfileset file="${artifacts.overlay}/__overlay__/mac.aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
+          <zipfileset file="${artifacts.overlay}/__overlay__/win.x64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
+          <zipfileset file="${artifacts.overlay}/__overlay__/unix.x64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
+          <zipfileset file="${artifacts.overlay}/__overlay__/unix.aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}/platform-plugins" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/win" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7552" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/win" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7553" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/linux" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7554" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/linux-aarch64" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7555" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/Contents/MacOS" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip_f7556" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin/mac/Contents/MacOS" />
+          <fileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_.zip" />
+        </zip>
+      </sequential>
+      <sequential>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}/bin" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f755" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f755">
+          <fileset file="${basedir}/build/resources/mps-linux-64" />
+          <globmapper from="*" to="mps" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f7551" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f7551">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.sh" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz/MPS ${mpsBootstrapCore.version}">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-linux-amd64.json" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="product-info.json" />
+        </copy>
+        <tar destfile="${build.layout}/${mps.build.number}-linux.tar.gz" compression="gzip" longfile="gnu">
+          <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-x64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
+          <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-linux-x64.so" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <tarfileset file="${basedir}/lib/jna/linux-x86-64/libjnidispatch.so" prefix="MPS ${mpsBootstrapCore.version}/lib/jna" />
+          <tarfileset file="${basedir}/lib/pty4j/linux/x86-64/libpty.so" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/linux/x86-64" />
+          <tarfileset file="${basedir}/bin/linux/amd64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
+          <tarfileset file="${basedir}/bin/linux/amd64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
+          <tarfileset src="${artifacts.overlay}/__overlay__/unix.x64.tar" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux.tar.gz" />
+        </tar>
+      </sequential>
+      <sequential>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}/bin" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f755" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f755">
+          <fileset file="${basedir}/build/resources/mps-linux-aarch64" />
+          <globmapper from="*" to="mps" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f7551" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f7551">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.sh" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz/MPS ${mpsBootstrapCore.version}">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-linux-aarch64.json" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="product-info.json" />
+        </copy>
+        <tar destfile="${build.layout}/${mps.build.number}-linux-aarch64.tar.gz" compression="gzip" longfile="gnu">
+          <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
+          <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-linux-arm64.so" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <tarfileset file="${basedir}/lib/jna/linux-aarch64/libjnidispatch.so" prefix="MPS ${mpsBootstrapCore.version}/lib/jna" />
+          <tarfileset file="${basedir}/lib/pty4j/linux/aarch64/libpty.so" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/linux/aarch64" />
+          <tarfileset file="${basedir}/bin/linux/aarch64/fsnotifier" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
+          <tarfileset file="${basedir}/bin/linux/aarch64/restarter" prefix="MPS ${mpsBootstrapCore.version}/bin" filemode="755" />
+          <tarfileset src="${artifacts.overlay}/__overlay__/unix.aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-linux-aarch64.tar.gz" />
+        </tar>
+      </sequential>
+      <sequential>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}/bin" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="crlf" />
+          </filterchain>
+          <globmapper from="*" to="mps.exe.vmoptions" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="crlf" />
+          </filterchain>
+          <globmapper from="*" to="mps64.exe.vmoptions" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f755" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f755">
+          <fileset file="${basedir}/build/resources/mps-win-64.exe" />
+          <globmapper from="*" to="mps64.exe" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f7551" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f7551">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps.bat" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="crlf" />
+          </filterchain>
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip/MPS ${mpsBootstrapCore.version}">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-windows-amd64.json" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="crlf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="product-info.json" />
+        </copy>
+        <zip destfile="${build.layout}/${mps.build.number}-windows.zip">
+          <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin">
+            <include name="defender-exclusions*" />
+          </zipfileset>
+          <zipfileset dir="${basedir}/bin/win/amd64" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <zipfileset file="${basedir}/build/resources/mps.ico" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <zipfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <zipfileset file="${basedir}/lib/skiko-awt-runtime-all/skiko-windows-x64.dll" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
+          <zipfileset file="${basedir}/lib/jna/win32-x86-64/jnidispatch.dll" prefix="MPS ${mpsBootstrapCore.version}/lib/jna" />
+          <zipfileset dir="${basedir}/lib/pty4j/win/x86-64" prefix="MPS ${mpsBootstrapCore.version}/lib/pty4j/win/x86-64" />
+          <zipfileset dir="${build.tmp}/deps/jbr-windows-x64.tar1/jbr" prefix="MPS ${mpsBootstrapCore.version}/jbr" />
+          <zipfileset dir="${build.tmp}/deps/win.x64.tar1" prefix="MPS ${mpsBootstrapCore.version}/plugins" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f755" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <zipfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip_f7551" filemode="755" prefix="MPS ${mpsBootstrapCore.version}/bin" />
+          <fileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-windows.zip" />
+        </zip>
+      </sequential>
+      <sequential>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents" />
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/Resources" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/Resources">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/product-info-macos-aarch64.json" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="&quot;buildNumber&quot;: &quot;MPS-([0-9\.]+)&quot;" replace="&quot;buildNumber&quot;: &quot;\1&quot;" flags="" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$path\.selector\$" replace="MPS${mpsBootstrapCore.version.major}.${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="product-info.json" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz_f755" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz_f755">
+          <fileset file="${basedir}/build/resources/mps-mac-aarch64" />
+          <globmapper from="*" to="mps" />
+        </copy>
+        <mkdir dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/bin" />
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents/bin">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/mps64.vmoptions" />
+          <filterchain>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <regexpmapper from="mps64.vmoptions" to="mps.vmoptions" />
+        </copy>
+        <copy todir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz/MPS.app/Contents">
+          <fileset file="${basedir}/plugins/mps-build/solutions/mpsBuild/source_gen/jetbrains/mps/ide/build/Info.plist.xml" />
+          <filterchain>
+            <tokenfilter>
+              <replaceregex pattern="\$version\$" replace="${mpsBootstrapCore.version}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$build\$" replace="${mps.build.number}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.major\$" replace="${mpsBootstrapCore.version.major}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.minor\$" replace="${mpsBootstrapCore.version.minor}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.bugfixNr\$" replace="${mpsBootstrapCore.version.bugfixNr}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$version\.eap\$" replace="${mpsBootstrapCore.version.eap}" flags="g" />
+            </tokenfilter>
+            <tokenfilter>
+              <replaceregex pattern="\$platform\$" replace="arm64" flags="g" />
+            </tokenfilter>
+            <fixcrlf eol="lf" eof="remove" />
+          </filterchain>
+          <globmapper from="*" to="Info.plist" />
+        </copy>
+        <tar destfile="${build.layout}/${mps.build.number}-macos-aarch64.tar.gz" compression="gzip" longfile="gnu">
+          <tarfileset dir="${artifacts.mps}" prefix="MPS.app/Contents">
+            <exclude name="build.txt" />
+          </tarfileset>
+          <tarfileset src="${artifacts.resources}/openJDK/jbr-osx-aarch64.tar" prefix="MPS.app/Contents" />
+          <tarfileset file="${artifacts.mps}/build.txt" prefix="MPS.app/Contents/Resources" />
+          <tarfileset file="${basedir}/build/resources/mps.icns" prefix="MPS.app/Contents/Resources" />
+          <tarfileset file="${basedir}/bin/mac/libnst64.dylib" prefix="MPS.app/Contents/bin" />
+          <tarfileset file="${basedir}/bin/mac/libmacscreenmenu64.dylib" prefix="MPS.app/Contents/bin" />
+          <tarfileset file="${basedir}/bin/mac/aarch64/restarter" prefix="MPS.app/Contents/bin" filemode="755" />
+          <tarfileset file="${basedir}/bin/mac/fsnotifier" prefix="MPS.app/Contents/bin" filemode="755" />
+          <tarfileset file="${basedir}/bin/mac/printenv" prefix="MPS.app/Contents/bin" filemode="755" />
+          <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS.app/Contents/lib/skiko-awt-runtime-all" />
+          <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-macos-arm64.dylib" prefix="MPS.app/Contents/lib/skiko-awt-runtime-all" />
+          <tarfileset file="${basedir}/lib/jna/darwin-aarch64/libjnidispatch.jnilib" prefix="MPS.app/Contents/lib/jna" />
+          <tarfileset file="${basedir}/lib/pty4j/darwin/libpty.dylib" prefix="MPS.app/Contents/lib/pty4j/darwin" />
+          <tarfileset src="${artifacts.overlay}/__overlay__/mac.aarch64.tar" prefix="MPS.app/Contents/plugins" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz_f755" filemode="755" prefix="MPS.app/Contents/MacOS" />
+          <tarfileset dir="${build.tmp}/default/_dl__lbrace_build.number_rbrace_-macos-aarch64.tar.gz" />
+        </tar>
+      </sequential>
+    </parallel>
     <echo file="${build.layout}/build.properties">mps.build.number=${mps.build.number}${line.separator}mps.date=${mps.date}${line.separator}mps.build.vcs.number=${mps.build.vcs.number}${line.separator}mps.teamcity.buildConfName=${mps.teamcity.buildConfName}${line.separator}mps.idea.platform.build.number=${mps.idea.platform.build.number}${line.separator}mps.mps.build.counter=${mps.mps.build.counter}${line.separator}mps.runtimeBuild=${mps.runtimeBuild}${line.separator}mpsBootstrapCore.version.major=${mpsBootstrapCore.version.major}${line.separator}mpsBootstrapCore.version.minor=${mpsBootstrapCore.version.minor}${line.separator}mpsBootstrapCore.version.bugfixNr=${mpsBootstrapCore.version.bugfixNr}${line.separator}mpsBootstrapCore.version.eap=${mpsBootstrapCore.version.eap}${line.separator}mpsBootstrapCore.version=${mpsBootstrapCore.version}</echo>
   </target>
   

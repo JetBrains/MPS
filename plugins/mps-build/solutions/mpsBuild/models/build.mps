@@ -198,6 +198,8 @@
         <child id="4701820937132281260" name="parts" index="1y0Vin" />
       </concept>
       <concept id="4701820937132344003" name="jetbrains.mps.build.structure.BuildLayout_Container" flags="ngI" index="1y1bJS">
+        <property id="202713605712149018" name="parallel" index="19j5jD" />
+        <property id="2597035710105605257" name="threadCount" index="3tOXaY" />
         <child id="7389400916848037006" name="children" index="39821P" />
       </concept>
       <concept id="5610619299013057363" name="jetbrains.mps.build.structure.BuildLayout_ImportContent" flags="ng" index="3ygNvl">
@@ -2922,6 +2924,8 @@
         </node>
       </node>
       <node concept="398223" id="16hzwWwBajV" role="39821P">
+        <property role="19j5jD" value="true" />
+        <property role="3tOXaY" value="4" />
         <node concept="3981dx" id="10txAzI7sE5" role="39821P">
           <node concept="398223" id="3Z6FpdGV5xA" role="39821P">
             <node concept="3_J27D" id="3Z6FpdGV5xC" role="Nbhlr">
@@ -36816,6 +36820,8 @@
       </node>
     </node>
     <node concept="1l3spV" id="3IKDaVZnIjZ" role="1l3spN">
+      <property role="19j5jD" value="true" />
+      <property role="3tOXaY" value="4" />
       <node concept="3981dG" id="3IKDaVZnIk2" role="39821P">
         <node concept="398223" id="BJYGrH08XK" role="39821P">
           <node concept="3ygNvl" id="6xv$4WsFwDk" role="39821P">
