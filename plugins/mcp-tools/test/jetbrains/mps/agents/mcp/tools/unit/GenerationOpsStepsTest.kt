@@ -5,6 +5,9 @@ import jetbrains.mps.agents.mcp.tools.common.*
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import jetbrains.mps.generator.ModelGenerationPlan
+import jetbrains.mps.generator.RigidGenerationPlan
+import jetbrains.mps.generator.impl.plan.ModuleFacetPresentLegacyForkCondition
+import jetbrains.mps.generator.plan.ModelSetup
 import jetbrains.mps.generator.plan.CheckpointIdentity
 import jetbrains.mps.generator.plan.ForkCondition
 import jetbrains.mps.generator.plan.PlanIdentity
@@ -115,6 +118,60 @@ class GenerationOpsStepsTest {
         assertTrue(fork.get("hasCondition").asBoolean)
         assertFalse(fork.get("conditionPrintable").asBoolean)
         assertTrue("a condition asks for the fork-condition note", rendered.hasForkCondition)
+    }
+
+    @Test
+    fun `the probe reads the attributes a fork's setup and a plan's setup write`() {
+        val routed = ModelGenerationPlan.Fork(listOf(transform()), null, ModelSetup.withAttributes(mapOf("targetFacet" to "plaintext")))
+        assertEquals(mapOf("targetFacet" to "plaintext"), GenerationOps.modelAttributesOf { routed.configure(it) })
+        assertEquals(emptyMap<String, String>(), GenerationOps.modelAttributesOf { ModelGenerationPlan.Fork(listOf(transform())).configure(it) })
+        val plan = RigidGenerationPlan(PlanIdentity("P"), listOf(transform()), ModelSetup.withAttributes(mapOf("targetFacet" to "java", "k" to "v")))
+        assertEquals(mapOf("targetFacet" to "java", "k" to "v"), GenerationOps.modelAttributesOf { plan.configure(it) })
+        val bare = RigidGenerationPlan(PlanIdentity("P"), listOf(transform()), null)
+        assertEquals(emptyMap<String, String>(), GenerationOps.modelAttributesOf { bare.configure(it) })
+    }
+
+    @Test
+    fun `the probe drops a null value and reports a setup that touches other model API as unknown`() {
+        // GenPlanTranslator builds the map this way: a value that is not a StringAttributeValue is null.
+        val withNull = java.util.HashMap<String, String?>().apply { put("targetFacet", "plaintext"); put("other", null) }
+        @Suppress("UNCHECKED_CAST")
+        val setup = ModelSetup.withAttributes(withNull as Map<String, String>)
+        assertEquals(mapOf("targetFacet" to "plaintext"), GenerationOps.modelAttributesOf { setup.apply(it) })
+        assertNull("a setup reading the model name is not observable", GenerationOps.modelAttributesOf { it.name })
+    }
+
+    @Test
+    fun `each fork is offered once with its path and keeps its own attributes`() {
+        val inner = ModelGenerationPlan.Fork(listOf(transform()), null, ModelSetup.withAttributes(mapOf("targetFacet" to "inner")))
+        val outer = ModelGenerationPlan.Fork(listOf(transform(), inner), null, ModelSetup.withAttributes(mapOf("targetFacet" to "outer")))
+        val seen = mutableListOf<Pair<String, Map<String, String>?>>()
+        val rendered = GenerationOps.stepsJson(listOf(transform(), outer), "m.x") { fork, path, _ ->
+            seen.add(path to GenerationOps.modelAttributesOf { fork.configure(it) })
+            com.google.gson.JsonObject().apply { addProperty("marker", path) }
+        }
+        assertEquals(
+            "a nested fork's attributes are its own, not overlaid on the outer fork's",
+            listOf("steps[2]" to mapOf("targetFacet" to "outer"), "steps[2].branch[2]" to mapOf("targetFacet" to "inner")),
+            seen,
+        )
+        val outerJson = rendered.array.step(1)
+        assertEquals("steps[2]", outerJson.get("marker").asString)
+        assertEquals("steps[2].branch[2]", outerJson.getAsJsonArray("branch").step(1).get("marker").asString)
+    }
+
+    @Test
+    fun `a legacy facet condition names its facet and counts as printable`() {
+        val legacy = ModelGenerationPlan.Fork(listOf(transform()), ModuleFacetPresentLegacyForkCondition("plaintext"), null)
+        assertEquals("plaintext", GenerationOps.legacyFacetCondition(legacy.condition)?.facet)
+        assertNull(GenerationOps.legacyFacetCondition(ForkCondition { true }))
+        val rendered = GenerationOps.stepsJson(listOf(legacy), "m.x")
+        val fork = rendered.array.step(0)
+        assertTrue(fork.get("hasCondition").asBoolean)
+        assertTrue(fork.get("legacyFacetCondition").asBoolean)
+        assertEquals("plaintext", fork.get("runsOnlyIfFacet").asString)
+        assertFalse("a known facet condition is printable", fork.has("conditionPrintable"))
+        assertFalse("and needs no fork-condition note", rendered.hasForkCondition)
     }
 
     @Test

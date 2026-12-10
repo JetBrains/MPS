@@ -117,11 +117,11 @@ class AssignableReferenceService(
             requireConceptInRuntime(contextNode.concept, "Concept '${AbstractOps.structureQualifiedName(contextNode.concept)}' of context node '$contextNodeRef'")
         }
         val refLink = owningConcept.referenceLinks.find { it.name == referenceRole }
-            ?: return helpers.errorResponse("Reference role '${referenceRole}' not found in concept '${owningConcept.name}'")
+            ?: return helpers.errorResponse("Reference role '${referenceRole}' not found in concept '${owningConcept.name}'" + AbstractOps.knownReferenceRolesSuffix(owningConcept))
 
         val containmentLink = if (request.containmentLink != null) {
             contextNode.concept.containmentLinks.find { it.name == request.containmentLink }
-                ?: return helpers.errorResponse("Containment link '${request.containmentLink}' not found in concept '${contextNode.concept.name}'")
+                ?: return helpers.errorResponse("Containment link '${request.containmentLink}' not found in concept '${contextNode.concept.name}'" + AbstractOps.knownChildRolesSuffix(contextNode.concept))
         } else null
 
         val descriptor = if (containmentLink != null) {

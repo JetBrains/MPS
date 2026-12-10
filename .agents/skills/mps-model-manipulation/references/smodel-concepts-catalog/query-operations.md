@@ -31,4 +31,5 @@ All in `operation` role of a `DotExpression`.
 | `Node_IsNotNullOperation` | `1172008320231` | `.isNotNull` |
 | `Node_IsNullOperation` | `1171999116870` | `.isNull` |
 | `Node_ConceptMethodCall` | `1179409122411` | **OBSOLETE** — the check reports "ConceptMethodCall moved from lang.smodel to lang.behavior". Write `.behaviorMethod(args)` as `jetbrains.mps.lang.behavior.structure.Node_ConceptMethodCall` (`3235159848334022093`; the model uses `jetbrains.mps.lang.behavior`) |
-| `Node_GetConceptOperation` | `1172323065820` | `.concept` (alias `conceptNode`) — **DEPRECATED since MPS 2018.3**; use `node.concept` via typesystem or `concept/C/` literal |
+| `Node_GetSConceptOperation` | `7453996997717780434` | `.concept` — the node's concept as a `concept<C>` value: `node.concept.isSubConceptOf(C)`, and the receiver of a `virtual static` behavior call, `node.concept.m()` (dispatched on the node's runtime concept) |
+| `Node_GetConceptOperation` | `1172323065820` | `conceptNode` — **DEPRECATED since MPS 2018.3**: it returns the concept's declaration node. For `node.concept` write `Node_GetSConceptOperation`; for a fixed concept, the `concept/C/` literal |

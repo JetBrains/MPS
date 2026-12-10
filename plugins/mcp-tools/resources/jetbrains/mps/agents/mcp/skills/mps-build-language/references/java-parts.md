@@ -83,3 +83,7 @@ A plain Java module. Children: `sources` (0..n `BuildSource_JavaSources`, usuall
 ## `BuildSource_JavaLibrary` (Grouping)
 
 A `BuildSource_JavaLibrary` part lets you define a named bag of jars / class folders referenced by name from multiple modules. Its `elements` child (0..n) usually holds `BuildSource_JavaLibraryCP` nodes whose `classpath` child is a `BuildSource_JavaCP`: `BuildSource_JavaJars`, `BuildSource_JavaClassFolder` or `BuildSource_JavaLibraryExternalJar`. Referenced from modules via `BuildSource_JavaDependencyLibrary` (reference `library`).
+
+## Packaging
+
+A Java module ends up in the output only when the layout references it, typically through a `BuildLayout_Jar` whose `children` hold a `BuildLayout_CompileOutputOf` (reference `module`). The `javaLevel` of the options in effect becomes the `source` / `target` of its `<javac>`. For a jar users start with `java -jar`, add a manifest with `Main-Class`; see `references/layouts.md`.

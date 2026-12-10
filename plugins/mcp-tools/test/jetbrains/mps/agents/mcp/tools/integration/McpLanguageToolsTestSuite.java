@@ -9,6 +9,7 @@
  */
 package jetbrains.mps.agents.mcp.tools.integration;
 
+import jetbrains.mps.agents.mcp.tools.unit.IntentionFailureMessageTest;
 import jetbrains.mps.agents.mcp.tools.unit.IntentionsCandidateSelectionTest;
 
 import org.junit.runner.RunWith;
@@ -30,6 +31,7 @@ import org.junit.runners.Suite;
     LanguageReadinessTest.class,
     MPSIntentionsMcpToolsetIntegrationTest.class,
     IntentionsCandidateSelectionTest.class,
+    IntentionFailureMessageTest.class,
 })
 public class McpLanguageToolsTestSuite {
 }

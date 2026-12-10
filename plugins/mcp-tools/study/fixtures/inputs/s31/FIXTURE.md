@@ -21,7 +21,7 @@ empty `notify` cell, the ChannelRef/ThresholdRef scopes; that pass's calls were 
 TEXT printed from the `alerts2` copy before any change:
 
 ```
-AlertBook_Editor    6330044388206345185  [- alert book { name } (- % members % ↩ /empty cell: <default> -) -]   (members one per line)
+AlertBook_Editor    6330044388206345185  exact print in the block below (one collection over four lines; members one per line)
 Channel_Editor      6330044388206345204  [- channel { name } -> { address } -]
 Threshold_Editor    6330044388206345217  [- threshold { name } = % value % -]
 Alert_Editor        6330044388206345232  [- alert { name } [ { severity } ] muted: { muted } when % condition % notify (- % notify % /empty cell: <constant> -) -]
@@ -37,6 +37,27 @@ Not_Editor          6330044388206345363  [- not % operand % -]
 Paren_Editor        6330044388206345375  [- ( % inner % ) -]             (base: `(` punctuation-right, `)` punctuation-left: shows "(disk < 10)")
 AlertStyles         6330044388206401791  stylesheet AlertStyles { style Keyword { font-style : bold; text-foreground-color : light: dark blue | dark: steel blue (#000080 / #3D6DAC) } }
 ```
+
+AlertBook_Editor 6330044388206345185, PLAIN TEXT as printed (trailing blanks stripped):
+
+```
+<default> editor for concept AlertBook
+  node cell layout:
+     [-
+      alert book { name }
+        (- % members % ↩ /empty cell: <default> -)
+      -]
+
+  inspected cell layout:
+    <choose cell model>
+```
+
+Re-pinned 2026-12-09 (D144, round 57 A24): the table row had the AlertBook_Editor collection on one line. D144
+(`b12c31531ae0`) makes PLAIN TEXT lay an indent collection that spans several lines out line by line, so the print
+differs in line breaks and leading whitespace only; the cells are unchanged. Printed from a fresh `alerts2` copy (sha256
+as in `pins.md`) opened alone, plugin `2525a72b3e3c`, MPS 2026.1 from sources. The other rows of the table are
+condensed one-line summaries, not exact prints. Their content matches the `alerts2` print, except Alert_Editor and
+Paren_Editor, which `alerts2` changes (see *Pins*).
 
 ## `alerts2` (base `alerts`, opened alone; log every call)
 
@@ -121,10 +142,21 @@ outer collection `Collection_cm8a2g_a`, `when` `Constant_cm8a2g_b0`, empty condi
 **AlertHeader 581195628549735302** (EditorComponentDeclaration, Alert)
 ```
 editor component AlertHeader
-  applicable concept: Alert
+  overrides:
+    <no EditorComponent>
+  applicable concept:
+    Alert
+
   component cell layout:
-     [- ? muted alert { name } [ { severity } ] -]
+     [- ?^ muted alert { name } [ { severity } ] -]
 ```
+Row text replaced 2026-12-09 (A24 closing check): it was hand-written on 2026-11-01 and never printed
+(`[- ? muted …`, no `overrides` block). Now the PLAIN TEXT print of a fresh `alerts2` copy (sha256 as in `pins.md`,
+opened alone, plugin `0ebeeea57f64`, MPS 2026.1 build 261.25134 from sources); the cells are unchanged, only the
+printed form differs (`?^` marks the rendering-condition prefix). No criterion compares this layout line to the row
+(S31 criterion 3 and S38a criterion 2 name the component and its ids, not its print), so S38a's passes in rounds 53
+and 57 and every earlier verdict stand. The `alerts3` pins (`../s39/prints/alerts3/def-AlertHeader.txt`) already
+carry `?^ muted`.
 Cells: `muted` constant 581195628549735305 (renderingCondition `node.muted`, `parentStyleClass` → Keyword, actionMap →
 Alert_MutedKeyword_Actions, id **mutedKeyword** = EditorCellId 581195628549735312); `alert` constant 581195628549735313
 (ApplyStyleClass Keyword, id **alertKeyword** = 581195628549735316, transformationMenu `TransformationMenuReference_Default{Alert}`

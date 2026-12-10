@@ -22,8 +22,10 @@ When the test case's `canRunInProcess` behavior returns `false` (e.g. tests that
 Both Java Application paths additionally require the owning module's descriptor to report `compileInMPS=true`. The IDE producers skip JPS-compiled modules because their `classes_gen` is empty at launch; this tool refuses for the same reason. When that gate fires, the error reads:
 
 ```
-Module '<moduleName>' (owner of node '<nodeName>') has compileInMPS=false; the standard MPS Java producer skips such modules because their classes_gen is empty at launch. Either flip the module's JavaModuleFacet compile setting to MPS, or launch via the JPS-built classpath using the IDEA MCP execute_run_configuration tool on the generated .java file.
+Module '<moduleName>' (owner of node '<nodeName>') has compileInMPS=false; the standard MPS Java producer skips such modules because their classes_gen is empty at launch. To run it as it is, launch via the JPS-built classpath using the IDEA MCP execute_run_configuration tool on the generated .java file. If the user wants MPS to compile the module, read its java facet with mps_mcp_get_module_facets and send that whole memento back through mps_mcp_update_module_facet with "compile": "mps" (lower-case; the settings replace the facet's saved state; without a `classes` child that has a "path", add {"type":"classes","properties":{"generated":"true","path":"${module}/classes_gen"}}), then MAKE the module.
 ```
+
+The steps are "Switching a module to MPS compilation" in `references/classconcept-and-fallbacks.md`.
 
 ## Refusal: no shape matched
 

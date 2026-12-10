@@ -1,0 +1,10 @@
+sheet Budget
+  count = 3
+  price = 2.5
+  total = count * price
+  cheap = total < 10
+  prices = [count, price]
+  more : List<Dec> = [1, 2]
+  label : Int = price
+  ratio : Int = 0.5
+  bad = cheap + 1

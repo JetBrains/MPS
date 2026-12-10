@@ -57,20 +57,28 @@ class MPSGenerationMcpToolset : AbstractOps() {
         the model has an external plan from a `generator` module facet or an imported devkit's @genplan), explicitPlanSources?
         (every attached plan in lookup order: [{via FACET|DEVKIT, by (module or devkit), planModel, planModelReference, planName?,
         contribution?, problem?, resolved?, applied}]; a facet plan shadows DevKit plans), externalPlanIgnored,
-        planDiagnostics:[{kind, text, reference?}], steps, generators, usedLanguages, conflicts?, ignoredPriorityRules?,
-        engagedGeneratorTrace, notes}. A plan MPS cannot build gives `planComputed`:false with `planError` (make fails the same
-        way). `detail`:"steps" keeps the plan's identity, steps (transformations without template references and mapping
+        planDiagnostics:[{kind, text, reference?}], modelAttributes? (what the main plan's InitModelAttributes set, e.g.
+        targetFacet; modelAttributesKnown:false when unobservable), output? (where make writes the main branch's files:
+        {facet, root, modelFolder, targetFacet?, targetFacetApplied?, targetFacetIgnoredBecause? TESTS_MODEL|NO_SUCH_FACET|
+        NOT_A_GENERATION_TARGET}; files land under root by their package, modelFolder is root plus the model's namespace and
+        holds only roots of that package; a null root means make writes none; absent when not generatable), steps, generators,
+        usedLanguages, conflicts?, ignoredPriorityRules?, engagedGeneratorTrace, notes}. A plan MPS cannot build gives
+        `planComputed`:false with `planError` (make fails the same way). `detail`:"steps" keeps the plan's identity, steps (transformations without template references and mapping
         configurations), usedLanguages and conflict counts, and drops generators, engagedGeneratorTrace and notes: use it to
         check an authored plan. `steps` is the ordered plan: TRANSFORM {index, transientStereotypePrefix, prefixShared?,
         transformations:[{label, templateModel, generatorModule, sourceLanguage, mappingConfigurations}]}, CHECKPOINT {name,
-        plan, persisted, checkpointModelName?}, FORK {hasCondition, conditionPrintable?, branchInputStereotypePrefix,
-        branch:[steps]}. A step's transient models are named `<model long name>@<transientStereotypePrefix><minor>`;
+        plan, persisted, checkpointModelName?}, FORK {hasCondition, conditionPrintable?, legacyFacetCondition?,
+        runsOnlyIfFacet?, facetPresent? (false: a legacy gentarget fork that never runs here), branchInputStereotypePrefix,
+        modelAttributes? (or modelAttributesKnown:false), output? (as above, from the branch's own attributes: a branch
+        inherits none from the main plan or a parent branch), sharesMainOutput? (true: the same output root as the main
+        branch), branch:[steps]}. A step's transient models are named `<model long name>@<transientStereotypePrefix><minor>`;
         `prefixShared`:true marks a prefix that another step of the plan (main or any fork branch) also writes, so such
         models are told apart by reference, not name. `usedLanguages[].coverage` is IN_PLAN, NOT_IN_PLAN or NO_GENERATORS. When the model uses a
         language that is not deployed, no plan is computed: `planComputed`:false lists them in `notDeployedLanguages`.
         `conflicts` and `ignoredPriorityRules` (mapping priority problems) come with a DEFAULT plan only. The plan is computed
         now; mapping-configuration and fork conditions are evaluated at generation time, so the static plan lists every
-        candidate. `warnings` reports an undeployed language, a model make does not generate, and plan lookup errors.
+        candidate. `warnings` reports an undeployed language, a model make does not generate, plan lookup errors, a branch
+        whose files make writes nowhere, a targetFacet make ignores, and a main plan that routes the model's output away.
         TRACE {nodeReference, direction FORWARD|BACKWARD, groupBy CHANGE|NODE, compactTemplates, includeEmptySteps (these
         three default to the IDE tracer's settings), maxChanges (default 200, caps the returned entries)} → the generation
         trace of a node, what the IDE's "Show Generation Trace"/"Traceback" shows; needs a make with saveTransientModels:true,

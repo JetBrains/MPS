@@ -770,6 +770,60 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `a write into a deprecated child role warns with its replacement and the check lists it (D274)`() {
+        val solution = createSolution()
+        val target = createModel(solution, "test.deprecatedrole${System.nanoTime()}")
+        val json = """
+            { "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Probe",
+              "children": [ { "role": "staticMethod", "nodes": [ {
+                  "concept": "jetbrains.mps.baseLanguage.structure.StaticMethodDeclaration", "name": "m",
+                  "children": [
+                      { "role": "returnType", "nodes": [ { "concept": "jetbrains.mps.baseLanguage.structure.VoidType" } ] },
+                      { "role": "body", "nodes": [ { "concept": "jetbrains.mps.baseLanguage.structure.StatementList" } ] }
+                  ] } ] } ] }
+        """.trimIndent()
+        val dry = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(json), dryRun = true)
+        }).asJsonObject
+        assertTrue(
+            "a dry run says the node would be stored there: $dry",
+            dry.getAsJsonArray("warnings")?.any { it.asString.contains("staticMethod' is deprecated") && it.asString.contains("would be stored") } == true,
+        )
+        // Two roots of one batch writing the same deprecated role get one warning.
+        val inserted = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText("[" + json + "," + json.replace("\"Probe\"", "\"ProbeB\"") + "]"), responseDetail = "full")
+        }).asJsonObject
+        assertTrue("the insert is kept: $inserted", inserted.get("ok").asBoolean)
+        val warnings = inserted.getAsJsonArray("warnings")?.map { it.asString }.orEmpty()
+        assertEquals(
+            "one warning naming the replacement role: $warnings",
+            1, warnings.count { it.contains("Child role 'ClassConcept.staticMethod' is deprecated") && it.contains("'member'") },
+        )
+        val rootRef = inserted.getAsJsonArray("data")[0].asJsonObject.get("reference").asString
+        val moduleRef = readOnRepo { org.jetbrains.mps.openapi.persistence.PersistenceFacade.getInstance().asString(solution.moduleReference) }
+
+        for (scope in listOf(rootRef, modelRefOf(target), moduleRef)) {
+            val checked = JsonParser.parseString(runTool(MPSNodeMcpToolset()) { it.mps_mcp_check_root_node_problems(scope) }).asJsonObject
+            assertTrue("check ok for $scope: $checked", checked.get("ok").asBoolean)
+            val checkWarnings = checked.getAsJsonArray("warnings")?.map { it.asString }.orEmpty()
+            assertTrue(
+                "the check lists the children in the deprecated role for $scope: $checked",
+                checkWarnings.any { it.contains("Node 'Probe'") && it.contains("holds 1 child in the deprecated role 'ClassConcept.staticMethod'") && it.contains("'member'") },
+            )
+        }
+
+        // The replacement role gets no warning.
+        val viaMember = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(json.replace("\"staticMethod\"", "\"member\"").replace("\"Probe\"", "\"ProbeC\"")))
+        }).asJsonObject
+        assertTrue("insert into member: $viaMember", viaMember.get("ok").asBoolean)
+        assertTrue(
+            "no deprecation warning for 'member': $viaMember",
+            viaMember.getAsJsonArray("warnings")?.none { it.asString.contains("deprecated") } ?: true,
+        )
+    }
+
+    @Test
     fun `insert_root_node_from_json keeps the Unknown property rejection for a built concept`() {
         // Stale-branch guard: the property is declared nowhere, so a built concept still gets the authoring error.
         val target = createModel(createSolution(), "test.builtunknown${System.nanoTime()}")
@@ -785,7 +839,50 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             assertFalse("dryRun=$dryRun: $obj", obj.get("ok").asBoolean)
             assertEquals("dryRun=$dryRun: $obj", "INVALID_REQUEST", obj.get("code").asString)
             assertTrue("dryRun=$dryRun: $obj", obj.get("error").asString.contains("Unknown property 'noSuchProperty"))
+            assertTrue(
+                "dryRun=$dryRun lists the properties: $obj",
+                obj.get("error").asString.substringAfter("; its properties are: ", "").split(", ").contains("'name'"),
+            )
         }
+        readOnRepo { assertTrue(target.rootNodes.none()) }
+    }
+
+    @Test
+    fun `insert_root_node_from_json lists the concept's roles in an unknown child or reference role rejection`() {
+        val target = createModel(createSolution(), "test.unknownroles${System.nanoTime()}")
+        val childJson = """
+            { "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Probe",
+              "children": [ { "role": "noSuchRole", "nodes": [] } ] }
+        """.trimIndent()
+        val refJson = """
+            { "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Probe",
+              "references": [ { "role": "noSuchRef", "target": "x" } ] }
+        """.trimIndent()
+
+        val childObj = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(childJson), dryRun = false)
+        }).asJsonObject
+        assertFalse("child role: $childObj", childObj.get("ok").asBoolean)
+        assertEquals("child role: $childObj", "INVALID_REQUEST", childObj.get("code").asString)
+        val childError = childObj.get("error").asString
+        assertTrue("child role: $childObj", childError.contains("Unknown child role 'noSuchRole'"))
+        assertTrue(
+            "the rejection lists the concept's child roles, got: $childError",
+            childError.substringAfter("; its child roles are: ", "").split(", ").contains("'member'"),
+        )
+
+        val refObj = JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(target), JsonOrText(refJson), dryRun = false)
+        }).asJsonObject
+        assertFalse("reference role: $refObj", refObj.get("ok").asBoolean)
+        assertEquals("reference role: $refObj", "INVALID_REQUEST", refObj.get("code").asString)
+        val refError = refObj.get("error").asString
+        assertTrue("reference role: $refObj", refError.contains("Unknown reference role 'noSuchRef'"))
+        assertTrue(
+            "the rejection lists the concept's reference roles, got: $refError",
+            refError.contains("; its reference roles are: ") || refError.contains("; it has no reference roles"),
+        )
+
         readOnRepo { assertTrue(target.rootNodes.none()) }
     }
 
@@ -1679,6 +1776,51 @@ class MPSRootNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             it.mps_mcp_search_root_node_by_name(JsonOrText("ScopedRootSearch"), scope = "models", models = JsonOrText("[]"))
         }
         assertInvalidScope(empty, "models")
+    }
+
+    @Test
+    fun `every advertised scope value resolves and an unknown one is rejected with the accepted list`() {
+        readOnRepo {
+            for (scope in SEARCH_SCOPE_VALUES) {
+                // models/modules/roots fail on their missing selector, which still proves the branch exists.
+                val error = scopeProbe.errorFor(myProject, scope, JsonObject())
+                assertTrue(
+                    "'$scope' is advertised but buildSearchScope does not handle it: $error",
+                    error == null || !error.contains("Unsupported scope"),
+                )
+            }
+            val rejected = scopeProbe.errorFor(myProject, "project", JsonObject())
+            assertInvalidScope(rejected, "Unsupported scope: 'project'")
+            for (scope in SEARCH_SCOPE_VALUES) {
+                assertTrue("'$scope' must be listed: $rejected", rejected!!.contains("'$scope'"))
+            }
+        }
+    }
+
+    @Test
+    fun `query_nodes FIND_INSTANCES names the accepted scopes for an unknown scope`() {
+        val response = runTool(MPSNodeMcpToolset()) {
+            it.mps_mcp_query_nodes(
+                MPSQueryOperation.FIND_INSTANCES,
+                """{"conceptRef":"$conceptDeclarationFqn","scope":"project"}""",
+            )
+        }
+        assertInvalidScope(response, "Unsupported scope: 'project'")
+        for (expected in listOf("'editable'", "'all'", "'models'", "'modules'", "'roots'")) {
+            assertTrue("expected $expected in: $response", response.contains(expected))
+        }
+    }
+
+    @Test
+    fun `root name search names the accepted scopes for an unknown scope without offering roots`() {
+        val response = runTool(toolset) {
+            it.mps_mcp_search_root_node_by_name(JsonOrText("Anything"), scope = "project")
+        }
+        assertInvalidScope(response, "Unsupported scope: 'project'")
+        for (expected in listOf("'editable'", "'all'", "'models'", "'modules'")) {
+            assertTrue("expected $expected in: $response", response.contains(expected))
+        }
+        assertFalse("this tool has no 'roots' scope: $response", response.contains("'roots'"))
     }
 
     private fun assertInvalidScope(errorJson: String?, expectedText: String) {

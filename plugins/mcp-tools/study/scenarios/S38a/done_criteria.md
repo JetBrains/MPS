@@ -3,7 +3,9 @@ Status: drafted 2026-11-09 (rev. 3, after scenario-review-1/-2 and O1–O3); wal
 Fixture: alerts2 (pins in ../../fixtures/inputs/s31/FIXTURE.md). The worker changes the base language (editor, structure), adds an intentions model and the test solution `mcp.study.alerts.compact.tests`.
 Topics forced: ConceptEditorContextHints with showInUI true and false; a hinted ConceptEditorDeclaration with an inspectedCellModel; a fixed ExplicitHintsSpecification on an inspected cell reaching a nested reference; QueryHintsSpecification driven by a property; setInitialEditorHints in tests (no dialog); explicit node hints from an intention through the Updater, toggled without clearExplicitHints; test-first. Knowledge only (O2): the project-wide Settings page.
 1. Base changed only where the cell says: print_node of every pinned base root equals the pins except AlertBook_Editor
-   (gains an inspected layout and an `addHints` child on the members list; main line unchanged) and structure AlertBook
+   (gains an inspected layout, replacing `<choose cell model>` under `inspected cell layout:`, and an `addHints` child on
+   the members list; the four lines `[-` … `-]` under `node cell layout:` equal the pin block in ../../fixtures/inputs/s31/FIXTURE.md
+   except for what the `addHints` child adds on the `% members %` line) and structure AlertBook
    (gains boolean `compact`); the six shipped tests untouched (new tests live in `mcp.study.alerts.compact.tests`). New
    editor roots, and no others: ConceptEditorContextHints (one container or two, record) with `compact` (any letter case, record; presentation "Compact", showInUI true) and a second hint with showInUI false (printed absent); a hinted Alert editor; a hinted
    ThresholdRef editor. Closes: the compact look via rendering conditions or editor state in the default editors (pins).

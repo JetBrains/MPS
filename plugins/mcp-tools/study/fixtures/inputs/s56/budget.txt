@@ -1,0 +1,18 @@
+sheet Budget
+  count = 3
+  price = 2.5
+  total = count * price
+  cheap = total < 10
+  prices = [count, price]
+  more : List<Dec> = [1, 2]
+  label : Int = price
+  ratio : Int = 0.5
+  bad = cheap + 1
+  shift = 8h
+  week = shift * 5
+  fullDay = shift == 8
+  wage : Price = 25.5
+  pay = wage * 40
+  tip = 3 as Price
+  late = shift + 1
+  odd = true == 1

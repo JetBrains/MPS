@@ -6,7 +6,7 @@ When a language definition changes (concept renamed, moved, split, removed, or m
 2. Sets `fromVersion` on the script to the version it migrates **from** — i.e. the language's version *before* this step.
 3. Bumps the language's version by one.
 
-MPS applies all scripts whose `fromVersion` matches the stored version of the user's model, in dependency order, then increments the stored version.
+MPS applies all scripts whose `fromVersion` matches the stored version of the user's model, then increments the stored version. The order of the scripts is in § Ordering migrations below.
 
 ## Reading and writing the language version
 
@@ -18,7 +18,7 @@ The language version is **derived, never chosen**: when migration scripts exist,
 |---|---|
 | `MigrationScript` (`lang.migration`) | **Done for you.** The concept is an `AutoInitDSLClass`; creating it through a factory-running path fires a factory that sets `fromVersion` to the language's current version and bumps `languageVersion` by 1. Nothing else to do. |
 | `PureMigrationScript` (`lang.migration`) | **Also done for you**, the same way. It has a node factory (root `MigrationUnit_factories` in the migration language's `actions` model) that sets `fromVersion` and bumps `languageVersion` by 1, exactly like `MigrationScript`. |
-| Enhancement Script (`lang.script`) | Not version-gated this way; see the bottom of this file. |
+| Enhancement Script (`lang.script`) | Not version-gated: nothing runs it on upgrade; see the bottom of this file. |
 
 Both forms only bump through a **factory-running path**: `mps_mcp_insert_root_node_from_json`, `mps_mcp_create_root_node`, the IDE's New root, and `replace with new initialized` in model code. Paths that skip the factory — `dryRun`; copies (`mps_mcp_alter_nodes` `COPY_NODE`, copy/paste, `.copy`); `SNodeBuilder` / quotations / plain `new node<>()` / `add new root`; `update_root_node_from_json` on an existing root — create a script with no `fromVersion` bump. Replacing a versioned migration unit (a `sampleNode`) makes the factory inherit that unit's `fromVersion` instead of bumping. The IDE's rename/move refactorings still create `PureMigrationScript`s with their own single bump, same as before.
 
@@ -39,7 +39,7 @@ Traps, in the order agents hit them:
 - **`languageVersion` ≠ `usedLanguages[].version`.** The latter (also called the `languageVersions` / `dependencyVersions` stamps) records which version of some *other* language a client module was last migrated against. `SYNC_VERSION` deliberately does not touch those — refreshing them would mark the migration you just wrote as already applied everywhere.
 - **A descriptor-only change is invisible to the migration executor.** `MigrationScriptCollector` reads the version from the *generated* `LanguageRuntime`, not the descriptor. `SYNC_VERSION` returns `runtimeStale: true` plus a `runtimeRecoveryAction` whenever the two disagree; until you `MAKE` the language module, the migration will simply never be offered. The factory's own bump has the same property — it writes the descriptor, so the make is still required.
 
-Enhancement scripts (`lang.script`) live in models named `<language>.scripts` and are run separately, not version-gated in the same way — they can be applied on demand or as migration steps.
+Enhancement scripts (`lang.script`) live in models named `<language>.scripts`. They run only on demand, from the IDE's Scripts dialog or, for a part with `showAsIntention`, per node as an intention; their `type` property does not make them run on upgrade: [enhancement-scripts.md](enhancement-scripts.md).
 
 ## When to use which form
 
@@ -52,7 +52,7 @@ Enhancement scripts (`lang.script`) live in models named `<language>.scripts` an
 | Complex programmatic transformation (compute new values, conditional logic) | `MigrationScript` with BL `execute()` body |
 | Data must flow between scripts (one computes, another uses) | `MigrationScript` with `ProducedAnnotationDataDeclaration`/`AnnotationDataDependency` + `putData`/`getData` |
 | Instance-level update tied to a language version bump (fill a new required child, compute a value), applied by `mps_mcp_run_migrations` | `MigrationScript` with an `execute()` sweep: three writes, see [migration-script-body.md](migration-script-body.md) § Per-instance sweep |
-| On-demand instance-level update of properties/children/references, not version-gated | `lang.script` Enhancement Script with `MigrationScriptPart_Instance` |
+| On-demand instance-level update of properties/children/references, not version-gated | For a user to run: a `lang.script` Enhancement Script with `MigrationScriptPart_Instance` (IDE Scripts dialog, or per node as an intention when the part has `showAsIntention`). For a sweep you run yourself: a Console command (`mps-console` skill) |
 | Extract a new interface from a classifier | `lang.script` Enhancement Script with `ExtractInterfaceMigration` |
 
 ## Model naming and location
@@ -74,6 +74,23 @@ For a `.scripts` model:
 
 ## Ordering migrations
 
-In `PureMigrationScript`: add `OrderDependency` children under `executeAfter`, each with `script` reference → another `IMigrationUnit`.
+How MPS orders the pending scripts (`ModuleMigrationSequence`, `MigrationScriptCollector`; `CHECK` and `APPLY` with the same `modules` scope use the same list):
 
-In `MigrationScript`: add an `ExecuteAfterDeclaration` member under `member` role, with `OrderDependency` children in its `dependencies` role.
+- **One language:** by `fromVersion`. An `OrderDependency` on a script of the same language never helps. One on the script itself or on a later script of that language blocks the script: the module is skipped.
+- **Two languages:** in no defined order. Without a dependency the order comes from a hash of the language ids, the versions and the number of pending scripts. Either language can come first, and the order can differ between projects. A project where the order happens to be right proves nothing.
+- **A dependency on another language's script** puts the script no earlier than right after that script. Name the *last* script of the other language whose result you read. If you name an earlier one, a later script of that language can still run after yours.
+- **Later scripts of your language:** a script whose dependency is not met yet waits, but your later scripts do not wait for it. They run first and fail on the module's version stamp, and the module is skipped. Give every later script the same `execute after`, including scripts added in later releases, because a customer can skip a release and have both pending. The dependency costs nothing for a customer past that script.
+
+Declare a dependency whenever a script reads what another language's script writes. For example, language `catalog` replaces its concept `Item` by `Product` with a `MoveConcept`. In the same release, language `orders` has a script that visits `model.nodes(Product)`. If the `orders` script runs first, the nodes are still `Item`s, so it finds none and changes nothing, with no error. An unset `integer` read the same way gives a silent `0`. Verified on two languages, one copying a value that the other moved: without the dependency the copy ran first and stored zeros. With it the order was right, and `CHECK` listed the scripts in the order `APPLY` ran them. Read that list before you apply.
+
+- **`MigrationScript`:** its factory leaves a `MemberPlaceholder` with caption `<no execute after>` as a `member`. Replace it with `mps_mcp_update_node` `SET` `CHILD` (`childNodeRef` = the placeholder). The `ExecuteAfterDeclaration` has no `decl` reference:
+
+  ```json
+  {"concept":"jetbrains.mps.lang.migration.structure.ExecuteAfterDeclaration","children":[{"role":"dependencies","nodes":[
+    {"concept":"jetbrains.mps.lang.migration.structure.OrderDependency","references":[{"role":"script","target":"<the other language's script root ref>"}]}]}]}
+  ```
+
+  The write adds the import of the other language's `migration` model.
+- **`PureMigrationScript`:** add the same `OrderDependency` nodes as children in its `executeAfter` role.
+
+Then `MAKE` the language (`rebuild=true`), as after any script change. An MPS example to `print_node`: `MigratePropertyPatternVariables` in `jetbrains.mps.lang.generator.generationContext.migration` runs after `MigrateEnumProperties` of `jetbrains.mps.lang.structure`.

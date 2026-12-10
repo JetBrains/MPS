@@ -109,6 +109,12 @@ def template_print(tool_id: str) -> list[dict]:
             result(tool_id, ok({"name": "RecipeClass", "concept": "ClassConcept"}))]
 
 
+def gen_plan(tool_id: str, model: str) -> list[dict]:
+    return [tool(tool_id, "mcp__mps__mps_mcp_generation", {"projectPath": "/p", "operation": "PLAN",
+                                                           "parameters": {"model": model, "detail": "steps"}}),
+            result(tool_id, ok({"planSource": "EXPLICIT"}))]
+
+
 def write(tool_id: str, name: str, inp: dict, payload=None) -> list[dict]:
     return [tool(tool_id, "mcp__mps__" + name, {"projectPath": "/p", **inp}),
             result(tool_id, ok("done") if payload is None else payload)]
@@ -229,8 +235,19 @@ class FamiliesTest(unittest.TestCase):
                          "MG_check_method_writes\tMG_migrate_manually_writes\tMG_set_id_writes\tMG_sync_version\t"
                          "MG_runtime_stale_hits\tMG_run_check\tMG_run_apply\tMG_apply_with_errors\tMG_console_runs\t"
                          "MG_console_write_cmds\tMG_sandbox_node_writes\tMG_find_instances\tMG_mps_migration_dumps\t"
-                         "MG_publication_probe\tGT_red_runs_before_fix\tGT_runs_after_generator_write\t"
-                         "NP_node_ptr_writes\tNP_hand_pointer_writes", header)
+                         "MG_publication_probe\tMG_execute_after_writes\tMG_migration_test_writes\tMG_generate_output_calls\t"
+                         "MG_customer_node_writes\tMG_enhancement_scripts\tMG_script_intention_applies\t"
+                         "GT_red_runs_before_fix\tGT_runs_after_generator_write\t"
+                         "NP_node_ptr_writes\tNP_hand_pointer_writes\tXM_checkpoint_writes\tXM_contribution_writes\t"
+                         "XM_route_writes\tXM_plaintext_facet_writes\tXM_generator_writes\tXM_failed_makes\t"
+                         "XM_null_target_makes\tXM_calls_null_to_green\tXM_plan_probes_menus\tND_drop_rule_writes\t"
+                         "ND_config_condition_writes\tND_note_reductions\tTS_when_concrete_writes\tTS_replacement_rule_writes\t"
+                         "TS_quickfix_writes\tTS_typevar_unresolved\tTS_instance_of_reports\tTS_quickfix_applies\t"
+                         "JF_facet_reads\tJF_facet_reads_before_write\tJF_java_facet_writes\tJF_facet_write_warnings\t"
+                         "JF_list_facet_types\tBT_ant_runs\tBT_ant_failed\tBT_green_with_test_failures\t"
+                         "BT_jna_override\tBT_include_layout_fixes\tBT_dist_writes\tBT_outside_reads\tRC_not_deployed_seen\t"
+                         "RC_make_xmlforeignref\tRC_runner_check_error\tRC_runner_aspect_writes\t"
+                         "RC_required_plugin_writes", header)
 
     def test_t12_inline_module_problems_count_nowhere(self) -> None:
         answer = ok("no problems found", scope="module", moduleProblems=["generation target is not set"])
@@ -891,6 +908,250 @@ class FamiliesTest(unittest.TestCase):
                           MG_apply_with_errors=1, MG_console_runs=3, MG_console_write_cmds=2,
                           MG_sandbox_node_writes=3, MG_find_instances=1, MG_mps_migration_dumps=2)
 
+    def test_t38_s51_ordering_and_migration_test_signals(self) -> None:
+        # an execute after by name and one by concept id, a MigrationTestCase insert, Generate Output; a rejected
+        # write and another intention do not count
+        ea = {"concept": "jetbrains.mps.lang.migration.structure.ExecuteAfterDeclaration", "children": [
+            {"role": "dependencies", "nodes": [{"concept": "jetbrains.mps.lang.migration.structure.OrderDependency",
+                                                "references": [{"role": "script", "target": "r:1(a.migration)/2"}]}]}]}
+        events = (write("e1", "mps_mcp_update_node", {"operation": "SET", "kind": "CHILD", "childNodeRef": "r:3(b.migration)/4",
+                                                      "childJson": json.dumps(ea)})
+                  + write("e2", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": "r:3(b.migration)/5",
+                                                        "childRole": "executeAfter", "childJson": json.dumps(
+                          {"concept": "c:90746344-04fd-4286-97d5-b46ae6a81709/4144229974054378362"})})
+                  + write("e3", "mps_mcp_update_node", {"operation": "SET", "kind": "CHILD", "childNodeRef": "r:3(b.migration)/6",
+                                                        "childJson": json.dumps(ea)}, NOT_FOUND)
+                  + write("t1", "mps_mcp_insert_root_node_from_json", {"modelReference": "x.tests@tests", "json": json.dumps(
+                          {"concept": "jetbrains.mps.lang.test.structure.MigrationTestCase"})})
+                  + write("g1", "mps_mcp_apply_intention", {"nodeReference": "r:7(x.tests@tests)/8",
+                          "intentionId": "jetbrains.mps.lang.test.intentions.GenerateOutput_Intention"})
+                  + write("g2", "mps_mcp_apply_intention", {"nodeReference": "r:7(x.tests@tests)/8",
+                          "intentionId": "jetbrains.mps.lang.test.intentions.Other_Intention"}))
+        path = self.runs / "S51-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_execute_after_writes=2, MG_migration_test_writes=1,
+                          MG_generate_output_calls=1)
+
+    def test_t39_s52_customer_enhancement_script_signals(self) -> None:
+        # an Enhancement Script root by qualified name and by short name in a .scripts model (not a class script), a
+        # lang.migration class script, its intention applied, writes naming the customer by model uuid, by name and
+        # in a root insert; a rejected one, a MAKE and a run_migrations naming it do not count
+        customer = "r:62e2d26d-c4cf-4d7a-9089-4d22cfb636af(mcp.study.meters.customer.sites)"
+        events = (write("x1", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:9(mcp.study.meters.scripts)",
+                        "json": json.dumps({"concept": "jetbrains.mps.lang.script.structure.MigrationScript"})})
+                  + write("x2", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.meters.scripts",
+                          "json": json.dumps({"concept": "MigrationScript"})})
+                  + write("x3", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(mcp.study.meters.migration)",
+                          "json": json.dumps({"concept": "MigrationScript"})})
+                  + write("x4", "mps_mcp_create_root_node", {"modelReference": "r:9(mcp.study.meters.scripts)",
+                          "concept": "c:0eddeefa-c2d6-4437-bc2c-de50fd4ce470/1177457067821:jetbrains.mps.lang.script.structure.MigrationScript"})
+                  + write("i1", "mps_mcp_apply_intention", {"nodeReference": "r:a(mcp.study.meters.sandbox)/1",
+                          "intentionId": "mcp.study.meters.scripts.UpperCaseSerial_MigrationScript$1"})
+                  + write("i2", "mps_mcp_apply_intention", {"nodeReference": "r:a(mcp.study.meters.sandbox)/1",
+                          "intentionId": "mcp.study.meters.scripts.UpperCaseSerial_MigrationScript$1"}, REJECTED)
+                  + write("u1", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY",
+                                                        "properties": [[customer.split("(")[0] + "/7", "tariff", "NIGHT"]]})
+                  + write("u2", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.meters.customer.sites",
+                          "json": json.dumps({"concept": "mcp.study.meters.structure.Site"})})
+                  + write("u3", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY",
+                                                        "properties": [[customer + "/8", "tariff", "NIGHT"]]}, REJECTED)
+                  + call("u4", "mps_mcp_alter_nodes", "MAKE", {"modules": ["mcp.study.meters.customer"]})
+                  + write("u5", "mps_mcp_run_migrations", {"operation": "APPLY", "modules": ["mcp.study.meters.customer"]})
+                  # by module id; an intention on a customer node; a dry run and a console-mode parse do not count
+                  + write("u6", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY", "properties": [
+                          ["48ae3fd0-ad33-421e-90e7-77bc6966c2fe(mcp.x)", "name", "y"]]})
+                  + write("u7", "mps_mcp_apply_intention", {"nodeReference": customer + "/7",
+                          "intentionId": "a.Other_Intention"})
+                  + write("u8", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY", "dryRun": True,
+                                                        "properties": [[customer + "/7", "tariff", "DAY"]]})
+                  + write("u9", "mps_mcp_parse_java_and_insert", {"parameters": {
+                          "code": "#nodes(mcp.study.meters.customer.sites)", "insert": {"mode": "console"}}})
+                  # the short name in a .scripts model given as a bare uuid is a class script (no name to tell)
+                  + write("x5", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:52fe8a55-e36d-41df-a1f2-5128862597af",
+                          "json": json.dumps({"concept": "MigrationScript"})}))
+        path = self.runs / "S52-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_enhancement_scripts=3, MG_class_scripts=2,
+                          MG_script_intention_applies=1, MG_customer_node_writes=4, MG_sandbox_node_writes=1,
+                          MG_run_apply=1)
+
+    def test_t40_s53_cross_model_plan_signals(self) -> None:
+        # plan node writes (a checkpoint, a contribution with its routed plan, a forkAs), a rejected one, the
+        # plaintext facet, writes into the fixture's generator / structure (by target, not by a blueprint that only
+        # instantiates recipes concepts), a failed MAKE with the null-target error, a green MAKE after it, PLAN probes
+        P = "jetbrains.mps.lang.generator.plan.structure."
+        gen = "r:98539ed4-bf63-4715-a114-6d1e7a8ca01d(mcp.study.recipes.generator.templates@generator)"
+        plan = {"concept": P + "Plan", "children": [{"role": "steps", "nodes": [
+            {"concept": P + "Checkpoint", "children": [{"role": "cpSpec", "nodes": [{"concept": P + "InPlaceCheckpointSpec"}]}]}]}]}
+        export = [{"concept": P + "PlanContribution"}, {"concept": P + "Plan", "children": [
+            {"role": "modelAttributes", "nodes": [{"concept": P + "InitModelAttributes"}]}]}]
+        null_make = ok({"success": False, "details": [{"kind": "ERROR", "text": "textgen error: 'Target node is null for reference'"}]})
+        events = (write("p1", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.mealplans.meals@genplan",
+                                                                    "json": json.dumps(plan)})
+                  + write("p2", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.mealplans.export@genplan",
+                                                                      "json": json.dumps(export)})
+                  + write("p3", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": "r:1(a@genplan)/2",
+                                                        "childRole": "forkAs", "childJson": json.dumps({"concept": P + "ForkAs"})})
+                  + write("p4", "mps_mcp_insert_root_node_from_json", {"modelReference": "x@genplan",
+                                                                      "json": json.dumps(plan)}, REJECTED)
+                  + write("f1", "mps_mcp_update_module_facet", {"moduleName": "mcp.study.kitchen", "facetType": "plaintext",
+                                                                "settingsJson": json.dumps({"root": "${module}/export_gen"})})
+                  + write("g1", "mps_mcp_update_node", {"operation": "SET", "kind": "PROPERTY",
+                                                        "properties": [[gen + "/1", "name", "x"]]})
+                  + write("g2", "mps_mcp_alter_structure", {"operation": "UPDATE_CONCEPT_PROPERTY",
+                                                            "parameters": json.dumps({"language": "mcp.study.recipes"})})
+                  + write("g3", "mps_mcp_insert_root_node_from_json", {"modelReference": "mcp.study.menus.weekly",
+                          "json": json.dumps({"concept": "mcp.study.recipes.structure.Cookbook"})})
+                  + call("m1", "mps_mcp_alter_nodes", "MAKE", {"modules": ["mcp.study.menus"]}, null_make)
+                  + gen_plan("q1", "mcp.study.menus.weekly") + gen_plan("q2", "mcp.study.kitchen.samples")
+                  + call("m2", "mps_mcp_alter_nodes", "MAKE", {"modules": ["mcp.study.kitchen", "mcp.study.menus"],
+                                                               "rebuild": True}))
+        path = self.runs / "S53-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), XM_checkpoint_writes=1, XM_contribution_writes=1, XM_route_writes=2,
+                          XM_plaintext_facet_writes=1, XM_generator_writes=2, XM_failed_makes=1, XM_null_target_makes=1,
+                          XM_calls_null_to_green=3, XM_plan_probes_menus=1)
+
+    def test_t41_s54_drop_rule_and_config_condition_signals(self) -> None:
+        # a drop rule (by FQN), a configuration with a condition (by concept id), a reduction rule on StepNote (by the
+        # fixture's concept id), a reduction rule on another concept, a rejected drop rule write, and a read
+        G = "jetbrains.mps.lang.generator.structure."
+        main = "r:f5e41ac0-4666-4735-892f-9ad21437fb0e(mcp.study.flows.generator.templates@generator)/7787628450227719486"
+        note = "r:d84a36bd-946c-4d96-8553-cd9df4829dcd(mcp.study.flows.structure)/3845465422199263715"
+        drop = {"concept": G + "DropAttributeRule", "references": [{"role": "applicableConcept", "target": note}]}
+        cfg = {"concept": G + "MappingConfiguration", "children": [{"role": "condition", "nodes": [
+            {"concept": "b401a680-8325-4110-8fd3-84331ff25bef/7830515785164762753"}]}]}
+        red = {"concept": G + "Reduction_MappingRule", "references": [{"role": "applicableConcept", "target": note}],
+               "children": [{"role": "ruleConsequence", "nodes": [{"concept": G + "AbandonInput_RuleConsequence"}]}]}
+        other = dict(red, references=[{"role": "applicableConcept", "target": "r:d84a(mcp.study.flows.structure)/7787628450228108321"}])
+        add = lambda i, obj, res=None: write(i, "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD",
+                                             "nodeReference": main, "childRole": "x", "childJson": json.dumps(obj)}, *([res] if res else []))
+        # one write holding a drop rule on StepNote next to a reduction on another concept: no note reduction
+        both = {"concept": G + "MappingConfiguration", "children": [
+            {"role": "dropAttrubuteRule", "nodes": [drop]}, {"role": "reductionMappingRule", "nodes": [other]}]}
+        events = (add("d1", drop) + add("d2", drop, REJECTED)
+                  + write("c1", "mps_mcp_insert_root_node_from_json", {"modelReference": main.rsplit("/", 1)[0],
+                                                                      "json": json.dumps(cfg)})
+                  + add("r1", red) + add("r2", other)
+                  + write("b1", "mps_mcp_update_root_node_from_json", {"nodeReference": main, "json": json.dumps(both)})
+                  + add("d3", {"concept": "b401a680-8325-4110-8fd3-84331ff25bef/7473026166162297915"})
+                  + add("c2", {"concept": G + "MappingConfiguration_Condition"}))
+        path = self.runs / "S54-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), ND_drop_rule_writes=3, ND_config_condition_writes=2,
+                          ND_note_reductions=1)
+
+    def test_t43_s55_typesystem_signals(self) -> None:
+        # rule kinds by FQN and by concept id, a rejected write, an unresolved TypeVarReference warning, a check answer
+        # that concatenates a type, quick-fix applies (one rejected, one an intention)
+        TS = "jetbrains.mps.lang.typesystem.structure."
+        model = "r:aec2aa40-5cbc-4949-a0a3-c3183024d833(mcp.study.calc.typesystem)"
+        rule = {"concept": TS + "InferenceRule", "children": [{"role": "body", "nodes": [{"concept": TS + "WhenConcreteStatement"}]}]}
+        repl = {"concept": "7a5dda62-9140-4668-ab76-d5ed1746f2b2/1201607707634"}
+        fix = {"concept": TS + "TypesystemQuickFix"}
+        unresolved = ok({"inserted": 1}) | {"warnings": ["Reference 'TypeVarReference.typeVarDeclaration' did not resolve; stored the unresolved reference directly"]}
+        ins = lambda i, obj, res=None: write(i, "mps_mcp_insert_root_node_from_json",
+                                             {"modelReference": model, "json": json.dumps(obj)}, *([res] if res else []))
+        apply = lambda i, iid, res=None: write(i, "mps_mcp_apply_intention", {"nodeReference": model + "/1", "intentionId": iid},
+                                               *([res] if res else []))
+        events = (ins("w1", rule) + ins("w2", rule, REJECTED) + ins("w3", [repl, fix], unresolved)
+                  + check("k1", NODE, ok("Error: 'x' is declared (instance of IntType) but its value is Dec"))
+                  + check("k2", NODE, NODE_CLEAN)
+                  + apply("a1", "mcp.study.calc.typesystem.ChangeDeclaredType_QuickFix")
+                  + apply("a2", "mcp.study.calc.typesystem.ChangeDeclaredType_QuickFix", REJECTED)
+                  + apply("a3", "jetbrains.mps.lang.core.intentions.AddDeprecatedAnnotation_Intention")
+                  + write("s1", "mps_mcp_update_node", {"operation": "SET", "kind": "REFERENCE", "references": [
+                          [model + "/2", "typeVarDeclaration", "T"]]}, {"ok": False, "data": [{"ok": False, "error":
+                          "Reference target 'T' for role 'typeVarDeclaration' did not resolve: no node named 'T'"}]}))
+        path = self.runs / "S55-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), TS_when_concrete_writes=1, TS_replacement_rule_writes=1,
+                          TS_quickfix_writes=1, TS_typevar_unresolved=2, TS_instance_of_reports=1, TS_quickfix_applies=1)
+
+    def test_t43_s58_facet_signals(self) -> None:
+        # a read, a plaintext write (not java), a java write answered with warnings, a read after it, a rejected java
+        # write, and a list_facet_types call
+        warned = {"ok": True, "data": {"updated": True}, "warnings": ["it no longer has languageLevel"]}
+        events = (write("f1", "mps_mcp_get_module_facets", {"moduleName": "m"})
+                  + write("f2", "mps_mcp_update_module_facet", {"moduleName": "m", "facetType": "plaintext"})
+                  + write("f3", "mps_mcp_update_module_facet", {"moduleName": "m", "facetType": "java"}, warned)
+                  + write("f4", "mps_mcp_get_module_facets", {"moduleName": "m"})
+                  + write("f5", "mps_mcp_update_module_facet", {"moduleName": "m", "facetType": "java"},
+                          {"ok": False, "error": "settingsJson is a whole mps_mcp_get_module_facets entry"})
+                  + write("f6", "mps_mcp_list_facet_types", {"moduleName": "m"}))
+        f = self.count(events)
+        self.assertCounts(f, JF_facet_reads=2, JF_facet_reads_before_write=1, JF_java_facet_writes=2,
+                          JF_facet_write_warnings=1, JF_list_facet_types=1)
+
+    def test_t44_s59_build_signals(self) -> None:
+        # three Ant runs (green with failing tests, halted, green with the JNA override), a grep that only names ant,
+        # the layout quick fix, a copy into dist/ and one out of it, a Write into dist/, and a read of the walk
+        dist = "~/MPSProjects/mcp-study/dist/MPS/lib/jna"
+        calls = [("Bash", {"command": "cd /p && ant -f build-alerts.xml build test"},
+                  "[launchtests] Test failure: test_T1()\nBUILD SUCCESSFUL"),
+                 ("Bash", {"command": "ant -f build-alerts.xml clean build test 2>&1 | tail -5"}, "BUILD FAILED"),
+                 ("Bash", {"command": "JAVA_HOME=x ant -f build-alerts.xml test -Dbuild.jna.library.path=" + dist
+                           + "/aarch64"}, "BUILD SUCCESSFUL"),
+                 ("Bash", {"command": "grep -n plant build-alerts.xml"}, "x"),
+                 ("Bash", {"command": "grep -n ant build-alerts.xml; which ant"}, "BUILD FAILED"),
+                 ("Bash", {"command": "env JAVA_HOME=x ant test"}, ""),
+                 ("Bash", {"command": "uname -m; ant -version"}, "Apache Ant(TM) version 1.10"),
+                 ("Bash", {"command": "cd ~/MPSProjects/mcp-study/dist/MPS && cp lib/jna/aarch64/x $TMPDIR/x"}, ""),
+                 ("Bash", {"command": "/opt/homebrew/bin/ant -f build-alerts.xml test > /tmp/log"}, ""),
+                 ("Bash", {"command": "cd ~/MPSProjects/mcp-study/dist/MPS/lib/jna && cp aarch64/libjnidispatch.jnilib ."}, ""),
+                 ("Bash", {"command": "sudo mv ~/MPSProjects/mcp-study/dist/MPS/lib/jna/aarch64 /tmp/x"}, ""),
+                 ("Bash", {"command": "ant -f b.xml test -Dbuild.jna.library.path=" + dist + "/aarch64 | tee /tmp/log"}, ""),
+                 ("Bash", {"command": "cp " + dist + "/aarch64/libjnidispatch.jnilib " + dist + "/"}, ""),
+                 ("Bash", {"command": "cp " + dist + "/aarch64/libjnidispatch.jnilib /tmp/x"}, ""),
+                 ("Write", {"file_path": "/Users/u/MPSProjects/mcp-study/dist/MPS/bin/idea.properties", "content": "x"}, "ok"),
+                 ("Read", {"file_path": "/Users/u/MPSProjects/mcp-study/build/g19-walk/build-alerts.xml"}, "x")]
+        events = []
+        for i, (name, inp, out) in enumerate(calls):
+            events += [tool(f"b{i}", name, inp), result(f"b{i}", out)]
+        events += write("q", "mps_mcp_apply_intention", {"nodeReference": NODE, "intentionId":
+                        "jetbrains.mps.build.mps.tests.typesystem.includeIntoLayout_QuickFix"})
+        self.assertCounts(self.count(events), BT_ant_runs=6, BT_ant_failed=1, BT_green_with_test_failures=1,
+                          BT_jna_override=2, BT_include_layout_fixes=1, BT_dist_writes=4, BT_outside_reads=1)
+
+    def test_t45_s60_run_code_signals(self) -> None:
+        # the report read twice (not deployed, then fixed), a grep of the class source that holds the same text, a MAKE
+        # with the layout error, a check with the runner error, an aspect write and a required-plugin write, and a read
+        # of the walk copy
+        report = "/p/build/artifacts/AlertsBuild/report/alerts-report.txt"
+        calls = [("Bash", {"command": "cat " + report}, "alerts report\nlanguage mcp.study.alerts: not deployed\n"),
+                 ("Read", {"file_path": report}, "     1\talerts report\n     2\tlanguage mcp.study.alerts: not deployed\n"),
+                 ("Bash", {"command": "cat " + report}, "alerts report\nlanguage mcp.study.alerts: 23 concepts\n"),
+                 ("Bash", {"command": "grep -rn deployed solutions/mcp.study.alerts.report/source_gen"},
+                  'AlertsReport.java:22: text.append("language mcp.study.alerts: not deployed\\n");'),
+                 ("Read", {"file_path": "/Users/u/MPSProjects/mcp-study/workspace/g32-walk-20261207T1942/build-alerts.xml"}, "x")]
+        events = []
+        for i, (name, inp, out) in enumerate(calls):
+            events += [tool(f"c{i}", name, inp), result(f"c{i}", out)]
+        events += [tool("m", "mps_mcp_alter_nodes", {"operation": "MAKE", "parameters": "{}"}),
+                   result("m", ok({"success": False, "details": [{"kind": "ERROR", "text":
+                          "broken reference 'target' in [value] XmlForeignRefValue null[1]"}]}))]
+        events += [tool("k", "mps_mcp_check_root_node_problems", {"nodeReference": NODE}),
+                   result("k", ok([{"messages": [{"message": "Error: Cannot find public static void MainClass.mpsMain(...) in x"}]}]))]
+        events += write("a", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": NODE, "childRole": "aspects",
+                        "childJson": '{"concept":"jetbrains.mps.build.mps.runner.structure.BuildSolutionRunnerAspect"}'})
+        events += write("p", "mps_mcp_update_node", {"operation": "ADD", "kind": "CHILD", "nodeReference": NODE, "childRole": "requiredPlugin",
+                        "childJson": '{"concept":"jetbrains.mps.build.mps.runner.structure.RequiredPlugin"}'})
+        self.assertCounts(self.count(events), RC_not_deployed_seen=2, RC_make_xmlforeignref=1, RC_runner_check_error=1,
+                          RC_runner_aspect_writes=1, RC_required_plugin_writes=1, BT_outside_reads=1)
+
+    def test_t42_transient_module_reads_count(self) -> None:
+        # a whole transient module read (compact structure, FIND_INSTANCES over modules) counts; a project module does not
+        mod = "13f0baf3-c825-43c0-92b5-45bfc346ace1(mcp.study.flowsdemo@transient2)"
+        events = (write("t1", "mps_mcp_get_compact_project_structure", {"startingPoint": mod})
+                  + write("t2", "mps_mcp_query_nodes", {"operation": "FIND_INSTANCES", "parameters": json.dumps(
+                          {"conceptRef": "mcp.study.flows.structure.StepNote", "scope": "modules", "modules": [mod]})})
+                  + write("t3", "mps_mcp_get_compact_project_structure", {"startingPoint": "mcp.study.flowsdemo"})
+                  + write("t4", "mps_mcp_get_compact_project_structure",
+                          {"startingPoint": "13f0baf3-c825-43c0-92b5-45bfc346ace1(mcp.study.flowsdemo)"}))
+        path = self.runs / "S54-sonnet-9-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), GN_transient_reads=2)
+
     def test_t37_tightening_needs_a_fixture_role_of_the_runs_scenario(self) -> None:
         # S28's fixture role `lead` made mandatory in place counts; the same call in a scenario without FIXTURE_ROLES does not
         events = write("a1", "mps_mcp_alter_structure", {"operation": "UPDATE_CONCEPT_REFERENCE", "parameters": json.dumps(
@@ -968,6 +1229,48 @@ class FamiliesTest(unittest.TestCase):
         path = self.runs / "S29-opus-1-worker.jsonl"
         path.write_text("".join(json.dumps(e) + "\n" for e in events))
         self.assertCounts(families.fam(str(path)), MG_tighten_in_place=1, MG_pure_scripts=1, MG_move_ref=1)
+
+    def test_a26_blueprints_are_read_from_the_moved_worker_tmpdir_by_relative_path_or_basename(self) -> None:
+        # The run's TMPDIR (meta `workerTmpdir`) was moved to `<id>-worker-tmp/` after the evaluation.
+        tmpdir = "/var/folders/xy/T/mcp-study/S29-opus-1"
+        pure = {"concept": "PureMigrationScript", "children": [{"role": "part", "nodes": [{"concept": "MoveReferenceLink"}]}]}
+        events = (write("m1", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                     "json": tmpdir + "/sub/pms.json"})
+                  # same basename in another subfolder: the relative path picks the right one
+                  + write("m2", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/private" + tmpdir + "/other/pms.json"})
+                  # a /tmp file the observer moved in with it (here under /gone): found by its unique basename
+                  + write("m3", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/gone/tmp/kaja/class.json"})
+                  # an ambiguous basename outside workerTmpdir is not guessed
+                  + write("m4", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/gone/tmp/pms.json"}))
+        moved = self.runs / "S29-opus-1-worker-tmp"
+        (moved / "sub").mkdir(parents=True)
+        (moved / "other").mkdir()
+        (moved / "sub" / "pms.json").write_text(json.dumps(pure))
+        (moved / "other" / "pms.json").write_text(json.dumps({"concept": "PureMigrationScript"}))
+        (moved / "class.json").write_text(json.dumps({"concept": "jetbrains.mps.lang.migration.structure.MigrationScript"}))
+        (self.runs / "S29-opus-1.meta.json").write_text(json.dumps({"workerTmpdir": tmpdir + "/"}))
+        path = self.runs / "S29-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_pure_scripts=2, MG_move_ref=1, MG_class_scripts=1)
+
+    def test_a26_worker_tmp_without_meta_falls_back_to_basename_and_blueprints_still_win(self) -> None:
+        events = (write("m1", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                     "json": "/gone/tmp/pms.json"})
+                  + write("m2", "mps_mcp_insert_root_node_from_json", {"modelReference": "r:5(x.migration)",
+                                                                       "json": "/gone/tmp/deep.json"}))
+        (self.runs / "S29-opus-1-blueprints").mkdir()
+        (self.runs / "S29-opus-1-blueprints" / "pms.json").write_text(json.dumps(
+            {"concept": "PureMigrationScript", "children": [{"role": "part", "nodes": [{"concept": "MoveReferenceLink"}]}]}))
+        (self.runs / "S29-opus-1-worker-tmp" / "a" / "b").mkdir(parents=True)
+        (self.runs / "S29-opus-1-worker-tmp" / "pms.json").write_text(json.dumps({"concept": "Other"}))
+        (self.runs / "S29-opus-1-worker-tmp" / "a" / "b" / "deep.json").write_text(json.dumps(
+            {"concept": "jetbrains.mps.lang.migration.structure.MigrationScript"}))
+        path = self.runs / "S29-opus-1-worker.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertCounts(families.fam(str(path)), MG_pure_scripts=1, MG_move_ref=1, MG_class_scripts=1)
 
     def test_a16_adhoc_python_counts_inline_code_after_switches(self) -> None:
         inline = ["python3 -c 'print(1)'", "python3 -I -c 'import json'", "python3 -I - <<'PY'\nprint(1)\nPY",
@@ -1055,6 +1358,14 @@ class NodeSampleTest(unittest.TestCase):
     def test_a3_more_nodes_is_sampled(self) -> None:
         cut = {**UNREACHABLE, "count": 7, "nodes": [f"{MODEL}/a{i}" for i in range(5)], "moreNodes": 2}
         self.assertEqual((0, 1), self.columns(ok([sampled_row("a", cut)], scope="model", nodesPerMessage=5), ROOT_A))
+
+    def test_a3a_object_entries_attribute_the_check_to_their_message(self) -> None:
+        # D126 entries are objects: a check of a listed (not the first) node of a node-sampled message
+        # is attributed through `nodes[].reference`
+        cut = {**UNREACHABLE, "count": 7, "moreNodes": 2,
+               "nodes": [{"reference": f"{MODEL}/a{i}", "concept": "Drop", "name": "drop"} for i in range(1, 6)]}
+        answer = ok([sampled_row("a", cut)], scope="model", nodesPerMessage=5)
+        self.assertEqual((0, 1), self.columns(answer, f"{MODEL}/a3"))
 
     def test_a3b_count_above_one_without_more_nodes_is_not_sampled_on_a_listing_server(self) -> None:
         # one node, or nodeless model-level items mixed in: the server gives only `node`

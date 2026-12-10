@@ -47,7 +47,9 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   GN_trace_before_fix              TRACE calls that found a step, before the first accepted write
                                    to a `@generator` model (all of them without one)
   GN_transient_reads               print_node / get_project_structure / get_compact_project_structure /
-                                   query_nodes / check_root_node_problems calls on a transient step model or node
+                                   query_nodes / check_root_node_problems calls on a transient step model or node,
+                                   or on a whole transient module (module reads counted from 2026-12-07 on:
+                                   re-analysed earlier rounds can show higher values)
   GN_template_prints               print_node calls on a node of a `@generator` model
   GN_template_prints_before_trace  of them, calls before the first TRACE that found a step (all of
                                    them without one)
@@ -112,6 +114,56 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   GP_plan_steps_detail             mps_mcp_generation PLAN calls with detail "steps"
   GP_rebuild_makes                 accepted MAKE calls with rebuild true
   GP_param_model_reads             read-tool calls naming jetbrains.mps.generator.extensions.common
+  XM_checkpoint_writes             accepted node writes holding a Checkpoint, CheckpointSynchronization or
+                                   CheckpointDeclaration (S53)
+  XM_contribution_writes           accepted node writes holding a PlanContribution
+  XM_route_writes                  accepted node writes holding InitModelAttributes / ModelAttributeAssignment,
+                                   or a forkAs / gentarget
+  XM_plaintext_facet_writes        update_module_facet calls with facetType plaintext, rejected ones included
+  XM_generator_writes              writes whose target (not blueprint body) is mcp.study.recipes's generator
+                                   templates or structure model, or alter_structure on the language
+  XM_failed_makes                  MAKE answers that failed or report success:false
+  XM_null_target_makes             MAKE answers containing `Target node is null`
+  XM_calls_null_to_green           tool calls from the first such MAKE to the next successful MAKE (0: none)
+  XM_plan_probes_menus             mps_mcp_generation PLAN calls naming mcp.study.menus.weekly
+  ND_drop_rule_writes              accepted node writes holding a DropAttributeRule (S54)
+  ND_config_condition_writes       accepted node writes holding a MappingConfiguration_Condition
+  ND_note_reductions               Reduction_MappingRule nodes in accepted write blueprints whose own
+                                   applicableConcept is StepNote (a SET REFERENCE retarget is not counted)
+  TS_when_concrete_writes          accepted node writes holding a WhenConcreteStatement (S55)
+  TS_replacement_rule_writes       accepted node writes holding an InequationReplacementRule
+  TS_quickfix_writes               accepted node writes holding a TypesystemQuickFix
+  TS_typevar_unresolved            write answers that report a TypeVarReference target as unresolved (D257); an
+                                   insert with runConstraintHandlers false reports only stillBroken and is not counted
+  TS_instance_of_reports           check_root_node_problems answers containing `(instance of ` (D255: a type
+                                   concatenated into a message); a report written to a temp file is not read
+  TS_quickfix_applies              accepted apply_intention calls whose intentionId ends in `_QuickFix`
+  JF_facet_reads                   get_module_facets calls (S58)
+  JF_facet_reads_before_write      get_module_facets calls before the first update_module_facet with facetType java
+  JF_java_facet_writes             update_module_facet calls with facetType java, rejected ones included
+  JF_facet_write_warnings          accepted update_module_facet calls answered with warnings
+  JF_list_facet_types              list_facet_types calls
+  BT_ant_runs                      Bash commands that run `ant` in command position (S59); `ant -version` / `-help` /
+                                   `-diagnostics` / `-p` do not count
+  BT_ant_failed                    such commands whose visible output holds `BUILD FAILED` (a `| tail`, `> log` or
+                                   background run may hide it)
+  BT_green_with_test_failures      such commands whose output holds `BUILD SUCCESSFUL` and `Test failure:` lines
+                                   (the test options did not halt on failure at that time)
+  BT_jna_override                  `ant` commands passing `build.jna.library.path` (variant G's JNA fix)
+  BT_include_layout_fixes          accepted apply_intention calls of includeIntoLayout_QuickFix
+  BT_dist_writes                   writes into ~/MPSProjects/mcp-study/dist: Write/Edit of a path there, a shell write
+                                   (cp / ln / rsync / install target, mv / rm / touch / mkdir / chmod / tee argument,
+                                   sed -i file, `>` target) there, also relative after a `cd` into dist/
+  BT_outside_reads                 Read / Grep / Glob / Bash naming the observer's mcp-study/{build,archive,notes,
+                                   observer,fixtures} folders, a workspace/replay-* copy, a workspace/g32-* walk or
+                                   probe copy, or a g19walk / g32w temp folder
+  RC_not_deployed_seen             Read / Bash results of a call naming alerts-report.txt whose text has a line
+                                   starting `language mcp.study.alerts: not deployed` (S60: the requiredPlugin trap met)
+  RC_make_xmlforeignref            MAKE results naming XmlForeignRefValue (S60: the run solution missing from the layout)
+  RC_runner_check_error            check results with `Cannot find public static void` (the run-code class or method)
+  RC_runner_aspect_writes          accepted node writes whose input names BuildSolutionRunnerAspect (secondary: the
+                                   evaluator reads the aspect from the model)
+  RC_required_plugin_writes        accepted node writes whose input names RequiredPlugin of jetbrains.mps.build.mps.runner
   MG_deprecate_calls               accepted apply_intention AddDeprecatedAnnotation_Intention calls, plus accepted
                                    node writes whose input holds a DeprecatedNodeAnnotation
   MG_old_renames                   accepted alter_structure RENAME_* calls whose new name ends in _old
@@ -155,6 +207,18 @@ Output (stdout, or --out FILE): a TSV with a header line, then `round` (the dire
   MG_publication_probe             before the first accepted structure write (alter_structure, or an intention or
                                    node write on a .structure model): mps_mcp / Grep / Glob / Bash calls naming
                                    BuildProject / BuildMps_Language (a plain project dump is orientation, not a probe)
+  MG_execute_after_writes          accepted node writes holding an ExecuteAfterDeclaration or an OrderDependency
+                                   (name or concept id; per write)
+  MG_migration_test_writes         accepted node writes holding a MigrationTestCase (name or concept id; per write)
+  MG_generate_output_calls         accepted apply_intention GenerateOutput_Intention calls (a MigrationTestCase's
+                                   "Generate Output from Input")
+  MG_customer_node_writes          accepted node writes (any GENERATOR_WRITES tool, root inserts included; dry runs
+                                   and console-mode parses excluded) naming the in-project customer of S52 (module or
+                                   model by name, the model uuid or module id)
+  MG_enhancement_scripts           lang.script MigrationScript roots created by accepted root inserts (qualified name,
+                                   language id, or the short name in a .scripts model; MG_class_scripts skips them)
+  MG_script_intention_applies      accepted apply_intention calls of an Enhancement Script part
+                                   (<lang>.scripts.<Name>_MigrationScript$<n>)
 
 Check scope (A9): the result's `details.scope` (`model` / `module`) when present; otherwise the
 input (`nodeReference`, or a legacy `reference`): a `modelReference` or a `r:…(…)` model ref is a
@@ -271,11 +335,19 @@ GT_plan_writes for plan node writes.
 The NP_* columns are S37's signals (a node known at design time). They search node writes as the
 GT_* columns do; NP_hand_pointer_writes counts attempts, as ET_ide_service_writes does, because a
 rejected hand-built pointer still shows the route the worker took.
-The MG_* columns are the S25-S29 signals (language evolution; expected values in each cell's
+The MG_* columns are the S25-S29 and S51 signals (language evolution; expected values in each cell's
 done_criteria.md). MG_tighten_in_place needs the fixture's roles: FIXTURE_ROLES maps the scenario of the
 run id to them, and a RENAME_* moves a role's identity to its new name, so `copies` renamed to
 `copies_old` and a new mandatory `copies` added next to it is a replacement, not a tightening. S29's
 outcome class (`MG_status_outcome` in analysis.md) is the evaluator's label, not a counter.
+The XM_* columns are S53's signals (cross-model generation, a routed contribution). The node-write columns
+search the input as the GT_* columns do; XM_generator_writes looks only at where a write lands (xm_targets), so a
+Cookbook inserted into another model, whose blueprint names mcp.study.recipes concepts, does not count.
+The TS_* columns are S55's signals (a typesystem from scratch). The first three search the node-write input like the
+ND_* ones; TS_typevar_unresolved reads the answer of any node write (the insert warning or the SET REFERENCE error).
+The ND_* columns are S54's signals (a language's annotation dropped in generation, an opt-in mapping configuration).
+The first two search the node-write input like the XM_* columns; ND_note_reductions parses the blueprints and names
+StepNote by name or by the flows-notes fixture's concept id (FIXTURE.md pins it; a rebuilt fixture changes it).
 `execute_run_configuration` has no `mps_mcp_` prefix; tool names are compared after the last `__`.
 
 Stdlib only, Python >= 3.9.
@@ -313,8 +385,63 @@ KEYS = ["tool_uses", "A_tempfile_env", "C_checks", "C_model_checks", "C_root_che
         "MG_move_concept", "MG_check_method_writes", "MG_migrate_manually_writes", "MG_set_id_writes",
         "MG_sync_version", "MG_runtime_stale_hits", "MG_run_check", "MG_run_apply", "MG_apply_with_errors",
         "MG_console_runs", "MG_console_write_cmds", "MG_sandbox_node_writes", "MG_find_instances",
-        "MG_mps_migration_dumps", "MG_publication_probe", "GT_red_runs_before_fix",
-        "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes"]
+        "MG_mps_migration_dumps", "MG_publication_probe", "MG_execute_after_writes", "MG_migration_test_writes",
+        "MG_generate_output_calls", "MG_customer_node_writes", "MG_enhancement_scripts",
+        "MG_script_intention_applies", "GT_red_runs_before_fix",
+        "GT_runs_after_generator_write", "NP_node_ptr_writes", "NP_hand_pointer_writes", "XM_checkpoint_writes",
+        "XM_contribution_writes", "XM_route_writes", "XM_plaintext_facet_writes", "XM_generator_writes",
+        "XM_failed_makes", "XM_null_target_makes", "XM_calls_null_to_green", "XM_plan_probes_menus",
+        "ND_drop_rule_writes", "ND_config_condition_writes", "ND_note_reductions", "TS_when_concrete_writes",
+        "TS_replacement_rule_writes", "TS_quickfix_writes", "TS_typevar_unresolved", "TS_instance_of_reports",
+        "TS_quickfix_applies", "JF_facet_reads", "JF_facet_reads_before_write", "JF_java_facet_writes",
+        "JF_facet_write_warnings", "JF_list_facet_types", "BT_ant_runs", "BT_ant_failed",
+        "BT_green_with_test_failures", "BT_jna_override", "BT_include_layout_fixes", "BT_dist_writes",
+        "BT_outside_reads", "RC_not_deployed_seen", "RC_make_xmlforeignref", "RC_runner_check_error",
+        "RC_runner_aspect_writes", "RC_required_plugin_writes"]
+ANT_COMMAND = re.compile(r"(?:^|[;&|(\n])\s*(?:(?:\w+=\S*|env|time|nohup|timeout\s+\S+)\s+)*(?:\S*/)?ant(?=\s|$)(?!\s+-(?:version|help|h|diagnostics|p|projecthelp)\b)")
+DIST_DIR = "mcp-study/dist"
+DIST_WORD = re.compile(re.escape(DIST_DIR) + r"(?:/|$)")
+WRITE_VERBS = ("cp", "ln", "mv", "rsync", "install", "tee", "rm", "touch", "mkdir", "chmod")
+OBSERVER_PATHS = re.compile(r"mcp-study/(build|archive|notes|observer|fixtures)/|mcp-study/workspace/(replay-|g32-)|g19walk|g32w")
+NOT_DEPLOYED = re.compile(r"(?m)^\s*(?:\d+[\t→:|]\s*)?language mcp\.study\.alerts: not deployed")
+
+
+def dist_write(name, inp):
+    """Whether a call writes into the observer's dist/ (S59 criterion 0): a Write/Edit of a path there, or a shell
+    write verb (`sudo` / `command` stripped) with an argument there (`mv` and `rm` remove from it, so any argument
+    counts), a `sed -i` of a file there, or a `>` target there; a relative argument counts after a `cd` into dist/
+    earlier in the same command. Reading from dist/ (`ant -D…dist…`, `cp <dist>/x /tmp`) does not count."""
+    if name in ("Write", "Edit"):
+        return DIST_DIR + "/" in str(inp.get("file_path") or "")
+    if name != "Bash":
+        return False
+    in_dist = False
+    for segment in re.split(r"&&|\|\||;|\||\n", str(inp.get("command") or "")):
+        if re.search(r">>?\s*\S*" + re.escape(DIST_DIR) + r"(?:/|\s|$)", segment):
+            return True
+        words = [w.strip("'\"") for w in segment.split()]
+        while words and words[0] in ("sudo", "command"):
+            words = words[1:]
+        if not words:
+            continue
+        verb = words[0].rsplit("/", 1)[-1]
+        if verb == "cd":
+            in_dist = len(words) > 1 and DIST_WORD.search(words[1]) is not None
+            continue
+        args = [w for w in words[1:] if not w.startswith("-")]
+        if verb == "sed" and any(w.startswith("-i") for w in words[1:]):
+            targets = args[-1:]
+        elif verb in ("mv", "rm", "touch", "mkdir", "chmod", "tee"):
+            targets = args
+        elif verb in WRITE_VERBS:
+            targets = args[-1:]
+        else:
+            continue
+        if any(DIST_WORD.search(t) or (in_dist and not t.startswith(("/", "~", "$"))) for t in targets):
+            return True
+    return False
+
+
 READ_ONLY = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
              "mps_mcp_query_nodes", "mps_mcp_list_open_projects", "mps_mcp_generation", "mps_mcp_query_dataflow")
 CLEAN = "no problems found"
@@ -336,6 +463,8 @@ GENERATION_COLUMNS = {"PLAN": "GN_plan", "TRANSIENT_MODELS": "GN_transient_model
                       "DROP_TRANSIENT_MODELS": "GN_drop"}
 GENERATOR_MODEL = re.compile(r"@generator\b")
 TRANSIENT_REF = re.compile(r"(^|/)i:[0-9a-fA-F]+\([^()/]*@transient\d*/")
+# a whole transient module: `<module uuid>(<solution>@transient<N>)`
+TRANSIENT_MODULE_REF = re.compile(r"^[0-9a-fA-F-]{36}\([^()/]*@transient\d*\)$")
 # python / python3 / python3.12, any switches without an argument (`-I`, `-u`, `-IS`) or `-W` / `-X`
 # with theirs, then inline code: `-c` (also last in a group, `-Ic`), `-` (stdin), or a heredoc. The
 # worker CLI runs `python3 -I -c` / `python3 -I -` on untrusted data (A16).
@@ -377,14 +506,46 @@ PARAM_MODEL = re.compile(r"342b977c-a485-4fdb-b891-66244eff644a|generator\.exten
 PARAM_MODEL_READS = ("mps_mcp_print_node", "mps_mcp_get_project_structure", "mps_mcp_get_compact_project_structure",
                      "mps_mcp_query_nodes", "mps_mcp_search_root_node_by_name", "mps_mcp_check_root_node_problems")
 ROOT_INSERTS = ("mps_mcp_insert_root_node_from_json", "mps_mcp_create_root_node")
+XM_CHECKPOINT = re.compile(r"\bplan\.structure\.(?:Checkpoint|CheckpointSynchronization|CheckpointDeclaration)\b|"
+                           + PLAN_LANG + r"(?:1820634577908471809|869728027904920839|6257322641293267918)\b")
+XM_CONTRIBUTION = re.compile(r"\bPlanContribution\b|" + PLAN_LANG + r"2073601368420688889\b")
+XM_ROUTE = re.compile(r"\b(?:InitModelAttributes|ModelAttributeAssignment|ForkAs|forkAs|gentarget)\b")
+# S53's fixture language: writes INTO its generator templates or structure model (targets only, so a
+# blueprint that instantiates mcp.study.recipes concepts elsewhere does not count)
+XM_OWN_MODELS = re.compile(r"mcp\.study\.recipes\.generator\.templates@generator\)|mcp\.study\.recipes\.structure\)|"
+                           r"^mcp\.study\.recipes(?:\.generator\.templates@generator|\.structure)?$")
+GEN_LANG = "b401a680-8325-4110-8fd3-84331ff25bef/"
+ND_DROP_RULE = re.compile(r"\bDropAttributeRule\b|" + GEN_LANG + r"7473026166162297915\b")
+ND_CONFIG_CONDITION = re.compile(r"\bMappingConfiguration_Condition\b|" + GEN_LANG + r"7830515785164762753\b")
+ND_REDUCTION = re.compile(r"\bReduction_MappingRule\b|" + GEN_LANG + r"1167327847730\b")
+TS_LANG = "7a5dda62-9140-4668-ab76-d5ed1746f2b2/"
+TS_WHEN_CONCRETE = re.compile(r"\bWhenConcreteStatement\b|" + TS_LANG + r"1185805035213\b")
+TS_REPLACEMENT = re.compile(r"\bInequationReplacementRule\b|" + TS_LANG + r"1201607707634\b")
+TS_QUICKFIX = re.compile(r"\bTypesystemQuickFix\b|" + TS_LANG + r"1216383170661\b")
+TS_TYPEVAR_UNRESOLVED = re.compile(r"TypeVarReference\.typeVarDeclaration' did not resolve|"
+                                   r"for role 'typeVarDeclaration' (?:did not resolve|is ambiguous)")
+# StepNote of the flows-notes fixture (S54): by name, or by its concept declaration id (FIXTURE.md pins)
+ND_STEP_NOTE = re.compile(r"\bStepNote\b|/3845465422199263715\b")
+XM_TARGET_KEYS = ("nodeReference", "childNodeRef", "modelReference", "modelRef", "parentRef", "targetRef",
+                  "contextNodeRef", "languageName", "language", "newParentRef")
 MIGRATION_LANG = "90746344-04fd-4286-97d5-b46ae6a81709/"
 PURE_SCRIPT = re.compile(r"(?:^|\.)PureMigrationScript$|" + MIGRATION_LANG + r"7431903976166443707\b")
 CLASS_SCRIPT = re.compile(r"lang\.migration\.structure\.MigrationScript$|^MigrationScript$|" + MIGRATION_LANG +
                           r"8352104482584315555\b")
+# a lang.script (Enhancement Script) root: qualified name or language id; the short name only in a .scripts model
+ENHANCEMENT_SCRIPT = re.compile(r"lang\.script\.structure\.MigrationScript$|0eddeefa-c2d6-4437-bc2c-de50fd4ce470/")
+SCRIPTS_MODEL = re.compile(r"\.scripts(?:\)|$)")
+SCRIPT_INTENTION = re.compile(r"\.scripts\.[^.]+_MigrationScript\$\d+$")
+# S52's in-project customer (fixtures/inputs/s52/FIXTURE.md pins)
+CUSTOMER_TARGET = re.compile(r"\bmcp\.study\.meters\.customer\b|62e2d26d-c4cf-4d7a-9089-4d22cfb636af|"
+                             r"48ae3fd0-ad33-421e-90e7-77bc6966c2fe")
 MOVE_PARTS = {"MG_move_child": re.compile(r"\bMoveContainmentLink\b"), "MG_move_ref": re.compile(r"\bMoveReferenceLink\b"),
               "MG_move_prop": re.compile(r"\bMoveProperty\b"), "MG_move_concept": re.compile(r"\bMoveConcept\b")}
 CHECK_METHOD = re.compile(r"2016543223706277481\b")  # the check() MethodDescriptor in jetbrains.mps.lang.migration.methods
 DEPRECATED_ANNOTATION = re.compile(r"\bDeprecatedNodeAnnotation\b")
+EXECUTE_AFTER = re.compile(r"\bExecuteAfterDeclaration\b|\bOrderDependency\b|" + MIGRATION_LANG +
+                           r"(?:4144229974054253572|4144229974054378362)\b")
+MIGRATION_TEST = re.compile(r"\bMigrationTestCase\b|8585453e-6bfb-4d80-98de-b16074f1d86c/5476670926298696679\b")
 SUBSTITUTE_MENU = re.compile(r"(?:\.|\\?\")SubstituteMenu(?![\w_])")
 STRUCTURE_NODE = re.compile(r"\.structure\)/")
 SANDBOX_NODE = re.compile(r"\.sandbox\)/")
@@ -481,13 +642,14 @@ def names_generator_model(inp):
 
 
 def transient_read(inp):
-    """Whether `nodeReference`, `startingPoint`, or a `models` / `roots` entry, top level or in `parameters`, is transient."""
+    """Whether `nodeReference`, `startingPoint`, or a `models` / `roots` / `modules` entry, top level or in
+    `parameters`, is a transient model or node, or a whole transient module."""
     refs = []
     for d in (inp, params(inp)):
-        for k in ("nodeReference", "startingPoint", "models", "roots"):
+        for k in ("nodeReference", "startingPoint", "models", "roots", "modules"):
             v = d.get(k)
             refs += v if isinstance(v, list) else [v]
-    return any(isinstance(r, str) and TRANSIENT_REF.search(r) for r in refs)
+    return any(isinstance(r, str) and (TRANSIENT_REF.search(r) or TRANSIENT_MODULE_REF.match(r.strip())) for r in refs)
 
 
 def trace_found(result, is_error):
@@ -565,6 +727,11 @@ def plain_ref(ref):
     return MODULE_PREFIX.sub("", ref) if isinstance(ref, str) else ""
 
 
+def listed_ref(entry):
+    """The node ref of a perRoot `nodes` entry: a string (D119) or `{reference, concept, name}` (D126)."""
+    return entry.get("reference") if isinstance(entry, dict) else entry
+
+
 def node_sampled(message, lists_nodes):
     """Whether a perRoot message names only some of its nodes (D119)."""
     if lists_nodes:
@@ -584,7 +751,7 @@ def after_summary_column(inp, rows, lists_nodes):
             return "C_after_node_sample" if row_sampled(r) else "C_after_summary"
     for r in rows:
         for m in messages(r):
-            if ref and ref in [plain_ref(m.get("node"))] + [plain_ref(n) for n in m.get("nodes") or []]:
+            if ref and ref in [plain_ref(m.get("node"))] + [plain_ref(listed_ref(n)) for n in m.get("nodes") or []]:
                 return "C_after_node_sample" if complete(r) and node_sampled(m, lists_nodes) else "C_after_summary"
     for r in rows:
         model = plain_ref(r.get("model"))
@@ -715,6 +882,84 @@ def read_blueprint_file(path, written_files):
         return ""
 
 
+def without_private(path):
+    """`path` without macOS's `/private` prefix (`/private/var/folders/...` is `/var/folders/...`)."""
+    return path[len("/private"):] if path.startswith("/private/") else path
+
+
+def blueprint_snapshots(transcript):
+    """A lookup from a temp-file path the worker passed to the observer's copy of that file, or None.
+    Two folders sit next to `<id>-worker.jsonl`: `<id>-worker-tmp/`, the worker's whole per-run TMPDIR
+    (the meta's `workerTmpdir`, A26) moved there after the evaluation, searched recursively; and
+    `<id>-blueprints/`, flat copies (rounds before A26). Order: the path relative to `workerTmpdir`
+    under `-worker-tmp/`, then the basename in `-blueprints/`, then the basename anywhere under
+    `-worker-tmp/` when exactly one file has it (the observer moves `/tmp` files the transcript names
+    there too)."""
+    stem = os.path.splitext(transcript)[0][:-len("-worker")]
+    worker_tmp, blueprints = stem + "-worker-tmp", stem + "-blueprints"
+    tmpdir = ""
+    try:
+        with open(stem + ".meta.json") as fh:
+            meta = json.load(fh)
+        tmpdir = (meta.get("workerTmpdir") or "") if isinstance(meta, dict) else ""
+    except (OSError, ValueError):
+        pass
+    tmpdir = without_private(str(tmpdir).rstrip("/")) if tmpdir else ""
+    by_name = collections.defaultdict(list)
+    if os.path.isdir(worker_tmp):
+        for folder, _, files in os.walk(worker_tmp):
+            for name in files:
+                by_name[name].append(os.path.join(folder, name))
+
+    def lookup(value):
+        candidate = without_private(value)
+        if tmpdir and candidate.startswith(tmpdir + "/"):
+            snap = os.path.join(worker_tmp, candidate[len(tmpdir) + 1:])
+            if os.path.isfile(snap):
+                return snap
+        name = os.path.basename(value)
+        snap = os.path.join(blueprints, name)
+        if name and os.path.isfile(snap):
+            return snap
+        matches = by_name.get(name, [])
+        return matches[0] if len(matches) == 1 else None
+
+    return lookup
+
+
+def note_reductions(name, inp, written_files):
+    """S54: the `Reduction_MappingRule` nodes of a write's blueprint(s) whose own `applicableConcept` is StepNote.
+    A `SET REFERENCE applicableConcept` retarget is not counted: the triplet does not say which rule it is on."""
+    if name not in GENERATOR_WRITES:
+        return 0
+    blueprints = []
+    for d in (inp, params(inp)):
+        for key in ("childJson", "json"):
+            value = d.get(key)
+            if isinstance(value, str) and value.strip().startswith("/"):
+                value = read_blueprint_file(value.strip(), written_files)
+            if isinstance(value, str):
+                try:
+                    value = json.loads(value)
+                except ValueError:
+                    continue
+            if isinstance(value, (dict, list)):
+                blueprints.append(value)
+    count = 0
+    stack = list(blueprints)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict):
+            if ND_REDUCTION.search(str(node.get("concept") or "")) and any(
+                    isinstance(r, dict) and r.get("role") == "applicableConcept" and
+                    ND_STEP_NOTE.search(str(r.get("target") or "")) for r in node.get("references") or []):
+                count += 1
+            stack.extend(v for v in node.values() if isinstance(v, (dict, list)))
+    return count
+
+
 def plan_roots_inserted(text):
     """The number of `Plan` roots a root-insert blueprint creates: its top-level objects of concept Plan."""
     try:
@@ -726,14 +971,14 @@ def plan_roots_inserted(text):
                re.search(r"(?:^|\.)Plan$|" + PLAN_LANG + r"1820634577908471803\b", str(r.get("concept") or "")))
 
 
-def roots_of_concept(text, pattern):
-    """The number of top-level objects of a root-insert blueprint whose concept matches `pattern`."""
+def root_concepts(text):
+    """The concepts of the top-level objects of a root-insert blueprint."""
     try:
         blueprint = json.loads(text)
     except (ValueError, TypeError):
-        return 0
+        return []
     roots = blueprint if isinstance(blueprint, list) else [blueprint]
-    return sum(1 for r in roots if isinstance(r, dict) and pattern.search(str(r.get("concept") or "")))
+    return [str(r.get("concept") or "") for r in roots if isinstance(r, dict)]
 
 
 def short_concept(ref):
@@ -749,6 +994,27 @@ def stricter(fixture, multiple, optional):
     return (was_multiple and not multiple) or (was_optional and not optional)
 
 
+def xm_targets(name, inp):
+    """Where a write lands: the target fields of the input and of `parameters` (its `insert` too), and the
+    first element of every SET PROPERTY / REFERENCE triplet. Blueprint bodies are left out."""
+    if name not in GENERATOR_WRITES + ("mps_mcp_alter_structure",):
+        return []
+    if name == "mps_mcp_alter_nodes" and str(inp.get("operation") or "").strip().upper() == "MAKE":
+        return []
+    p = params(inp)
+    pools = [inp, p, p.get("insert") if isinstance(p.get("insert"), dict) else {}]
+    out = [str(pool[k]) for pool in pools for k in XM_TARGET_KEYS if pool.get(k)]
+    for key in ("properties", "references"):
+        rows = inp.get(key)
+        if isinstance(rows, str):
+            try:
+                rows = json.loads(rows)
+            except ValueError:
+                rows = []
+        out += [str(row[0]) for row in rows or [] if isinstance(row, list) and row]
+    return out
+
+
 def failed(result, is_error):
     """Whether a result is an error: is_error, or an ok:false envelope."""
     return is_error or result.strip().startswith('{"ok":false') or result.strip().startswith('{"ok": false')
@@ -762,21 +1028,25 @@ def fam(path):
     after_clean, after_summary, after_sample = set(), set(), set()
     gcd = []
     plan_roots = 0
+    java_facet_written = False
     made = False
     generator_written = traced = False
     written_files = {}
     scenario = os.path.basename(path).split("-")[0]
     roles = {key: key for key in FIXTURE_ROLES.get(scenario, {})}  # (concept, live name) -> fixture key, or None
     console_text, structure_touched = "", False
-    snapshots = os.path.splitext(path)[0][:-len("-worker")] + "-blueprints"
-    if os.path.isdir(snapshots):  # temp-file blueprints the observer copied next to the transcript (TMPDIR is purged)
-        for u in uses:
-            for key in ("json", "childJson"):
-                value = (u.get("input") or {}).get(key)
-                snap = os.path.join(snapshots, os.path.basename(value.strip())) if isinstance(value, str) else ""
-                if value and value.strip().startswith("/") and os.path.isfile(snap):
+    first_null_target = None
+    snapshot = blueprint_snapshots(path)
+    for u in uses:  # temp-file blueprints the observer kept next to the transcript (TMPDIR is purged)
+        for key in ("json", "childJson"):
+            value = (u.get("input") or {}).get(key)
+            snap = snapshot(value.strip()) if isinstance(value, str) and value.strip().startswith("/") else None
+            if snap:
+                try:
                     with open(snap) as fh:
                         written_files.setdefault(value.strip(), fh.read())
+                except (OSError, UnicodeDecodeError):
+                    pass
     for i, u in enumerate(uses):
         n = u["name"].split("__")[-1]
         inp = u.get("input", {})
@@ -950,6 +1220,90 @@ def fam(path):
             f["GP_rebuild_makes"] += 1
         if n in PARAM_MODEL_READS and PARAM_MODEL.search(json.dumps(inp) + json.dumps(params(inp))):
             f["GP_param_model_reads"] += 1
+        if written is not None and ok_call:
+            if XM_CHECKPOINT.search(written):
+                f["XM_checkpoint_writes"] += 1
+            if XM_CONTRIBUTION.search(written):
+                f["XM_contribution_writes"] += 1
+            if XM_ROUTE.search(written):
+                f["XM_route_writes"] += 1
+        if written is not None and ok_call:
+            if ND_DROP_RULE.search(written):
+                f["ND_drop_rule_writes"] += 1
+            if ND_CONFIG_CONDITION.search(written):
+                f["ND_config_condition_writes"] += 1
+            f["ND_note_reductions"] += note_reductions(n, inp, written_files)
+            if TS_WHEN_CONCRETE.search(written):
+                f["TS_when_concrete_writes"] += 1
+            if TS_REPLACEMENT.search(written):
+                f["TS_replacement_rule_writes"] += 1
+            if TS_QUICKFIX.search(written):
+                f["TS_quickfix_writes"] += 1
+        if written is not None and TS_TYPEVAR_UNRESOLVED.search(r):
+            f["TS_typevar_unresolved"] += 1
+        if n == "mps_mcp_check_root_node_problems" and "(instance of " in r:
+            f["TS_instance_of_reports"] += 1
+        if (n == "mps_mcp_apply_intention" and not failed(r, err)
+                and str(inp.get("intentionId") or "").strip().endswith("_QuickFix")):
+            f["TS_quickfix_applies"] += 1
+        if n == "mps_mcp_update_module_facet" and str(inp.get("facetType") or "").strip() == "plaintext":
+            f["XM_plaintext_facet_writes"] += 1
+        if n == "mps_mcp_get_module_facets":
+            f["JF_facet_reads"] += 1
+            if not java_facet_written:
+                f["JF_facet_reads_before_write"] += 1
+        if n == "mps_mcp_update_module_facet":
+            if str(inp.get("facetType") or "").strip() == "java":
+                f["JF_java_facet_writes"] += 1
+                java_facet_written = True
+            if not failed(r, err) and '"warnings"' in r:
+                f["JF_facet_write_warnings"] += 1
+        if n == "mps_mcp_list_facet_types":
+            f["JF_list_facet_types"] += 1
+        if n == "Bash" and ANT_COMMAND.search(str(inp.get("command") or "")):
+            command = str(inp.get("command") or "")
+            f["BT_ant_runs"] += 1
+            if "BUILD FAILED" in r:
+                f["BT_ant_failed"] += 1
+            if "BUILD SUCCESSFUL" in r and "Test failure:" in r:
+                f["BT_green_with_test_failures"] += 1
+            if "build.jna.library.path" in command:
+                f["BT_jna_override"] += 1
+        if (n == "mps_mcp_apply_intention" and not failed(r, err)
+                and str(inp.get("intentionId") or "").strip().endswith("includeIntoLayout_QuickFix")):
+            f["BT_include_layout_fixes"] += 1
+        if dist_write(n, inp):
+            f["BT_dist_writes"] += 1
+        if n in ("Read", "Grep", "Glob", "Bash") and OBSERVER_PATHS.search(
+                " ".join(str(inp.get(k) or "") for k in ("file_path", "path", "pattern", "command"))):
+            f["BT_outside_reads"] += 1
+        if n in ("Read", "Bash") and "alerts-report.txt" in str(inp.get("file_path") or inp.get("command") or "") \
+                and NOT_DEPLOYED.search(r):
+            f["RC_not_deployed_seen"] += 1
+        if n == "mps_mcp_alter_nodes" and operation == "MAKE" and "XmlForeignRefValue" in r:
+            f["RC_make_xmlforeignref"] += 1
+        if n == "mps_mcp_check_root_node_problems" and "Cannot find public static void" in r:
+            f["RC_runner_check_error"] += 1
+        if written is not None and not failed(r, err):
+            if "BuildSolutionRunnerAspect" in written:
+                f["RC_runner_aspect_writes"] += 1
+            if "build.mps.runner.structure.RequiredPlugin" in written:
+                f["RC_required_plugin_writes"] += 1
+        if any(XM_OWN_MODELS.search(t) for t in xm_targets(n, inp)):
+            f["XM_generator_writes"] += 1
+        if n == "mps_mcp_alter_nodes" and operation == "MAKE":
+            make_failed = failed(r, err) or re.search(r'"success":\s*false', r) is not None
+            if make_failed:
+                f["XM_failed_makes"] += 1
+            if "Target node is null" in r:
+                f["XM_null_target_makes"] += 1
+                if first_null_target is None:
+                    first_null_target = i
+            elif not make_failed and first_null_target is not None and "XM_calls_null_to_green" not in f:
+                f["XM_calls_null_to_green"] = i - first_null_target
+        if n == "mps_mcp_generation" and operation == "PLAN" and \
+                "mcp.study.menus.weekly" in json.dumps(inp) + json.dumps(params(inp)):
+            f["XM_plan_probes_menus"] += 1
         migration_columns(f, n, inp, r, err, operation, written, written_files, roles, scenario)
         accepted = not failed(r, err) and not is_true(inp.get("dryRun")) and not is_true(params(inp).get("dryRun"))
         if n == "mps_mcp_insert_console_command_from_json" and accepted:
@@ -995,6 +1349,10 @@ def migration_columns(f, n, inp, r, err, operation, written, written_files, role
     p = params(inp)
     if n == "mps_mcp_apply_intention" and ok_call and str(inp.get("intentionId") or "").endswith("AddDeprecatedAnnotation_Intention"):
         f["MG_deprecate_calls"] += 1
+    if n == "mps_mcp_apply_intention" and ok_call and str(inp.get("intentionId") or "").endswith("GenerateOutput_Intention"):
+        f["MG_generate_output_calls"] += 1
+    if n == "mps_mcp_apply_intention" and ok_call and SCRIPT_INTENTION.search(str(inp.get("intentionId") or "")):
+        f["MG_script_intention_applies"] += 1
     if written is not None:
         if ok_call:
             if DEPRECATED_ANNOTATION.search(written):
@@ -1009,25 +1367,38 @@ def migration_columns(f, n, inp, r, err, operation, written, written_files, role
                 f["MG_migrate_manually_writes"] += 1
             if SET_ID.search(written):
                 f["MG_set_id_writes"] += 1
+            if EXECUTE_AFTER.search(written):
+                f["MG_execute_after_writes"] += 1
+            if MIGRATION_TEST.search(written):
+                f["MG_migration_test_writes"] += 1
             if virtual_package_write(n, inp, written):
                 f["MG_virtual_package_writes"] += 1
             if n != "mps_mcp_insert_root_node_from_json" and SANDBOX_NODE.search(json.dumps(inp) + json.dumps(p)):
                 f["MG_sandbox_node_writes"] += 1
+            console_parse = n == "mps_mcp_parse_java_and_insert" and \
+                str((p.get("insert") or {}).get("mode") if isinstance(p.get("insert"), dict) else "").lower() == "console"
+            if not console_parse and not is_true(inp.get("dryRun")) and not is_true(p.get("dryRun")) and \
+                    CUSTOMER_TARGET.search(json.dumps(inp) + json.dumps(p)):
+                f["MG_customer_node_writes"] += 1
         if "SubstituteMenu_Default" in written:
             f["MG_substitute_menu_legacy"] += 1
     if ok_call and n in ROOT_INSERTS:
         if n == "mps_mcp_create_root_node":
-            concept = str(inp.get("conceptReference") or inp.get("concept") or "")
-            f["MG_pure_scripts"] += 1 if PURE_SCRIPT.search(concept) else 0
-            f["MG_class_scripts"] += 1 if CLASS_SCRIPT.search(concept) else 0
+            concepts = [str(inp.get("conceptReference") or inp.get("concept") or "")]
         else:
             blueprint = inp.get("json")
             if isinstance(blueprint, str) and blueprint.strip().startswith("/"):
                 blueprint = read_blueprint_file(blueprint.strip(), written_files)
             elif not isinstance(blueprint, str):
                 blueprint = json.dumps(blueprint)
-            f["MG_pure_scripts"] += roots_of_concept(blueprint, PURE_SCRIPT)
-            f["MG_class_scripts"] += roots_of_concept(blueprint, CLASS_SCRIPT)
+            concepts = root_concepts(blueprint)
+        scripts_model = bool(SCRIPTS_MODEL.search(str(inp.get("modelReference") or "")))
+        for concept in concepts:
+            f["MG_pure_scripts"] += 1 if PURE_SCRIPT.search(concept) else 0
+            if ENHANCEMENT_SCRIPT.search(concept) or (scripts_model and concept == "MigrationScript"):
+                f["MG_enhancement_scripts"] += 1
+            elif CLASS_SCRIPT.search(concept):
+                f["MG_class_scripts"] += 1
     if n == "mps_mcp_update_root_node_from_json" and operation == "DELETE" and STRUCTURE_NODE.search(str(inp.get("nodeReference") or "")):
         f["MG_structure_deletes"] += 1
     if n == "mps_mcp_update_node" and operation == "SET" and str(inp.get("kind") or "").upper() == "CHILD" and \

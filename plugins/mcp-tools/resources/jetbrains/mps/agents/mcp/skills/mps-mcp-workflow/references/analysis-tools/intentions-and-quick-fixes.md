@@ -35,8 +35,11 @@ Two tools bring the editor's Alt+Enter context actions to a node **without openi
   warning (a parameterized intention's instances may still differ in their parameter). On success
   returns `{applied, type, description, targetNode, problems:{before,after}}` with error/warning
   counts — `targetNode` is `null` plus a warning if the action deleted or replaced the node; an
-  unknown id yields NOT_FOUND with a hint to re-list. The applied action may write outside the
-  target model; only the target model is saved automatically.
+  unknown id yields NOT_FOUND with a hint to re-list. An `execute` that throws yields INTERNAL_ERROR
+  with the root cause, where it was thrown and, when known, the declaration to inspect; it suggests an
+  open editor only when the failure is in editor code, never for a `MIGRATION` (Enhancement Script)
+  intention. The applied action may write outside the target model; only the target model is saved
+  automatically.
 
 Typical loop: `check_root_node_problems` → read a `quickFixes` id → `apply_intention` → re-check.
 An info-only node is not listed in the report; read the hint's id from `details.infoMessages[].quickFixIds` and apply it on that entry's `node`.

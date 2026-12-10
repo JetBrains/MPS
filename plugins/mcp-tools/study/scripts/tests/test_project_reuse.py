@@ -95,7 +95,7 @@ class ProjectReuseTest(unittest.TestCase):
         prompt.parent.mkdir(parents=True, exist_ok=True)
         prompt.write_text("stop")
         env = os.environ.copy()
-        env.update({"STUDY": str(study), "RUNS": str(self.runs), "HOME": str(self.root)})
+        env.update({"STUDY": str(study), "RUNS": str(self.runs), "HOME": str(self.root), "TMPDIR": str(self.root)})
         env.update(env_extra or {})
         result = subprocess.run(
             ["bash", str(scripts / "run_worker.sh"), scenario, "sonnet", "2", str(self.project)],

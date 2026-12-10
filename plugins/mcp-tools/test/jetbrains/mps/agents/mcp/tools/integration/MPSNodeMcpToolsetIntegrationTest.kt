@@ -657,6 +657,85 @@ class MPSNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `find-instances rejects a concept reference whose id names another concept than its name`() {
+        // D115, study round 43: a mis-copied id that names an existing concept must not answer for it.
+        createCountFixture()
+        val conceptRef = conceptReferenceOf(CONCEPT_DECL)
+        val idPart = conceptRef.substringBeforeLast(':')
+        val mixed = "$idPart:$INTERFACE_CONCEPT_DECL"
+
+        val response = countResponse(""""$mixed"""")
+        val envelope = JsonParser.parseString(response).asJsonObject
+        assertFalse("a mixed id and name must not resolve: $response", envelope.get("ok").asBoolean)
+        assertEquals("NOT_FOUND", envelope.get("code").asString)
+        val error = envelope.get("error").asString
+        assertTrue("error must say the id names $CONCEPT_DECL: $response", error.contains("its id names $CONCEPT_DECL"))
+        assertTrue("error must say it is not $INTERFACE_CONCEPT_DECL: $response", error.contains("not $INTERFACE_CONCEPT_DECL"))
+        val idNames = envelope.get("details").asJsonObject.get("idNames").asJsonObject
+        assertEquals("details.idNames must name $CONCEPT_DECL: $response", CONCEPT_DECL, idNames.get("qualifiedName").asString)
+        assertEquals("details.idNames must carry the id's reference: $response", conceptRef, idNames.get("conceptReference").asString)
+    }
+
+    @Test
+    fun `find-instances resolves a concept reference whose id names no concept by its qualified name`() {
+        // D115, study round 43: a dead id must fall back to the qualified name instead of failing.
+        createCountFixture()
+        val conceptRef = conceptReferenceOf(CONCEPT_DECL)
+        val dead = conceptRef.substringBefore('/') + "/999999999:" + CONCEPT_DECL
+
+        assertEquals(
+            listOf(CONCEPT_DECL to 3),
+            countRows(countResponse(""""$dead"""")),
+        )
+    }
+
+    @Test
+    fun `find-instances accepts the parenthesized name form of a concept reference`() {
+        // D115, study round 43: the `(<qualified name>)` suffix form must resolve like the plain reference.
+        createCountFixture()
+        val conceptRef = conceptReferenceOf(CONCEPT_DECL)
+        val paren = conceptRef.substringBeforeLast(':') + "(" + CONCEPT_DECL + ")"
+
+        assertEquals(
+            listOf(CONCEPT_DECL to 3),
+            countRows(countResponse(""""$paren"""")),
+        )
+    }
+
+    @Test
+    fun `find-instances accepts a concept reference that carries the short concept name`() {
+        // D115, study round 43: a reference whose name part is the short concept name must resolve to the same concept.
+        createCountFixture()
+        val conceptRef = conceptReferenceOf(CONCEPT_DECL)
+        val short = conceptRef.substringBeforeLast(':') + ":ConceptDeclaration"
+
+        assertEquals(
+            listOf(CONCEPT_DECL to 3),
+            countRows(countResponse(""""$short"""")),
+        )
+    }
+
+    @Test
+    fun `find-instances names the closest concepts for a concept that is not found`() {
+        // D115, study round 43 (D125): a near-miss name used to get a bare NOT_FOUND.
+        createCountFixture()
+
+        val response = countResponse(""""jetbrains.mps.lang.structure.structure.InterfaceConceptDecl"""")
+        val envelope = JsonParser.parseString(response).asJsonObject
+        assertFalse("a not-found concept must fail the query: $response", envelope.get("ok").asBoolean)
+        assertEquals("NOT_FOUND", envelope.get("code").asString)
+        assertTrue(
+            "the error must name the closest concepts: $response",
+            envelope.get("error").asString.contains(". Closest concepts: "),
+        )
+        val suggestions = envelope.get("details").asJsonObject.get("suggestions").asJsonArray
+        assertTrue(
+            "suggestions must offer $INTERFACE_CONCEPT_DECL: $response",
+            suggestions.any { it.asJsonObject.get("qualifiedName").asString == INTERFACE_CONCEPT_DECL },
+        )
+    }
+
+    @Test
     fun `find-instances with rootsOnly true returns only root nodes and excludes child nodes on mixed-depth concept`() {
         createColorEnum()
 
@@ -1114,6 +1193,10 @@ class MPSNodeMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             val row = it.asJsonObject
             row.get("concept").asString to row.get("count").asInt
         }
+
+    /** The persistent `c:<language>/<id>:<qualified name>` reference of [concept], as a count row reports it. */
+    private fun conceptReferenceOf(concept: String): String =
+        parseDataArray(countResponse(""""$concept"""")).single().asJsonObject.get("conceptReference").asString
 
     @Test
     fun `add-node-child without position appends and returns the new child's reference`() {

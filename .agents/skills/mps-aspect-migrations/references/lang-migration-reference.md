@@ -48,7 +48,7 @@ The following `MemberPlaceholder` and specialized concept instances appear as ch
 
 | Caption / Concept | Notes |
 |---|---|
-| `MemberPlaceholder` "execute after" | replaced by `ExecuteAfterDeclaration` if ordering is needed |
+| `MemberPlaceholder` "execute after" (caption `<no execute after>`) | replaced (`SET CHILD`) by an `ExecuteAfterDeclaration` when the script must run after another language's script: [form-selection.md](form-selection.md) § Ordering migrations |
 | `MemberPlaceholder` "requires data" | replaced by `AnnotationDataDependency` when consuming data from another script |
 | `MemberPlaceholder` "produces data" | replaced by `ProducedAnnotationDataDeclaration` / `ProducedDataDeclaration` when producing data |
 | `StringPropertyInstance` "description" | human-readable description string; `value` property holds the text |
@@ -60,7 +60,7 @@ The `execute()` and `check()` methods are also inserted as auto-generated BL ins
 
 | Concept | Alias | Key members | Purpose |
 |---|---|---|---|
-| `ExecuteAfterDeclaration` | `execute after` | `dependencies` child (OrderDependency, 0..n) | declare ordering constraints |
+| `ExecuteAfterDeclaration` | `execute after` | `dependencies` child (OrderDependency, 0..n); no `decl` reference | declare ordering constraints |
 | `AnnotationDataDependency` | — | `name` property; `script` reference → `IMigrationUnit`; `visibility` child | `requires annotation data` — consume data from another script |
 | `ProducedAnnotationDataDeclaration` | `produces annotation data` | `dataType` reference → `ConceptDeclaration`; `visibility` child | declare that this script produces annotation data |
 | `ProducedDataDeclaration` | `produces data` | `dataType` reference → `ConceptDeclaration`; `visibility` child | declare non-annotation produced data |
@@ -70,7 +70,7 @@ The `execute()` and `check()` methods are also inserted as auto-generated BL ins
 
 | Concept | Alias | Key members | Purpose |
 |---|---|---|---|
-| `OrderDependency` | — | `script` reference → `IMigrationUnit` (1) | declare that this script must execute after the referenced script |
+| `OrderDependency` | — | `script` reference → `IMigrationUnit` (1) | run this script after the referenced script of **another** language (versions order one language's scripts; a dependency on the same language never helps and, on a later script, blocks this one) |
 
 **Data exchange expressions** (used inside the `execute()` method body):
 
@@ -101,7 +101,7 @@ Simpler than `MigrationScript`. No BL class body — it contains only a list of 
 
 | Role | Type | Cardinality | Notes |
 |---|---|---|---|
-| `executeAfter` | `OrderDependency` | 0..n | run this script after the referenced scripts |
+| `executeAfter` | `OrderDependency` | 0..n | run this script after the referenced scripts of other languages |
 | `part` | `PureMigrationPart` | 0..n | the migration steps (abstract base type) |
 
 A `PureMigrationScript` with no `part` children is a "completely removed" marker — it just bumps the version, used when a concept was deleted with no replacement.

@@ -310,6 +310,44 @@ class AnalyzeRunsTest(unittest.TestCase):
         self.assertEqual(0, self.run_analyzer().returncode)
         self.assertEqual("1", self.metrics()["modal_blocked"])
 
+    def test_unexpanded_tmpdir_columns_count_mps_arguments_and_their_errors(self) -> None:
+        # r51 S38b-sonnet-1: the server expands `$TMPDIR/...` with its own TMPDIR, the parent of the
+        # worker's per-run folder, so the file is not found there
+        missing = '{"ok":false,"error":"json: not an existing file: /var/folders/T/bp.json"}'
+        events = [
+            *call("a", "mcp__server__mps_mcp_insert_root_node_from_json", {"json": "$TMPDIR/bp.json"}, missing),
+            # nested values count; one call with two such arguments is one call, two arguments
+            *call("b", "mcp__server__mps_mcp_update_node",
+                  {"operations": [{"childJson": "${TMPDIR}/c.json"}, {"childJson": " %TEMP%\\d.json"}]},
+                  '{"ok":true}'),
+            *call("c", "mcp__server__mps_mcp_insert_root_node_from_json", {"json": "${TMPDIR:-/tmp}/e.json"},
+                  missing),
+            # not counted: an expanded path, a variable inside the value, a longer name, a non-MPS tool
+            *call("d", "mcp__server__mps_mcp_insert_root_node_from_json", {"json": "/var/folders/T/bp.json"}),
+            *call("e", "mcp__server__mps_mcp_print_node", {"nodeReference": "x $TMPDIR/y"}),
+            *call("f", "mcp__server__mps_mcp_print_node", {"nodeReference": "$TMPDIRS/y"}),
+            *bash("g", "$TMPDIR/run.sh"),
+        ]
+        self.write_run("S38b-sonnet-1", events, None, meta={"scenario": "S38b"})
+
+        self.assertEqual(0, self.run_analyzer().returncode)
+        row = self.metrics()
+        self.assertEqual("4", row["unexpanded_tmpdir_args"])
+        self.assertEqual("3", row["unexpanded_tmpdir_calls"])
+        self.assertEqual("2", row["unexpanded_tmpdir_errors"])
+
+    def test_unexpanded_tmpdir_args_matches_only_a_leading_variable(self) -> None:
+        count = analyzer.unexpanded_tmpdir_args
+        self.assertEqual(1, count("$TMPDIR"))
+        self.assertEqual(1, count("%temp%\\x.json"))
+        self.assertEqual(1, count("$TMP/x.json"))
+        self.assertEqual(1, count("${TEMP}/x.json"))
+        self.assertEqual(1, count("%TMPDIR%/x.json"))
+        self.assertEqual(0, count("$TMPX/x.json"))
+        self.assertEqual(0, count("TMPDIR/x.json"))
+        self.assertEqual(0, count({"a": 1, "b": None, "c": [True, "/tmp/x"]}))
+        self.assertEqual(2, count({"a": ["$TMPDIR/x", {"b": "${TMPDIR}/y"}]}))
+
     def test_assignability_columns_count_hints_and_calls_until_the_same_tool_kind_succeeds(self) -> None:
         """D51/D52: a recovery window ends at the next ok call of the same tool and operation/kind, a
         rejection inside it is not counted again, and one fixed through another operation is unrecovered."""

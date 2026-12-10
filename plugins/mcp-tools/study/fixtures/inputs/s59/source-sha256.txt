@@ -1,0 +1,11 @@
+e9d841675e1abcfb8551d4fa49a45f553f9d54f3f67db59050ade7a8a17d88ba  java/alerts-cli/src/mcp/study/alerts/cli/Main.java
+98347df28b69466ab53596f3dac6fce9cd473e21dcc10784d2f1f163e8b42349  languages/mcp.study.alerts.sandbox/mcp.study.alerts.sandbox.msd
+7ecff47f0b81403e0751b54354c1cfab2b7cf0e4ee8981151ef80a8e23086e7a  languages/mcp.study.alerts.sandbox/models/mcp.study.alerts.sandbox.mps
+8fe85085f0cccc2f904efb2bed4cf4876322a0daf16c37de7a6ffed39343512e  languages/mcp.study.alerts/mcp.study.alerts.mpl
+53274f871ec55017cdb9ea251227b1ab220c2dcdcdd4653439d5fa1eef81e9e0  languages/mcp.study.alerts/models/mcp.study.alerts.behavior.mps
+7c82c316e1be3517613a7d1f715bb431712ee36cf9b1cfa45c0c2966a732efed  languages/mcp.study.alerts/models/mcp.study.alerts.constraints.mps
+4b9d7da6400db3de737921117bf235b748c7459c4a64063d8decdd4559ef50a1  languages/mcp.study.alerts/models/mcp.study.alerts.editor.mps
+993085b4b166e70dba1d6c33f45c59f6e4049311e1dc4a9ff666b711c36a4e2e  languages/mcp.study.alerts/models/mcp.study.alerts.structure.mps
+795f087b5ddd2019195643f159fae9d27040aef3369983380ca82f670627f79b  languages/mcp.study.alerts/models/mcp.study.alerts.typesystem.mps
+6779a2b1b92f7a711a355cf814a236601b0cd006bf560f9fff464644731f0702  solutions/mcp.study.alerts.tests/mcp.study.alerts.tests.msd
+bd5dd21de2e58dfd70ed2b512fb3afd28cc61f1187b2182ccd79a196927166e5  solutions/mcp.study.alerts.tests/models/mcp.study.alerts.tests@tests.mps

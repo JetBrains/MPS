@@ -3,6 +3,7 @@ package jetbrains.mps.agents.mcp.tools.common
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.intellij.openapi.progress.ProcessCanceledException
+import jetbrains.mps.extapi.model.ModelWithAttributes
 import jetbrains.mps.generator.GenPlanExtractor
 import jetbrains.mps.generator.GenerationFacade
 import jetbrains.mps.generator.ModelGenerationPlan
@@ -10,12 +11,18 @@ import jetbrains.mps.generator.impl.plan.Conflict
 import jetbrains.mps.generator.impl.plan.EngagedGeneratorCollector
 import jetbrains.mps.generator.impl.plan.GenerationPartitioningUtil
 import jetbrains.mps.generator.impl.plan.GenerationPlan
+import jetbrains.mps.generator.impl.plan.ModuleFacetPresentLegacyForkCondition
+import jetbrains.mps.generator.plan.ForkCondition
 import jetbrains.mps.generator.runtime.TemplateModule
 import jetbrains.mps.messages.IMessage
 import jetbrains.mps.messages.IMessageHandler
 import jetbrains.mps.messages.MessageKind
 import jetbrains.mps.project.DevKit
+import jetbrains.mps.project.facets.GenerationTargetFacet
+import jetbrains.mps.project.facets.JavaModuleFacet
+import jetbrains.mps.project.facets.TestsFacet
 import jetbrains.mps.smodel.SModelInternal
+import jetbrains.mps.smodel.SModelStereotype
 import jetbrains.mps.smodel.language.LanguageRegistry
 import org.jetbrains.mps.openapi.model.SModel
 import org.jetbrains.mps.openapi.model.SModelReference
@@ -23,6 +30,9 @@ import org.jetbrains.mps.openapi.model.SNodeReference
 import org.jetbrains.mps.openapi.module.SModuleReference
 import org.jetbrains.mps.openapi.module.SRepository
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.Proxy
+import java.util.function.BiConsumer
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Where the plan [GenerationOps.planJson] renders came from: the model's external plan, or the one computed from its languages. */
@@ -33,6 +43,9 @@ internal enum class ExplicitPlanOrigin { FACET, DEVKIT }
 
 /** How a deployed language the model uses is covered by the plan's generators, as the console's `#showGenPlan` classifies it. */
 internal enum class LanguageCoverage { IN_PLAN, NOT_IN_PLAN, NO_GENERATORS }
+
+/** Why make writes a branch elsewhere than its `targetFacet` model attribute asks (see [GenerationOps.outputFacetOf]). */
+internal enum class TargetFacetIgnored { TESTS_MODEL, NO_SUCH_FACET, NOT_A_GENERATION_TARGET }
 
 /** The renderers behind `mps_mcp_generation`. Every function needs read access to the model's repository. */
 internal object GenerationOps {
@@ -55,6 +68,20 @@ internal object GenerationOps {
 
     internal const val FORK_CONDITION_NOTE =
         "Fork conditions cannot be printed (conditionPrintable:false); a branch with a condition runs only when it holds at generation time."
+
+    internal const val OUTPUT_NOTE =
+        "output (top level and on each FORK) is where make writes that branch's files, resolved now from the module's facets and the " +
+            "branch's own targetFacet model attribute as make resolves it; a fork branch inherits no attributes from the main plan or a " +
+            "parent branch. A make with an alternate output folder redirects all of it."
+
+    internal const val SHARED_OUTPUT_NOTE =
+        "sharesMainOutput:true marks a FORK whose output root is the main branch's: a rebuild cleans and rewrites that root, and files " +
+            "of the same name overwrite each other (PLAN cannot tell which file names a branch writes). Route the branch with an " +
+            "InitModelAttributes targetFacet of a facet with its own folder (mps-aspect-generation-plan references/model-attributes.md)."
+
+    internal const val SKIPPED_BRANCH_NOTE =
+        "A FORK with facetPresent:false never runs for this model: its legacy facet condition (gentarget / forkAs) needs a module facet " +
+            "of type runsOnlyIfFacet, which the model's module lacks."
 
     /**
      * The generation plan of [model] as make would use it: the external plan of a `generator` module facet or an imported
@@ -156,7 +183,59 @@ internal object GenerationOps {
         result.addProperty("externalPlanIgnored", hasExternalPlan && ignoreExternalPlan)
         result.add("planDiagnostics", diagnostics)
 
-        val steps = stepsJson(plan.steps, model.name.longName, compact)
+        val generatable = result.get("generatable").asBoolean
+        val mainAttributes = modelAttributesOf { plan.configure(it) }
+        when {
+            mainAttributes == null -> result.addProperty("modelAttributesKnown", false)
+            mainAttributes.isNotEmpty() -> result.add("modelAttributes", attributesJson(mainAttributes))
+        }
+        val mainTarget = mainAttributes?.get(GenerationTargetFacet.TARGET_MODEL_ATTR)
+        val mainOutput = if (generatable) outputJson(model, mainTarget, "the main plan", warnings) else null
+        mainOutput?.let { result.add("output", it) }
+        if (mainOutput != null && mainTarget != null) {
+            val routed = outputFacetOf(model, mainTarget).first
+            val unrouted = outputFacetOf(model, null).first
+            if (routed != null && routed !== unrouted && routed.getOutputRoot(model) != null) {
+                val lookupFacet = GenerationTargetFacet.find(model)
+                val lookups = if (lookupFacet == null || lookupFacet === routed) "" else
+                    ", and cross-model lookups of other models still read this model's checkpoints from " +
+                        "${lookupFacet.getOutputLocation(model)?.path}"
+                warnings.add(
+                    "The main plan routes ${model.name.value}'s output to facet ${routed.facetType} " +
+                        "(${routed.getOutputLocation(model)?.path}): Java there is not compiled$lookups. " +
+                        "Put InitModelAttributes on a branch plan instead."
+                )
+            }
+        }
+        val mainRoot = mainOutput?.get("root")?.takeUnless { it.isJsonNull }?.asString
+        var sharedOutput = false
+        var skippedBranch = false
+        val forkDetails = { fork: ModelGenerationPlan.Fork, path: String, legacy: LegacyFacetCondition? ->
+            JsonObject().apply {
+                val attributes = modelAttributesOf { fork.configure(it) }
+                when {
+                    attributes == null -> addProperty("modelAttributesKnown", false)
+                    attributes.isNotEmpty() -> add("modelAttributes", attributesJson(attributes))
+                }
+                val conditionFacet = legacy?.facet
+                val runs = conditionFacet == null || model.module?.getFacetOfType(conditionFacet) != null
+                if (conditionFacet != null) addProperty("facetPresent", runs)
+                if (!runs) {
+                    skippedBranch = true
+                } else if (generatable) {
+                    val target = attributes?.get(GenerationTargetFacet.TARGET_MODEL_ATTR)
+                    val output = outputJson(model, target, "the FORK at $path", warnings)
+                    add("output", output)
+                    val root = output.get("root")?.takeUnless { it.isJsonNull }?.asString
+                    if (root != null && root == mainRoot) {
+                        addProperty("sharesMainOutput", true)
+                        sharedOutput = true
+                    }
+                }
+            }
+        }
+
+        val steps = stepsJson(plan.steps, model.name.longName, compact, forkDetails)
         result.add("steps", steps.array)
         if (!compact) {
             result.add("generators", JsonArray().apply { plan.generators.sortedBy { it.moduleReference.moduleName }.forEach { add(generatorJson(it)) } })
@@ -194,6 +273,9 @@ internal object GenerationOps {
         val notes = PLAN_NOTES.toMutableList()
         if (steps.hasEmptyTransform) notes.add(EMPTY_TRANSFORM_NOTE)
         if (steps.hasForkCondition) notes.add(FORK_CONDITION_NOTE)
+        if (generatable) notes.add(OUTPUT_NOTE)
+        if (sharedOutput) notes.add(SHARED_OUTPUT_NOTE)
+        if (skippedBranch) notes.add(SKIPPED_BRANCH_NOTE)
         result.add("notes", stringArray(notes))
     }
 
@@ -275,17 +357,27 @@ internal object GenerationOps {
      * [steps] as JSON. Each step's `index` is 1-based within its branch; `transientStereotypePrefix` is
      * `<majorStep + 1>_`, the stereotype prefix `GenerationSession` gives the step's transient models, where the
      * main branch's majorStep is the step's position and a fork branch starts counting at its fork's majorStep.
-     * [modelLongName] names the checkpoint models.
+     * [modelLongName] names the checkpoint models. [forkDetails], when given, is asked once per FORK (with its path, e.g.
+     * `steps[2].branch[1]`, 1-based like `index`, and its legacy facet condition) for model-dependent properties, which are
+     * added to that FORK's object.
      */
-    fun stepsJson(steps: List<ModelGenerationPlan.Step>, modelLongName: String, compact: Boolean = false): RenderedSteps {
+    fun stepsJson(
+        steps: List<ModelGenerationPlan.Step>,
+        modelLongName: String,
+        compact: Boolean = false,
+        forkDetails: ((ModelGenerationPlan.Fork, String, LegacyFacetCondition?) -> JsonObject?)? = null,
+    ): RenderedSteps {
         val prefixCounts = HashMap<String, Int>()
         countTransformPrefixes(steps, 0, prefixCounts)
-        val flags = Flags(compact)
-        val array = branchJson(steps, 0, modelLongName, flags) { (prefixCounts[it] ?: 0) > 1 }
+        val flags = Flags(compact, forkDetails)
+        val array = branchJson(steps, 0, modelLongName, "steps", flags) { (prefixCounts[it] ?: 0) > 1 }
         return RenderedSteps(array, flags.emptyTransform, flags.forkCondition)
     }
 
-    private class Flags(val compact: Boolean) {
+    private class Flags(
+        val compact: Boolean,
+        val forkDetails: ((ModelGenerationPlan.Fork, String, LegacyFacetCondition?) -> JsonObject?)?,
+    ) {
         var emptyTransform = false
         var forkCondition = false
     }
@@ -306,12 +398,14 @@ internal object GenerationOps {
         steps: List<ModelGenerationPlan.Step>,
         firstMajorStep: Int,
         modelLongName: String,
+        path: String,
         flags: Flags,
         shared: (String) -> Boolean,
     ): JsonArray {
         val array = JsonArray()
         for ((position, step) in steps.withIndex()) {
             val majorStep = firstMajorStep + position
+            val stepPath = "$path[${position + 1}]"
             val obj = JsonObject()
             obj.addProperty("index", position + 1)
             when (step) {
@@ -334,12 +428,21 @@ internal object GenerationOps {
                     obj.addProperty("kind", "FORK")
                     val hasCondition = step.condition != null
                     obj.addProperty("hasCondition", hasCondition)
-                    if (hasCondition) {
+                    val legacy = legacyFacetCondition(step.condition)
+                    if (legacy != null) {
+                        obj.addProperty("legacyFacetCondition", true)
+                        legacy.facet?.let { obj.addProperty("runsOnlyIfFacet", it) }
+                    }
+                    if (hasCondition && legacy?.facet == null) {
                         obj.addProperty("conditionPrintable", false)
                         flags.forkCondition = true
                     }
                     obj.addProperty("branchInputStereotypePrefix", prefix(majorStep))
-                    obj.add("branch", branchJson(step.branch, majorStep, modelLongName, flags, shared))
+                    flags.forkDetails?.invoke(step, stepPath, legacy)?.entrySet()?.forEach { (key, value) ->
+                        check(!obj.has(key)) { "fork detail '$key' would replace a step property" }
+                        obj.add(key, value)
+                    }
+                    obj.add("branch", branchJson(step.branch, majorStep, modelLongName, "$stepPath.branch", flags, shared))
                 }
                 else -> {
                     obj.addProperty("kind", "UNKNOWN")
@@ -402,4 +505,139 @@ internal object GenerationOps {
     }
 
     private fun stringArray(values: Iterable<String>): JsonArray = JsonArray().apply { values.forEach(::add) }
+
+    private fun attributesJson(attributes: Map<String, String>): JsonObject =
+        JsonObject().apply { attributes.toSortedMap().forEach { (key, value) -> addProperty(key, value) } }
+
+    /**
+     * The model attributes [configure] writes, observed on a recording probe: a [ModelWithAttributes] proxy that records
+     * `setAttribute` (a null value removes the key), answers the attribute getters from the record and throws
+     * [UnsupportedOperationException] for every other model method. `ModelSetupImpl`, the only `ModelSetup` MPS builds
+     * (`ModelSetup.withAttributes`), only calls `setAttribute` on a [ModelWithAttributes]; `configure` reads the setup and
+     * changes nothing else. Null when the setup touched other model API (a custom setup, unknown to MPS today); a custom
+     * setup that does nothing behind its own type check reads as no attributes.
+     */
+    fun modelAttributesOf(configure: (SModel) -> Unit): Map<String, String>? {
+        val recorded = LinkedHashMap<String, String>()
+        val handler = InvocationHandler { proxy, method, args ->
+            val arity = args?.size ?: 0
+            when {
+                method.name == "setAttribute" && arity == 2 -> {
+                    val key = args!![0] as String
+                    (args[1] as String?)?.let { recorded[key] = it } ?: recorded.remove(key)
+                    null
+                }
+                method.name == "getAttribute" && arity == 1 -> recorded[args!![0] as String]
+                method.name == "getAttribute" && arity == 2 -> recorded[args!![0] as String] ?: args[1]
+                method.name == "forEachAttribute" && arity == 1 -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val action = args!![0] as BiConsumer<String, String>
+                    recorded.toMap().forEach(action::accept)
+                    null
+                }
+                method.name == "equals" && arity == 1 -> proxy === args!![0]
+                method.name == "hashCode" && arity == 0 -> System.identityHashCode(proxy)
+                method.name == "toString" && arity == 0 -> "model attribute probe"
+                else -> throw UnsupportedOperationException("model attribute probe: ${method.name}")
+            }
+        }
+        val loader = ModelWithAttributes::class.java.classLoader
+        val probe = Proxy.newProxyInstance(loader, arrayOf(ModelWithAttributes::class.java), handler) as SModel
+        return try {
+            configure(probe)
+            recorded
+        } catch (e: Throwable) {
+            if (e is CancellationException || e is ProcessCanceledException || e is VirtualMachineError) throw e
+            null
+        }
+    }
+
+    /** A legacy `gentarget` / `forkAs` condition and the facet type it needs, when its private field can be read. */
+    class LegacyFacetCondition(val facet: String?)
+
+    /**
+     * [condition] as the legacy facet condition `RegularPlanBuilder.fork().setGenerationTarget` installs on a fork without a
+     * filter (the branch runs only when the original model's module has a facet of that type), or null for any other
+     * condition. The facet type is `ModuleFacetPresentLegacyForkCondition.myGenerationTarget`, read reflectively; the
+     * branch's `targetFacet` attribute is no substitute, as an `InitModelAttributes` of the branch plan may replace it.
+     */
+    fun legacyFacetCondition(condition: ForkCondition?): LegacyFacetCondition? {
+        if (condition !is ModuleFacetPresentLegacyForkCondition) return null
+        val facet = try {
+            val field = ModuleFacetPresentLegacyForkCondition::class.java.getDeclaredField("myGenerationTarget")
+            field.isAccessible = true
+            field.get(condition) as? String
+        } catch (e: ReflectiveOperationException) {
+            null
+        } catch (e: RuntimeException) {
+            null
+        }
+        return LegacyFacetCondition(facet)
+    }
+
+    /**
+     * The facet make writes [model]'s files of a branch with [targetFacet] to, and why it is not the facet [targetFacet]
+     * names, as `ModuleStaleFileManager.getGenerationTargetFacet` (`jetbrains.mps.make.facets`, generated; a private method
+     * of a package-private class, so replicated here — keep in step) chooses it: a `@tests` model with a [TestsFacet] →
+     * that; else the module facet of type [targetFacet] when it is a [GenerationTargetFacet]; else the [JavaModuleFacet];
+     * else the first [GenerationTargetFacet]. Make resolves it for the original model, as here.
+     */
+    fun outputFacetOf(model: SModel, targetFacet: String?): Pair<GenerationTargetFacet?, TargetFacetIgnored?> {
+        val module = model.module ?: return null to null
+        if (SModelStereotype.isTestModel(model)) {
+            module.getFacet(TestsFacet::class.java)?.let {
+                return it to (if (targetFacet != null && targetFacet != it.facetType) TargetFacetIgnored.TESTS_MODEL else null)
+            }
+        }
+        var ignored: TargetFacetIgnored? = null
+        if (targetFacet != null) {
+            when (val facet = module.getFacetOfType(targetFacet)) {
+                is GenerationTargetFacet -> return facet to null
+                null -> ignored = TargetFacetIgnored.NO_SUCH_FACET
+                else -> ignored = TargetFacetIgnored.NOT_A_GENERATION_TARGET
+            }
+        }
+        val java = module.getFacet(JavaModuleFacet::class.java)
+        return (java ?: module.getFacet(GenerationTargetFacet::class.java)) to ignored
+    }
+
+    /**
+     * `{facet, root, modelFolder, targetFacet?, targetFacetApplied?, targetFacetIgnoredBecause?}` for a branch of [model] whose
+     * `targetFacet` attribute is [targetFacet]; [who] names the branch in [warnings]. A null `root` means make writes none of
+     * the branch's files (`ModuleStaleFileManager.forOutputModel`). Files land under `root` by their package (or textgen
+     * path); `modelFolder` is `root` plus the model's namespace, where only roots of the model's own package land.
+     */
+    private fun outputJson(model: SModel, targetFacet: String?, who: String, warnings: MutableList<String>): JsonObject {
+        val (facet, ignored) = outputFacetOf(model, targetFacet)
+        val root = facet?.getOutputRoot(model)?.path
+        val json = JsonObject().apply {
+            addProperty("facet", facet?.facetType)
+            addProperty("root", root)
+            addProperty("modelFolder", facet?.getOutputLocation(model)?.path)
+            if (targetFacet != null) {
+                addProperty("targetFacet", targetFacet)
+                addProperty("targetFacetApplied", ignored == null)
+                ignored?.let { addProperty("targetFacetIgnoredBecause", it.name) }
+            }
+        }
+        if (ignored != null) {
+            val reason = when (ignored) {
+                TargetFacetIgnored.TESTS_MODEL -> "a @tests model always writes to its module's tests facet"
+                TargetFacetIgnored.NO_SUCH_FACET -> "module '${model.module?.moduleName}' has no facet of that type"
+                TargetFacetIgnored.NOT_A_GENERATION_TARGET -> "facet '$targetFacet' of '${model.module?.moduleName}' takes no generated files"
+            }
+            warnings.add(
+                "${who.replaceFirstChar { it.uppercase() }} asks for targetFacet '$targetFacet', but make writes its files to facet " +
+                    "${facet?.facetType ?: "none"} ($reason)."
+            )
+        }
+        if (root == null) {
+            val hint = if (facet is TestsFacet) " (the tests facet serves @tests models only)" else ""
+            warnings.add(
+                "Make writes none of the files of $who: facet ${facet?.facetType ?: "none"} has no output location for " +
+                    "${model.name.value}$hint."
+            )
+        }
+        return json
+    }
 }

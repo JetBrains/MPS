@@ -57,7 +57,9 @@ A root (not a step) with a `plan` reference and an optional `filter`: "fork into
 - in a model attached to a second DevKit next to the DevKit that carries the main plan (the intended use: e.g. `jetbrains.mps.devkit.documentation` contributes `DocumentationPlan` for modules with the `documentation` facet);
 - alone (a lone DevKit or a Solution facet), the model gets a plan whose main branch is empty — nothing but the fork.
 
-Rules: MPS reads only the first `PlanContribution` root of a model; a `Plan` plus a contribution to that same plan makes the plan a fork with an empty main branch; a `Plan` plus a contribution to another plan is refused. Contributions fork from the untransformed input, before the main plan's first step.
+Contributions combine only with a **DevKit** main plan. A Solution's Custom Generation facet plan shadows every DevKit of its models, contributions included: the contribution then never runs, make reports nothing, and `PLAN` lists it in `explicitPlanSources` with `contribution: true, applied: false`. To give a model both a main plan and an opt-in contribution, ship the main plan through a DevKit too.
+
+Rules: MPS reads only the first `PlanContribution` root of a model; a `Plan` plus a contribution to that same plan makes the plan a fork with an empty main branch (so a model holding `PlanContribution` → `X` and the `Plan` `X` is the usual one-model contribution); a `Plan` plus a contribution to another plan is refused. Contributions fork from the untransformed input, before the main plan's first step: `PLAN` shows the contribution as a first `FORK` step with the contributed plan's steps as its branch. The branch writes the same files as the main branch into the same folder unless its plan routes them (`InitModelAttributes` `targetFacet`, `references/model-attributes.md`); the contribution's `FORK` in `PLAN` shows its `output` and `sharesMainOutput`.
 
 ### Real example — `DocumentationPlan` + `PlanContribution` (`r:d1cf1bdc-d32d-481e-8ec6-73dc1f9dcb76(jetbrains.mps.lang.documentation@genplan)`)
 

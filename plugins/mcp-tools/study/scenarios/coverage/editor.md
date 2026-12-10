@@ -97,9 +97,9 @@ prefix tests): [`editor-shared-criteria.md`](editor-shared-criteria.md).
 
 Every recipe runs through MPS MCP only, is logged to `fixtures/inputs/s3x/FIXTURE.log`, pins ids in
 `FIXTURE.md`, excludes the doc surface and `.mps/workspace.xml`, includes `classes_gen`, records the
-sha256 in `../../fixtures/pins.md`. Isolation: `alerts2*` (now also `alerts2-compact`) share the `mcp.study.alerts` ids
-(restart between S31/S33/S34/S38a/S38b, one copy open, never next to the live H1-opus-2 scratch); `recipes-editor` joins `recipes*`; `kaja-editor` shares the Kaja ids
-of `kaja-dataflow*` (restart before and after S35). Sizes (opus min, E1 = 21): S30 45–60, S31 40–55,
+sha256 in `../../fixtures/pins.md`. Isolation: `alerts2*` (now also `alerts2-compact`) and `alerts3*` share the `mcp.study.alerts` ids
+(restart between S31/S33/S34/S38a/S38b/S39a/S39b/S49, one copy open, never next to the live H1-opus-2 scratch); `recipes-editor` joins `recipes*`; `kaja-editor` shares the Kaja ids
+of `kaja-dataflow*` (S13, S16) and `kaja-build` (S40a, S40b) (restart before and after S35). Sizes (opus min, E1 = 21): S30 45–60, S31 40–55,
 S32 30–40, S33 35–45, S34 30–40, S35 30–45, S38a 140–180, S38b 130–160.
 
 Chords: `Ctrl+Alt+Shift+K/G/Y` (S31/S33/S34), `modifiers` exactly `ctrl+alt+shift`. Rechecked 2026-11-01

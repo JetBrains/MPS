@@ -18,7 +18,7 @@ Each `DataFlowBuilderDeclaration` answers: *given a node of concept X, in what o
 
 The builder body is a **BL `StatementList`** (inside a `BuilderBlock`). You use normal BL control flow (`if`, `foreach`, local variables) to compute which **emit instructions** to output at runtime. The `node` implicit parameter (concept `jetbrains.mps.lang.dataFlow.structure.NodeParameter` — always qualify it in JSON blueprints because `jetbrains.mps.lang.textGen.structure.NodeParameter` shares the short name) is always in scope — its type is the concept referenced by `conceptDeclaration`, giving smodel-typed access to children and references.
 
-The MPS dataflow engine builds a control-flow graph from the emitted instructions, then runs analyses (unreachable code, uninitialised variable reads) on that graph. The engine only traces the paths you declare; if no builder exists for a concept, MPS falls back to delegating all children in declaration order.
+The MPS dataflow engine builds a control-flow graph from the emitted instructions, then runs analyses (unreachable code, uninitialised variable reads) on that graph. The engine only traces the paths you declare. For each node it runs the builder of the node's concept, or else of its nearest super-concept or interface that has one for the current builder mode; when none has a builder, the node emits nothing and **its children are not visited** (see the directive below).
 
 ## Critical Directives
 
@@ -26,9 +26,9 @@ The MPS dataflow engine builds a control-flow graph from the emitted instruction
 - **`ifjump` is a two-way branch; by BaseLanguage's convention it jumps when the condition is FALSE.** Emit it after `code for node.condition`, towards the else branch, to model an `if`; a builder may use it the other way (`||` jumps when its left side is true).
 - **An `if`'s else branch is a `BlockStatement` wrapping a `StatementList`.** `IfStatement.ifFalseStatement` rejects a bare `StatementList`; see [references/json-patterns/pattern-4-if-statement.md](references/json-patterns/pattern-4-if-statement.md).
 - **Labels are node references, not string lookups.** `EmitLabelStatement.name` is display-only; jumps reference the label node via `LabelPosition.label`. Two labels with the same string are still distinct targets.
-- **Always null-guard `0..1` children** with BL `if (node.child != null)` before emitting `code for node.child`.
+- **`code for` a missing `0..1` child emits nothing**, so a BL `if (node.child != null)` around it is optional (BaseLanguage's builders write one for clarity). Guard the child when the builder does more with it than `code for`.
 - **`write node` vs `write node.link`:** use `write node` (just `NodeParameter` as the variable expression) when the concept node **is** the variable being declared. Use `write node.link` (via `SLinkAccess`) when the node merely references the variable being written.
-- **Leaf concepts need no builder.** The engine treats unbuilt concepts as no-ops, or for ordinary parents delegates to children in declaration order.
+- **A concept with children needs a builder; nothing delegates by default.** When neither the concept nor a super-concept has a builder, the node and its whole subtree emit no instruction: reads, writes, `return`s and `break`s inside it are invisible. The symptoms are on the surrounding code: a variable used only inside reads as `Unused variable` or keeps `might not have been initialized`, and a method whose `return` is inside reads `Missing return statement`. A leaf concept (no children, no variable use) needs no builder. A new concept inherits the builder of its nearest super-concept that has one: `Expression` has `Expression_DataFlow`, a bare `nop` that visits no child; `Statement` and `AbstractLoopStatement` have none. Give a concept with children its own builder.
 - **Do not hand-edit serialized `.mps` dataflow files.** Use MPS MCP node tools.
 
 ## Common-Path Workflow
@@ -42,7 +42,7 @@ The MPS dataflow engine builds a control-flow graph from the emitted instruction
 
 ## Debugging a Builder
 
-When a check reports "Unreachable", "might not have been initialized" or "Unused assignment" where it should not, or misses one, look at the program instead of simulating the builders in your head. The checker message says *that* the analysis is wrong; the program says *why*.
+When a check reports "Unreachable", "might not have been initialized", "Unused assignment" or "Missing return statement" where it should not, or misses one, look at the program instead of simulating the builders in your head. The checker message says *that* the analysis is wrong; the program says *why*.
 
 1. Rebuild the language first: the tool, like the checker, runs the compiled builders.
 2. Call `mps_mcp_query_dataflow` `PRINT_PROGRAM` with `nodeReference` = the node the language's check builds from (a method body, Kaja's `CommandList`, a small sample root). Use a sample that is as small as possible and still shows the symptom.

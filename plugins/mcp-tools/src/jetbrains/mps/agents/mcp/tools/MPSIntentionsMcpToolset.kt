@@ -46,6 +46,88 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
             executable.descriptor.presentation
         }
 
+    /**
+     * The error of an intention whose `execute` threw (D251). The old text always added "This
+     * intention may require an open editor UI", which sent agents after an editor when the
+     * intention's own code had failed (an Enhancement Script updater on a null property, a bundled
+     * migration intention's @NotNull check). Now the message always carries the root cause, where it
+     * was thrown (skipping null-check helpers), the first frame in the intention's own classes when
+     * that differs, and the declaration when known. The editor hint is added only when the failure
+     * points at the editor: a [java.awt.HeadlessException], a throwing frame in editor or UI code, or
+     * a message naming the editor API. A `MIGRATION` intention (an Enhancement Script) never needs an
+     * editor, so it never gets the hint.
+     *
+     * [intentionClasses] are class names whose frames count as the intention's own (the executable's
+     * class and an id that is a class name); nested and generated classes match by prefix.
+     */
+    internal fun intentionFailureMessage(
+        intentionId: String,
+        kind: String?,
+        declaration: String?,
+        intentionClasses: List<String>,
+        e: Throwable,
+    ): String {
+        // A bounded walk: a cause chain can loop back on itself.
+        // A loop is cut at the first repeat, so the root cause is the last distinct member.
+        val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Throwable, Boolean>())
+        val chain = generateSequence(e) { it.cause }.take(20).takeWhile { seen.add(it) }.toList()
+        val cause = chain.last()
+        val thrownAt = cause.stackTrace.firstOrNull { !isNullCheckHelper(it) } ?: cause.stackTrace.firstOrNull()
+        val owners = intentionClasses.map { it.substringBefore('$') }.filter { it.isNotEmpty() }.distinct()
+        val inIntention = chain.asReversed().asSequence().flatMap { it.stackTrace.asSequence() }
+            .firstOrNull { frame -> !isNullCheckHelper(frame) && owners.any { frame.className == it || frame.className.startsWith("$it$") } }
+        val messages = chain.mapNotNull { it.message }
+        val editorRelated = kind != "MIGRATION" && (
+            chain.any { it is java.awt.HeadlessException } ||
+                (thrownAt != null && EDITOR_PACKAGES.any { thrownAt.className.startsWith(it) }) ||
+                messages.any { m -> EDITOR_MESSAGE_TOKENS.any { m.contains(it) } }
+            )
+        val text = StringBuilder("Failed to execute intention '$intentionId': ${e.message ?: e.javaClass.name}")
+        // A wrapper whose message already carries the cause (`cause.toString()`) is not repeated.
+        if (cause !== e && e.message?.contains(cause.toString()) != true) {
+            text.append(" (caused by ${cause.javaClass.simpleName}: ${cause.message ?: "no message"})")
+        }
+        text.append(". ")
+        val calledFrom = inIntention?.takeIf { it != thrownAt }?.let { "the intention at ${frameText(it)}" }
+        when {
+            thrownAt != null && calledFrom != null -> text.append("Thrown at ${frameText(thrownAt)}, called from $calledFrom. ")
+            thrownAt != null -> text.append("Thrown at ${frameText(thrownAt)}. ")
+            calledFrom != null -> text.append("Called from $calledFrom. ")
+        }
+        if (editorRelated) {
+            text.append("The failure is in editor code: this intention may need an open editor UI. ")
+        } else {
+            text.append("The intention's own code failed (or code it calls), not a missing editor. ")
+        }
+        declaration?.let { text.append("Inspect its declaration $it with mps_mcp_print_node. ") }
+        text.append("The model may be partially modified; re-run mps_mcp_check_root_node_problems or undo in the IDE.")
+        return text.toString()
+    }
+
+    private fun frameText(frame: StackTraceElement): String =
+        "${frame.className}.${frame.methodName}" + (if (frame.lineNumber >= 0) ":${frame.lineNumber}" else "")
+
+    /** Frames that only report a null: IntelliJ's @NotNull instrumentation, `Objects`, Kotlin intrinsics. */
+    private fun isNullCheckHelper(frame: StackTraceElement): Boolean =
+        frame.methodName.startsWith("\$\$\$reportNull\$\$\$") ||
+            frame.className == "java.util.Objects" ||
+            frame.className.startsWith("kotlin.jvm.internal.")
+
+    private val EDITOR_PACKAGES = listOf(
+        "java.awt.", "javax.swing.", "com.intellij.openapi.editor.", "com.intellij.openapi.fileEditor.",
+        "com.intellij.openapi.ui.", "com.intellij.ui.", "jetbrains.mps.nodeEditor.", "jetbrains.mps.openapi.editor.",
+        "jetbrains.mps.editor.runtime.", "jetbrains.mps.ide.editor.",
+    )
+
+    /**
+     * Editor API names as they appear in an exception message (helpful NPE text names the method).
+     * Qualified or followed by a dot or parenthesis, so lang.editor concept names such as
+     * `EditorCellModel` or `EditorComponentDeclaration` do not match.
+     */
+    private val EDITOR_MESSAGE_TOKENS = EDITOR_PACKAGES + listOf(
+        "EditorContext.", "EditorCell.", "EditorComponent.", "getSelectedCell(",
+    )
+
     /** Result of [selectCandidate]: a single winner, all-identical first-match, or genuinely different entries. */
     internal sealed class CandidateChoice<T> {
         class One<T>(val value: T) : CandidateChoice<T>()
@@ -75,7 +157,7 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Lists the intentions and quick-fixes available on an MPS node — the headless equivalent of the editor's Alt+Enter menu, so an agent can discover and then apply a context action without opening an editor. `data` is a JSON array of entries, inline when the serialized array is <= `maxInlineBytes` (default 20000), otherwise a temp-file path; each entry has `type` ("intention" | "quickFix"), `id` (pass to mps_mcp_apply_intention), `kind` (ERROR | QUICKFIX | MIGRATION | NORMAL), `description` (the row text), `targetNode` (the node the entry applies to — pass THIS as nodeReference to apply), and `declarationNode` (the IntentionDeclaration / QuickFix source node — inspect with mps_mcp_print_node, format AGENTIC VIEW). `parameterized` entries (intention only) need `description` on apply; `enabled: false` marks user-disabled intentions (intention only, omitted when enabled). quickFix entries also carry `problemMessage` and `autoApplicable`. `includeAncestors` (default true) mirrors the editor by also listing ancestor-node actions; `includeDisabled` lists disabled intentions; `includeQuickFixes` (default true) merges checker quick-fixes. Surround-with intentions are not listed. See mps-mcp-workflow/references/analysis-tools.md.
+        Lists the intentions and quick-fixes available on an MPS node — the headless equivalent of the editor's Alt+Enter menu, so an agent can discover and then apply a context action without opening an editor. `data` is a JSON array of entries, inline when the serialized array is <= `maxInlineBytes` (default 20000), otherwise a temp-file path; each entry has `type` ("intention" | "quickFix"), `id` (pass to mps_mcp_apply_intention), `kind` (ERROR | QUICKFIX | MIGRATION | NORMAL), `description` (the row text), `targetNode` (the node the entry applies to — pass THIS as nodeReference to apply), and `declarationNode` (the IntentionDeclaration / QuickFix source node — inspect with mps_mcp_print_node, format AGENTIC VIEW). `parameterized` entries (intention only) need `description` on apply; `enabled: false` marks user-disabled intentions (intention only, omitted when enabled). quickFix entries also carry `problemMessage` and `autoApplicable`. `includeAncestors` (default true) mirrors the editor by also listing ancestor-node actions, and `nodeReference` is treated as the caret's node, so an ancestor intention's child filter is judged against it; `includeDisabled` lists disabled intentions; `includeQuickFixes` (default true) merges checker quick-fixes. Surround-with intentions are not listed. See mps-mcp-workflow/references/analysis-tools.md.
     """
     )
     suspend fun mps_mcp_list_node_intentions(
@@ -109,6 +191,18 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
         }
     }
 
+    /**
+     * Puts the headless editor's selection on [node], where an editor's caret would be. A generated
+     * intention that is available in child nodes calls its child filter only when the selected node is
+     * not the node the intention is found on, and passes the selected node as `childNode`, so listing
+     * and applying judge child filters as the editor does with the caret on [node]. A node without a
+     * cell of its own in the main editor (e.g. shown only in the Inspector) leaves no selection, and the
+     * filter then gets `null`.
+     */
+    private fun selectQueriedNode(ctx: EditorContext, node: SNode) {
+        ctx.select(node)
+    }
+
     private fun collectIntentionEntries(
         repo: SRepository,
         node: SNode,
@@ -118,6 +212,7 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
         entries: JsonArray,
     ) {
         withHeadlessEditor(repo, root) { ctx ->
+            selectQueriedNode(ctx, node)
             val query = IntentionsManager.QueryDescriptor()
             query.setEnabledOnly(!includeDisabled)
             query.setCurrentNodeOnly(!includeAncestors)
@@ -139,7 +234,8 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
                 val obj = JsonObject()
                 obj.addProperty("type", "intention")
                 obj.addProperty("id", key)
-                obj.addProperty("kind", descriptor.kind.name)
+                // getKind() is not @NotNull; an unknown kind is left out instead of failing the listing.
+                descriptor.kind?.let { obj.addProperty("kind", it.name) }
                 obj.addProperty("presentation", descriptor.presentation)
                 obj.addProperty("description", safeDescription(executable, pairNode, ctx))
                 obj.addProperty("targetNode", targetRef)
@@ -198,7 +294,7 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Applies one intention or quick-fix — an entry from mps_mcp_list_node_intentions, or a `quickFixes` entry from mps_mcp_check_root_node_problems — on a node, headlessly, inside an undoable command. Pass `nodeReference` = the entry's `targetNode` (for quick-fixes from the check report, the problem node's `reference`) and `intentionId` = the entry's `id`. `description` disambiguates when several instances share the id (parameterized intentions, repeated fixes); `problemMessage` pins a quick-fix to a specific problem on the node. The intention path is tried first (matching disabled intentions by id, as intended), then the quick-fix path. On success returns `{applied, type, description, targetNode, problems:{before,after}}` with error/warning counts; an unknown id yields NOT_FOUND with a hint to re-list. Note: the applied intention/fix may write outside the target model; only the target model is saved automatically. See mps-mcp-workflow/references/analysis-tools.md.
+        Applies one intention or quick-fix — an entry from mps_mcp_list_node_intentions, or a `quickFixes` entry from mps_mcp_check_root_node_problems — on a node, headlessly, inside an undoable command. Pass `nodeReference` = the entry's `targetNode` (for quick-fixes from the check report, the problem node's `reference`) and `intentionId` = the entry's `id`; the intention runs with the caret on that node, so an `execute` that reads the editor's selected node sees `targetNode`, not the descendant the entry was listed from. `description` disambiguates when several instances share the id (parameterized intentions, repeated fixes); `problemMessage` pins a quick-fix to a specific problem on the node. The intention path is tried first (matching disabled intentions by id, as intended), then the quick-fix path. On success returns `{applied, type, description, targetNode, problems:{before,after}}` with error/warning counts; an unknown id yields NOT_FOUND with a hint to re-list; an `execute` that throws yields INTERNAL_ERROR naming the root cause, where it was thrown and, when known, the declaration (an open editor is suggested only for a failure in editor code, never for a MIGRATION intention). Note: the applied intention/fix may write outside the target model; only the target model is saved automatically. See mps-mcp-workflow/references/analysis-tools.md.
     """
     )
     suspend fun mps_mcp_apply_intention(
@@ -306,6 +402,7 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
         description: String?,
     ): ApplyOutcome {
         return withHeadlessEditor(repo, root) { ctx ->
+            selectQueriedNode(ctx, node)
             val executables = IntentionsManager.getInstance().getIntentionsById(node, ctx, intentionId)
             // getDescription runs language-author code; guard it (degrading to the static
             // presentation) so a single throwing intention can't abort the apply with an uncaught
@@ -333,10 +430,16 @@ class MPSIntentionsMcpToolset : AbstractNodeOps() {
                         executable.execute(node, ctx)
                     } catch (e: Exception) {
                         rethrowIfCancellation(e)
+                        val descriptor = executable.descriptor
                         return@withHeadlessEditor ApplyOutcome.ExecError(
-                            "Failed to execute intention '$intentionId': ${e.message ?: e.javaClass.name}. " +
-                                "This intention may require an open editor UI. " +
-                                "The model may be partially modified; re-run mps_mcp_check_root_node_problems or undo in the IDE.",
+                            intentionFailureMessage(
+                                intentionId,
+                                // getKind() is not @NotNull; a third-party descriptor must not lose the error.
+                                descriptor.kind?.name,
+                                descriptor.intentionNodeReference?.let { asRef(it) },
+                                listOf(executable.javaClass.name, intentionId),
+                                e,
+                            ),
                         )
                     }
                     ApplyOutcome.Applied("intention", desc, warning = warn)

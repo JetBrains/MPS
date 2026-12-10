@@ -44,6 +44,28 @@ quick fix HideCardinalityOne
   execute(node) -> void { ref.cardinalityVisible = false; }
 ```
 
+## Example: `InsertConversion` (a fix that rewrites the reported node)
+
+```
+quick fix InsertConversion
+  arguments: node<Arg> argArg, node<ValueType> toArg
+  description(node)->string { "Convert the value to " + toArg.getPresentation(); }
+  execute(node)->void {
+    node<Convert> conv = new node<Convert>();
+    conv.operand = argArg.value.copy;
+    conv.to = toArg.copy;
+    argArg.value = conv;
+  }
+```
+
+Reported from the `typeof_Arg` fit check (`references/inference-rules.md`) with `argArg = arg` and `toArg = arg.param.type`. Inside `execute`, `argArg` and `toArg` are `QuickFixArgumentReference`s; an assignment to a child role is a BaseLanguage `AssignmentExpression` whose `lValue` is the `SLinkAccess`. `toArg` is the parameter's own type node: assigning it directly would move it out of the parameter, so the fix stores a `copy`; a type the checker computed (a `when concrete` variable) is stored as a `copy` too. When an argument comes from a `when concrete` variable, cast it (`at : ValueType`): the variable is a `node<>`, and a `node<ValueType>` argument refuses it (`references/when-concrete.md`).
+
+An equation or inequation can carry the same wiring: its `helginsIntention` children attach fixes to the error it reports when violated.
+
+## Applying a fix through MCP
+
+After the language is made, `mps_mcp_check_root_node_problems` on the model or node lists the fix on its problem as `quickFixes: [{id, description, autoApplicable}]`; the id is the generated class, `<language>.typesystem.<FixName>_QuickFix`, and the description is the `descriptionBlock` text. Apply it with `mps_mcp_apply_intention(nodeReference = <the problem node>, intentionId = <id>)`; the answer counts the problems before and after. A fix is offered only where a report wires it, so a check of a node without that problem lists nothing.
+
 ## Wiring a quick-fix into a report
 
 Attach a quick-fix to an `error`/`warning` via the `helginsIntention` child of the report statement (`WarningStatement` / `ReportErrorStatement`). Each slot holds a `TypesystemIntention` wrapper with:

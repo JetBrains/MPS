@@ -9,6 +9,7 @@ import jetbrains.mps.project.modules.LanguageProducer
 import jetbrains.mps.smodel.Language
 import jetbrains.mps.smodel.SModelStereotype
 import jetbrains.mps.smodel.adapter.MetaAdapterByDeclaration
+import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory
 import org.jetbrains.mps.openapi.model.SNode
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import org.junit.Assert.assertEquals
@@ -2294,6 +2295,299 @@ class MPSLanguageStructureMcpToolsetIntegrationTest : McpIntegrationTestBase() {
                 """{"structureModelRef":"$structureModelRef","enumName":"$name","valuesJson":[$valuesJson]}"""
             )
         })
+    }
+
+    // ── D225: cross-language super-concepts, interfaces and targets are wired ─────────────────
+    //
+    // CREATE_CONCEPTS used to set a cross-language reference only: no model import (the structure
+    // model then warns "Concepts from model … are extended, but the model is not imported") and no
+    // language extension (an error for a super-concept). The rule is MPS's own: a super-concept or
+    // an interface's extended interface needs the extension, a concept's implemented interface only
+    // gets a module warning, and a target needs a dependency.
+
+    private class OtherLanguage(val language: Language, val structureModelRef: String, val refs: Map<String, String>) {
+        val name: String get() = language.moduleName!!
+    }
+
+    /** A second language whose structure holds [conceptsJson] / [interfacesJson], created through the tool, unbuilt. */
+    private fun otherLanguage(conceptsJson: String = "[]", interfacesJson: String = "[]"): OtherLanguage {
+        val name = "test.base${System.nanoTime()}"
+        val dir = createDirInProject(name)
+        var lang: Language? = null
+        executeCommand { lang = LanguageProducer(myProject).withGenerator(false).create(name, dir) }
+        val language = checkNotNull(lang)
+        val modelRef = readOnRepo { PersistenceFacade.getInstance().asString(language.models.single { it.name.longName.endsWith(".structure") }.reference) }
+        val response = runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{"structureModelRef":"$modelRef","conceptsJson":$conceptsJson,"interfaceConceptsJson":$interfacesJson}"""
+            )
+        }
+        assertOk(response)
+        val refs = JsonParser.parseString(response).asJsonObject.getAsJsonObject("data").getAsJsonObject("createdReferences")
+            .entrySet().associate { it.key to it.value.asString }
+        return OtherLanguage(language, modelRef, refs)
+    }
+
+    private fun createHere(conceptsJson: String = "[]", interfacesJson: String = "[]"): JsonObject {
+        val response = runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{"structureModelRef":"$structureModelRef","conceptsJson":$conceptsJson,"interfaceConceptsJson":$interfacesJson}"""
+            )
+        }
+        assertOk(response)
+        return JsonParser.parseString(response).asJsonObject
+    }
+
+    private fun extendedLanguageNames(): Set<String> = readOnRepo { language.extendedLanguageRefs.mapNotNull { it.moduleName }.toSet() }
+
+    private fun importedModelNames(): Set<String> = readOnRepo {
+        (structureModel as jetbrains.mps.smodel.SModelInternal).modelImports.mapNotNull { it.name.longName }.toSet()
+    }
+
+    private fun dependencyNames(): Set<String> = readOnRepo {
+        language.moduleDescriptor!!.dependencies.mapNotNull { it.moduleRef.moduleName }.toSet()
+    }
+
+    private fun JsonObject.strings(member: String): List<String> =
+        getAsJsonObject("data").getAsJsonArray(member)?.map { it.asString } ?: emptyList()
+
+    private fun JsonObject.warningTexts(): List<String> = getAsJsonArray("warnings")?.map { it.asString } ?: emptyList()
+
+    @Test
+    fun `D225 a super-concept from another language imports its model and extends that language`() {
+        val base = otherLanguage(conceptsJson = """[{"name":"Shape","abstract":true}]""")
+        val envelope = createHere(conceptsJson = """[{"name":"Circle","extends":"${base.refs.getValue("Shape")}"}]""")
+
+        val data = envelope.getAsJsonObject("data")
+        val extensions = data.getAsJsonArray("addedExtendedLanguages").map { it.asJsonObject }
+        assertEquals(1, extensions.size)
+        assertEquals(base.name, extensions[0].get("language").asString)
+        assertEquals("Circle extends Shape", extensions[0].get("reason").asString)
+        assertTrue(envelope.strings("addedModelImports").contains("${base.name}.structure"))
+        assertNull("the extension makes the model visible, no Default dependency: $envelope", data.get("addedModuleDependencies"))
+        assertTrue(envelope.warningTexts().isEmpty())
+
+        assertTrue(extendedLanguageNames().contains(base.name))
+        assertTrue(importedModelNames().contains("${base.name}.structure"))
+        assertFalse(dependencyNames().contains(base.name))
+    }
+
+    @Test
+    fun `D225 an implemented interface from a language not extended is imported and warned about, not extended`() {
+        val base = otherLanguage(interfacesJson = """[{"name":"IColored"}]""")
+        val envelope = createHere(conceptsJson = """[{"name":"Dot","implements":["${base.refs.getValue("IColored")}"]}]""")
+
+        assertNull(envelope.getAsJsonObject("data").get("addedExtendedLanguages"))
+        assertTrue(envelope.strings("addedModelImports").contains("${base.name}.structure"))
+        assertEquals(listOf(base.name), envelope.strings("addedModuleDependencies"))
+        val warning = envelope.warningTexts().single()
+        assertTrue(warning, warning.startsWith("Dot implements IColored of language ${base.name}"))
+        assertTrue(warning, warning.contains("mps_mcp_module_dependency ADD, scope Extends"))
+
+        assertFalse(extendedLanguageNames().contains(base.name))
+        assertTrue(dependencyNames().contains(base.name))
+    }
+
+    @Test
+    fun `D225 an extension reached through an extended language is not added again`() {
+        val root = otherLanguage(conceptsJson = """[{"name":"Shape","abstract":true}]""")
+        val middle = otherLanguage()
+        executeCommand {
+            middle.language.addExtendedLanguage(root.language.moduleReference)
+            language.addExtendedLanguage(middle.language.moduleReference)
+        }
+        val envelope = createHere(conceptsJson = """[{"name":"Square","extends":"${root.refs.getValue("Shape")}"}]""")
+
+        val data = envelope.getAsJsonObject("data")
+        assertNull("transitive extension suffices: $envelope", data.get("addedExtendedLanguages"))
+        assertNull(data.get("addedModuleDependencies"))
+        assertTrue(envelope.strings("addedModelImports").contains("${root.name}.structure"))
+        assertEquals(setOf(middle.name), extendedLanguageNames() - "jetbrains.mps.lang.core")
+    }
+
+    @Test
+    fun `D225 an interface extending an interface of another language extends that language`() {
+        val base = otherLanguage(interfacesJson = """[{"name":"IColored"}]""")
+        val envelope = createHere(interfacesJson = """[{"name":"IPainted","extendedInterfaces":["${base.refs.getValue("IColored")}"]}]""")
+
+        val extension = envelope.getAsJsonObject("data").getAsJsonArray("addedExtendedLanguages").single().asJsonObject
+        assertEquals(base.name, extension.get("language").asString)
+        assertEquals("IPainted extends IColored", extension.get("reason").asString)
+        assertNull(envelope.getAsJsonObject("data").get("addedModuleDependencies"))
+        assertTrue(extendedLanguageNames().contains(base.name))
+        assertFalse("the extension is saved with the module descriptor", readOnRepo { language.isChanged })
+    }
+
+    @Test
+    fun `D225 a child target from another language adds an import and a dependency, no extension`() {
+        val base = otherLanguage(conceptsJson = """[{"name":"Shape"}]""")
+        val envelope = createHere(conceptsJson = """[{"name":"Canvas","children":[{"role":"shapes","target":"${base.refs.getValue("Shape")}","multiple":true,"optional":true}]}]""")
+
+        val data = envelope.getAsJsonObject("data")
+        assertNull(data.get("addedExtendedLanguages"))
+        assertEquals(listOf(base.name), envelope.strings("addedModuleDependencies"))
+        assertTrue(envelope.strings("addedModelImports").contains("${base.name}.structure"))
+        assertTrue(envelope.warningTexts().isEmpty())
+        assertFalse(extendedLanguageNames().contains(base.name))
+    }
+
+    @Test
+    fun `D225 UPDATE_CONCEPT_REFERENCE to another language's concept imports its model`() {
+        val base = otherLanguage(conceptsJson = """[{"name":"Shape"}]""")
+        createHere(conceptsJson = """[{"name":"Pointer"}]""")
+        val pointer = readOnRepo { PersistenceFacade.getInstance().asString(structureModel.rootNodes.single { it.name == "Pointer" }.reference) }
+        val response = runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.UPDATE_CONCEPT_REFERENCE,
+                """{"conceptRef":"$pointer","role":"target","targetConcept":"${base.refs.getValue("Shape")}"}"""
+            )
+        }
+        assertOk(response)
+        assertTrue(importedModelNames().contains("${base.name}.structure"))
+        assertTrue(dependencyNames().contains(base.name))
+        assertFalse(extendedLanguageNames().contains(base.name))
+    }
+
+    @Test
+    fun `D225 lang core interfaces and data types need no extension and no dependency`() {
+        val envelope = createHere(conceptsJson = """[{"name":"Named","implements":["jetbrains.mps.lang.core.structure.INamedConcept"],"properties":[{"name":"label","type":"string"}]}]""")
+
+        val data = envelope.getAsJsonObject("data")
+        assertNull(data.get("addedExtendedLanguages"))
+        assertNull(data.get("addedModuleDependencies"))
+        assertTrue(envelope.warningTexts().isEmpty())
+    }
+
+    @Test
+    fun `D225 an extension that would close a cycle is reported, not added`() {
+        val derived = otherLanguage(conceptsJson = """[{"name":"Fancy"}]""")
+        executeCommand { derived.language.addExtendedLanguage(language.moduleReference) }
+        val envelope = createHere(conceptsJson = """[{"name":"Plain","extends":"${derived.refs.getValue("Fancy")}"}]""")
+
+        assertNull(envelope.getAsJsonObject("data").get("addedExtendedLanguages"))
+        val warning = envelope.warningTexts().single()
+        assertTrue(warning, warning.contains("Plain extends Fancy, but ${derived.name} already extends ${language.moduleName}"))
+        assertTrue(warning, warning.contains("would close a cycle"))
+        assertFalse(extendedLanguageNames().contains(derived.name))
+        assertEquals("the reference still needs its module visible", listOf(derived.name), envelope.strings("addedModuleDependencies"))
+    }
+
+    @Test
+    fun `D225 StructureWiring revert undoes its import, dependency and extension`() {
+        val base = otherLanguage(conceptsJson = """[{"name":"Shape"}]""", interfacesJson = """[{"name":"IColored"}]""")
+        createHere(conceptsJson = """[{"name":"Local"}]""")
+        val importsBefore = importedModelNames()
+        val dependenciesBefore = dependencyNames()
+        val extendedBefore = extendedLanguageNames()
+        var appliedImport = false
+        var appliedExtension = false
+        executeCommand {
+            val local = structureModel.rootNodes.single { it.name == "Local" }
+            val shape = PersistenceFacade.getInstance().createNodeReference(base.refs.getValue("Shape")).resolve(myProject.repository)
+            local.setReferenceTarget(
+                MetaAdapterFactory.getReferenceLink(0xc72da2b97cce4447uL.toLong(), 0x8389f407dc1158b7uL.toLong(), 0xf979ba0450L, 0xf979be93cfL, "extends"),
+                shape,
+            )
+            val wiring = StructureWiring(structureModel)
+            wiring.apply(listOf(local), extendLanguages = true)
+            appliedImport = (structureModel as jetbrains.mps.smodel.SModelInternal).modelImports.any { it.name.longName == "${base.name}.structure" }
+            appliedExtension = language.extendedLanguageRefs.any { it.moduleName == base.name }
+            wiring.revert()
+        }
+        assertTrue("apply must have wired something for revert to undo", appliedImport && appliedExtension)
+        assertEquals(importsBefore, importedModelNames())
+        assertEquals(dependenciesBefore, dependencyNames())
+        assertEquals(extendedBefore, extendedLanguageNames())
+    }
+
+    @Test
+    fun `D225 a marker interface needs no extension and no warning`() {
+        val base = otherLanguage(interfacesJson = """[{"name":"IMarker"}]""")
+        executeCommand {
+            val iface = PersistenceFacade.getInstance().createNodeReference(base.refs.getValue("IMarker")).resolve(myProject.repository)!!
+            val marker = MetaAdapterFactory.getConcept(0xc72da2b97cce4447uL.toLong(), 0x8389f407dc1158b7uL.toLong(), 0x4d7dcbe8bf135fd0L, "jetbrains.mps.lang.structure.structure.MarkerInterfaceAttribute")
+            iface.addChild(jetbrains.mps.smodel.SNodeUtil.link_BaseConcept_smodelAttribute, iface.model!!.createNode(marker))
+        }
+        val envelope = createHere(
+            conceptsJson = """[{"name":"Tagged","implements":["${base.refs.getValue("IMarker")}"]}]""",
+            interfacesJson = """[{"name":"ITagged","extendedInterfaces":["${base.refs.getValue("IMarker")}"]}]""",
+        )
+
+        assertNull(envelope.getAsJsonObject("data").get("addedExtendedLanguages"))
+        assertTrue(envelope.warningTexts().isEmpty())
+        assertTrue(envelope.strings("addedModelImports").contains("${base.name}.structure"))
+        assertEquals(listOf(base.name), envelope.strings("addedModuleDependencies"))
+    }
+
+    @Test
+    fun `D225 an implements warning is not given for a language the same call extends`() {
+        val base = otherLanguage(interfacesJson = """[{"name":"IColored"},{"name":"IShaded"}]""")
+        val envelope = createHere(
+            conceptsJson = """[{"name":"Dot","implements":["${base.refs.getValue("IColored")}"]},{"name":"Spot","implements":["${base.refs.getValue("IShaded")}"]}]""",
+            interfacesJson = """[{"name":"IPainted","extendedInterfaces":["${base.refs.getValue("IShaded")}"]}]""",
+        )
+
+        assertEquals(listOf(base.name), envelope.getAsJsonObject("data").getAsJsonArray("addedExtendedLanguages").map { it.asJsonObject.get("language").asString })
+        assertTrue("the extension added later in the call covers both implements: $envelope", envelope.warningTexts().isEmpty())
+    }
+
+    @Test
+    fun `D225 implements of one language in several concepts give one warning`() {
+        val base = otherLanguage(interfacesJson = """[{"name":"IColored"},{"name":"IShaded"}]""")
+        val envelope = createHere(
+            conceptsJson = """[{"name":"Dot","implements":["${base.refs.getValue("IColored")}"]},{"name":"Spot","implements":["${base.refs.getValue("IShaded")}"]}]""",
+        )
+
+        val warning = envelope.warningTexts().single()
+        assertTrue(warning, warning.startsWith("Dot implements IColored, Spot implements IShaded of language ${base.name}"))
+    }
+
+    @Test
+    fun `D225 a failed CREATE_CONCEPTS leaves imports, dependencies and extensions as they were`() {
+        val base = otherLanguage(conceptsJson = """[{"name":"Shape"}]""")
+        val importsBefore = importedModelNames()
+        val dependenciesBefore = dependencyNames()
+        val extendedBefore = extendedLanguageNames()
+        val response = runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_CONCEPTS,
+                """{"structureModelRef":"$structureModelRef","conceptsJson":[{"name":"Broken","extends":"${base.refs.getValue("Shape")}","implements":["this.does.not.exist.IFace"]}]}"""
+            )
+        }
+
+        assertFalse(JsonParser.parseString(response).asJsonObject.get("ok").asBoolean)
+        assertEquals(importsBefore, importedModelNames())
+        assertEquals(dependenciesBefore, dependencyNames())
+        assertEquals(extendedBefore, extendedLanguageNames())
+    }
+
+    @Test
+    fun `D225 UPDATE_CONCEPT_PROPERTY with another language's data type imports its model`() {
+        val base = otherLanguage()
+        assertOk(runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.CREATE_ENUM,
+                """{"structureModelRef":"${base.structureModelRef}","enumName":"Tone","valuesJson":[{"enumName":"LIGHT"},{"enumName":"DARK"}]}"""
+            )
+        })
+        val tone = readOnRepo {
+            val model = PersistenceFacade.getInstance().createModelReference(base.structureModelRef).resolve(myProject.repository)!!
+            PersistenceFacade.getInstance().asString(model.rootNodes.single { it.name == "Tone" }.reference)
+        }
+        createHere(conceptsJson = """[{"name":"Lamp"}]""")
+        val lamp = readOnRepo { PersistenceFacade.getInstance().asString(structureModel.rootNodes.single { it.name == "Lamp" }.reference) }
+        assertOk(runTool {
+            it.mps_mcp_alter_structure(
+                MPSStructureAlterOperation.UPDATE_CONCEPT_PROPERTY,
+                """{"conceptRef":"$lamp","propertyName":"tone","dataType":"$tone"}"""
+            )
+        })
+
+        assertTrue(importedModelNames().contains("${base.name}.structure"))
+        assertTrue(dependencyNames().contains(base.name))
+        assertFalse(extendedLanguageNames().contains(base.name))
     }
 
     private fun expectSingleRoot(name: String): SNode = readOnRepo {

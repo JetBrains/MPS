@@ -2726,6 +2726,75 @@ class MPSModuleMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `update_module_facet names Java settings a partial write drops, a value saved differently, and a missing classes location`() {
+        val target = createSolution("test.facet.java${System.nanoTime()}").moduleName!!
+        val full = """{"properties":{"compile":"ext","classes":"mps","ext":"no","languageLevel":"JAVA_10"},"children":[""" +
+            """{"type":"classes","properties":{"generated":"true","path":"${'$'}{module}/classes_gen"}},""" +
+            """{"type":"library","properties":{"location":"${'$'}{module}/lib/stock.jar"}}]}"""
+        val complete = runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", true, JsonOrText(full)) }
+        expectOk(complete)
+        assertEquals("a write that keeps every setting adds no warning: $complete", "", warningsOf(complete))
+
+        val partial = runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", true, JsonOrText("""{"compile":"MPS"}""")) }
+        expectOk(partial)
+        val partialWarnings = warningsOf(partial)
+        assertTrue("the replaced state is explained: $partial", partialWarnings.contains("replace the whole saved state of facet 'java'"))
+        assertTrue("the dropped top-level setting is named: $partial", partialWarnings.contains("languageLevel (was 'JAVA_10')"))
+        assertTrue("the lost classes location is named: $partial", partialWarnings.contains("classes.path (was '${'$'}{module}/classes_gen')"))
+        assertTrue("the dropped library is named: $partial", partialWarnings.contains("the child library (location=${'$'}{module}/lib/stock.jar)"))
+        assertTrue("the case-sensitive compile value is reported: $partial", partialWarnings.contains("compile as 'off', not as the supplied 'MPS'"))
+        val previous = expectOk(partial).getAsJsonObject("previousSettings")
+        assertEquals("the previous settings come back for a restore: $partial", "JAVA_10", previous.getAsJsonObject("properties").get("languageLevel").asString)
+        assertEquals(2, previous.getAsJsonArray("children").size())
+
+        val wrapped = runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", true, JsonOrText("""{"type":"java","memento":$full}""")) }
+        assertTrue("a whole get_module_facets entry is refused with the field to send: $wrapped", expectErr(wrapped).contains("only the object under `memento`"))
+
+        val compiled = runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", true, JsonOrText("""{"compile":"mps"}""")) }
+        expectOk(compiled)
+        assertTrue("a compiled Java facet without classes location is reported: $compiled",
+            warningsOf(compiled).contains("no location for generated classes"))
+        assertFalse("nothing is dropped twice: $compiled", warningsOf(compiled).contains("no longer has"))
+
+        val jarBacked = runTool(toolset) {
+            it.mps_mcp_update_module_facet(target, "java", true, JsonOrText(
+                """{"properties":{"compile":"ext","classes":"provided","ext":"no"},"children":[{"type":"library","properties":{"location":"${'$'}{module}/lib/stock.jar"}}]}"""))
+        }
+        assertFalse("an externally compiled facet needs no classes location: $jarBacked", warningsOf(jarBacked).contains("no location for generated classes"))
+
+        val plugin = """{"properties":{"compile":"mps","classes":"mps","ext":"yes"},"children":[""" +
+            """{"type":"classes","properties":{"generated":"true","path":"${'$'}{module}/classes_gen"}}]}"""
+        expectOk(runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", true, JsonOrText(plugin)) })
+        val withoutExt = runTool(toolset) {
+            it.mps_mcp_update_module_facet(target, "java", true, JsonOrText(plugin.replace(""","ext":"yes"""", "")))
+        }
+        assertTrue("a left-out setting that falls back to another default is reported: $withoutExt",
+            warningsOf(withoutExt).contains("ext (was 'yes', now the default 'no')"))
+        assertEquals("yes", expectOk(withoutExt).getAsJsonObject("previousSettings").getAsJsonObject("properties").get("ext").asString)
+
+        val unchanged = runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", true, null) }
+        assertTrue("enabling a present facet says nothing changed: $unchanged", warningsOf(unchanged).contains("nothing changed"))
+        assertFalse(expectOk(unchanged).get("updated").asBoolean)
+
+        val removed = runTool(toolset) { it.mps_mcp_update_module_facet(target, "java", false, null) }
+        assertTrue("removing a facet with settings is reported: $removed", warningsOf(removed).contains("data.previousSettings"))
+        val removedSettings = expectOk(removed).getAsJsonObject("previousSettings")
+        assertEquals("mps", removedSettings.getAsJsonObject("properties").get("compile").asString)
+        assertEquals("${'$'}{module}/classes_gen", removedSettings.getAsJsonArray("children").single().asJsonObject.getAsJsonObject("properties").get("path").asString)
+    }
+
+    @Test
+    fun `update_module_facet does not report normalised paths and booleans as changed values`() {
+        val solution = createSolution("test.facet.text${System.nanoTime()}")
+        val root = readOnRepo { solution.moduleSourceDir!!.path } + "/text_gen"
+        val response = runTool(toolset) {
+            it.mps_mcp_update_module_facet(solution.moduleName!!, "plaintext", true, JsonOrText("""{"root":"$root","folders":"TRUE"}"""))
+        }
+        expectOk(response)
+        assertEquals("an absolute path saved with a macro and a boolean saved lower-case are not changes: $response", "", warningsOf(response))
+    }
+
+    @Test
     fun `update_module_facet refuses settings the facet cannot load and changes nothing`() {
         val target = createSolution("test.facet.bad${System.nanoTime()}")
         val before = persistedFacetTypes(target.moduleName!!)
