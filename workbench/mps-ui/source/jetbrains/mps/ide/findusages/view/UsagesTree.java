@@ -247,25 +247,7 @@ public class UsagesTree extends MPSTree {
     UsagesTreeNode child = newTreeNode(root);
     buildSubtreeStructure(child, root, nodeCategories);
 
-    sortByCaption(child.getChildren(), new Comparator<UsagesTreeNode>() {
-      private boolean isIgnored(UsagesTreeNode node) {
-        // need to keep order of non-root nodes as they seen in an editor (see MPS-6113)
-        BaseNodeData data = node.getUsageData();
-        return (data instanceof NodeNodeData) && !((NodeNodeData) data).isRootNode();
-      }
-
-      @Override
-      public int compare(UsagesTreeNode o1, UsagesTreeNode o2) {
-        boolean i1 = isIgnored(o1);
-        boolean i2 = isIgnored(o2);
-        if (i1 || i2) {
-          return i1 ? (i2 ? 0 : -1) : 1;
-        }
-        String s1 = o1.getUsageData().getCaption();
-        String s2 = o2.getUsageData().getCaption();
-        return s1.compareTo(s2);
-      }
-    });
+    sortByCaption(child.getChildren(), Comparator.comparing(UsagesTreeNode::getUsageData, UsagesTreeChildOrder.INSTANCE));
     if (root.isResultsSection()) {
       buildCounters(child);
       if (getPresentationProvider() != null) {
