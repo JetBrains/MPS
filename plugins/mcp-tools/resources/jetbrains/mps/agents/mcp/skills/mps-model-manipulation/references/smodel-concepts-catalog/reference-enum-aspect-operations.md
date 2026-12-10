@@ -23,6 +23,14 @@ On `enummember<E>` and on property values of enumerated types.
 | `EnumMember_IsOperation` | `4705942098322609812` | `enumValue.is/Member/` |
 | `EnumMember_NameOperation` | `1966870290083281362` | `enumValue.name` |
 | `EnumMember_PresentationOperation` | `5779574625832259537` | `enumValue.presentation` |
+| `EnumerationIdRefExpression` | `5779574625830813396` | `enum/E/` — the enumeration (reference `enumDeclaration`) |
+| `Enum_MemberLiteral` | `1966870290088668512` | `enum/E/.M` — an operation on `enum/E/` (reference `memberDeclaration`); the value to assign: `node.p = enum/E/.M` |
+
+A bare `EnumMemberReference` resolves only under `.is(...)`, under `.set(...)` (the `value` of a `Property_SetOperation`), or in an enum switch case (`EnumMemberReference_Constraints`). On the right of `=` it is out of search scope. Write `n.p.set(B)` or `n.p = enum/E/.B`. Verified for the second form: `if (n.p.is(A)) { n.p = enum/E/.B; }` checks clean, generates and sets the value. JSON roles:
+- `.is(A)` is `DotExpression{operand: DotExpression(n, SPropertyAccess→property), operation: EnumMember_IsOperation{member: EnumMemberReference→decl}}`;
+- `= enum/E/.B` is `AssignmentExpression{lValue: DotExpression(n, SPropertyAccess), rValue: DotExpression{operand: EnumerationIdRefExpression→enumDeclaration, operation: Enum_MemberLiteral→memberDeclaration}}`.
+
+The Java parser produces neither, so write them as JSON.
 
 ## Aspect filter
 

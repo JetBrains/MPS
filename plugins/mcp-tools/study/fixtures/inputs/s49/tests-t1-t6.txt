@@ -1,0 +1,90 @@
+Editor test case T1_TypeThresholdName
+description: typing a threshold's name
+before: alert book Ops
+  <cell threshold <no name> = 90>
+result: alert book Ops
+  <cell threshold cpuLimit = 90>
+code:
+  type "cpuLimit"
+
+Editor test case T2_TypeWindowMinutes
+description: typing the minutes of a metric window gives over 5 min
+before: alert book Ops
+  alert HighCpu [high] when cpu <cell over <no minutes> min> > 90
+result: alert book Ops
+  alert HighCpu [high] when cpu <cell over 5 min> > 90
+code:
+  type "5"
+
+Editor test case T3_ParenText
+description: a parenthesised condition is shown as ( disk < 10 )
+before: ( <cell disk> < 10 )
+result: <no testNodeResult>
+code:
+  final EditorComponent ec = editor component;
+  final String[] text = new String[1];
+  SwingUtilities.invokeAndWait({ => ec.getEditorContext().getRepository().getModelAccess().runReadAction({ => {
+        text[0] = ec.getRootCell().renderText().getText().trim();
+      } }); });
+  Assert.assertEquals("( disk < 10 )", text[0]);
+
+Editor test case T4_UnmuteTwoStep
+description: with two-step deletion, the first Delete on muted approves the keyword, the second unmutes; caret at the start of alert
+before: alert book Ops
+  <cell muted alert Heartbeat [low] when uptime < 1>
+result: alert book Ops
+  <cell alert Heartbeat [low] when uptime < 1>
+code:
+  final EditorComponent ec = editor component;
+  EditorTestUtil.runWithTwoStepDeletion({ => {
+      invoke action -> Delete
+      final List<String> approved = new  ArrayList<String>();
+      final boolean[] mutedShown = new boolean[1];
+      SwingUtilities.invokeAndWait({ => ec.getEditorContext().getRepository().getModelAccess().runReadAction({ => {
+            for (EditorCell c : ec.getEditorContext().getDeletionApprover().getCellsApprovedForDeletion()) {
+              approved.add(c.getCellId());
+            }
+            for (EditorCell c : CellTraversalUtil.iterateTree(ec.getRootCell(), ec.getRootCell(), true)) {
+              if ("mutedKeyword".equals(c.getCellId())) {
+                mutedShown[0] = true;
+              }
+            }
+          } }); });
+      Assert.assertEquals(Arrays.asList("mutedKeyword"), approved);
+      Assert.assertTrue("muted must still be shown after the first Delete", mutedShown[0]);
+      invoke action -> Delete
+    } }, true);
+
+Editor test case T5_NotifyAfterSeverity
+description: typing notify right after the closing ] adds an empty channel reference and puts the caret into it
+before: alert book Ops
+  channel pager -> pager://ops
+  <cell alert HighCpu [high] when cpu > 90>
+result: alert book Ops
+  channel pager -> pager://ops
+  alert HighCpu [high] when cpu > 90 notify <cell <no channel>>
+code:
+  type "notify"
+
+Editor test case T6_MemberCompletionHidesEmptyLine
+description: completion on an empty line offers alert, channel, threshold and # only; threshold creates a threshold
+before: alert book Ops
+  channel pager -> pager://ops
+  <cell >
+result: alert book Ops
+  channel pager -> pager://ops
+  threshold <no name> =
+code:
+  invoke action -> Complete
+  final EditorComponent ec = editor component;
+  final List<String> items = new  ArrayList<String>();
+  SwingUtilities.invokeAndWait({ => ec.getEditorContext().getRepository().getModelAccess().runReadAction({ => {
+        for (SubstituteAction a : ec.getSelectedCell().getSubstituteInfo().getMatchingActions("", false)) {
+          items.add(a.getMatchingText(""));
+        }
+      } }); });
+  Collections.sort(items);
+  Assert.assertEquals(Arrays.asList("#", "alert", "channel", "threshold"), items);
+  type "threshold"
+  press keys <any>+<VK_ENTER> replace all ;
+

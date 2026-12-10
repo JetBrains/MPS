@@ -62,6 +62,25 @@ class PrintNodeGridTextIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `a component cell prints as its button text, not as a Swing dump`() {
+        // a BuildProject in a module on disk shows a `...` folder button after its base directory (EditorCell_Component)
+        val model = createModel(createSolution(), "test.build${System.nanoTime()}")
+        val blueprint = """{"concept":"jetbrains.mps.build.structure.BuildProject","properties":[
+            {"name":"name","value":"ComponentCellProbe"},{"name":"internalBaseDirectory","value":"."}]}"""
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(modelRefOf(model), JsonOrText(blueprint))
+        })
+        val ref = inserted.get("reference").asString
+        val envelope = JsonParser.parseString(runTool(MPSNodeMcpToolset()) {
+            it.mps_mcp_print_node(ref, format = "PLAIN TEXT")
+        }).asJsonObject
+        assertTrue(envelope.toString(), envelope.get("ok").asBoolean)
+        val text = envelope.get("data").asString
+        assertFalse(text, text.contains("[JComponent"))
+        assertTrue(text, text.contains("[...]"))
+    }
+
+    @Test
     fun `a ConceptDeclaration editor has no table and keeps the plain text renderer`() {
         val ref = createConceptRoot("GridNone")
         assertNull(inEditor(ref) { CellGridText.gridReason(it, NonTextCells.collect(it)) })
@@ -74,21 +93,60 @@ class PrintNodeGridTextIntegrationTest : McpIntegrationTestBase() {
         val text = envelope.get("data").asString
         assertTrue(text, text.lines().none { it.endsWith(" ") || it.endsWith("\t") })
         assertFalse(text, text.endsWith("\n"))
-        inEditor(ref) { root ->
-            val message = "no block of several rows inside an indent line: exactly renderText()"
-            assertEquals(message, root.renderText().text, CellPlainText.render(root))
-        }
+        assertBodyIndented(text, "instance can be root:", "alias:", "short description:", "properties:", "children:", "references:")
     }
 
     @Test
-    fun `a ConceptBehavior with nested indent collections and a constructor block prints exactly renderText`() {
-        val ref = createConceptBehaviorRoot("PlainBehavior")
-        inEditor(ref) { root ->
-            assertNull(CellGridText.gridReason(root, NonTextCells.collect(root)))
-            val text = root.renderText().text
-            assertTrue(text, text.contains("constructor"))
-            assertEquals(text, CellPlainText.render(root))
+    fun `a ConceptDeclaration with one entry per section indents every body line, not only the first`() {
+        val ref = createConceptRoot(
+            "PlainOneEach",
+            propertiesJson = """[ { "name": "compact", "type": "boolean" } ]""",
+            childrenJson = """[ { "role": "part", "target": "jetbrains.mps.lang.core.structure.BaseConcept" } ]""",
+            referencesJson = """[ { "role": "peer", "target": "jetbrains.mps.lang.core.structure.BaseConcept" } ]""",
+        )
+        val envelope = JsonParser.parseString(runTool(MPSNodeMcpToolset()) {
+            it.mps_mcp_print_node(ref, format = "PLAIN TEXT")
+        }).asJsonObject
+        assertTrue(envelope.toString(), envelope.get("ok").asBoolean)
+        assertNull(envelope.toString(), envelope.getAsJsonObject("details").get("textRenderer"))
+        val text = envelope.get("data").asString
+        val headerIndent = assertBodyIndented(text, "instance can be root:", "alias:", "short description:", "properties:",
+            "children:", "references:")
+        for (entry in listOf("compact :", "part :", "peer :")) {
+            assertTrue(text, indentOfLine(text, entry) >= headerIndent)
         }
+    }
+
+    /** The first line starting with each of [prefixes] (after its indent) has the same indent, which is not zero; returns it. */
+    private fun assertBodyIndented(text: String, vararg prefixes: String): Int {
+        val indents = prefixes.map { indentOfLine(text, it) }
+        assertTrue(text, indents.first() > 0)
+        assertEquals(text, List(indents.size) { indents.first() }, indents)
+        return indents.first()
+    }
+
+    private fun indentOfLine(text: String, prefix: String): Int {
+        val line = text.lines().firstOrNull { it.trimStart().startsWith(prefix) } ?: error("no '$prefix' line in:\n$text")
+        return line.length - line.trimStart().length
+    }
+
+    @Test
+    fun `a ConceptBehavior with nested indent collections keeps the constructor body and its brace in their columns`() {
+        val ref = createConceptBehaviorRoot("PlainBehavior")
+        val text = inEditor(ref) { root ->
+            assertNull(CellGridText.gridReason(root, NonTextCells.collect(root)))
+            CellPlainText.render(root)
+        }
+        val lines = text.lines().map { it.trimEnd() }
+        fun indentOf(index: Int) = lines[index].length - lines[index].trimStart().length
+        val constructor = lines.indexOfFirst { it.trimStart() == "constructor {" }
+        assertTrue(text, constructor >= 0 && constructor + 2 < lines.size)
+        assertEquals(text, "<no statements>", lines[constructor + 1].trim())
+        assertEquals(text, "}", lines[constructor + 2].trim())
+        assertTrue(text, indentOf(constructor) > 0)
+        assertTrue(text, indentOf(constructor + 1) > indentOf(constructor))
+        assertEquals(text, indentOf(constructor), indentOf(constructor + 2))
+        assertEquals(text, "}", lines.last { it.isNotBlank() })
     }
 
     @Test

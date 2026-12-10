@@ -32,6 +32,7 @@ All three extend `BaseIntentionDeclaration`.
   return "Preview " + node.title;
   ```
 - Avoid heavy computation — it runs whenever Alt+Enter is opened.
+- A string literal returned here is checked against the declaration's `capitalizationStyle` property (default `TitleCase`): `"Add else branch"` gets the warning `Naming policies … violated`. Write `"Add Else Branch"`, or set `capitalizationStyle` to `SentenceCase` (or `None`).
 
 ## IsApplicable block (`IsApplicableBlock`)
 
@@ -57,7 +58,7 @@ This uses the **collections** `IsEmptyOperation` (`jetbrains.mps.baseLanguage.co
 ## ChildFilterFunction
 
 - FQN: `jetbrains.mps.lang.intentions.structure.ChildFilterFunction`.
-- Active only when `isAvailableInChildNodes = true`. Runs per descendant cursor position; returns `false` to hide the intention at that descendant.
+- Active only when `isAvailableInChildNodes = true`. Runs when the caret is on a descendant of `node` (never with the caret on `node` itself), with `childNode` = the caret's node at any depth; returns `false` to hide the intention there.
 - See `references/surround-and-child-filter.md` for the verbatim `AddOnEntry` body and JSON.
 
 ## Parameterized blocks

@@ -415,20 +415,22 @@ abstract class McpIntegrationTestBase : ModuleInProjectTest() {
     /**
      * Creates a `ConceptDeclaration` root named [name] in the test's structure model via the
      * structure-operation toolset, and returns its persistent SNodeReference. [implements],
-     * [childrenJson] and [propertiesJson] are spliced into the concept spec verbatim when provided, so
-     * a caller can seed an inherited property (e.g. `INamedConcept`), child-link roles or own
-     * properties for a fixture.
+     * [childrenJson], [propertiesJson] and [referencesJson] are spliced into the concept spec verbatim
+     * when provided, so a caller can seed an inherited property (e.g. `INamedConcept`), child-link
+     * roles, own properties or reference links for a fixture.
      */
     protected fun createConceptRoot(
         name: String,
         implements: String? = null,
         childrenJson: String? = null,
-        propertiesJson: String? = null
+        propertiesJson: String? = null,
+        referencesJson: String? = null,
     ): String {
         val extraFields = buildString {
             if (implements != null) append(""", "implements": "$implements"""")
             if (childrenJson != null) append(""", "children": $childrenJson""")
             if (propertiesJson != null) append(""", "properties": $propertiesJson""")
+            if (referencesJson != null) append(""", "references": $referencesJson""")
         }
         val params = """
             {

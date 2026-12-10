@@ -13,4 +13,4 @@
 3. Collects emitted instructions to build a control-flow graph.
 4. Analyses the graph for unreachable code, uninitialised reads, etc.
 
-If no builder exists for a concept, MPS falls back to delegating to all children in declaration order.
+Step 1 walks the concept itself and then, breadth first, its super-concepts and interfaces, and takes the first one that has a builder for the current builder mode (`MPSProgramBuilder.doBuild`; a builder whose `modes` do not match is skipped, and a builder with no `modes` is used when no builder of that concept matches the mode). If none has, the node emits nothing and its children are not visited at all; there is no fallback that delegates to the children. `mps_mcp_query_dataflow` `PRINT_PROGRAM` on the enclosing method shows it: no instruction has a `source` inside that node.

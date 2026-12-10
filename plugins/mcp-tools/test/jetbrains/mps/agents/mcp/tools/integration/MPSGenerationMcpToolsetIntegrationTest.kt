@@ -2,10 +2,16 @@ package jetbrains.mps.agents.mcp.tools.integration
 
 import jetbrains.mps.agents.mcp.tools.*
 import jetbrains.mps.agents.mcp.tools.common.*
+import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.PLAN_MODEL_ATTRIBUTES
 import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.PLAN_STEPS
+import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.attributeDeclarationNode
 import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.checkpointNode
 import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.conceptListForkNode
+import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.contributionNode
 import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.forkNode
+import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.gentargetForkNode
+import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.includePlanNode
+import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.initModelAttributesNode
 import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.planNode
 import jetbrains.mps.agents.mcp.tools.integration.GenPlanTestNodes.transformNode
 
@@ -52,6 +58,30 @@ class MPSGenerationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
 
     private fun steps(data: JsonObject) = data.getAsJsonArray("steps").map { it.asJsonObject }
 
+    private fun forks(data: JsonObject) = steps(data).filter { it.get("kind").asString == "FORK" }
+
+    private fun warnings(response: String): List<String> =
+        JsonParser.parseString(response).asJsonObject.getAsJsonArray("warnings")?.map { it.asString }.orEmpty()
+
+    private fun facet(module: Solution, type: String, settings: String = "{}") =
+        expectOk(runTool(MPSModuleMcpToolset()) { it.mps_mcp_update_module_facet(module.moduleName!!, type, true, JsonOrText(settings)) })
+
+    private fun attachFacetPlan(solution: Solution, planModel: SModel) =
+        facet(solution, CustomGenerationModuleFacet.FACET_TYPE, """{"planModel":"${modelRefOf(planModel)}"}""")
+
+    private fun plaintextFacet(solution: Solution) = facet(solution, "plaintext", """{"root":"${'$'}{module}/export_gen"}""")
+
+    private fun bl() = transformNode(languageRuntime(BASE_LANGUAGE).identity)
+
+    /** A Plan named [name] with one BaseLanguage step and, when [targetFacet] is given, InitModelAttributes targetFacet=[targetFacet]. */
+    private fun branchPlan(name: String, declaration: org.jetbrains.mps.openapi.model.SNode, targetFacet: String? = null) = planNode(name).apply {
+        addChild(PLAN_STEPS, bl())
+        if (targetFacet != null) addChild(PLAN_MODEL_ATTRIBUTES, initModelAttributesNode(declaration, targetFacet))
+    }
+
+    private fun JsonObject.output(): JsonObject = getAsJsonObject("output")
+    private fun JsonObject.str(key: String): String? = get(key)?.takeUnless { it.isJsonNull }?.asString
+
     private fun coverage(data: JsonObject, language: String): String? =
         data.getAsJsonArray("usedLanguages").map { it.asJsonObject }
             .singleOrNull { it.get("language").asString == language }?.get("coverage")?.asString
@@ -75,6 +105,9 @@ class MPSGenerationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         assertFalse(data.has("explicitPlanOrigin"))
         assertFalse(data.get("externalPlanIgnored").asBoolean)
         assertTrue(data.get("generatable").asBoolean)
+        assertFalse("a default plan sets no model attributes", data.has("modelAttributes"))
+        assertEquals(data.toString(), "java", data.getAsJsonObject("output").get("facet").asString)
+        assertFalse("a default plan asks for no target facet", data.getAsJsonObject("output").has("targetFacet"))
         assertEquals(modelRefOf(model), data.get("modelReference").asString)
 
         val steps = steps(data)
@@ -207,6 +240,195 @@ class MPSGenerationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `PLAN shows each fork branch's own attributes and where make writes it`() {
+        val solution = createSolution()
+        plaintextFacet(solution)
+        facet(solution, "tests")
+        val planModel = createModel(solution, "test.gen.routes")
+        executeCommand {
+            val declaration = attributeDeclarationNode("targetFacet")
+            val plain = branchPlan("ToPlaintext", declaration, "plaintext")
+            val bare = branchPlan("Bare", declaration)
+            val tests = branchPlan("ToTests", declaration, "tests")
+            val doc = branchPlan("ToDocumentation", declaration, "documentation")
+            val gen = branchPlan("ToGenerator", declaration, "generator")
+            val main = planNode("RoutesPlan").apply {
+                addChild(PLAN_STEPS, bl())
+                listOf(plain, bare, tests, doc, gen).forEach { addChild(PLAN_STEPS, forkNode(it)) }
+            }
+            planModel.addRootNode(main)
+            listOf(plain, bare, tests, doc, gen, declaration).forEach(planModel::addRootNode)
+        }
+        attachFacetPlan(solution, planModel)
+        val model = modelWithRoot(solution, "test.gen.input", concept(BASE_LANGUAGE, "ClassConcept"))
+
+        val response = plan("""{"model":"${modelRefOf(model)}","detail":"steps"}""")
+        val data = expectOk(response)
+        assertFalse("the main plan sets no attributes: $data", data.has("modelAttributes"))
+        val main = data.output()
+        assertEquals(main.toString(), "java", main.str("facet"))
+        assertTrue(main.toString(), main.str("root")!!.endsWith("source_gen"))
+        assertEquals("the model folder is the root plus the model's namespace: $main",
+            main.str("root") + "/test/gen/input", main.str("modelFolder"))
+        assertFalse(main.has("location"))
+        assertFalse(main.has("targetFacet"))
+
+        val (plain, bare, tests, doc, gen) = forks(data)
+        assertEquals("plaintext", plain.getAsJsonObject("modelAttributes").get("targetFacet").asString)
+        assertEquals(plain.toString(), "plaintext", plain.output().str("facet"))
+        assertTrue(plain.toString(), plain.output().str("root")!!.endsWith("export_gen"))
+        assertTrue(plain.output().get("targetFacetApplied").asBoolean)
+        assertFalse(plain.has("sharesMainOutput"))
+
+        assertFalse("a branch without InitModelAttributes has none: $bare", bare.has("modelAttributes"))
+        assertEquals("java", bare.output().str("facet"))
+        assertTrue("it writes where the main branch writes: $bare", bare.get("sharesMainOutput").asBoolean)
+
+        assertEquals(tests.toString(), "tests", tests.output().str("facet"))
+        assertNull("the tests facet takes no output of a non-@tests model: $tests", tests.output().str("root"))
+        assertFalse(tests.has("sharesMainOutput"))
+
+        assertEquals(doc.toString(), "java", doc.output().str("facet"))
+        assertFalse(doc.output().get("targetFacetApplied").asBoolean)
+        assertEquals("NO_SUCH_FACET", doc.output().str("targetFacetIgnoredBecause"))
+
+        assertEquals(gen.toString(), "java", gen.output().str("facet"))
+        assertEquals("NOT_A_GENERATION_TARGET", gen.output().str("targetFacetIgnoredBecause"))
+        assertTrue(gen.get("sharesMainOutput").asBoolean)
+
+        val warnings = warnings(response)
+        assertTrue(warnings.toString(), warnings.any { it.startsWith("Make writes none of the files of the FORK at steps[4]") && it.contains("@tests models only") })
+        assertTrue(warnings.toString(), warnings.any { it.startsWith("The FORK at steps[5] asks for targetFacet 'documentation'") })
+        assertTrue(warnings.toString(), warnings.any { it.startsWith("The FORK at steps[6] asks for targetFacet 'generator'") })
+        assertEquals("one warning per FORK that needs one: $warnings", 3, warnings.count { it.contains("FORK at steps[") })
+
+        val full = payloadObjectFromOkData(plan("""{"model":"${modelRefOf(model)}"}"""))
+        val notes = full.getAsJsonArray("notes").map { it.asString }
+        assertTrue(notes.toString(), notes.contains(GenerationOps.OUTPUT_NOTE) && notes.contains(GenerationOps.SHARED_OUTPUT_NOTE))
+
+        // A @tests model always writes to the tests facet, whatever its branches ask for.
+        val testModel = modelWithRoot(solution, "test.gen.input@tests", concept(BASE_LANGUAGE, "ClassConcept"))
+        val onTests = forks(expectOk(plan("""{"model":"${modelRefOf(testModel)}","detail":"steps"}""")))
+        assertEquals(onTests[0].toString(), "tests", onTests[0].output().str("facet"))
+        assertEquals("TESTS_MODEL", onTests[0].output().str("targetFacetIgnoredBecause"))
+    }
+
+    @Test
+    fun `PLAN shows a main plan's attributes, an included plan's, and that a branch inherits none`() {
+        val routed = createSolution()
+        plaintextFacet(routed)
+        val routedPlans = createModel(routed, "test.gen.routedMain")
+        executeCommand {
+            val declaration = attributeDeclarationNode("targetFacet")
+            val bare = branchPlan("Bare", declaration)
+            val main = planNode("RoutedMain").apply {
+                addChild(PLAN_STEPS, bl())
+                addChild(PLAN_STEPS, forkNode(bare))
+                addChild(PLAN_MODEL_ATTRIBUTES, initModelAttributesNode(declaration, "plaintext"))
+            }
+            listOf(main, bare, declaration).forEach(routedPlans::addRootNode)
+        }
+        attachFacetPlan(routed, routedPlans)
+        val model = modelWithRoot(routed, "test.gen.input", concept(BASE_LANGUAGE, "ClassConcept"))
+        val response = plan("""{"model":"${modelRefOf(model)}","detail":"steps"}""")
+        val data = expectOk(response)
+        assertEquals(data.toString(), "plaintext", data.getAsJsonObject("modelAttributes").get("targetFacet").asString)
+        assertEquals("plaintext", data.output().str("facet"))
+        assertTrue(warnings(response).toString(), warnings(response).any { it.startsWith("The main plan routes") })
+        val branch = forks(data).single()
+        assertFalse("the branch input is a clone without attributes: $branch", branch.has("modelAttributes"))
+        assertEquals("java", branch.output().str("facet"))
+        assertTrue(branch.output().str("root")!!.endsWith("source_gen"))
+        assertFalse("the main branch writes export_gen, the branch source_gen: $branch", branch.has("sharesMainOutput"))
+
+        val including = createSolution()
+        plaintextFacet(including)
+        val includingPlans = createModel(including, "test.gen.including")
+        executeCommand {
+            val declaration = attributeDeclarationNode("targetFacet")
+            val included = branchPlan("Included", declaration, "plaintext")
+            val main = planNode("Including").apply { addChild(PLAN_STEPS, includePlanNode(included)) }
+            listOf(main, included, declaration).forEach(includingPlans::addRootNode)
+        }
+        attachFacetPlan(including, includingPlans)
+        val included = expectOk(plan("""{"model":"${modelRefOf(modelWithRoot(including, "test.gen.input", concept(BASE_LANGUAGE, "ClassConcept")))}","detail":"steps"}"""))
+        assertEquals("an included plan's attributes apply to the model: $included", "plaintext", included.getAsJsonObject("modelAttributes").get("targetFacet").asString)
+        assertEquals("plaintext", included.output().str("facet"))
+    }
+
+    @Test
+    fun `PLAN names a legacy gentarget fork's facet condition and whether it runs`() {
+        val solution = createSolution()
+        plaintextFacet(solution)
+        val planModel = createModel(solution, "test.gen.legacy")
+        executeCommand {
+            val declaration = attributeDeclarationNode("targetFacet")
+            val toJava = branchPlan("ToJava", declaration, "java")
+            val toDoc = branchPlan("ToDoc", declaration)
+            val main = planNode("LegacyPlan").apply {
+                addChild(PLAN_STEPS, bl())
+                addChild(PLAN_STEPS, gentargetForkNode(toJava, "plaintext"))
+                addChild(PLAN_STEPS, gentargetForkNode(toDoc, "documentation"))
+            }
+            listOf(main, toJava, toDoc, declaration).forEach(planModel::addRootNode)
+        }
+        attachFacetPlan(solution, planModel)
+        val model = modelWithRoot(solution, "test.gen.input", concept(BASE_LANGUAGE, "ClassConcept"))
+        val full = payloadObjectFromOkData(plan("""{"model":"${modelRefOf(model)}"}"""))
+        val (present, absent) = forks(full)
+        assertTrue(present.toString(), present.get("legacyFacetCondition").asBoolean)
+        assertEquals("plaintext", present.str("runsOnlyIfFacet"))
+        assertTrue(present.get("facetPresent").asBoolean)
+        assertFalse("a known facet condition is printable: $present", present.has("conditionPrintable"))
+        assertEquals("InitModelAttributes replaces the gentarget attribute: $present", "java", present.getAsJsonObject("modelAttributes").get("targetFacet").asString)
+        assertEquals("java", present.output().str("facet"))
+
+        assertEquals("documentation", absent.str("runsOnlyIfFacet"))
+        assertFalse(absent.get("facetPresent").asBoolean)
+        assertEquals("gentarget alone sets the attribute: $absent", "documentation", absent.getAsJsonObject("modelAttributes").get("targetFacet").asString)
+        assertFalse("a branch that never runs has no output: $absent", absent.has("output"))
+        assertTrue(full.getAsJsonArray("notes").map { it.asString }.contains(GenerationOps.SKIPPED_BRANCH_NOTE))
+    }
+
+    @Test
+    fun `PLAN shows where a contribution's fork writes`() {
+        val plans = createSolution()
+        val mainPlans = createModel(plans, "test.gen.kitMain")
+        val contributed = createModel(plans, "test.gen.kitExport")
+        executeCommand {
+            mainPlans.addRootNode(planNode("KitMain").apply { addChild(PLAN_STEPS, bl()) })
+            val declaration = attributeDeclarationNode("targetFacet")
+            val export = branchPlan("KitExport", declaration, "plaintext")
+            contributed.addRootNode(contributionNode(export))
+            contributed.addRootNode(export)
+            contributed.addRootNode(declaration)
+        }
+        val modules = MPSModuleMcpToolset()
+        fun devkit(planModel: SModel): org.jetbrains.mps.openapi.module.SModuleReference {
+            val name = "test.gen.devkit${System.nanoTime()}"
+            expectOk(runTool(modules) { it.mps_mcp_create_module("devkit", name, freshPathInProject(name), null, null, false, false, false) })
+            expectOk(runTool(modules) { it.mps_mcp_update_module(name, null, "SET_GENERATION_PLAN", false, modelRefOf(planModel)) })
+            return readOnRepo { myProject.projectModules.single { it.moduleName == name }.moduleReference }
+        }
+        val mainKit = devkit(mainPlans)
+        val exportKit = devkit(contributed)
+        val solution = createSolution()
+        plaintextFacet(solution)
+        val model = modelWithRoot(solution, "test.gen.input", concept(BASE_LANGUAGE, "ClassConcept"))
+        executeCommand {
+            (model as jetbrains.mps.smodel.SModelInternal).addDevKit(mainKit)
+            model.addDevKit(exportKit)
+        }
+        val data = expectOk(plan("""{"model":"${modelRefOf(model)}","detail":"steps"}"""))
+        val first = steps(data).first()
+        assertEquals("contribution forks come before the main plan's steps: $data", "FORK", first.get("kind").asString)
+        assertEquals("plaintext", first.getAsJsonObject("modelAttributes").get("targetFacet").asString)
+        assertEquals("plaintext", first.output().str("facet"))
+        assertTrue(first.output().str("root")!!.endsWith("export_gen"))
+        assertEquals("java", data.output().str("facet"))
+    }
+
+    @Test
     fun `PLAN of a model using a language that is not deployed computes no plan and logs nothing`() {
         // The test's own language was never made, so no runtime of it is deployed.
         val languageUuid = (language.moduleReference.moduleId as jetbrains.mps.project.ModuleId.Regular).uuid
@@ -274,7 +496,7 @@ class MPSGenerationMcpToolsetIntegrationTest : McpIntegrationTestBase() {
                 addChild(PLAN_STEPS, checkpointNode("cp1"))
             })
         }
-        val full = expectOk(plan("""{"model":"${modelRefOf(model)}"}"""))
+        val full = payloadObjectFromOkData(plan("""{"model":"${modelRefOf(model)}"}"""))
         val compact = expectOk(plan("""{"model":"${modelRefOf(model)}","detail":"steps"}"""))
         assertEquals(steps(full).map { it.get("kind").asString }, steps(compact).map { it.get("kind").asString })
         assertEquals("EXPLICIT", compact.get("planSource").asString)

@@ -183,6 +183,12 @@ abstract class AbstractOps : McpToolset {
         private const val MAX_REJECTION_SUGGESTIONS = 3
         // `c:<language>/<id>:<qualified name>` and `c:<language>/<id>(<qualified name>)`.
         private val NAMED_CONCEPT_REFERENCE = Regex("""c:[0-9a-fA-F-]+/-?\d+(?::(.+)|\((.+)\))""")
+        // The same two forms split into kind (`c` concept, `i` interface concept), language, id and name (D115).
+        private val NAMED_CONCEPT_REFERENCE_PARTS = Regex("""([ci]):([0-9a-fA-F-]+)/(-?\d+)(?::(.+)|\((.+)\))""")
+        // Stereotypes of models MPS generates; a near-miss hint does not offer them for a bare name.
+        private val GENERATED_STEREOTYPES = setOf("descriptor", "java_stub")
+        // `r:<uuid>` or `r:<uuid>/<node-id>` without the `(model name)` part (D271).
+        private val NAMELESS_MODEL_REFERENCE = Regex("""(r:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?:/([^/()\s]+))?""")
 
         /**
          * Default inline/temp-file cut-off for read tools that expose a `maxInlineBytes`
@@ -202,6 +208,7 @@ abstract class AbstractOps : McpToolset {
         protected const val MAX_PROBLEM_NODES_PER_MESSAGE: Int = 5
         protected const val MAX_INFO_QUICK_FIX_IDS: Int = 3
         protected const val MAX_PROBLEM_MESSAGE_CHARS: Int = 300
+        protected const val MAX_PROBLEM_NODE_NAME_CHARS: Int = 80
         protected const val MAX_INTERNAL_ERROR_DETAIL_CHARS: Int = 500
 
         /**
@@ -348,6 +355,22 @@ abstract class AbstractOps : McpToolset {
         internal fun structureQualifiedName(concept: SAbstractConcept): String {
             return concept.language.qualifiedName + ".structure." + concept.name
         }
+
+        /**
+         * Suffixes for an unknown-feature rejection that name the features [concept] does have,
+         * inherited ones included, so the retry needs no mps_mcp_get_concept_details call (D128).
+         */
+        internal fun knownPropertiesSuffix(concept: SAbstractConcept): String =
+            knownFeaturesSuffix("properties", concept.properties.map { it.name })
+
+        internal fun knownChildRolesSuffix(concept: SAbstractConcept): String =
+            knownFeaturesSuffix("child roles", concept.containmentLinks.map { it.name })
+
+        internal fun knownReferenceRolesSuffix(concept: SAbstractConcept): String =
+            knownFeaturesSuffix("reference roles", concept.referenceLinks.map { it.name })
+
+        private fun knownFeaturesSuffix(kind: String, names: List<String>): String =
+            if (names.isEmpty()) "; it has no $kind" else "; its $kind are: " + names.distinct().joinToString(", ") { "'$it'" }
     }
 
     // ---- helpers ----
@@ -366,7 +389,7 @@ abstract class AbstractOps : McpToolset {
                 add("details", GSON.toJsonTree(details))
             }
             if (warnings.isNotEmpty()) {
-                add("warnings", GSON.toJsonTree(warnings))
+                add("warnings", GSON.toJsonTree(collapseRepeatedWarnings(warnings)))
             }
         }.toString()
     }
@@ -392,7 +415,7 @@ abstract class AbstractOps : McpToolset {
             obj.add("details", GSON.toJsonTree(details))
         }
         if (warnings.isNotEmpty()) {
-            obj.add("warnings", GSON.toJsonTree(warnings))
+            obj.add("warnings", GSON.toJsonTree(collapseRepeatedWarnings(warnings)))
         }
         return obj.toString()
     }
@@ -901,7 +924,9 @@ abstract class AbstractOps : McpToolset {
         }
 
         val model = resolveModel(mpsProject.repository, modelReference)
-            ?: return EditableModelResolution.Err(errJson("Model '$modelReference' not found", McpErrorCode.NOT_FOUND))
+            ?: return EditableModelResolution.Err(
+                errJson("Model '$modelReference' not found." + referenceNearMissHint(mpsProject, modelReference), McpErrorCode.NOT_FOUND)
+            )
         transientModelRefusal(mpsProject.repository, model, "Model '$modelReference'")?.let { return EditableModelResolution.Err(it) }
         if (model !is EditableSModel) {
             return EditableModelResolution.Err(errJson("Model '$modelReference' is not editable", McpErrorCode.NOT_EDITABLE))
@@ -1199,8 +1224,9 @@ abstract class AbstractOps : McpToolset {
      * [ConceptHint] for a `concept` / `conceptReference` pair that resolved to no concept a node can
      * have. A candidate owned by another open project carries the foreign-project markers in
      * `details.suggestions` and ` (project <name>)` in the message; it is only a name to retry with,
-     * never a write target (the writer still resolves the target model in the selected project). Interface concepts are never offered, since no rejecting site accepts one, nor are the
-     * concepts [accept] refuses (a root needs a rootable one). When [concreteRequired], an abstract
+     * never a write target (the writer still resolves the target model in the selected project).
+     * Interface concepts are offered only with [includeInterfaces], since no node-creating site
+     * accepts one, and the concepts [accept] refuses never are (a root needs a rootable one). When [concreteRequired], an abstract
      * candidate is kept but marked, so `Type` tells the caller to name a concrete subconcept rather
      * than vanishing from the list.
      *
@@ -1208,6 +1234,12 @@ abstract class AbstractOps : McpToolset {
      * `c:<language>/<id>(<qualified name>)` reference, else from a [conceptReference] that is not a
      * `c:` reference at all; a bare `c:<language>/<id>` has no name worth matching. A failure while
      * ranking yields [ConceptHint.NONE]: the hint must never replace the rejection it decorates.
+     *
+     * A named `c:` reference whose id names another concept than its name was refused for that
+     * conflict, not because nothing matched (D115): the message then names the id's concept first
+     * (`; its id names <qualified name> (<reference>), not <name>`), and `details.idNames` carries it
+     * as `{qualifiedName, conceptReference}`. [includeInterfaces] lets a site that accepts an
+     * interface concept (FIND_INSTANCES) be offered one.
      */
     protected fun conceptHint(
         repository: SRepository,
@@ -1215,20 +1247,31 @@ abstract class AbstractOps : McpToolset {
         concept: String?,
         conceptReference: String?,
         concreteRequired: Boolean = false,
+        includeInterfaces: Boolean = false,
         accept: (SAbstractConcept) -> Boolean = { true }
     ): ConceptHint {
         val name = concept?.takeIf { it.isNotBlank() } ?: conceptReference?.let { nameInConceptReference(it) } ?: return ConceptHint.NONE
+        val facade = PersistenceFacade.getInstance()
+        val idConflict = conceptReference?.let { conceptNamedOnlyById(repository, it) }
+        val conflictSuffix = idConflict?.let { "; its id names ${structureQualifiedName(it)} (${facade.asString(it)}), not $name" } ?: ""
+        val conflictDetails: Map<String, Any?> = idConflict?.let {
+            mapOf("idNames" to JsonObject().apply {
+                addProperty("qualifiedName", structureQualifiedName(it))
+                addProperty("conceptReference", facade.asString(it))
+            })
+        } ?: emptyMap()
         val cache = ProjectMembershipCache(currentProject)
         val candidates = try {
             conceptSuggestions(repository, cache)
-                .suggest(name, MAX_REJECTION_SUGGESTIONS, ConceptSuggestions.Mode.REJECTION) { it !is SInterfaceConcept && accept(it) }
+                .suggest(name, MAX_REJECTION_SUGGESTIONS, ConceptSuggestions.Mode.REJECTION) {
+                    (includeInterfaces || it !is SInterfaceConcept) && accept(it)
+                }
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             logger.warn("Could not rank concept suggestions for '$name'", e)
-            return ConceptHint.NONE
+            return ConceptHint(conflictSuffix, conflictDetails)
         }
-        if (candidates.isEmpty()) return ConceptHint.NONE
-        val facade = PersistenceFacade.getInstance()
+        if (candidates.isEmpty()) return ConceptHint(conflictSuffix, conflictDetails)
         val markedAbstract = { c: SAbstractConcept -> concreteRequired && c is SConcept && c.isAbstract }
         val suggestions = JsonArray()
         val foreignOwner = { c: SAbstractConcept -> cache.ownerOfConcept(repository, c)?.takeIf { cache.isForeign(it) } }
@@ -1247,7 +1290,7 @@ abstract class AbstractOps : McpToolset {
             structureQualifiedName(c) + (if (markedAbstract(c)) " (abstract)" else "") +
                 (foreignOwner(c)?.let { " (project ${it.name})" } ?: "")
         }
-        return ConceptHint(". Closest concepts: $names", mapOf("suggestions" to suggestions))
+        return ConceptHint("$conflictSuffix. Closest concepts: $names", conflictDetails + ("suggestions" to suggestions))
     }
 
     private fun nameInConceptReference(ref: String): String? {
@@ -2317,7 +2360,9 @@ abstract class AbstractOps : McpToolset {
             val childrenInRole = childrenByRole[link] ?: emptyList()
             if (childrenInRole.isEmpty() && link.isOptional) continue
 
-            val childRole = if (link.isValid) {
+            // A `names` projection keeps only the role's name: the link's target type, cardinality
+            // and doc repeat for every role of every node and dominated the payload (study defect D131).
+            val childRole = if (link.isValid && !projection.names) {
                 containmentLinkInfoJsonObject(link, repository, includeDeprecated = true, currentProject = currentProject, cache = c)
             } else {
                 JsonObject().apply { addProperty("role", link.name) }
@@ -2574,9 +2619,38 @@ abstract class AbstractOps : McpToolset {
         obj.addProperty("conceptReference", PersistenceFacade.getInstance().asString(node.concept))
         addContainingProjectIfForeign(obj, currentProject, node, cache = c)
         repository?.let { addContainingProjectIfForeign(obj, currentProject, node.concept, it, "concept", c) }
+        // A concept that is not loaded declares nothing: its stored references and child roles are listed
+        // without `declared`, since they may well be declared once the language is built.
+        val conceptLoaded = node.concept.isValid
+        if (!conceptLoaded) obj.addProperty("conceptLoaded", false)
 
+        // Stored values of properties the concept does not declare (deleted from the structure), listed
+        // below with declared:false. Not for a node whose concept is not loaded: it declares nothing.
+        val declaredPropertyNames = node.concept.properties.mapTo(HashSet()) { it.name }
+        val undeclaredStored = if (!conceptLoaded) emptyList() else node.properties.filter {
+            it.name !in declaredPropertyNames && !node.getProperty(it).isNullOrEmpty()
+        }
+        val listedPropertyNames = declaredPropertyNames + undeclaredStored.map { it.name }
+        // References and child roles the node stores but its concept does not declare, listed after the
+        // declared ones with declared:false (print_node marks them the same way, D89); their children
+        // are visited too, so a tree report does not drop a subtree in a deleted role (D294).
+        val declaredReferenceLinks = node.concept.referenceLinks.toList()
+        val undeclaredReferences = node.references.filter { it.link !in declaredReferenceLinks }
+        val childrenByRole = node.children.groupBy { it.containmentLink }
+        val declaredContainmentLinks = node.concept.containmentLinks.toList()
+        val undeclaredContainmentLinks = childrenByRole.keys.filterNotNull().filter { it !in declaredContainmentLinks }
+        val listedLinkTargets = (declaredReferenceLinks + undeclaredReferences.map { it.link } +
+            declaredContainmentLinks + undeclaredContainmentLinks).map { ReferenceMessageTarget(it) }
+        // A problem on a feature no entry below shows goes to the node level, so a counted error always
+        // has its message (D275).
         val nodeLevelProblems = problemsByTarget
-            .filter { it.key !is PropertyMessageTarget && it.key !is ReferenceMessageTarget }
+            .filter { (target, _) ->
+                when (target) {
+                    is PropertyMessageTarget -> target.role !in listedPropertyNames
+                    is ReferenceMessageTarget -> listedLinkTargets.none { target.sameAs(it) }
+                    else -> true
+                }
+            }
             .values
             .flatten()
         obj.add("problems", nodeProblemsJsonArray(nodeLevelProblems, repository))
@@ -2602,6 +2676,17 @@ abstract class AbstractOps : McpToolset {
                 problemArray.add(errorProblemJsonObject("Property value is invalid"))
             }
             propObj.add("problems", problemArray)
+            properties.add(propObj)
+        }
+        // The structure checker reports an undeclared stored property on a PropertyMessageTarget of
+        // its name, which the loop above never reaches, so the error was counted with no message (D275).
+        for (prop in undeclaredStored) {
+            val propProblems = problemsByTarget.filter { (it.key as? PropertyMessageTarget)?.role == prop.name }.values.flatten()
+            val propObj = JsonObject()
+            propObj.addProperty("name", prop.name)
+            propObj.addProperty("declared", false)
+            propObj.addProperty("value", node.getProperty(prop) ?: "")
+            propObj.add("problems", nodeProblemsJsonArray(propProblems, repository))
             properties.add(propObj)
         }
         obj.add("properties", properties)
@@ -2636,11 +2721,32 @@ abstract class AbstractOps : McpToolset {
             refObj.add("problems", nodeProblemsJsonArray(refProblems, repository))
             references.add(refObj)
         }
+        for (ref in undeclaredReferences) {
+            val link = ref.link
+            val refObj = if (link.isValid) {
+                referenceLinkJsonObject(link, repository, includeDeprecated = false, currentProject = currentProject, cache = c)
+            } else {
+                JsonObject().apply { addProperty("role", link.name) }
+            }
+            if (conceptLoaded) refObj.addProperty("declared", false)
+            val targetNode = SNodeOperations.getTargetNodeSilently(ref)
+            if (targetNode != null) {
+                refObj.addProperty("target", targetNode.name ?: targetNode.presentation)
+                refObj.addProperty("targetReference", PersistenceFacade.getInstance().asString(targetNode.reference))
+                addContainingProjectIfForeign(refObj, currentProject, targetNode, "target", c)
+            }
+            else {
+                refObj.add("target", JsonNull.INSTANCE)
+                refObj.addProperty("targetReference", PersistenceFacade.getInstance().asString(ref.targetNodeReference))
+            }
+            val refTarget = ReferenceMessageTarget(link)
+            refObj.add("problems", nodeProblemsJsonArray(problemsByTarget.filter { it.key.sameAs(refTarget) }.values.flatten(), repository))
+            references.add(refObj)
+        }
         obj.add("references", references)
 
         val children = JsonArray()
-        val childrenByRole = node.children.groupBy { it.containmentLink }
-        for (link in node.concept.containmentLinks) {
+        for (link in declaredContainmentLinks + undeclaredContainmentLinks) {
             val childrenInRole = childrenByRole[link] ?: emptyList()
             // ReferenceMessageTarget wraps an SAbstractLink, so use sameAs to compare by the underlying
             // link rather than by name — a containment link and a reference link can share a name.
@@ -2648,7 +2754,12 @@ abstract class AbstractOps : McpToolset {
             val roleProblems = problemsByTarget.filter { it.key.sameAs(roleTarget) }.values.flatten()
             if (childrenInRole.isEmpty() && link.isOptional && roleProblems.isEmpty()) continue
 
-            val roleObj = containmentLinkInfoJsonObject(link, repository, includeDeprecated = false, currentProject = currentProject, cache = c)
+            val roleObj = if (link.isValid) {
+                containmentLinkInfoJsonObject(link, repository, includeDeprecated = false, currentProject = currentProject, cache = c)
+            } else {
+                JsonObject().apply { addProperty("role", link.name) }
+            }
+            if (conceptLoaded && link in undeclaredContainmentLinks) roleObj.addProperty("declared", false)
             roleObj.add("problems", nodeProblemsJsonArray(roleProblems, repository))
             if (deep) {
                 val nodes = JsonArray()
@@ -2705,11 +2816,19 @@ abstract class AbstractOps : McpToolset {
     protected data class ProblemCounts(val errors: Int, val warnings: Int)
 
     /**
+     * Concept short name and name (stored name, else presentation, cut at [MAX_PROBLEM_NODE_NAME_CHARS];
+     * null when blank) of a node a [ProblemTally] lists (D126).
+     */
+    protected class ProblemNodeLabel(val concept: String, val name: String?)
+
+    /**
      * One distinct `(severity, message)` group in a [ProblemSummary], in first-occurrence order.
      * [count] counts report items; [nodes] holds the distinct reporting nodes in first-occurrence
      * order, so it can be shorter than [count] (a node reporting the text twice, or model-level
      * items without a node). [node] is the first of them (D119). [quickFixIds] is filled only by
-     * [infoSummary]: the quick-fix ids found on [node] (D118).
+     * [infoSummary]: the quick-fix ids found on [node] (D118). [labels] holds a [ProblemNodeLabel]
+     * for each node of [nodes] that was at hand when it was tallied (D126); a node without one is
+     * rendered by reference only.
      */
     protected class ProblemTally(
         val severity: MessageStatus,
@@ -2718,12 +2837,24 @@ abstract class AbstractOps : McpToolset {
         val nodes: LinkedHashSet<SNodeReference>,
         var hasQuickFix: Boolean,
         val quickFixIds: LinkedHashSet<String> = LinkedHashSet(),
+        val labels: HashMap<SNodeReference, ProblemNodeLabel> = HashMap(),
     ) {
         constructor(severity: MessageStatus, message: String, count: Int, node: SNodeReference?, hasQuickFix: Boolean) :
             this(severity, message, count, LinkedHashSet<SNodeReference>().also { if (node != null) it.add(node) }, hasQuickFix)
 
         val node: SNodeReference?
             get() = nodes.firstOrNull()
+    }
+
+    /** The [ProblemNodeLabel] of [node]; a presentation that throws yields no name, never a failed check (D126). */
+    protected fun problemNodeLabel(node: SNode): ProblemNodeLabel {
+        val name = node.name ?: try {
+            node.presentation
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+        return ProblemNodeLabel(node.concept.name, name?.takeIf { it.isNotBlank() }?.let { truncateProblemMessage(it, MAX_PROBLEM_NODE_NAME_CHARS) })
     }
 
     /** Error/warning counts plus distinct-message [tallies] (in first-occurrence order) for [problemSummary]. */
@@ -2752,7 +2883,8 @@ abstract class AbstractOps : McpToolset {
         var warnings = 0
         val tallies = LinkedHashMap<Pair<MessageStatus, String>, ProblemTally>()
 
-        fun record(severity: MessageStatus, message: String, nodeRef: SNodeReference?, hasQuickFix: Boolean) {
+        fun record(severity: MessageStatus, message: String, n: SNode, hasQuickFix: Boolean) {
+            val nodeRef = n.reference
             when (severity) {
                 MessageStatus.ERROR -> errors++
                 MessageStatus.WARNING -> warnings++
@@ -2763,30 +2895,32 @@ abstract class AbstractOps : McpToolset {
             val existing = tallies[key]
             if (existing != null) {
                 existing.count++
-                if (nodeRef != null) existing.nodes.add(nodeRef)
+                existing.nodes.add(nodeRef)
+                existing.labels.getOrPut(nodeRef) { problemNodeLabel(n) }
                 if (hasQuickFix) existing.hasQuickFix = true
             } else {
-                tallies[key] = ProblemTally(severity, message, 1, nodeRef, hasQuickFix)
+                val created = ProblemTally(severity, message, 1, nodeRef, hasQuickFix)
+                created.labels[nodeRef] = problemNodeLabel(n)
+                tallies[key] = created
             }
         }
 
         fun visit(n: SNode) {
             val nodeProblems = problems[n] ?: emptyList()
-            val nodeRef = n.reference
             for (item in nodeProblems) {
                 if (isProblemSeverity(item.severity)) {
                     val hasFix = QuickFixReportItem.FLAVOUR_QUICKFIX.getCollection(item).isNotEmpty()
-                    record(item.severity, item.message, nodeRef, hasFix)
+                    record(item.severity, item.message, n, hasFix)
                 }
             }
             for (prop in n.concept.properties) {
                 val propertyState = getPropertyState(n, prop)
                 if (propertyState.isEmptyEnum) {
-                    record(MessageStatus.ERROR, "Empty enumeration property: '${prop.name}'", nodeRef, false)
+                    record(MessageStatus.ERROR, "Empty enumeration property: '${prop.name}'", n, false)
                 }
                 val propProblems = nodeProblems.filter { (it.messageTarget as? PropertyMessageTarget)?.role == prop.name }
                 if (propertyState.isInvalid && propProblems.none { it.message.contains("invalid", ignoreCase = true) }) {
-                    record(MessageStatus.ERROR, "Property value is invalid: '${prop.name}'", nodeRef, false)
+                    record(MessageStatus.ERROR, "Property value is invalid: '${prop.name}'", n, false)
                 }
             }
             for (child in n.children) visit(child)
@@ -2806,8 +2940,9 @@ abstract class AbstractOps : McpToolset {
      * Counts and tallies `ERROR`/`WARNING` model-level problems for a module `perRoot` row (D83 §2).
      * For a [NodeReportItem], `node` is its node; otherwise `node` is null. `hasQuickFix` is always
      * false because [modelWithProblemsJsonObject] never lists quick fixes on model-level items (§1).
+     * With [repository], a node item's node is resolved for its [ProblemNodeLabel] (D126).
      */
-    protected fun modelProblemSummary(modelProblems: List<ModelReportItem>): ProblemSummary {
+    protected fun modelProblemSummary(modelProblems: List<ModelReportItem>, repository: SRepository? = null): ProblemSummary {
         var errors = 0
         var warnings = 0
         val tallies = LinkedHashMap<Pair<MessageStatus, String>, ProblemTally>()
@@ -2818,18 +2953,19 @@ abstract class AbstractOps : McpToolset {
                 else -> continue
             }
             val key = problem.severity to problem.message
-            val existing = tallies[key]
-            if (existing != null) {
-                existing.count++
-                (problem as? NodeReportItem)?.node?.let { existing.nodes.add(it) }
-            } else {
-                tallies[key] = ProblemTally(
-                    problem.severity,
-                    problem.message,
-                    1,
-                    (problem as? NodeReportItem)?.node,
-                    false,
-                )
+            val ref = (problem as? NodeReportItem)?.node
+            val tally = tallies[key]?.also {
+                it.count++
+                ref?.let { r -> it.nodes.add(r) }
+            } ?: ProblemTally(problem.severity, problem.message, 1, ref, false).also { tallies[key] = it }
+            if (ref != null && repository != null && ref !in tally.labels) {
+                val resolved = try {
+                    ref.resolve(repository)
+                } catch (e: Exception) {
+                    rethrowIfCancellation(e)
+                    null
+                }
+                if (resolved != null) tally.labels[ref] = problemNodeLabel(resolved)
             }
         }
         return ProblemSummary(errors, warnings, tallies)
@@ -2845,10 +2981,19 @@ abstract class AbstractOps : McpToolset {
             if (existing != null) {
                 existing.count += t.count
                 existing.nodes.addAll(t.nodes)
+                t.labels.forEach { (ref, label) -> existing.labels.putIfAbsent(ref, label) }
                 if (t.hasQuickFix) existing.hasQuickFix = true
                 // An existing key keeps its own quickFixIds: they are its first node's (D118).
             } else {
-                into[key] = ProblemTally(t.severity, t.message, t.count, LinkedHashSet(t.nodes), t.hasQuickFix, LinkedHashSet(t.quickFixIds))
+                into[key] = ProblemTally(
+                    severity = t.severity,
+                    message = t.message,
+                    count = t.count,
+                    nodes = LinkedHashSet(t.nodes),
+                    hasQuickFix = t.hasQuickFix,
+                    quickFixIds = LinkedHashSet(t.quickFixIds),
+                    labels = HashMap(t.labels),
+                )
             }
         }
     }
@@ -2875,6 +3020,8 @@ abstract class AbstractOps : McpToolset {
                     it.nodes.add(nodeRef)
                 } ?: ProblemTally(item.severity, item.message, 1, nodeRef, false).also { tallies[key] = it }
                 if (tally.node == nodeRef) {
+                    // infoMessages write only `node` (D126): label just that one.
+                    tally.labels.getOrPut(nodeRef) { problemNodeLabel(n) }
                     QuickFixReportItem.FLAVOUR_QUICKFIX.getCollection(item).mapTo(tally.quickFixIds) { quickFixId(it) }
                 }
             }
@@ -2885,8 +3032,8 @@ abstract class AbstractOps : McpToolset {
     }
 
     /**
-     * Adds `infoMessages` (at most [MAX_PROBLEM_MESSAGES_PER_ROW] groups, `node` and `moreNodes` only,
-     * up to [MAX_INFO_QUICK_FIX_IDS] `quickFixIds` each) and `moreInfoMessages` to [details]. No-op
+     * Adds `infoMessages` (at most [MAX_PROBLEM_MESSAGES_PER_ROW] groups, `node` (with `nodeConcept` /
+     * `nodeName`) and `moreNodes` only, up to [MAX_INFO_QUICK_FIX_IDS] `quickFixIds` each) and `moreInfoMessages` to [details]. No-op
      * when [tallies] is empty (D118).
      */
     protected fun addInfoMessages(details: MutableMap<String, Any?>, tallies: Collection<ProblemTally>) {
@@ -2918,6 +3065,8 @@ abstract class AbstractOps : McpToolset {
      * (omitted at 1, where it would only repeat `node`) and the distinct nodes not listed in
      * `node`/`nodes` in `moreNodes` (D119). With [quickFixIdsPerMessage] > 0, a tally's non-empty
      * [ProblemTally.quickFixIds] are listed (first [quickFixIdsPerMessage]) in `quickFixIds` (D118).
+     * Beside `node` it writes `nodeConcept` and `nodeName` (when known); each `nodes` entry is
+     * `{reference, concept?, name?}` (D126).
      */
     protected fun messagesJsonArray(
         tallies: Collection<ProblemTally>,
@@ -2936,10 +3085,22 @@ abstract class AbstractOps : McpToolset {
                 addProperty("message", truncateProblemMessage(tally.message))
                 addProperty("count", tally.count)
                 tally.node?.let { addProperty("node", PersistenceFacade.getInstance().asString(it)) }
+                tally.node?.let { tally.labels[it] }?.let { label ->
+                    addProperty("nodeConcept", label.concept)
+                    if (label.name != null) addProperty("nodeName", label.name)
+                }
                 if (tally.nodes.size > 1) {
                     if (nodesPerMessage > 1) {
                         add("nodes", JsonArray().also { nodes ->
-                            tally.nodes.take(nodesPerMessage).forEach { nodes.add(PersistenceFacade.getInstance().asString(it)) }
+                            tally.nodes.take(nodesPerMessage).forEach { ref ->
+                                nodes.add(jsonObject {
+                                    addProperty("reference", PersistenceFacade.getInstance().asString(ref))
+                                    tally.labels[ref]?.let { label ->
+                                        addProperty("concept", label.concept)
+                                        if (label.name != null) addProperty("name", label.name)
+                                    }
+                                })
+                            }
                         })
                     }
                     if (tally.nodes.size > nodesPerMessage) addProperty("moreNodes", tally.nodes.size - nodesPerMessage)
@@ -2977,8 +3138,8 @@ abstract class AbstractOps : McpToolset {
      * Picks the inline `perRoot` form that fits [maxInlineBytes] (D83 §3, D119):
      * 1. Up to [MAX_PROBLEM_MESSAGES_PER_ROW] (5) distinct messages per row, each with up to
      *    [MAX_PROBLEM_NODES_PER_MESSAGE] (5) distinct nodes.
-     * 2. 5 messages per row with 1 node each (no `nodes`, only `moreNodes`) if form 1 exceeds
-     *    [maxInlineBytes] and some message has more than one node — nodes are cut before messages.
+     * 2. 5 messages per row with 1 node each (no `nodes`, only `moreNodes`; `node` keeps `nodeConcept` /
+     *    `nodeName`) if form 1 exceeds [maxInlineBytes] and some message has more than one node — nodes are cut before messages.
      * 3. Up to 1 message per row (plus `moreMessages`) with 1 node each.
      * 4. Form 1 again when form 3 also exceeds [maxInlineBytes], so [finalizeResult] writes the full
      *    payload to the temp file.
@@ -3910,7 +4071,80 @@ abstract class AbstractOps : McpToolset {
         return ref
     }
 
-    protected fun resolveConcept(repository: SRepository, conceptRef: String): SAbstractConcept? {
+    /**
+     * A `c:<language>/<id>` reference (`i:` for an interface concept) that also names its concept, in
+     * the serialized `:<qualified name>` form or the node-reference-style `(<qualified name>)` form.
+     * [canonical] is the serialized form whatever the input form was.
+     */
+    private class NamedConceptReference(val canonical: String, val language: String, val name: String) {
+        /** Whether [name] is [concept]'s structure-qualified, language-qualified or short name. */
+        fun names(concept: SAbstractConcept): Boolean =
+            name == structureQualifiedName(concept) ||
+                name == concept.language.qualifiedName + "." + concept.name || name == concept.name
+
+        /** Whether [concept] belongs to the language this reference's id part names. */
+        fun inLanguageOf(concept: SAbstractConcept): Boolean =
+            PersistenceFacade.getInstance().asString(concept).substringAfter(':').substringBefore('/').equals(language, ignoreCase = true)
+
+        companion object {
+            fun parse(ref: String): NamedConceptReference? {
+                val match = NAMED_CONCEPT_REFERENCE_PARTS.matchEntire(ref) ?: return null
+                val (kind, language, id) = match.destructured
+                val name = (match.groups[4] ?: match.groups[5])?.value ?: return null
+                return NamedConceptReference("$kind:$language/$id:$name", language, name)
+            }
+        }
+    }
+
+    /**
+     * Resolves a concept reference through [resolve], holding a [NamedConceptReference]'s id and name
+     * to the same concept (study defect D115). The id decides, as it does for MPS itself, but a hit is
+     * kept only when the name agrees: a mis-copied id that happens to name another concept must not
+     * answer for that concept, so the conflict resolves to nothing and the caller's "not found"
+     * rejection explains it ([conceptHint]). An id that names no concept of a real language falls
+     * back to a qualified name of a concept in that same language: a mistyped concept id is what the
+     * caller got wrong. A short name is too weak to stand in for the id, and a name whose concept
+     * lies in another language than the reference's language part stays unresolved, so a reference
+     * with an invented language is never answered (or imported) by the name it carries. Any other
+     * reference goes to [resolve] unchanged.
+     */
+    private inline fun <T : Any> resolveAgreeingWithName(
+        conceptRef: String,
+        conceptOf: (T) -> SAbstractConcept?,
+        resolve: (String) -> T?
+    ): T? {
+        val named = NamedConceptReference.parse(conceptRef) ?: return resolve(conceptRef)
+        val byId = resolve(named.canonical)
+            ?: return if (named.name.contains('.')) {
+                resolve(named.name)?.takeIf { hit -> conceptOf(hit)?.let { named.inLanguageOf(it) } == true }
+            } else {
+                null
+            }
+        val concept = conceptOf(byId) ?: return byId
+        return byId.takeIf { named.names(concept) }
+    }
+
+    /**
+     * The concept a [NamedConceptReference]'s id names when its name names another one (D115), for the
+     * rejection of a reference [resolveAgreeingWithName] refused; null for any other reference.
+     */
+    private fun conceptNamedOnlyById(repository: SRepository, conceptRef: String): SAbstractConcept? {
+        val named = NamedConceptReference.parse(conceptRef) ?: return null
+        val byId = try {
+            resolveConceptNodeInModulesUnchecked(repository, named.canonical, nameLookupModules(repository)) { true }
+                ?.let { MetaAdapterByDeclaration.getConcept(it) }
+                ?: resolveConceptUnchecked(repository, named.canonical)
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+        return byId?.takeIf { !named.names(it) }
+    }
+
+    protected fun resolveConcept(repository: SRepository, conceptRef: String): SAbstractConcept? =
+        resolveAgreeingWithName(conceptRef, { it }) { resolveConceptUnchecked(repository, it) }
+
+    private fun resolveConceptUnchecked(repository: SRepository, conceptRef: String): SAbstractConcept? {
         refreshRegistries(repository)
         val facade = PersistenceFacade.getInstance()
         var registeredConcept: SAbstractConcept? = null
@@ -4011,6 +4245,15 @@ abstract class AbstractOps : McpToolset {
         }
 
     private fun resolveConceptNodeInModules(
+        repository: SRepository,
+        conceptRef: String,
+        modules: Iterable<SModule>,
+        acceptResolvedNode: (SNode) -> Boolean
+    ): SNode? = resolveAgreeingWithName(conceptRef, { declaration ->
+        if (declaration.concept.isSubConceptOf(SNodeUtil.concept_AbstractConceptDeclaration)) MetaAdapterByDeclaration.getConcept(declaration) else null
+    }) { resolveConceptNodeInModulesUnchecked(repository, it, modules, acceptResolvedNode) }
+
+    private fun resolveConceptNodeInModulesUnchecked(
         repository: SRepository,
         conceptRef: String,
         modules: Iterable<SModule>,
@@ -4171,6 +4414,9 @@ abstract class AbstractOps : McpToolset {
         repository.modules.filterNot { it is TransientSModule }
 
     protected fun resolveModel(repository: SRepository, modelReference: String): SModel? {
+        completeNamelessModelReference(repository, modelReference)?.let { completed ->
+            return if (completed.isNode) null else resolveModel(repository, completed.text)
+        }
         // 1. Try as a model reference
         try {
             val ref = withoutInvalidModule(PersistenceFacade.getInstance().createModelReference(modelReference))
@@ -4204,6 +4450,9 @@ abstract class AbstractOps : McpToolset {
             (model.name.longName == modelReference && model.name.stereotype.isEmpty())
 
     protected fun resolveModel(mpsProject: MPSProject, modelReference: String, projectOnly: Boolean = true): SModel? {
+        completeNamelessModelReference(mpsProject.repository, modelReference)?.let { completed ->
+            return if (completed.isNode) null else resolveModel(mpsProject, completed.text, projectOnly)
+        }
         // 1. Try as a model reference
         try {
             val ref = withoutInvalidModule(PersistenceFacade.getInstance().createModelReference(modelReference))
@@ -4232,6 +4481,80 @@ abstract class AbstractOps : McpToolset {
     protected fun resolveModelPreferringProject(mpsProject: MPSProject, modelReference: String): SModel? =
         resolveModel(mpsProject, modelReference, projectOnly = true)
             ?: resolveModel(mpsProject.repository, modelReference)
+
+    /** The model a persistent [modelReference] resolves to in the project's repository; null for a bare name. */
+    protected fun resolveModelByReference(mpsProject: MPSProject, modelReference: String): SModel? =
+        try {
+            withoutInvalidModule(PersistenceFacade.getInstance().createModelReference(modelReference)).resolve(mpsProject.repository)
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+
+    /**
+     * Every model of the repository a bare [name] addresses (by the rules of [modelNameMatches]), the project's included.
+     * Unlike [resolveModelPreferringProject], which returns the first match, this lets a caller notice that a name is
+     * ambiguous: a Java stub package such as `jetbrains.mps.smodel.language@java_stub` is a model of every module whose
+     * jars contain that package.
+     */
+    protected fun modelsNamed(mpsProject: MPSProject, name: String): List<SModel> =
+        nameLookupModules(mpsProject.repository).flatMap { module -> module.models.filter { modelNameMatches(it, name) } }
+            .distinctBy { it.reference }
+
+    /** Whether a bare [name] addresses the model [ref] points to, by the rules of [modelNameMatches]. */
+    protected fun modelReferenceNamed(ref: SModelReference, name: String): Boolean =
+        ref.name.value == name || (ref.name.longName == name && ref.name.stereotype.isEmpty())
+
+    /**
+     * [text] as `r:<uuid>` or `r:<uuid>/<node-id>` without the `(model name)` part that
+     * `PersistenceFacade` requires ("Incomplete model reference"), completed with the reference of
+     * the model that has that globally unique id: `r:<uuid>(<model>)` or `r:<uuid>(<model>)/<node-id>`,
+     * without a module part (an `r:` id is globally unique, see [withoutInvalidModule]). The uuid
+     * alone names the model, so the completed form addresses what the caller meant (D271). Null for
+     * any other shape and when no model of [repository] has that id. Run in a read action.
+     */
+    protected fun completeNamelessModelReference(repository: SRepository, text: String): NamelessCompletion? {
+        val match = NAMELESS_MODEL_REFERENCE.matchEntire(text.trim()) ?: return null
+        val modelId = try {
+            PersistenceFacade.getInstance().createModelId(match.groupValues[1])
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            return null
+        }
+        val model = repository.getModel(modelId) ?: return null
+        val facade = PersistenceFacade.getInstance()
+        val modelRef = facade.asString(facade.createModelReference(null, model.reference.modelId, model.name))
+        val nodePart = match.groups[2]?.value
+        return NamelessCompletion(if (nodePart != null) "$modelRef/$nodePart" else modelRef, isNode = nodePart != null)
+    }
+
+    /** [completeNamelessModelReference]'s result: the completed [text], a node reference when [isNode], else a model reference. */
+    protected class NamelessCompletion(val text: String, val isNode: Boolean)
+
+    /**
+     * For a model name or node reference that resolved to nothing, a sentence naming what the
+     * caller most likely meant, or "" (D271). A bare name without its stereotype gets the
+     * stereotyped models it could mean: `a.b.generator.templates` is `a.b.generator.templates@generator`,
+     * and `a.b.tests` (the stereotype written as a name segment) is `a.b@tests`. Not resolved
+     * silently: a deployed language's `<lang>@descriptor` model would then shadow the language
+     * module of that name (see [modelNameMatches]). Project models are offered before the rest.
+     */
+    protected fun referenceNearMissHint(mpsProject: MPSProject, text: String): String {
+        val name = text.trim()
+        if (name.isEmpty() || name.startsWith("r:") || name.startsWith("i:") || name.contains('(') || name.contains('@')) return ""
+        fun candidatesIn(modules: Iterable<SModule>): List<String> = modules.flatMap { it.models }.filter { model ->
+            val modelName = model.name
+            modelName.stereotype.isNotEmpty() && (
+                (modelName.longName == name && modelName.stereotype !in GENERATED_STEREOTYPES) ||
+                    (name.contains('.') && modelName.value == name.substringBeforeLast('.') + "@" + name.substringAfterLast('.'))
+                )
+        }.map { it.name.value }.distinct()
+        val candidates = candidatesIn(mpsProject.projectModulesWithGenerators)
+            .ifEmpty { candidatesIn(nameLookupModules(mpsProject.repository)) }
+        if (candidates.isEmpty()) return ""
+        val shown = candidates.take(5).joinToString(", ") { "'$it'" }
+        return " A stereotyped model is addressed by its full name, stereotype included: did you mean $shown?"
+    }
 
     protected fun resolveModule(repository: SRepository, moduleRef: String): SModule? {
         // 1. Try as a module reference
@@ -4373,6 +4696,9 @@ abstract class AbstractOps : McpToolset {
         if (nodeRefStr.startsWith("c:")) {
             throw McpInvalidReferenceException("Expected a node reference (r:... or i:...), but a concept reference was provided: $nodeRefStr")
         }
+        completeNamelessModelReference(repository, nodeRefStr)?.let { completed ->
+            return if (completed.isNode) resolveNodeReference(repository, completed.text) else null
+        }
         val facade = PersistenceFacade.getInstance()
         try {
             return withoutInvalidModule(facade.createNodeReference(nodeRefStr))
@@ -4413,6 +4739,9 @@ abstract class AbstractOps : McpToolset {
             throw McpInvalidReferenceException("Expected a node reference (r:... or i:...), but a concept reference was provided: $nodeRefStr")
         }
         val repository = mpsProject.repository
+        completeNamelessModelReference(repository, nodeRefStr)?.let { completed ->
+            return if (completed.isNode) resolveNodeReference(mpsProject, completed.text) else null
+        }
         val facade = PersistenceFacade.getInstance()
         try {
             val ref = withoutInvalidModule(facade.createNodeReference(nodeRefStr))
@@ -5700,6 +6029,32 @@ abstract class AbstractOps : McpToolset {
             logger.warn("Could not count the pending migrations after a language make", e)
             null
         }
+}
+
+private val SHORT_CONCEPT_NAME_WARNING =
+    Regex("""Short concept name '([^']+)' at (\S+) resolved to '([^']+)'; prefer the fully qualified name\.""")
+
+/**
+ * [warnings] with the per-node "Short concept name 'X' at <path> resolved to '…'" warnings of one
+ * name and resolved concept folded into one line that gives the first path and how many more there are, at the place
+ * of the first. A blueprint copied from a template names its concepts by short name throughout:
+ * 447 such lines made a 453-node insert answer 72 KB of warnings around 762 B of data (D273).
+ * Every other warning is kept as it is.
+ */
+internal fun collapseRepeatedWarnings(warnings: List<String>): List<String> {
+    val matches = warnings.map { SHORT_CONCEPT_NAME_WARNING.matchEntire(it) }
+    val counts = matches.filterNotNull().groupingBy { it.groupValues[1] to it.groupValues[3] }.eachCount()
+    if (counts.values.none { it > 1 }) return warnings
+    val emitted = HashSet<Pair<String, String>>()
+    return warnings.indices.mapNotNull { i ->
+        val match = matches[i] ?: return@mapNotNull warnings[i]
+        val key = match.groupValues[1] to match.groupValues[3]
+        if (!emitted.add(key)) return@mapNotNull null
+        val more = counts.getValue(key) - 1
+        if (more == 0) warnings[i]
+        else "Short concept name '${key.first}' at ${match.groupValues[2]} and $more more place${if (more == 1) "" else "s"} " +
+            "resolved to '${key.second}'; prefer the fully qualified name."
+    }
 }
 
 /**

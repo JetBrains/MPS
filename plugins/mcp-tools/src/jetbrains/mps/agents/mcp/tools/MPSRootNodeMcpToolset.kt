@@ -290,7 +290,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
             // iterating every model × root on the EDT would freeze the UI for seconds on
             // realistically-sized projects.
             executeBackgroundRead(mpsProject) {
-                val searchScope = when (val r = buildSearchScope(mpsProject, scope, scopeParams)) {
+                val searchScope = when (val r = buildSearchScope(mpsProject, scope, scopeParams, SEARCH_SCOPE_VALUES - "roots")) {
                     is SearchScopeResolution.Ok -> r.scope
                     is SearchScopeResolution.Err -> return@executeBackgroundRead r.errJson
                 }
@@ -370,6 +370,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                 val batchWarnings = mutableListOf<String>()
                 val gate = ConceptGate(mpsProject)
                 val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+                val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
                 for ((index, jsonObject) in jsonObjects.withIndex()) {
                     val indexLabel = if (jsonObjects.size > 1) " [$index]" else ""
                     val conceptElem = jsonObject.get("concept")
@@ -408,6 +409,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                             jsonObject, model, dryRun, "$", batchWarnings, mpsProject, gate,
                             requireRootable = true,
                             deferredWrites = deferredWrites,
+                            explicitTargets = explicitTargets,
                         )
                     } catch (t: Throwable) {
                         // The earlier roots of the batch were never attached; their imports go too.
@@ -434,7 +436,7 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                     val fixOutcomes = if (deferredWrites != null) HashMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>() else null
                     val deferredLinks = deferredWrites?.linkKeys() ?: emptySet()
                     for (newNode in preparedNodes) {
-                        fixResults.add(performFixReferences(mpsProject, newNode, fixOutcomes, deferredLinks))
+                        fixResults.add(performFixReferences(mpsProject, newNode, fixOutcomes, deferredLinks, explicitTargets))
                     }
                     if (deferredWrites != null) {
                         // Run after every root of the batch is attached and resolved, then take each
@@ -667,16 +669,18 @@ class MPSRootNodeMcpToolset : AbstractNodeOps() {
                 val updateWarnings = mutableListOf<String>()
                 val updateAddedLanguages = LinkedHashSet<SLanguage>()
                 val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+                val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
                 updateNodeFromBlueprint(
                     node, jsonObject, dryRun, warnings = updateWarnings, mpsProject = mpsProject,
                     addedLanguages = updateAddedLanguages,
                     deferredWrites = deferredWrites,
                     checkPropertiesOnDryRun = runConstraintHandlers,
+                    explicitTargets = explicitTargets,
                 )
                 val importedLanguages = addedUsedLanguagesDetails(updateAddedLanguages, mpsProject)
 
                 if (!dryRun) {
-                    val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, node, deferredWrites, updateWarnings)
+                    val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, node, deferredWrites, updateWarnings, explicitTargets)
                     saveModelAndModule(model)
                     okJson(withFixReferencesInfo(nodeInfoJsonObject(node, mpsProject), fixResult), warnings = updateWarnings, details = importedLanguages)
                 } else {

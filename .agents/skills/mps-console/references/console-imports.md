@@ -10,7 +10,7 @@ mps_mcp_model_dependency(modelReference: "console",
 ## Naming the models
 
 - **The console.** `modelReference: "console"` names the model of the Console's current editable tab, and `mps_mcp_model_dependency` and `mps_mcp_model_used_language` both accept it. A project model that is really named `console` then needs its persistent reference. The console model's own reference also works, but only in the full form the tools return (`<module-id>/r:<uuid>(TempModule…/ConsoleModel_…)`, module prefix included), and it changes on every plugin reload, so prefer the alias.
-- **The target.** A bare stub name such as `jetbrains.mps.ide.project@java_stub` can exist in more than one module. The name then picks one of them, maybe not the one the Java resolver binds to. Prefer the persistent reference: it is the `targetReference` of a resolved reference to the class (`mps_mcp_print_node`, JSON), minus the part from `/~` on.
+- **The target.** A bare stub name such as `jetbrains.mps.ide.project@java_stub` can exist in more than one module. `mps_mcp_model_dependency` then takes the one the console module already sees, or else a single one of this project, and otherwise refuses with `details.candidates` (each a `reference` and its `module`); the one it takes may still not be the one the Java resolver binds to. Prefer the persistent reference: it is the `targetReference` of a resolved reference to the class (`mps_mcp_print_node`, JSON), minus the part from `/~` on.
 
 ## What ADD and DELETE do
 

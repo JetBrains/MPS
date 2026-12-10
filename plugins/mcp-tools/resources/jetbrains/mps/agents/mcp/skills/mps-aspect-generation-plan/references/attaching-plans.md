@@ -25,7 +25,7 @@ Several DevKits on one model: only one may carry a main `Plan`; the others may c
 
 ## Solution route
 
-`mps_mcp_update_module(moduleName: "<solution>", operation: "SET_GENERATION_PLAN", planModel: "<plan model>")` adds or updates the solution's Custom Generation facet (type `generator`, setting `planModel`); other facets are kept. `mps_mcp_get_module_facets` shows it. The facet plan **shadows** every DevKit plan of the solution's models; a facet whose plan model does not resolve or is empty is ignored silently (PLAN warns).
+`mps_mcp_update_module(moduleName: "<solution>", operation: "SET_GENERATION_PLAN", planModel: "<plan model>")` adds or updates the solution's Custom Generation facet (type `generator`, setting `planModel`); other facets are kept. `mps_mcp_get_module_facets` shows it. The facet plan **shadows** every DevKit plan of the solution's models, `PlanContribution`s included (a contribution needs a DevKit main plan); a facet whose plan model does not resolve or is empty is ignored silently (PLAN warns).
 
 `mps_mcp_update_module_facet(facetType: "generator", settingsJson: {"planModel": "<model ref>"})` writes the same facet without the checks; any other key is ignored by the facet (the tool warns).
 

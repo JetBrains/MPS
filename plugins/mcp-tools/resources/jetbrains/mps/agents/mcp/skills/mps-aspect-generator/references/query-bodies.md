@@ -15,6 +15,8 @@ Every macro that needs source-driven logic plugs a subconcept of `TemplateQueryB
 | `ReferenceMacro_GetReferent` | `ReferenceMacro.referentFunction` | `node<>` (referenced target) | `node` |
 | `MapSrcMacro_MapperFunction` | `MapSrcNodeMacro.mapperFunction`, `MapSrcListMacro.mapperFunction` | `node<>` (mapped output) | `node`, `genContext`, `parentOutputNode` |
 | `BaseMappingRule_Condition` | `Reduction_MappingRule.conditionFunction`, `Root_MappingRule.conditionFunction` (rule-level, not macro) | `boolean` | `node`, `genContext` |
+| `MappingConfiguration_Condition` | `MappingConfiguration.condition` (the whole configuration; `references/mapping-configuration.md`) | `boolean` | `genContext` only (the model: `genContext.inputModel`) |
+| `DropAttributeRule_Condition` | `DropAttributeRule.condition` | `boolean` | `node` (the attribute, not the node it is attached to), `genContext` |
 
 All of them have a single `body` child of concept `jetbrains.mps.baseLanguage.structure.StatementList`. The implicit `node` parameter is concept `jetbrains.mps.lang.generator.structure.TemplateFunctionParameter_sourceNode` — reference it inside the body to access the matched source node (typed to the enclosing rule's / macro's `applicableConcept`). `genContext` is `jetbrains.mps.lang.generator.generationContext.structure.TemplateFunctionParameter_generationContext` (note the language).
 

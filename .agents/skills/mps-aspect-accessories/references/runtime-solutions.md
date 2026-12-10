@@ -30,12 +30,13 @@ Idiomatic split: **keep the stable part out of the templates** and generate thin
 
 A whole Kaja program reduces to "a `KajaFrame` subclass whose `perform()` is a sequence of runtime calls." The robot logic itself is never generated.
 
-## The three links you must wire
+## The links to wire
 
 | Link | Where | Tool |
 |---|---|---|
-| Language → runtime solution | language `.mpl` `<runtime>` block (the **Runtime** tab) | *no dedicated MCP tool* (see below) |
-| Generator → runtime solution | generator module `<dependency>`, scope `Default` | `mps_mcp_module_dependency` — so template bodies can **name** the runtime classes |
+| Language → runtime solution | language `.mpl` `<runtime>` block (the **Runtime** tab) | *no dedicated MCP tool*: one Console command, `references/descriptor-console-edits.md` |
+| Generator → runtime solution | implicit: a generator gets its language's runtime solutions as runtime dependencies once they are declared; an explicit generator `<dependency>` (scope `Default`) is harmless and needed only while the template is written before the declaration | `mps_mcp_module_dependency` when needed |
+| Template model → runtime model | model import of the model that holds the runtime classes | `mps_mcp_model_dependency`, before writing template code that names the runtime classes |
 | Generated code → runtime classes | inside templates (authoring) | — |
 
 In Kaja (`samples/robot_Kaja/languages/Kajak/Kajak.mpl`): the language lists `JavaKaja` as a `<dependency>` inside its `<runtime>` block and declares `baseLanguage` as its `generate-into` target; the generator has `Default` dependencies on `JavaKaja` and `baseLanguage`.
@@ -84,12 +85,12 @@ The stable part can come two ways:
 
 A facet `<library>` **alone** only adds the jar to the classpath; to *reference* the jar's classes inside MPS you also need the `java_classes` model root. The two shapes can be combined (JavaKaja = source classes + a resource-jar `<library>`).
 
-> **No MCP tool** authors `java_classes` model roots or facet `<library>` entries. Use the MPS UI (Module Properties → **Common** / **Java**) or hand-edit the descriptor + rebuild.
+> A facet `<library>` entry is a `library` child of the Java facet's settings: add it with `mps_mcp_update_module_facet(facetType: "java")`, sending the facet's **whole** current settings plus the new child (`{"type": "library", "properties": {"location": "${module}/lib/x.jar"}}`), because the settings replace the facet's saved state — see `references/module-facet-settings.md` in the `mps-mcp-workflow` skill root after loading that companion skill from the same origin. **No MCP tool** authors `java_classes` model roots: use the MPS UI (Module Properties → **Common**), or hand-edit the descriptor and rebuild when the user allows descriptor edits.
 
 ## How to create / wire one
 
 - **New language:** `mps_mcp_create_module(type="language", name="...", withRuntime=true)` creates the runtime solution alongside the language and registers it on the language. (`withSandbox` / `withGenerator` are the siblings.)
-- **Existing language / stand-alone:** `mps_mcp_create_module(type="solution", ...)` → the solution already has the correct default `java` facet; put your hand-written `ClassConcept`s in a normal model (or, for a JAR, add a `java_classes` model root + facet `<library>` as above). Then **register it in the language's `<runtime>` block**, for which there is **no MCP tool today** (same as `accessoryModels`): use the MPS UI (Module Properties → **Runtime**) or hand-edit the `.mpl` `<runtime>` block (back up first, edit only that block) and **rebuild**. Each entry is a module `<dependency>`, e.g. (from `Kajak.mpl`):
+- **Existing language / stand-alone:** `mps_mcp_create_module(type="solution", ...)` → the solution already has the correct default `java` facet; put your hand-written `ClassConcept`s in a normal model (`mps_mcp_parse_java_and_insert`, `featureKind: "CLASS"`, with a `package` line so `packageName` is set), or, for a JAR, add a `java_classes` model root (no MCP tool) + facet `<library>` (`mps_mcp_update_module_facet`) as above. Then **register it in the language's `<runtime>` block**. There is **no MCP tool** for that (as for `accessoryModels`). Run the Console command in `references/descriptor-console-edits.md`: it adds the entry through `LanguageDescriptor.getRuntimeModules()`, re-deploys the language at once and saves the `.mpl`. Do not hand-edit the `.mpl` unless the user allows descriptor edits. In the file, each entry is a module `<dependency>`, e.g. (from `Kajak.mpl`):
 
   ```xml
   <runtime>
@@ -97,7 +98,11 @@ A facet `<library>` **alone** only adds the jar to the classpath; to *reference*
   </runtime>
   ```
 
-  Finally add the `Default` generator→solution dependency with `mps_mcp_module_dependency`.
+  Finally import the runtime model into the template model (`mps_mcp_model_dependency`). The generator needs no dependency of its own on a declared runtime solution: it gets the language's runtime solutions implicitly.
+
+## What proves the declaration (and what does not)
+
+A make of a consumer, and running its generated code in MPS, pass **without** the `<runtime>` entry as long as the generated code names the runtime classes. MPS records the generated code's own dependencies in `source_gen.caches/<model path>/dependencies` (`kind="dp"`), and the compile classpath and the module class loader use them. The declaration adds `kind="rt"`. Deployed and packaged modules, build scripts and consumers not generated yet depend on that entry. So "the consumer compiles" is no proof. Check `runtimeModules` of the language in `mps_mcp_get_project_structure(startingPoint=<language>, includeDependencies=true)`, and, in a generated consumer, `kind="rt+dp"` for the runtime solution in that `dependencies` file. Never add a dependency from the consumer to the runtime solution to make it work: the point of a runtime solution is that users of the language need none.
 
 > **`scope="Runtime"` is NOT how you declare a runtime solution.** `mps_mcp_module_dependency(scope="Runtime")` writes a `<dependency>` into the module's regular `<dependencies>` (the `RUNTIME` dependency scope); the language's runtime solutions live in the separate `<runtime>` block. Both use `<dependency>` entries — the difference is the enclosing element. Don't confuse the two.
 

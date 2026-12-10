@@ -42,7 +42,7 @@ These are exactly the options offered in the `ruleConsequence` completion menu (
 
 ## When to use AbandonInput
 
-Use `AbandonInput_RuleConsequence` whenever the source concept has no counterpart in the output (placeholder / no-op nodes, unused annotations, empty blocks). It is strictly stronger than "empty template": an empty template still produces a target placeholder; `AbandonInput` deletes the slot.
+Use `AbandonInput_RuleConsequence` whenever the source concept has no counterpart in the output (placeholder / no-op nodes, empty blocks; for attribute concepts prefer a `DropAttributeRule`, `references/mapping-configuration.md`). It is strictly stronger than "empty template": an empty template still produces a target placeholder; `AbandonInput` deletes the slot.
 
 ## When to use InlineSwitch
 

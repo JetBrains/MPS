@@ -10,6 +10,8 @@ import jetbrains.mps.project.Solution
 import jetbrains.mps.project.modules.LanguageProducer
 import jetbrains.mps.project.structure.modules.Dependency
 import jetbrains.mps.smodel.Language
+import jetbrains.mps.smodel.adapter.MetaAdapterByDeclaration
+import jetbrains.mps.smodel.ModelImports
 import jetbrains.mps.smodel.SModelInternal
 import jetbrains.mps.smodel.SModelStereotype
 import jetbrains.mps.smodel.SNodeUtil
@@ -122,6 +124,10 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val response = runTool(toolset) { it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(ref, "no_such_property", null))) }
         val rowError = expectBatchRowError(response, 0)
         assertTrue("inner row error must mention 'not found', got: $rowError", rowError.contains("not found"))
+        assertTrue(
+            "the rejection lists the concept's properties, got: $rowError",
+            rowError.substringAfter("; its properties are: ", "").split(", ").contains("'name'"),
+        )
     }
 
     // ── reference setters ────────────────────────────────────────────────────────
@@ -169,6 +175,10 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val response = runTool(toolset) { it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(ref, "no_such_role", null))) }
         val rowError = expectBatchRowError(response, 0)
         assertTrue("inner row error must mention 'not found', got: $rowError", rowError.contains("not found"))
+        assertTrue(
+            "the rejection lists the concept's reference roles, got: $rowError",
+            rowError.substringAfter("; its reference roles are: ", "").split(", ").contains("'extends'"),
+        )
     }
 
     @Test
@@ -423,6 +433,62 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 extendsRefs.all { it.targetNode != null },
             )
         }
+    }
+
+    @Test
+    fun `a TypeVarReference given by name binds the type variable although its scope never resolves by text`() {
+        // TypeVarScope.resolve returns null for every name; only getAvailableElements lists the variables.
+        val modelRef = modelRefOf(createModel(createSolution("typevar.sol${System.nanoTime()}"), "typevar.model"))
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(modelRef, JsonOrText(typeVarRule("typeof_Probe", listOf("T"))))
+        })
+        assertEquals("both by-name type-variable references must resolve: $inserted", 0,
+            inserted.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+        val (declRef, refRefs) = typeVarNodes(inserted.get("reference").asString)
+        readOnRepo { refRefs.forEach { assertEquals(resolveNode(declRef[0]), resolveNode(it).references.single().targetNode) } }
+
+        executeCommand { resolveNode(refRefs[0]).dropReference(resolveNode(refRefs[0]).references.single().link) }
+        val set = runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE,
+                references = listOf(listOf(refRefs[0], "typeVarDeclaration", "T")))
+        }
+        assertTrue("SET REFERENCE by name must succeed: $set", JsonParser.parseString(set).asJsonObject.get("ok").asBoolean)
+        readOnRepo { assertEquals(resolveNode(declRef[0]), resolveNode(refRefs[0]).references.single().targetNode) }
+    }
+
+    @Test
+    fun `a TypeVarReference whose name two type variables in scope carry stays unresolved`() {
+        val modelRef = modelRefOf(createModel(createSolution("typevar2.sol${System.nanoTime()}"), "typevar2.model"))
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(modelRef, JsonOrText(typeVarRule("typeof_Twice", listOf("T", "T"))))
+        })
+        assertEquals("an ambiguous name must not be bound: $inserted", 2,
+            inserted.getAsJsonObject("fixReferences").get("stillBroken").asInt)
+        val (_, refRefs) = typeVarNodes(inserted.get("reference").asString)
+        readOnRepo { refRefs.forEach { assertNull(resolveNode(it).references.single().targetNode) } }
+        val set = runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE,
+                references = listOf(listOf(refRefs[0], "typeVarDeclaration", "T")))
+        }
+        assertTrue("an ambiguous name must fail as ambiguous: $set", expectBatchRowError(set, 0).contains("ambiguous"))
+    }
+
+    /** An InferenceRule whose body declares [vars] and then equates two by-name references to `T`. */
+    private fun typeVarRule(name: String, vars: List<String>): String {
+        val ts = "jetbrains.mps.lang.typesystem.structure."
+        val tvr = """{"concept":"${ts}TypeVarReference","references":[{"role":"typeVarDeclaration","target":"T"}]}"""
+        fun clause(role: String) = """{"role":"$role","nodes":[{"concept":"${ts}NormalTypeClause","children":[{"role":"normalType","nodes":[$tvr]}]}]}"""
+        val decls = vars.joinToString(",") { """{"concept":"${ts}TypeVarDeclaration","properties":[{"name":"name","value":"$it"}]}""" }
+        return """{"concept":"${ts}InferenceRule","properties":[{"name":"name","value":"$name"}],"children":[
+            {"role":"body","nodes":[{"concept":"jetbrains.mps.baseLanguage.structure.StatementList","children":[{"role":"statement","nodes":[
+              $decls,{"concept":"${ts}CreateEquationStatement","children":[${clause("leftExpression")},${clause("rightExpression")}]}]}]}]}]}"""
+    }
+
+    /** The references of the TypeVarDeclarations and TypeVarReferences under [rootRef], in document order. */
+    private fun typeVarNodes(rootRef: String): Pair<List<String>, List<String>> = readOnRepo {
+        val nodes = jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations.getNodeDescendants(resolveNode(rootRef), null, false, emptyArray())
+        fun refsOf(concept: String) = nodes.filter { it.concept.name == concept }.map { PersistenceFacade.getInstance().asString(it.reference) }
+        refsOf("TypeVarDeclaration") to refsOf("TypeVarReference")
     }
 
     // ── child replace / delete ───────────────────────────────────────────────────────────
@@ -2895,6 +2961,139 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         stringTypeHint(spilled.getAsJsonObject("details"))
     }
 
+    @Test
+    fun `a reference into an accessory model of a used language adds no import or dependency`() {
+        // D234: the IDE treats a used language's accessory models as imported (ModelDependencyUpdate),
+        // so a reference into one needs no model import and no module dependency on the language.
+        val provider = freshLanguage()
+        val library = createModel(provider, "${provider.moduleName}.library")
+        val plain = createModel(provider, "${provider.moduleName}.plain")
+        fun insertConcept(model: SModel, name: String): String = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                modelRefOf(model),
+                JsonOrText("""{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "$name" }] }"""),
+            )
+        }).get("reference").asString
+        val sharedRef = insertConcept(library, "Shared")
+        val otherRef = insertConcept(plain, "Unshared")
+        executeCommand {
+            val descriptor = provider.moduleDescriptor
+            descriptor.accessoryModels.add(library.reference)
+            provider.setModuleDescriptor(descriptor)
+            ModelImports(structureModel).addUsedLanguage(MetaAdapterByDeclaration.getLanguage(provider))
+        }
+        fun imports(model: SModel): Boolean = readOnRepo { (structureModel as SModelInternal).modelImports.contains(model.reference) }
+        fun dependsOnProvider(): Boolean = readOnRepo { language.moduleDescriptor.dependencies.any { it.moduleRef == provider.moduleReference } }
+
+        // SET REFERENCE with a persistent target (ensureReferenceDependencies).
+        val derivedRef = createConceptRoot("AccessoryDerived")
+        okEnvelope(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(derivedRef, "extends", sharedRef)))
+        })
+        assertEquals("Shared", readOnRepo { resolveNode(derivedRef).references.single { it.link.name == "extends" }.targetNode?.name })
+        assertFalse("an accessory model of a used language must not be imported", imports(library))
+        assertFalse("nor may the module gain a dependency on that language", dependsOnProvider())
+
+        // A blueprint reference resolved by the insert (performFixReferences).
+        expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText("""{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "AccessoryDerived2" }], "references": [{ "role": "extends", "target": "$sharedRef" }] }"""),
+            )
+        })
+        assertFalse("a blueprint reference into the accessory model must not import it", imports(library))
+        assertFalse(dependsOnProvider())
+
+        // Control: a model of the same language that is not an accessory model is imported as before.
+        val controlRef = createConceptRoot("PlainDerived")
+        okEnvelope(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.REFERENCE, references = listOf(listOf(controlRef, "extends", otherRef)))
+        })
+        assertTrue("a plain model must still be imported", imports(plain))
+        assertTrue("and its module added as a dependency", dependsOnProvider())
+    }
+
+    @Test
+    fun `an explicit reference target in a model not imported yet is kept and not repointed by name`() {
+        // D249: the fix-up re-resolved every reference of the written subtree by name in its role's
+        // scope. An explicit r: target in a model the source model does not import yet is out of that
+        // scope, so it was "repointed" to an in-scope node of the same name, with ok and repointed=1.
+        val provider = freshLanguage()
+        fun remoteTwin(modelSuffix: String, name: String): Pair<SModel, String> {
+            val remote = createModel(provider, "${provider.moduleName}.$modelSuffix")
+            val ref = expectOk(runTool(MPSRootNodeMcpToolset()) {
+                it.mps_mcp_insert_root_node_from_json(
+                    modelRefOf(remote),
+                    JsonOrText("""{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "$name" }] }"""),
+                )
+            }).get("reference").asString
+            return remote to ref
+        }
+        fun imports(model: SModel): Boolean = readOnRepo { (structureModel as SModelInternal).modelImports.contains(model.reference) }
+        fun extendsOf(ref: String): String? = readOnRepo {
+            resolveNode(ref).references.single { it.link.name == "extends" }.targetNode?.reference
+                ?.let { PersistenceFacade.getInstance().asString(it) }
+        }
+        fun conceptBlueprint(name: String, extendsTarget: String) =
+            """{ "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration", "properties": [{ "name": "name", "value": "$name" }], "references": [{ "role": "extends", "target": "$extendsTarget" }] }"""
+        fun repointed(data: JsonObject): Int = data.getAsJsonObject("fixReferences").get("repointed").asInt
+        fun linkTargetOf(conceptRef: String, role: String): String? = readOnRepo {
+            val link = resolveNode(conceptRef).children.single {
+                it.containmentLink?.name == "linkDeclaration" && it.getProperty(SNodeUtil.property_LinkDeclaration_role) == role
+            }
+            link.references.single { it.link.name == "target" }.targetNode?.reference?.let { PersistenceFacade.getInstance().asString(it) }
+        }
+
+        val twin = "Twin${System.nanoTime()}"
+        val (remote, remoteTwinRef) = remoteTwin("remote", twin)
+        val localTwinRef = createConceptRoot(twin)
+
+        // Control: a target given by name still resolves in the role's scope, to the local twin.
+        val byName = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(structureModelRef, JsonOrText(conceptBlueprint("NamedDerived", twin)))
+        })
+        assertEquals("a by-name target resolves in scope", localTwinRef, extendsOf(byName.get("reference").asString))
+        assertFalse("precondition: the structure model does not import the remote model", imports(remote))
+
+        // Insert with the default runConstraintHandlers=true, which defers the import to the handler pass;
+        // the nested LinkDeclaration covers a reference below the top node (fillChildren).
+        val nestedLink = """{ "role": "linkDeclaration", "nodes": [{ "concept": "jetbrains.mps.lang.structure.structure.LinkDeclaration", "properties": [{ "name": "role", "value": "nested" }, { "name": "metaClass", "value": "reference" }], "references": [{ "role": "target", "target": "$remoteTwinRef" }] }] }"""
+        val inserted = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText(conceptBlueprint("ExplicitDerived", remoteTwinRef).removeSuffix(" }") + """, "children": [$nestedLink] }"""),
+            )
+        })
+        val insertedRef = inserted.get("reference").asString
+        assertEquals("nothing may be repointed: $inserted", 0, repointed(inserted))
+        assertEquals("the explicit target is kept", remoteTwinRef, extendsOf(insertedRef))
+        assertEquals("a nested explicit target is kept", remoteTwinRef, linkTargetOf(insertedRef, "nested"))
+        assertTrue("and its model is imported", imports(remote))
+
+        // A root rewrite (staged references) keeps an explicit target in another model not imported yet.
+        val twin2 = "Twin${System.nanoTime()}"
+        val (remote2, remoteTwin2Ref) = remoteTwin("remote2", twin2)
+        createConceptRoot(twin2)
+        val rewritten = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_update_root_node_from_json(insertedRef, JsonOrText(conceptBlueprint("ExplicitDerived", remoteTwin2Ref)))
+        })
+        assertEquals("nothing may be repointed on a rewrite: $rewritten", 0, repointed(rewritten))
+        assertEquals("the rewritten explicit target is kept", remoteTwin2Ref, extendsOf(insertedRef))
+        assertTrue(imports(remote2))
+
+        // A child added by blueprint (createNode + fillChildrenOrDelete) keeps an explicit target too.
+        val twin3 = "Twin${System.nanoTime()}"
+        val (remote3, remoteTwin3Ref) = remoteTwin("remote3", twin3)
+        createConceptRoot(twin3)
+        val linkJson = """{ "concept": "jetbrains.mps.lang.structure.structure.LinkDeclaration", "properties": [{ "name": "role", "value": "twinRef" }, { "name": "metaClass", "value": "reference" }], "references": [{ "role": "target", "target": "$remoteTwin3Ref" }] }"""
+        val added = expectOk(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.ADD, NodeUpdateKind.CHILD, nodeReference = insertedRef, childRole = "linkDeclaration", childJson = linkJson)
+        })
+        assertEquals("nothing may be repointed on an added child: $added", 0, repointed(added))
+        assertEquals("the added child's explicit target is kept", remoteTwin3Ref, linkTargetOf(insertedRef, "twinRef"))
+        assertTrue(imports(remote3))
+    }
+
     private fun freshLanguage(withGenerator: Boolean = false): Language {
         val name = "test.modscope${System.nanoTime()}"
         val dir = createDirInProject(name)
@@ -3087,10 +3286,12 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         val repeated = messages.firstOrNull { it.has("nodes") }
         assertNotNull("precondition: a text reported on both links: $rootRow", repeated)
         assertTrue("precondition: the row must have >= 2 distinct messages: $rootRow", messages.size >= 2)
-        assertEquals(linkRefs, repeated!!.getAsJsonArray("nodes").map { it.asString })
+        assertEquals(linkRefs, repeated!!.getAsJsonArray("nodes").map { it.asJsonObject.get("reference").asString })
         assertEquals(linkRefs[0], repeated.get("node").asString)
         assertTrue(repeated.get("count").asInt >= 2)
         assertFalse(repeated.has("moreNodes"))
+        assertEquals("LinkDeclaration", repeated.get("nodeConcept").asString)
+        repeated.getAsJsonArray("nodes").forEach { assertEquals("LinkDeclaration", it.asJsonObject.get("concept").asString) }
         val form1Length = uncapped.get("data").toString().length
 
         val oneNode = okEnvelope(runTool(toolset) {
@@ -3107,6 +3308,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
         assertFalse(oneNodeRepeated.has("nodes"))
         assertEquals(linkRefs[0], oneNodeRepeated.get("node").asString)
         assertEquals(1, oneNodeRepeated.get("moreNodes").asInt)
+        assertEquals("LinkDeclaration", oneNodeRepeated.get("nodeConcept").asString)
 
         val form2 = okEnvelope(runTool(toolset) {
             it.mps_mcp_check_root_node_problems(structureModelRef, perRoot = true, maxInlineBytes = oneNode.get("data").toString().length - 1)
@@ -3441,6 +3643,89 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
     private fun resolveNode(ref: String): SNode =
         PersistenceFacade.getInstance().createNodeReference(ref).resolve(structureModel.repository)
             ?: error("node '$ref' did not resolve")
+
+    @Test
+    fun `a stored value of an undeclared property is reported by the check and removed by SET PROPERTY null (D275)`() {
+        val target = createModel(createSolution(), "test.undeclaredprop${System.nanoTime()}")
+        val rootRef = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                modelRefOf(target),
+                jetbrains.mps.agents.mcp.tools.common.JsonOrText("""{ "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "Holder" }"""),
+            )
+        }).get("reference").asString
+        // A property no concept declares, as a deleted property leaves its values behind.
+        val ghost = MetaAdapterFactory.getProperty(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654321L, "ghost")
+        executeCommand { resolveNodeRef(rootRef).setProperty(ghost, "500") }
+
+        val checked = JsonParser.parseString(runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef, onlyNodesWithProblems = false) }).asJsonObject
+        assertTrue("check ok: $checked", checked.get("ok").asBoolean)
+        val ghostEntry = checked.toString()
+        assertTrue("the undeclared stored property is listed with declared:false: $ghostEntry", ghostEntry.contains("\"name\":\"ghost\",\"declared\":false,\"value\":\"500\""))
+        assertTrue("its checker message reaches the caller: $ghostEntry", ghostEntry.contains("does not belong to the concept"))
+        val flat = runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef) }
+        assertTrue("the default flat report lists it too: $flat", flat.contains("\"name\":\"ghost\",\"declared\":false") && flat.contains("does not belong to the concept"))
+
+        val refused = parseRowObject(JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(rootRef, "ghost", "1")))
+        }).asJsonObject.getAsJsonArray("data").get(0))
+        assertFalse("a new value for an undeclared property is refused: $refused", refused.get("ok").asBoolean)
+        assertTrue("the refusal names the stored value: $refused", refused.toString().contains("stores '500'"))
+
+        val removed = parseRowObject(JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(rootRef, "ghost", null)))
+        }).asJsonObject.getAsJsonArray("data").get(0))
+        assertTrue("null removes the stored value: $removed", removed.get("ok").asBoolean)
+        assertTrue("with a warning: $removed", removed.toString().contains("removed its stored value '500'"))
+        readOnRepo { assertTrue("the value is gone", resolveNodeRef(rootRef).properties.none { it.name == "ghost" }) }
+
+        val unknown = parseRowObject(JsonParser.parseString(runTool(toolset) {
+            it.mps_mcp_update_node(NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY, properties = listOf(listOf(rootRef, "ghost", null)))
+        }).asJsonObject.getAsJsonArray("data").get(0))
+        assertFalse("a name with no stored value stays NOT_FOUND: $unknown", unknown.get("ok").asBoolean)
+    }
+
+    @Test
+    fun `a tree report visits children and lists references stored in roles the concept does not declare (D294)`() {
+        val target = createModel(createSolution(), "test.undeclaredrole${System.nanoTime()}")
+        fun insertClass(name: String) = expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                modelRefOf(target),
+                jetbrains.mps.agents.mcp.tools.common.JsonOrText("""{ "concept": "jetbrains.mps.baseLanguage.structure.ClassConcept", "name": "$name" }"""),
+            )
+        }).get("reference").asString
+        val rootRef = insertClass("Keeper")
+        val orphanRef = insertClass("Orphan")
+        // A child role and a reference link no concept declares, as a deleted role leaves its content behind;
+        // the child carries its own problem (a stored value of an undeclared property).
+        val ghostRole = MetaAdapterFactory.getContainmentLink(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654322L, "ghostRole")
+        val ghostRef = MetaAdapterFactory.getReferenceLink(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654323L, "ghostRef")
+        val ghostProp = MetaAdapterFactory.getProperty(0x5c3a1b2d4e6f7081L, -0x7e6d5c4b3a291807L, 0x1234567L, 0x7654324L, "ghostInChild")
+        executeCommand {
+            val keeper = resolveNodeRef(rootRef)
+            val orphan = resolveNodeRef(orphanRef)
+            orphan.model!!.removeRootNode(orphan)
+            keeper.addChild(ghostRole, orphan)
+            orphan.setProperty(ghostProp, "7")
+            keeper.setReferenceTarget(ghostRef, keeper)
+        }
+
+        val tree = runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef, onlyNodesWithProblems = false) }
+        assertTrue("check ok: $tree", JsonParser.parseString(tree).asJsonObject.get("ok").asBoolean)
+        assertTrue("the undeclared child role is listed with declared:false: $tree", tree.contains("\"role\":\"ghostRole\",\"declared\":false"))
+        assertTrue("its child is visited, with the child's own problem: $tree", tree.contains("\"name\":\"ghostInChild\",\"declared\":false,\"value\":\"7\""))
+        assertTrue("the undeclared reference is listed with declared:false: $tree", tree.contains("\"role\":\"ghostRef\",\"declared\":false,\"target\":\"Keeper\""))
+        val root = parseDataObject(JsonParser.parseString(tree).asJsonObject.get("data"))
+        assertFalse("the leftovers' messages are not at node level: $root", root.getAsJsonArray("problems").toString().contains("does not belong"))
+        val roleEntry = root.getAsJsonArray("children").map { it.asJsonObject }.single { it.get("role").asString == "ghostRole" }
+        assertTrue("the role entry carries its message: $roleEntry", roleEntry.getAsJsonArray("problems").toString().contains("does not belong"))
+        val refEntry = root.getAsJsonArray("references").map { it.asJsonObject }.single { it.get("role").asString == "ghostRef" }
+        assertTrue("the reference entry carries its message: $refEntry", refEntry.getAsJsonArray("problems").toString().contains("does not belong"))
+        val child = roleEntry.getAsJsonArray("nodes").single().asJsonObject
+        val childProp = child.getAsJsonArray("properties").map { it.asJsonObject }.single { it.get("name").asString == "ghostInChild" }
+        assertTrue("the child's own problem is in its entry: $childProp", childProp.getAsJsonArray("problems").toString().contains("does not belong"))
+        val flat = runTool(toolset) { it.mps_mcp_check_root_node_problems(rootRef) }
+        assertTrue("the flat report reaches the child too: $flat", flat.contains("\"name\":\"ghostInChild\",\"declared\":false"))
+    }
 
     /**
      * `set_node_properties` returns ok=true with `data` as a JSON array of per-row envelopes
@@ -4149,7 +4434,9 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                                 { "name": "tag", "type": "string" },
                                 { "name": "count", "type": "integer" },
                                 { "name": "throwingProp", "type": "string" },
-                                { "name": "code", "type": "string" }
+                                { "name": "code", "type": "string" },
+                                { "name": "shown", "type": "string" },
+                                { "name": "upper", "type": "string" }
                             ],
                             "children": [
                                 { "role": "items", "target": "ProbeItem", "multiple": true, "optional": true }
@@ -4241,6 +4528,8 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                 val replacingLink = boxConcept.referenceLinks.single { it.name == "replacingRef" }
                 val itemsLink = boxConcept.containmentLinks.single { it.name == "items" }
                 val codeProp = boxConcept.properties.single { it.name == "code" }
+                val shownProp = boxConcept.properties.single { it.name == "shown" }
+                val upperProp = boxConcept.properties.single { it.name == "upper" }
 
                 record(object : BasePropertyConstraintsDescriptor(labelProp, this, false, true, false) {
                     override fun setPropertyValue(node: SNode, value: Any?) {
@@ -4346,6 +4635,15 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                         referenceNode.setProperty(boxConcept.properties.single { it.name == "label" }, "handlerLabel")
                         referenceNode.setProperty(boxConcept.properties.single { it.name == "tag" }, "handlerTag")
                         referenceNode.setProperty(jetbrains.mps.smodel.SNodeUtil.property_INamedConcept_name, "handlerName")
+                    }
+                })
+                // A derived getter and no setter, like PropertyPatternVariableDeclaration's `$` + name.
+                record(object : BasePropertyConstraintsDescriptor(shownProp, this, true, false, false) {
+                    override fun getValue(node: SNode): Any? = node.getProperty(shownProp)?.let { "$$it" }
+                })
+                record(object : BasePropertyConstraintsDescriptor(upperProp, this, false, true, false) {
+                    override fun setPropertyValue(node: SNode, value: Any?) {
+                        node.setProperty(upperProp, (value as? String)?.uppercase())
                     }
                 })
                 record(object : BasePropertyConstraintsDescriptor(codeProp, this, false, false, true) {
@@ -4745,7 +5043,12 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             assertTrue("fresh insert with unresolved ref must not run handler: $refEvents", refEvents.isEmpty())
             assertTrue(
                 "fresh insert with unresolved ref must warn: $insertUnresolvedWarnings",
-                insertUnresolvedWarnings.any { it.contains("ref") && it.contains("did not resolve") && it.contains("skipped referent set handler") },
+                insertUnresolvedWarnings.any { it.contains("ref") && it.contains("did not resolve; stored it unresolved") },
+            )
+            // D282: a link that was unset gets no clause about a handler (most links have none).
+            assertTrue(
+                "the warning for a previously unset link must not mention a handler: $insertUnresolvedWarnings",
+                insertUnresolvedWarnings.none { it.contains("did not resolve") && it.contains("handler") },
             )
             readOnRepo {
                 val broken = resolveNode(brokenBoxRef).references.singleOrNull { it.link.name == "ref" }
@@ -4849,7 +5152,7 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
                     runConstraintHandlers = true,
                 )
             })
-            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid integer") && it.contains("kept the previous value") })
+            assertTrue("an unparseable integer must be rejected with a warning: $badIntWarnings", badIntWarnings.any { it.contains("is not a valid integer") && it.contains("left it unset") && !it.contains("kept the previous value") })
             assertTrue("an unparseable integer must not reach the setter: $boxPropCalls", boxPropCalls.isEmpty())
             readOnRepo {
                 assertNull("an unparseable integer must not be stored", resolveNode(boxRef).getPropertyByName("count"))
@@ -4865,6 +5168,30 @@ class MPSNodeMcpToolsetExtendedIntegrationTest : McpIntegrationTestBase() {
             readOnRepo {
                 assertEquals("a raw write stores the unparseable text as given", "notAnInt", resolveNode(boxRef).getPropertyByName("count"))
             }
+
+            // ── D282: a derived getter's read-back is not a setter change; a normalizing setter still warns ──
+            val derivedWarnings = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(
+                    NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
+                    properties = listOf(listOf(boxRef, "shown", "price")),
+                    runConstraintHandlers = true,
+                )
+            })
+            assertTrue("a value stored as given must not warn because its getter derives another: $derivedWarnings", derivedWarnings.none { it.contains("shown") })
+            readOnRepo {
+                assertEquals("the value is stored as given", "price", resolveNode(boxRef).getProperty(boxConcept.properties.single { it.name == "shown" }))
+            }
+            val normalizedWarnings = rowWarningsOf(runTool(toolset) {
+                it.mps_mcp_update_node(
+                    NodeUpdateOperation.SET, NodeUpdateKind.PROPERTY,
+                    properties = listOf(listOf(boxRef, "upper", "low")),
+                    runConstraintHandlers = true,
+                )
+            })
+            assertTrue(
+                "a setter that stores another value must still warn: $normalizedWarnings",
+                normalizedWarnings.any { it.contains("ProbeBox.upper") && it.contains("reads as 'LOW'") && it.contains("'low'") },
+            )
 
             // ── A throwing onReferenceSet or validate must not wipe the links written after it ──
             refEvents.clear()

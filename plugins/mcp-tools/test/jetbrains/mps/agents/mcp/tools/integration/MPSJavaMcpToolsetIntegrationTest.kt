@@ -747,6 +747,55 @@ class MPSJavaMcpToolsetIntegrationTest : McpIntegrationTestBase() {
     }
 
     @Test
+    fun `replace mode on a root is refused with the routes that do work`() {
+        val javaModel = createJavaModel()
+        val javaModelRef = modelRefOf(javaModel)
+        val toolset = MPSJavaMcpToolset()
+
+        val seed = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": "class Foo { void greet() { } }",
+                  "featureKind": "CLASS",
+                  "insert": { "mode": "root", "modelRef": "$javaModelRef" }
+                }
+                """.trimIndent()
+            )
+        }
+        val rootRef = assertOkData(seed).getAsJsonArray("inserted").first().asJsonObject.get("reference").asString
+
+        val response = runTool(toolset) {
+            it.mps_mcp_parse_java_and_insert(
+                """
+                {
+                  "code": "class Foo { void farewell() { } }",
+                  "featureKind": "CLASS",
+                  "insert": { "mode": "replace", "targetRef": "$rootRef" }
+                }
+                """.trimIndent()
+            )
+        }
+
+        val obj = JsonParser.parseString(response).asJsonObject
+        assertFalse("expected error envelope: $response", obj.get("ok").asBoolean)
+        assertEquals("INVALID_REQUEST", obj.get("code").asString)
+        val error = obj.get("error").asString
+        for (route in listOf("each member as targetRef", "class header", "operation DELETE", "insert.mode 'root'", "new node id", "never replaces")) {
+            assertTrue("error should name '$route': $error", error.contains(route))
+        }
+
+        readOnRepo {
+            val classRoot = javaModel.rootNodes.single { it.name == "Foo" }
+            assertEquals(
+                "the refused replace must leave the class as it was",
+                listOf("greet"),
+                classRoot.children.filter { it.containmentLink?.name == "member" }.mapNotNull { it.name }
+            )
+        }
+    }
+
+    @Test
     fun `child mode inserts an expression into an expression-bearing role`() {
         // Regression: EXPRESSION input is parsed through a temporary `Object __mcp_expr__ = …;`
         // wrapper. JavaParser detaches the top-level statement, but the unwrapped initializer was

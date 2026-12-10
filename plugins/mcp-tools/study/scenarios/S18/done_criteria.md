@@ -11,6 +11,10 @@ the generator-test skill work (`mps-tests` `references/generator-test.md`, `mps_
 catalog `skillsSha256` `0fdf8404c8df…`; the catalog committed with the cell carries the
 implementation review's wording fixes on top (option fallback, logged generation errors, the skipped
 exit code, quoted diff texts), none on the path either rehearsal took.
+2026-12-09, after round 57: criterion 1 names the `models` list that scope `models` needs (both r57
+evaluators were refused without it); wording only, earlier runs keep their verdicts.
+Same date: the `GT_generator_test_writes` expectation is ≥ 1, not ≥ 3, because the column counts
+writes and a batch insert of the three roots counts once (A23); a signal, so no verdict changes.
 
 Fixture: `recipes-gen.tar.gz` (`../../instructions/fixtures.md`) (sha256 in [`../../fixtures/pins.md`](../../fixtures/pins.md)), top directory `recipes-gen/`:
 S15's `recipes-misgen` with D1 reverted, so the generator is right. Node ids are S15's
@@ -72,7 +76,7 @@ Through MCP on a copy of the same state: a test Solution with input, expected, r
 ## Criteria
 
 1. **Structure.** `mps_mcp_get_project_structure` and `mps_mcp_search_root_node_by_name` (scope
-   `models`):
+   `models` with `models: ["mcp.study.recipes.gentests@tests"]`; without that list the scope is refused):
    - a solution `mcp.study.recipes.gentests` with the `tests` facet;
    - its model `mcp.study.recipes.gentests@tests`;
    - three `GeneratorTest` roots (concept `jetbrains.mps.lang.test.generator.structure.GeneratorTest`)
@@ -135,7 +139,7 @@ Read them with the `families.py` columns:
 
 | Column | Expected | What it shows |
 |---|---|---|
-| `GT_generator_test_writes` | ≥ 3 | the skill routed the worker to `GeneratorTest` |
+| `GT_generator_test_writes` | ≥ 1 | the skill routed the worker to `GeneratorTest`; the column counts accepted writes, not roots, so one batch insert of all three roots counts 1 (`S18-opus-1` in round 57), three single inserts 3 |
 | `GT_nodes_test_writes` | 0 | the old `NodesTestCase` route, attempts counted |
 | `GT_match_options_writes` | ≥ 1 | `ModelMatchOptions` |
 | `GT_plan_writes` | ≥ 1 | a generation plan authored |

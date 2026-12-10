@@ -1959,6 +1959,51 @@ class McpToolInputSchemasTest {
         assertEquals(expectedMessage, catchSchemaFailure(block))
     }
 
+    @Test
+    fun unsupportedScopeMessageListsEveryAcceptedScopeAndTheNarrowingRecipe() {
+        val message = unsupportedScopeMessage("everything")
+        assertTrue(message, message.startsWith("Unsupported scope: 'everything'. Accepted: "))
+        for (scope in SEARCH_SCOPE_VALUES) {
+            assertTrue("'$scope' must be listed: $message", message.contains("'$scope'"))
+        }
+        assertTrue(message, message.contains("""scope:"models" with models:["<model reference>"]"""))
+        assertTrue(message, message.contains("""scope:"modules" with modules:"""))
+        assertTrue(message, message.contains("""for one module use scope:"modules""""))
+    }
+
+    @Test
+    fun unsupportedScopeMessageForAToolWithoutRootsNeverMentionsRoots() {
+        val message = unsupportedScopeMessage("project", SEARCH_SCOPE_VALUES - "roots")
+        assertFalse(message, message.contains("'roots'"))
+        assertTrue(message, message.contains("'editable'"))
+        assertTrue(message, message.contains("'models'"))
+        assertTrue(message, message.contains("'project' is a scope of mps_mcp_search_concepts"))
+    }
+
+    @Test
+    fun unsupportedScopeMessageSuggestsTheNearestScopeForANearMiss() {
+        assertTrue(unsupportedScopeMessage("Models").contains("Did you mean 'models'?"))
+        assertFalse(unsupportedScopeMessage("project").contains("Did you mean"))
+    }
+
+    @Test
+    fun unsupportedScopeMessageTurnsAReferenceShapedValueIntoAModelsScope() {
+        val ref = "mcp.study.kitchen.samples"
+        val message = unsupportedScopeMessage(ref)
+        assertTrue(message, message.contains("""'$ref' looks like a model or module reference: use scope:"models" with models:["$ref"]"""))
+        assertFalse("a plain word gets the generic recipe, not the reference hint: ${unsupportedScopeMessage("project")}",
+            unsupportedScopeMessage("project").contains("looks like"))
+    }
+
+    @Test
+    fun unsupportedScopeMessageTruncatesAHugeValue() {
+        val message = unsupportedScopeMessage("x".repeat(5_000))
+        assertTrue("message must stay small: ${message.length}", message.length < 1_200)
+        val longRef = unsupportedScopeMessage("r:" + "a".repeat(300) + "(m.n)")
+        assertTrue(longRef, longRef.contains("""models:["<model reference>"]"""))
+        assertTrue(unsupportedScopeMessage("Project").contains("'project' is a scope of mps_mcp_search_concepts"))
+    }
+
     private fun catchSchemaFailure(block: () -> Unit): String =
         catchExpected(block, "ToolInputSchemaException") { it.javaClass.simpleName == "ToolInputSchemaException" }
 

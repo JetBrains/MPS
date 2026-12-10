@@ -209,7 +209,7 @@ class RunWorkerGateTest(unittest.TestCase):
             env.pop(key, None)
         env.update({"STUDY": str(self.study), "RUNS": str(self.root / runs), "HOME": str(self.root),
                     "PATH": f"{self.bin}:{env['PATH']}", "MPS_MCP_URL": "http://fake/stream",
-                    "WORKER_HARNESS": "claude", "EFFORT": "low",
+                    "WORKER_HARNESS": "claude", "EFFORT": "low", "TMPDIR": str(self.root),
                     "FAKE_LISTING": str(self.listing), "FAKE_CALLS": str(self.calls)})
         env.update(env_extra)
         result = subprocess.run(

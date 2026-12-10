@@ -8,6 +8,8 @@
 | `typeof(x) :<<=: expr` (strong) | `CreateStrongLessThanInequationStatement` |
 | `typeof(x) :>>=: expr` (strong) | `CreateStrongGreaterThanInequationStatement` |
 
+`infer` is `checkOnly=false` (the default); `checkOnly=true` prints the same statement as `check(...)`. Both report a violation (`references/inference-rules.md`). The strong statements skip weak subtyping rules; a `join(A | B)` right-hand side and `coerce` are in `references/join-coerce-strong.md`.
+
 Both `leftExpression` and `rightExpression` are `TypeClause` slots — always wrap the real Expression in a `NormalTypeClause` (`normalType` child holds the actual Expression). Do **not** put the Expression directly under `leftExpression`/`rightExpression`.
 
 ## (a) Hard equation `typeof(nodeToCheck) :==: <string>`
@@ -41,7 +43,7 @@ Assigns a literal type:
 }
 ```
 
-## (b) Soft inequation `infer typeof(toe.condition) :<=: <boolean>`
+## (b) Inequation `infer typeof(toe.condition) :<=: <boolean>`
 
 `typeof` of a child, literal-type RHS:
 
@@ -121,8 +123,39 @@ Used inside `InferenceRule`/`NonTypesystemRule`/`InequationReplacementRule` bodi
 }
 ```
 
-Replace `ReportErrorStatement` with `WarningStatement` (slot `warningText` instead of `errorString`) or `InfoStatement` (slot `infoString`) as needed. A statement can additionally carry `helginsIntention` (quick-fix; see `references/quick-fixes.md`) and `messageTarget` (see `references/messages-and-helpers.md`) children.
+Replace `ReportErrorStatement` with `WarningStatement` (slot `warningText` instead of `errorString`) or `InfoStatement` (slot `infoText`) as needed. A whole `NonTypesystemRule` around such a statement is in `references/non-typesystem-checking.md` ("Blueprint — warning on a property value"). A statement can additionally carry `helginsIntention` (quick-fix; see `references/quick-fixes.md`) and `messageTarget` (see `references/messages-and-helpers.md`) children.
 
 ## (f) Anti-quotation `%(expr)%`
 
-Inside a `Quotation`, an `Antiquotation` splices a BaseLanguage Expression into the quoted node. Verify the exact concept via `mps_mcp_search_concepts` (language `jetbrains.mps.lang.quotation`) before inserting, as there are property/node/reference-antiquotation variants. See the `mps-quotations` skill for the full antiquotation catalog.
+Inside a `Quotation`, an `Antiquotation` splices a node computed by an expression into the quoted node. It is an attribute: put a placeholder child in the role to fill (any concept the role accepts; an abstract one is fine) and the `Antiquotation` in that placeholder's `smodelAttribute` role. `<MapType(key: %(K)%, value: %(V)%)>` with type variables `K` and `V`:
+
+```json
+{ "concept": "jetbrains.mps.lang.quotation.structure.Quotation", "children": [{ "role": "quotedNode", "nodes": [{
+  "concept": "my.calls.structure.MapType", "children": [
+    { "role": "key", "nodes": [{ "concept": "my.calls.structure.ValueType", "children": [{ "role": "smodelAttribute", "nodes": [{
+        "concept": "jetbrains.mps.lang.quotation.structure.Antiquotation", "children": [{ "role": "expression", "nodes": [{
+          "concept": "jetbrains.mps.lang.typesystem.structure.TypeVarReference",
+          "references": [{ "role": "typeVarDeclaration", "target": "K" }] }] }] }] }] }] },
+    { "role": "value", "nodes": [ /* the same with "V" */ ] }
+  ] }] }] }
+```
+
+There are property, list and reference anti-quotation variants too; see the `mps-quotations` skill for the full catalog.
+
+## (g) Names that resolve inside one insert
+
+A blueprint that inserts a whole rule may name its own declarations instead of harvesting ids: `ApplicableNodeReference.applicableNode` → the rule's `ConceptReference` `name`, `WhenConcreteVariableReference.whenConcreteVar` → the `when concrete` variable, `TypeVarReference.typeVarDeclaration` → `var K`, a `VariableReference` → a local variable or `foreach` variable, and, in the same batch, `TypesystemIntention.quickFix` → the `TypesystemQuickFix` name and `TypesystemIntentionArgument.quickFixArgument` → its `QuickFixArgument` name. Check `fixReferences.stillBroken` of the insert; a name that two nodes in scope share stays unresolved. A link or property target (`SLinkAccess.link`, `SPropertyAccess.property`, `RefConcept_Reference.conceptDeclaration`, `ConceptReference.concept`) takes the persistent `sourceNode` reference from `mps_mcp_get_concept_details`.
+
+## (h) `when concrete (typeof(left) as l) { … }`
+
+```json
+{ "concept": "jetbrains.mps.lang.typesystem.structure.WhenConcreteStatement", "children": [
+  { "role": "argument", "nodes": [ /* TypeOfExpression of the operand */ ] },
+  { "role": "argumentRepresentator", "nodes": [{
+      "concept": "jetbrains.mps.lang.typesystem.structure.WhenConcreteVariableDeclaration",
+      "properties": [{ "name": "name", "value": "l" }],
+      "children": [{ "role": "type", "nodes": [{ "concept": "jetbrains.mps.baseLanguage.structure.UndefinedType" }] }] }] },
+  { "role": "body", "nodes": [{ "concept": "jetbrains.mps.baseLanguage.structure.StatementList", "children": [
+      { "role": "statement", "nodes": [ /* uses WhenConcreteVariableReference -> "l" */ ] }] }] }
+]}
+```

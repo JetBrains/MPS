@@ -19,6 +19,7 @@ Exactly one `BuildLayout` node whose `children` are layout entries. Layout entri
 | `BuildMpsLayout_Plugin` (`plugin`) | A declared `BuildMps_IdeaPlugin`, see `references/mps-plugins.md` |
 | `BuildMpsLayout_PluginDescriptor` (`plugin descriptor of`) | Only the generated `plugin.xml` of a declared plugin |
 | `BuildLayout_EchoProperties` / `BuildLayout_EchoXml` | Writes a generated properties / XML file (e.g. the `build.number` property file of a standalone IDE) |
+| `BuildLayout_JarManifest` (`manifest`) | Inside a `BuildLayout_Jar`: the jar's `META-INF/MANIFEST.MF`, built from `parts` (`BuildLayout_JarManifest_Attribute`: `name`, `value`; `BuildLayout_JarManifest_Section`) |
 
 ## Named Containers
 
@@ -69,3 +70,24 @@ Exactly one `BuildLayout` node whose `children` are layout entries. Layout entri
   ]
 }
 ```
+
+A `BuildLayout_Jar` can also stand at the top level of the layout; it then lands in `build/artifacts/<script name>/` beside any zip.
+
+### A Runnable Jar (`java -jar`)
+
+`java -jar` needs a `Main-Class` attribute in the manifest. Add a `BuildLayout_JarManifest` to the jar's `children`:
+
+```json
+{
+  "concept": "jetbrains.mps.build.structure.BuildLayout_JarManifest",
+  "children": [{ "role": "parts", "nodes": [{
+    "concept": "jetbrains.mps.build.structure.BuildLayout_JarManifest_Attribute",
+    "children": [
+      { "role": "name",  "nodes": [ /* BuildStringNotEmpty "Main-Class" */ ] },
+      { "role": "value", "nodes": [ /* BuildStringNotEmpty, the main class's qualified name */ ] }
+    ]
+  }]}]
+}
+```
+
+Check the result with `unzip -p <jar> META-INF/MANIFEST.MF` and `java -jar <jar>`.

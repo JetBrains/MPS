@@ -2,6 +2,8 @@
 package jetbrains.mps.agents.mcp.tools.integration
 
 import jetbrains.mps.agents.mcp.tools.*
+import jetbrains.mps.agents.mcp.tools.common.JsonOrText
+import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -327,6 +329,94 @@ class MPSProjectMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         assertEquals(
             "the reported name must include the @tests stereotype",
             "test.proj.stereo.sample@tests", payload.get("name").asString
+        )
+    }
+
+    @Test
+    fun `reference near misses are resolved by uuid or hinted by stereotype or refused with the root named (D271)`() {
+        val solutionName = "test.proj.near${System.nanoTime()}"
+        val solution = createSolution(solutionName)
+        createModel(solution, "$solutionName.sample@tests")
+        val projectTools = MPSProjectMcpToolset()
+
+        // (a) the stereotype left out, or written as a name segment: NOT_FOUND names the model meant.
+        for (missed in listOf("$solutionName.sample", "$solutionName.sample.tests")) {
+            val obj = JsonParser.parseString(runTool(projectTools) { it.mps_mcp_get_compact_project_structure(startingPoint = missed) }).asJsonObject
+            assertFalse("expected error envelope for '$missed': $obj", obj.get("ok").asBoolean)
+            assertEquals("NOT_FOUND", obj.get("code").asString)
+            assertTrue("the miss '$missed' must name the stereotyped model: $obj", obj.get("error").asString.contains("'$solutionName.sample@tests'"))
+        }
+        val unrelated = JsonParser.parseString(runTool(projectTools) { it.mps_mcp_get_compact_project_structure(startingPoint = "no.such.model.tests") }).asJsonObject
+        assertFalse("an unrelated miss gets no suggestion: $unrelated", unrelated.get("error").asString.contains("did you mean"))
+
+        // (b) `r:<uuid>` and `r:<uuid>/<node-id>` without the model name resolve by the uuid.
+        val rootRef = createConceptRoot("D271Probe")
+        val namelessModel = readOnRepo { structureModel.reference.modelId.toString() }
+        assertTrue("fixture: a globally unique model id: $namelessModel", namelessModel.startsWith("r:") && !namelessModel.contains('('))
+        val namelessNode = namelessModel + "/" + rootRef.substringAfterLast('/')
+        val modelPayload = readJsonObjectFromOkPath(runTool(projectTools) { it.mps_mcp_get_project_structure(startingPoint = namelessModel) })
+        assertEquals("a nameless model reference resolves to its model", structureModel.name.value, modelPayload.get("name").asString)
+        val printed = runTool(MPSNodeMcpToolset()) { it.mps_mcp_print_node(namelessNode, format = "AGENTIC VIEW") }
+        assertTrue("a nameless node reference resolves for print_node: $printed", JsonParser.parseString(printed).asJsonObject.get("ok").asBoolean)
+        val checked = runTool(MPSNodeMcpToolset()) { it.mps_mcp_check_root_node_problems(namelessNode) }
+        assertTrue("a nameless node reference resolves for the check: $checked", JsonParser.parseString(checked).asJsonObject.get("ok").asBoolean)
+
+        // (c) a node name where the node id goes is refused, naming the root of that name.
+        val inserted = runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText("""{
+                    "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration",
+                    "properties": [{ "name": "name", "value": "D271Sub" }],
+                    "references": [{ "role": "extends", "target": "$structureModelRef/D271Probe" }]
+                }"""),
+            )
+        }
+        val refusal = JsonParser.parseString(inserted).asJsonObject
+        assertFalse("a name in the node id slot must be refused: $refusal", refusal.get("ok").asBoolean)
+        // A blueprint insert reports every instantiation failure as INVALID_REQUEST, as for a featureId target.
+        assertEquals("INVALID_REQUEST", refusal.get("code").asString)
+        assertTrue("the refusal names the root's reference: $refusal", refusal.get("error").asString.contains(rootRef))
+        assertTrue("nothing is inserted", readOnRepo { structureModel.rootNodes.none { it.name == "D271Sub" } })
+        // Both near misses at once: nameless and a name in the node id slot.
+        val nameless = JsonParser.parseString(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText("""{
+                    "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration",
+                    "properties": [{ "name": "name", "value": "D271Sub" }],
+                    "references": [{ "role": "extends", "target": "$namelessModel/D271Probe" }]
+                }"""),
+            )
+        }).asJsonObject
+        assertFalse("a nameless reference with a name in the node id slot must be refused: $nameless", nameless.get("ok").asBoolean)
+        assertTrue("the refusal names the root's reference: $nameless", nameless.get("error").asString.contains(rootRef))
+        val noSuchRoot = JsonParser.parseString(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText("""{
+                    "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration",
+                    "properties": [{ "name": "name", "value": "D271Sub" }],
+                    "references": [{ "role": "extends", "target": "$structureModelRef/NoSuchRoot" }]
+                }"""),
+            )
+        }).asJsonObject
+        assertEquals("INVALID_REQUEST", noSuchRoot.get("code").asString)
+        assertTrue("a name with no root says so: $noSuchRoot", noSuchRoot.get("error").asString.contains("has no root named 'NoSuchRoot'"))
+        // A numeric node id is untouched by this rule.
+        expectOk(runTool(MPSRootNodeMcpToolset()) {
+            it.mps_mcp_insert_root_node_from_json(
+                structureModelRef,
+                JsonOrText("""{
+                    "concept": "jetbrains.mps.lang.structure.structure.ConceptDeclaration",
+                    "properties": [{ "name": "name", "value": "D271Sub" }],
+                    "references": [{ "role": "extends", "target": "$rootRef" }]
+                }"""),
+            )
+        })
+        assertEquals(
+            PersistenceFacade.getInstance().createNodeReference(rootRef),
+            readOnRepo { structureModel.rootNodes.single { it.name == "D271Sub" }.references.single { it.link.name == "extends" }.targetNode?.reference },
         )
     }
 
@@ -696,6 +786,39 @@ class MPSProjectMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         val unboundedRole = nonEmptyChildRole(rootNamed(readJsonObjectFromOkPath(unbounded), rootName))
         assertTrue("the default depth must inline the children: $unboundedRole", unboundedRole.has("nodes"))
         assertFalse("the default depth must not mark a cut-off: $unboundedRole", unboundedRole.has("childrenTruncated"))
+    }
+
+    @Test
+    fun `get-project-structure nodeDetail names with includeNodes drops the role metadata`() {
+        // With includeNodes, `names` used to keep every child role's type, cardinality and doc
+        // (study defect D131). A role is now just its name beside nodes / children.
+        val behaviorRoot = createConceptBehaviorRoot()
+
+        val names = runTool(MPSProjectMcpToolset()) {
+            it.mps_mcp_get_project_structure(
+                startingPoint = behaviorRoot,
+                includeNodes = true,
+                nodeDetail = "names",
+                nodeDepth = 1,
+            )
+        }
+        val namesRoot = readJsonObjectFromOkPath(names)
+        val constructorRole = childRole(namesRoot, "constructor")
+        for (projectedAway in listOf("type", "typeReference", "cardinality", "doc", "deprecated")) {
+            assertFalse("the names projection must not carry '$projectedAway' on a role: $constructorRole", constructorRole.has(projectedAway))
+        }
+        val constructor = constructorRole.getAsJsonArray("nodes").single().asJsonObject
+        assertEquals("ConceptConstructorDeclaration", constructor.get("concept").asString)
+        val bodyRole = childRole(constructor, "body")
+        assertTrue("depth cut-off must still be marked: $bodyRole", bodyRole.get("childrenTruncated").asBoolean)
+        assertFalse("a cut-off role must not carry 'type': $bodyRole", bodyRole.has("type"))
+
+        val full = runTool(MPSProjectMcpToolset()) {
+            it.mps_mcp_get_project_structure(startingPoint = behaviorRoot, includeNodes = true, nodeDepth = 1)
+        }
+        val fullRoot = readJsonObjectFromOkPath(full)
+        assertTrue("the full projection must keep the role metadata", childRole(fullRoot, "constructor").has("cardinality"))
+        assertTrue("the names dump must be smaller than the full one", names.length < full.length)
     }
 
     @Test

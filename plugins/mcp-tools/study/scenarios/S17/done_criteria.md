@@ -4,6 +4,8 @@
 rehearsal in `~/MPSProjects/mcp-study/runs-s17`. `S17-opus-1` (effort `low`) and `S17-sonnet-1`
 (effort `medium`) both passed criteria 1–4 on the intended path, with one test run each and no fix
 cycle (`S17-*.eval.md`). Written for MPS-40320; catalog `skillsSha256` `406cbbb880fd…`.
+2026-12-09, after round 57: criterion 1 names the `models` list that scope `models` needs, as S18's does;
+wording only, earlier runs keep their verdicts.
 
 Fixture: `recipes.tar.gz`, as S7 (`../../instructions/fixtures.md`): a passing S1 project, with the sample
 Recipe and Cookbook roots deleted and `classes_gen` included. The current tarball (2026-09-16) still
@@ -53,7 +55,8 @@ the stale-clipboard check below cannot discriminate (only CopyPasteStep copies, 
 ## Criteria
 
 1. **Structure.** Check with `mps_mcp_get_project_structure` and `mps_mcp_search_root_node_by_name`
-   (scope `models`):
+   (scope `models` with `models: ["mcp.study.recipes.editortests@tests"]`; without that list the scope is
+   refused):
    - a solution `mcp.study.recipes.editortests` with the `tests` facet;
    - its model `mcp.study.recipes.editortests@tests`;
    - the six `EditorTestCase` roots `TypeRecipeName`, `UndoStepText`, `RedoStepText`,

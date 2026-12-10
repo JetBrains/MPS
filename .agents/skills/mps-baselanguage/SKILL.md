@@ -44,7 +44,7 @@ Pick the right authoring tool before you start:
 5. **Apply bodies**: edit one subtree at a time with `mps_mcp_update_node`, or bulk-rewrite via `mps_mcp_update_root_node_from_json`.
 6. **Auto-resolution**: for unambiguous local refs (a parameter, a local variable, a unique method name), pass the plain name as `target` — MPS resolves it after insertion. For overloaded or stub members, use a persistent ref.
 7. **Validate in three gates**:
-   - `dryRun: true` on insert tools — catches structural / assignability errors before mutation
+   - `dryRun: true` on insert tools, for a hand-built blueprint whose concepts, roles or assignability you are unsure of — catches structural / assignability errors before mutation; after a clean dry run, send that write once
    - `mps_mcp_check_root_node_problems` — semantic checking
    - `mps_mcp_alter_nodes MAKE` — generation + compilation
 8. **Repair**: if a few refs are broken after insert, run `mps_mcp_alter_nodes FIX_REFERENCES` rather than re-harvesting all of them.

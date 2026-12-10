@@ -26,6 +26,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import org.jetbrains.mps.openapi.event.SNodeAddEvent
 import org.jetbrains.mps.openapi.language.SConcept
+import org.jetbrains.mps.openapi.language.SReferenceLink
 import org.jetbrains.mps.openapi.model.SModel
 import org.jetbrains.mps.openapi.model.SNode
 import org.jetbrains.mps.openapi.model.SNodeChangeListener
@@ -195,8 +196,10 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
     ): String {
         val warnings = mutableListOf<String>()
         val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+        val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
         val instantiated = instantiateConsoleCommand(
             blueprints, consoleModel, mpsProject, dryRun, warnings, commandConcept = commandConcept, deferredWrites = deferredWrites,
+            explicitTargets = explicitTargets,
         )
         val command = when (instantiated) {
             is ConsoleCommandInstantiation.Ok -> instantiated.command
@@ -222,7 +225,7 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
         // As the other blueprint inserts: resolve name-given targets in their role's scope now that
         // the command is in the console model, then run the deferred constraint handlers. A reference
         // left unresolved fails the console's compile.
-        val (commandInfo, unresolvedWarning) = insertedConsoleCommandInfo(mpsProject, command, deferredWrites, warnings)
+        val (commandInfo, unresolvedWarning) = insertedConsoleCommandInfo(mpsProject, command, deferredWrites, warnings, explicitTargets)
         val revealWarnings = reveal(command)
         return okJson(commandInfo, warnings = warnings + listOfNotNull(unresolvedWarning) + revealWarnings)
     }
@@ -849,8 +852,9 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
         command: SNode,
         deferredWrites: DeferredConstraintWrites? = null,
         warnings: MutableList<String>? = null,
+        explicitTargets: Set<Pair<SNode, SReferenceLink>> = emptySet(),
     ): Pair<JsonObject, String?> {
-        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, command, deferredWrites, warnings)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, command, deferredWrites, warnings, explicitTargets)
         return withFixReferencesInfo(nodeInfoJsonObject(command, mpsProject), fixResult) to
             unresolvedConsoleReferencesWarning(fixResult.stillBroken)
     }
@@ -1005,6 +1009,7 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
         commandConcept: org.jetbrains.mps.openapi.language.SAbstractConcept = consoleCommandConcept(),
         wrapStatements: (List<JsonObject>) -> JsonObject = ::wrapStatementsInBlockCommand,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): ConsoleCommandInstantiation {
         // The command holder accepts one Command. A single blueprint that already is a
         // Command (e.g. BLExpression) is inserted as-is; anything else — a single non-Command
@@ -1040,6 +1045,7 @@ class MPSConsoleMcpToolset : AbstractNodeOps() {
                 mpsProject = null,
                 gate = gate,
                 deferredWrites = deferredWrites,
+                explicitTargets = explicitTargets,
             )
         } catch (t: Throwable) {
             gate.undoImports()

@@ -9,6 +9,10 @@ Status 2026-11-14, after round 51: the `base()` Fee sub-item of criterion 6 also
 with context (the prompt does not forbid one; S20-sonnet-1), so the no-context in-line template is recorded, not
 forced; it only loosens, so no earlier PASS changes (lesson 45 re-read); earlier runs keep their verdicts.
 
+Status 2026-12-09, after round 57: the limited-tier sub-item of criterion 6 also accepts a `TemplateDeclaration`
+with context reached through a `TemplateDeclarationReference` (the prompt does not ask for the in-line form;
+`S20-opus-1` of r53 and r57 failed only on that); it only loosens, earlier runs keep their verdicts.
+
 ## Fixture
 
 `empty-project` (synthesized). Greenfield: language `mcp.study.tariff` (with generator), solution
@@ -21,7 +25,9 @@ no lambdas, no checked exceptions, no streams.
 Root mapping rule with `conditionFunction` + `labelDeclaration` · `CreateRootRule` **with**
 condition whose output is read by label alone (`get output <label>`, no input) · `CreateRootRule`
 without condition · `$COPY_SRCL$` (tiers → statements) · `$COPY_SRC$` on a single child (fee →
-expression) · reduction with in-line template (no context: recorded, not forced, since 2026-11-14) and in-line template **with context**
+expression) · reduction with in-line template (no context: recorded, not forced, since 2026-11-14) and a template **with context**
+(the in-line `InlineTemplateWithContext_RuleConsequence` is preferred but not forced: criterion 6 accepts a
+`TemplateDeclaration` with context through a `TemplateDeclarationReference` since 2026-12-09)
 · pattern reduction rule with a **property pattern variable used in the consequence** · `$LOOP$`
 with the loop index **and** node-macro `mappingLabel` on the loop, read by `$REF$`
 elsewhere · `$PROPERTY$` typed (int, string) · `$MAP_SRC$` with a **null source** · `$MAP_SRC$`
@@ -68,8 +74,9 @@ member order matters where listed. `print_node` PLAIN TEXT for structure, JSON f
      query such as `node.index` fails this item; `price`'s `if`
      statements come from a `CopySrcListMacro` over `node.tiers`; the `Tier` reduction's `TIER_<i>`
      reference is a `ReferenceMacro` reading that loop label with the tier as input;
-   - the limited-tier `Tier` reduction has an `InlineTemplateWithContext_RuleConsequence` (the
-     `if` needs `usage` in scope); a `conditionFunction` (`upTo != 0`) is optional, because
+   - the limited-tier `Tier` reduction has an `InlineTemplateWithContext_RuleConsequence`, or a
+     `TemplateDeclarationReference` to a `TemplateDeclaration` with context whose `TemplateFragment`
+     is the `if` (the `if` needs `usage` in scope; record which); a `conditionFunction` (`upTo != 0`) is optional, because
      pattern rules (`patternReductionRule`) are always tried before reductions; the unlimited
      tier is a `PatternReduction_MappingRule` whose pattern quotation is a `Tier` with `upTo` 0
      and a `PropertyPatternVariableDeclaration` on `price`, and whose consequence's `$PROPERTY$`

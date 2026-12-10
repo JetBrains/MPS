@@ -30,6 +30,11 @@ import org.jetbrains.mps.openapi.model.SNode
 class MPSRunConfigurationMcpToolset : AbstractOps() {
 
     private companion object {
+        const val FLIP_COMPILE_HINT = "If the user wants MPS to compile the module, read its java facet with " +
+            "mps_mcp_get_module_facets and send that whole memento back through mps_mcp_update_module_facet with \"compile\": " +
+            "\"mps\" (lower-case; the settings replace the facet's saved state; without a `classes` child that has a \"path\", " +
+            "add {\"type\":\"classes\",\"properties\":{\"generated\":\"true\",\"path\":\"\${module}/classes_gen\"}}), then MAKE the module."
+
         // jetbrains.mps.execution.util.structure.IMainClass
         private val IMAIN_CLASS: SInterfaceConcept = MetaAdapterFactory.getInterfaceConcept(
             0x4caf0310491e41f5uL.toLong(), 0x8a9b2006b3a94898uL.toLong(), 0x40c1a7cb987d20d5uL.toLong(),
@@ -643,10 +648,10 @@ class MPSRunConfigurationMcpToolset : AbstractOps() {
         if (offenders.isEmpty()) return emptyList()
         val names = offenders.values.toList()
         val sentence = if (names.size == 1) {
-            "Module '${names.single()}' must be compiled by MPS (compileInMPS=false). Can't run tests."
+            "Module '${names.single()}' must be compiled by MPS (compileInMPS=false). Can't run tests. $FLIP_COMPILE_HINT"
         } else {
             val listed = names.dropLast(1).joinToString(", ") { "'$it'" }
-            "Modules $listed and '${names.last()}' must be compiled by MPS (compileInMPS=false). Can't run tests."
+            "Modules $listed and '${names.last()}' must be compiled by MPS (compileInMPS=false). Can't run tests. $FLIP_COMPILE_HINT"
         }
         return listOf(EntryFailure(McpErrorCode.INVALID_REQUEST, sentence, "compileInMPS"))
     }
@@ -740,10 +745,9 @@ class MPSRunConfigurationMcpToolset : AbstractOps() {
         val nodeLabel = node.name ?: node.nodeId.toString()
         return "Module '$moduleName' (owner of node '$nodeLabel') has " +
             "compileInMPS=false; the standard MPS Java producer skips such " +
-            "modules because their classes_gen is empty at launch. Either " +
-            "flip the module's JavaModuleFacet compile setting to MPS, or " +
+            "modules because their classes_gen is empty at launch. To run it as it is, " +
             "launch via the JPS-built classpath using the IDEA MCP " +
-            "execute_run_configuration tool on the generated .java file."
+            "execute_run_configuration tool on the generated .java file. $FLIP_COMPILE_HINT"
     }
 
     private fun createForSingleRoot(mpsProject: MPSProject, node: SNode, configurationName: String?): String {

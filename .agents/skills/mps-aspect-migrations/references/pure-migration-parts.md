@@ -19,7 +19,7 @@ Used as `fromNode` / `toNode` in `MoveNodeMigrationPart`:
 |---|---|---|---|
 | `AbstractNodeReference` | — | (abstract) | base |
 | `DirectNodeReference` | — | `target` reference → `BaseConcept` (1) | points to a live node (e.g., a structure concept node) |
-| `ReflectionNodeReference` | — | (see concept details) | points by ID/name (for deleted concepts) |
+| `ReflectionNodeReference` | — | `nodeId`, `nodeName`, `modelRef` | points by ID/name at a deleted concept, property or link; `MakeUndirect` creates one: [deleting-deprecated.md](deleting-deprecated.md) |
 
 ## `MoveNodeSpecialization` Subtypes
 

@@ -28,6 +28,7 @@ These are BL `Statement` children inside the body `StatementList`.
 | `EmitReadStatement` | `read` | `variable` (Expression, 1) — expression pointing to the variable/parameter being read; `position` (0..1) |
 | `EmitWriteStatement` | `write` | `variable` (Expression, 1) — expression pointing to the variable/parameter being written; `position` (0..1) |
 | `EmitRetStatement` | `ret` | No children — marks exit from scope |
+| `EmitNopStatement` | `nop` | `position` (InsertPosition, 0..1) — an instruction that does nothing; gives a node a place in the program (BaseLanguage's `break` emits it when no loop is found) |
 
 ## Position types (`jumpTo` children)
 

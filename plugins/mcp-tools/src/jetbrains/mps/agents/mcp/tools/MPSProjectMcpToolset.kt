@@ -291,7 +291,7 @@ class MPSProjectMcpToolset(
                     "flags by passing a startingPoint."
         ) startingPoint: String? = null,
         @McpDescription("Optional filter by module kind (Solution, Language, DevKit, Generator, or transient with includeStubModules). Only used if startingPoint is null.") moduleKind: String? = null,
-        @McpDescription("Projection of every node record: \"full\" (default) for the complete records, or \"names\" for name/concept/reference only — no docs (so no concept deprecation), no properties, references or child roles. Use \"names\" with includeRootNodes to list a model's roots and their ids cheaply as JSON (to read a model's roots as text, use mps_mcp_get_compact_project_structure with nodeDepth=0).") nodeDetail: String = NODE_DETAIL_FULL,
+        @McpDescription("Projection of every node record: \"full\" (default) for the complete records, or \"names\" for name/concept/reference only — no docs (so no concept deprecation), no properties or references, and no child-role metadata: with includeNodes a child role is just its `role` name beside `nodes` / `children`. Use \"names\" with includeRootNodes to list a model's roots and their ids cheaply as JSON (to read a model's roots as text, use mps_mcp_get_compact_project_structure with nodeDepth=0).") nodeDetail: String = NODE_DETAIL_FULL,
         @McpDescription("With includeNodes, how many levels to inline below each root: -1 (default) for the whole tree, 0 for the root record alone, n for n levels. At the cut-off a role lists its children as {name, reference} and is marked childrenTruncated.") nodeDepth: Int = -1,
         @McpDescription("Inline the dump in `data` when it is at most this many characters; larger dumps are saved to a temp file whose path is returned instead (default 20000).") maxInlineBytes: Int = DEFAULT_MAX_INLINE_BYTES
     ): String {
@@ -488,7 +488,9 @@ class MPSProjectMcpToolset(
                 resolveModule(repository, startingPoint) != null -> return StartingPoint.Rejected(filteredOutStartingPoint(startingPoint, "module"))
             }
         }
-        return StartingPoint.Rejected(errJson("Starting point '$startingPoint' not found", McpErrorCode.NOT_FOUND))
+        return StartingPoint.Rejected(
+            errJson("Starting point '$startingPoint' not found." + referenceNearMissHint(mpsProject, startingPoint), McpErrorCode.NOT_FOUND)
+        )
     }
 
     /** The transient node, model or module [startingPoint] references persistently, or null for anything else. */
