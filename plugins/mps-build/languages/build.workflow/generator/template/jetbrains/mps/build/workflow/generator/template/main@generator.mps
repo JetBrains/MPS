@@ -257,7 +257,9 @@
       <concept id="1168619357332" name="jetbrains.mps.lang.generator.structure.RootTemplateAnnotation" flags="lg" index="n94m4">
         <reference id="1168619429071" name="applicableConcept" index="n9lRv" />
       </concept>
-      <concept id="1095672379244" name="jetbrains.mps.lang.generator.structure.TemplateFragment" flags="ng" index="raruj" />
+      <concept id="1095672379244" name="jetbrains.mps.lang.generator.structure.TemplateFragment" flags="ng" index="raruj">
+        <reference id="1200916687663" name="labelDeclaration" index="2sdACS" />
+      </concept>
       <concept id="1200911316486" name="jetbrains.mps.lang.generator.structure.MappingLabelDeclaration" flags="lg" index="2rT7sh">
         <reference id="1200911342686" name="sourceConcept" index="2rTdP9" />
         <reference id="1200913004646" name="targetConcept" index="2rZz_L" />
@@ -2496,6 +2498,11 @@
       <ref role="2rTdP9" to="8xvf:827fHdHec6" resolve="BwfJavaLibrary" />
       <ref role="2rZz_L" to="8xvf:5KZfyKsVOKg" resolve="BwfPathDeclaration" />
     </node>
+    <node concept="2rT7sh" id="4YRYapICJd7" role="2rTMjI">
+      <property role="TrG5h" value="forceCompileMacro" />
+      <ref role="2rTdP9" to="8xvf:6l_Qx578Utp" resolve="BwfJavaDescriptor" />
+      <ref role="2rZz_L" to="8xvf:5YNybgUC_P8" resolve="BwfMacro" />
+    </node>
     <node concept="3aamgX" id="6pYRYgn7MXj" role="3acgRq">
       <ref role="30HIoZ" to="8xvf:47XTuiHNzyV" resolve="BwfJavaModule" />
       <ref role="2sgKRv" node="6pYRYgn8s$F" resolve="java2task" />
@@ -3480,6 +3487,36 @@
                 </node>
               </node>
             </node>
+            <node concept="1ZhdrF" id="4YRYapICJd8" role="lGtFl">
+              <property role="2qtEX8" value="macro" />
+              <property role="P3scX" value="698a8d22-a104-47a0-ba8d-10e3ec237f13/8206585334426832194/8206585334426839331" />
+              <node concept="3$xsQk" id="4YRYapICJd9" role="3$ytzL">
+                <node concept="3clFbS" id="4YRYapICJda" role="2VODD2">
+                  <node concept="3clFbF" id="4YRYapICJdb" role="3cqZAp">
+                    <node concept="2OqwBi" id="4YRYapICJdc" role="3clFbG">
+                      <node concept="1iwH7S" id="4YRYapICJdd" role="2Oq$k0" />
+                      <node concept="1iwH70" id="4YRYapICJde" role="2OqNvi">
+                        <ref role="1iwH77" node="4YRYapICJd7" resolve="forceCompileMacro" />
+                        <node concept="2OqwBi" id="4YRYapICJdo" role="1iwH7V">
+                          <node concept="2OqwBi" id="4YRYapICJdi" role="2Oq$k0">
+                            <node concept="2OqwBi" id="4YRYapICJdj" role="2Oq$k0">
+                              <node concept="30H73N" id="4YRYapICJdk" role="2Oq$k0" />
+                              <node concept="2TvwIu" id="4YRYapICJdl" role="2OqNvi" />
+                            </node>
+                            <node concept="v3k3i" id="4YRYapICJdm" role="2OqNvi">
+                              <node concept="chp4Y" id="4YRYapICJdn" role="v3oSu">
+                                <ref role="cht4Q" to="8xvf:6l_Qx578Utp" resolve="BwfJavaDescriptor" />
+                              </node>
+                            </node>
+                          </node>
+                          <node concept="1uHKPH" id="4YRYapICJdp" role="2OqNvi" />
+                        </node>
+                      </node>
+                    </node>
+                  </node>
+                </node>
+              </node>
+            </node>
           </node>
         </node>
       </node>
@@ -4230,7 +4267,9 @@
           <node concept="1_4tnW" id="77zDu6tMKIu" role="2VaxJS">
             <property role="TrG5h" value="force.java.compile" />
             <property role="1_4tnY" value="false" />
-            <node concept="raruj" id="77zDu6tMLGc" role="lGtFl" />
+            <node concept="raruj" id="77zDu6tMLGc" role="lGtFl">
+              <ref role="2sdACS" node="4YRYapICJd7" resolve="forceCompileMacro" />
+            </node>
             <node concept="1W57fq" id="77zDu6tMLHS" role="lGtFl">
               <node concept="3IZrLx" id="77zDu6tMLHT" role="3IZSJc">
                 <node concept="3clFbS" id="77zDu6tMLHU" role="2VODD2">

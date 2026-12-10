@@ -10,9 +10,9 @@
     <use id="774bf8a0-62e5-41e1-af63-f4812e60e48b" name="jetbrains.mps.baseLanguage.checkedDots" version="0" />
     <use id="63650c59-16c8-498a-99c8-005c7ee9515d" name="jetbrains.mps.lang.access" version="0" />
     <use id="982eb8df-2c96-4bd7-9963-11712ea622e5" name="jetbrains.mps.lang.resources" version="4" />
+    <use id="760a0a8c-eabb-4521-8bfd-65db761a9ba3" name="jetbrains.mps.baseLanguage.logging" version="0" />
     <use id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior" version="2" />
     <use id="443f4c36-fcf5-4eb6-9500-8d06ed259e3e" name="jetbrains.mps.baseLanguage.classifiers" version="0" />
-    <use id="760a0a8c-eabb-4521-8bfd-65db761a9ba3" name="jetbrains.mps.baseLanguage.logging" version="0" />
     <use id="c7fb639f-be78-4307-89b0-b5959c3fa8c8" name="jetbrains.mps.lang.text" version="0" />
   </languages>
   <imports>
@@ -34,9 +34,9 @@
     <import index="v7ux" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.ui.content(MPS.IDEA/)" />
     <import index="eqyk" ref="742f6602-5a2f-4313-aa6e-ae1cd4ffdc61/java:jetbrains.mps.plugins.tool(MPS.Platform/)" />
     <import index="1m72" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.components(MPS.IDEA/)" />
-    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
     <import index="jkm4" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.ui(MPS.IDEA/)" />
     <import index="i5cy" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util.concurrent.atomic(JDK/)" />
+    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
   </imports>
   <registry>
     <language id="982eb8df-2c96-4bd7-9963-11712ea622e5" name="jetbrains.mps.lang.resources">
@@ -1618,12 +1618,6 @@
           </node>
         </node>
         <node concept="3clFbJ" id="2fyEhAmJ6ZD" role="3cqZAp">
-          <node concept="3clFbC" id="2fyEhAmJ6ZG" role="3clFbw">
-            <node concept="37vLTw" id="2fyEhAmJ6ZJ" role="3uHU7B">
-              <ref role="3cqZAo" node="2fyEhAmIWFz" resolve="defaultTab" />
-            </node>
-            <node concept="10Nm6u" id="2fyEhAmJ6ZK" role="3uHU7w" />
-          </node>
           <node concept="3clFbS" id="2fyEhAmJ6ZL" role="3clFbx">
             <node concept="3clFbF" id="2fyEhAmJ6ZM" role="3cqZAp">
               <node concept="37vLTI" id="2fyEhAmJ6ZO" role="3clFbG">
@@ -1659,6 +1653,12 @@
                 </node>
               </node>
             </node>
+          </node>
+          <node concept="3clFbC" id="2fyEhAmJ6ZG" role="3clFbw">
+            <node concept="37vLTw" id="2fyEhAmJ6ZJ" role="3uHU7B">
+              <ref role="3cqZAo" node="2fyEhAmIWFz" resolve="defaultTab" />
+            </node>
+            <node concept="10Nm6u" id="2fyEhAmJ6ZK" role="3uHU7w" />
           </node>
         </node>
         <node concept="3cpWs8" id="2fyEhAmJcof" role="3cqZAp">
@@ -2031,6 +2031,11 @@
           </node>
         </node>
         <node concept="3clFbJ" id="4lEPRiTCdFr" role="3cqZAp">
+          <node concept="3clFbS" id="4lEPRiTCdFz" role="3clFbx">
+            <node concept="3cpWs6" id="4lEPRiTCdF$" role="3cqZAp">
+              <node concept="10Nm6u" id="4lEPRiTCdF_" role="3cqZAk" />
+            </node>
+          </node>
           <node concept="22lmx$" id="4lEPRiTCdFs" role="3clFbw">
             <node concept="3clFbC" id="4lEPRiTCdFt" role="3uHU7B">
               <node concept="37vLTw" id="4lEPRiTCdFu" role="3uHU7B">
@@ -2050,11 +2055,6 @@
                   <ref role="37wK5l" to="i5cy:~AtomicBoolean.get()" resolve="get" />
                 </node>
               </node>
-            </node>
-          </node>
-          <node concept="3clFbS" id="4lEPRiTCdFz" role="3clFbx">
-            <node concept="3cpWs6" id="4lEPRiTCdF$" role="3cqZAp">
-              <node concept="10Nm6u" id="4lEPRiTCdF_" role="3cqZAk" />
             </node>
           </node>
         </node>
