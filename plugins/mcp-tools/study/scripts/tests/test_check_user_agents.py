@@ -155,7 +155,7 @@ class CheckUserAgentsTest(unittest.TestCase):
 
         base_env = os.environ.copy()
         base_env.update({
-            "HOME": str(self.home), "STUDY": str(study), "RUNS": str(runs),
+            "HOME": str(self.home), "STUDY": str(study), "RUNS": str(runs), "TMPDIR": str(self.home),
             "PATH": f"{stub_bin}:{base_env['PATH']}",
         })
         for skip in (None, "1"):

@@ -7,7 +7,7 @@ A `Fork` step or a `PlanContribution` root takes an optional `filter` child (`Fo
 | `ParameterEquals` | **Use this.** The branch runs when the referenced plan parameter has the given value for the model being generated. |
 | `ConceptListSelector` | **Not supported.** MPS's plan translator handles no clause for it and building the plan throws: every model under the plan fails to generate and `mps_mcp_generation` `PLAN` answers `planComputed: false` with `planError`. `mps_mcp_update_module` `SET_GENERATION_PLAN` refuses such a plan. |
 
-`Fork.gentarget` (editor: `fork with <plan> as "<id>"`) is the legacy trigger: when the fork has **no** filter, it runs only if the model's module has a facet of type `<id>`, and every branch model gets the `targetFacet` attribute `<id>`. With a filter, the filter decides and `gentarget` only sets the attribute.
+`Fork.gentarget` (editor: `fork with <plan> as "<id>"`) is the legacy trigger: when the fork has **no** filter, it runs only if the model's module has a facet of type `<id>`, and every branch model gets the `targetFacet` attribute `<id>`. With a filter, the filter decides and `gentarget` only sets the attribute. `PLAN` shows the legacy trigger on the `FORK` as `legacyFacetCondition: true` with `runsOnlyIfFacet` and `facetPresent` (false: the branch never runs for this model).
 
 ## Plan parameters MPS fills
 

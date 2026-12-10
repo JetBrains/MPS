@@ -16,12 +16,13 @@ This skill covers the *wiring* layer of an MPS language — the module descripto
 
 ## Critical Directives
 
-- **Prefer MCP wiring tools over hand-editing `.mpl` XML.** Hand-editing can silently corrupt the module descriptor. If you must hand-edit (e.g. for `accessoryModels`, which has no dedicated MCP tool), make a backup, edit only the targeted block, and rebuild the module immediately afterwards so MPS re-reads the descriptor.
+- **Prefer MCP wiring tools over hand-editing `.mpl` XML.** Hand-editing can silently corrupt the module descriptor. A language's runtime solutions and accessory models have no MCP tool: change them with one Console command through `LanguageDescriptor` (`references/descriptor-console-edits.md`), not by editing the `.mpl`. Hand-edit a descriptor only when the user allows it; then make a backup, edit only the targeted block, and rebuild the module so MPS re-reads it.
 - **Don't hand-edit `languageVersions` / `dependencyVersions`.** These are the *consumer-side* stamps recording which version of another language a module was last migrated against; MPS maintains them. Use the MPS "Update language/dependency versions" action.
 - **A language's OWN version is a different number**, exposed as `languageVersion` on every Language module in `mps_mcp_get_project_structure` and derived from the migration scripts by `mps_mcp_update_module(operation = "SYNC_VERSION")` (`max(fromVersion) + 1`, computed for you; there is no way to set it to an arbitrary value). It is the integer a migration script's `fromVersion` gates on, and both `MigrationScript` and `PureMigrationScript` get it from their node factory when created through a factory-running path — never set it by hand. Never hand-edit it in the `.mpl`, and never "fix" a migration by refreshing the consumer stamps instead — that marks the migration as already applied. See [module-info-fields.md](references/module-info-fields.md) and the `mps-aspect-migrations` skill.
 - **Generator modules have their own dependency list.** Add target-language deps to the generator, not the parent language.
 - **Used languages auto-import** when nodes are created or updated via `mps_mcp_create_root_node` (when given a qualified concept name or `c:` `conceptReference`), `mps_mcp_insert_root_node_from_json`, `mps_mcp_update_root_node_from_json`, and `mps_mcp_update_node`. The response lists them in `addedUsedLanguages` / `addedUsedLanguageDetails` (foreign ones marked; undo with `mps_mcp_model_used_language` DELETE). A failed write undoes the imports it made (node-factory side effects are not undone). Manually add a used language only for hand-written code or implicit dependencies.
-- **A runtime solution holds the *stable* part of generation** (code that doesn't vary with the model). Generate thin code that calls it; don't regenerate it. No MCP tool wires the language's `<runtime>` block — see `references/runtime-solutions.md`.
+- **A runtime solution holds the *stable* part of generation** (code that doesn't vary with the model). Generate thin code that calls it; don't regenerate it. No MCP tool wires the language's `<runtime>` block — see `references/runtime-solutions.md`. A consumer that makes and runs does not prove the declaration: check the language's `runtimeModules`.
+- **An accessory model that uses its own language is "do not generate"** (`mps_mcp_update_model SET_DO_NOT_GENERATE`), or the language's module check errors. Consumers reference its roots without an import; add none.
 
 ## Rule of Thumb — Dependency vs. Used Language
 
@@ -33,6 +34,7 @@ This skill covers the *wiring* layer of an MPS language — the module descripto
 - Module-level: `mps_mcp_module_dependency`, `mps_mcp_get_project_structure`.
 - Model-level: `mps_mcp_model_dependency`, `mps_mcp_model_used_language` (kind = `language` or `devkit`).
 - Module creation: `mps_mcp_create_module(type="solution", …)` for a runtime solution.
+- A language's runtime solutions and accessory models: no tool; one Console command (`mps_mcp_parse_java_and_insert` with `insert.mode: "console"`, then `mps_mcp_run_console_command`), see `references/descriptor-console-edits.md` and the `mps-console` skill.
 
 ## Common Workflow
 
@@ -53,8 +55,9 @@ This skill covers the *wiring* layer of an MPS language — the module descripto
 
 - Open `references/module-level-deps.md` for the full list of `.mpl` declarations (dependencies, usedLanguages, usedDevKits, extendedLanguages, runtimeModules, generators, accessoryModels, version stamps), their scopes, and the `mps_mcp_module_dependency` scope-dispatch table.
 - Open `references/model-level-imports.md` for per-model `dependencies`, used languages, used devkits, and the auto-import behavior of node-insertion tools.
-- Open `references/accessory-models.md` when shipping a model that should be available to every consumer of the language without an explicit import — including the `.mpl` `<accessoryModels>` XML shape and the hand-edit caveat.
-- Open `references/runtime-solutions.md` for **runtime solutions** — shipping the Java that *generated* programs call at run time (the generator's *stable part*, as MPS source or a prebuilt JAR): the Java-facet settings, the language `<runtime>`-block wiring, jar-as-stubs (`java_classes` model root + facet `<library>`), the no-MCP-tool caveat, and the Kaja/JavaKaja worked example.
+- Open `references/accessory-models.md` when shipping a model that should be available to every consumer of the language without an explicit import — creating it, "do not generate", declaring it, and using it from a consumer.
+- Open `references/descriptor-console-edits.md` to add or remove a language's runtime solution or accessory model: the Console command through `LanguageDescriptor`, which no MCP tool replaces.
+- Open `references/runtime-solutions.md` for **runtime solutions** — shipping the Java that *generated* programs call at run time (the generator's *stable part*, as MPS source or a prebuilt JAR): the Java-facet settings, the language `<runtime>`-block wiring, jar-as-stubs (`java_classes` model root + facet `<library>`), what proves the declaration, and the Kaja/JavaKaja worked example.
 - Open `references/extends-vs-uses.md` for the semantic difference between `extendedLanguages` and `usedLanguages` with examples.
 - Open `references/pitfalls.md` when you need to diagnose a symptom ("Cannot resolve concept X", "ClassNotFoundException", version mismatch, generator can't find target-language concept, devkit changes not picked up).
 - Open `references/module-creation.md` for `mps_mcp_create_module` — supported types, language-only companions (`withGenerator`/`withSandbox`/`withRuntime`), the `facets` policy, and what `mps_mcp_update_module` DELETE does to a language-owned generator.

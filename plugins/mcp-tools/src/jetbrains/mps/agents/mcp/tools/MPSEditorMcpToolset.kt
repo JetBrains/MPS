@@ -259,19 +259,19 @@ class MPSEditorMcpToolset : AbstractNodeOps() {
 
                     fun requiredContainmentLink(concept: SConcept, linkName: String, conceptName: String): SContainmentLink? =
                         concept.containmentLinks.find { it.name == linkName } ?: run {
-                            error = "Containment link '$linkName' not found in $conceptName"
+                            error = "Containment link '$linkName' not found in $conceptName" + knownChildRolesSuffix(concept)
                             null
                         }
 
                     fun requiredReferenceLink(concept: SConcept, linkName: String, conceptName: String): SReferenceLink? =
                         concept.referenceLinks.find { it.name == linkName } ?: run {
-                            error = "Reference link '$linkName' not found in $conceptName"
+                            error = "Reference link '$linkName' not found in $conceptName" + knownReferenceRolesSuffix(concept)
                             null
                         }
 
                     fun requiredProperty(concept: SConcept, propertyName: String, conceptName: String): org.jetbrains.mps.openapi.language.SProperty? =
                         concept.properties.find { it.name == propertyName } ?: run {
-                            error = "Property '$propertyName' not found in $conceptName"
+                            error = "Property '$propertyName' not found in $conceptName" + knownPropertiesSuffix(concept)
                             null
                         }
 

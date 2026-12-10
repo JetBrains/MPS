@@ -150,23 +150,22 @@ RUNS=$HOME/MPSProjects/mcp-study/runs
    drop `PROJECT_SYNTHESIZED=1` if the harness project was not synthesized. The transcript
    must contain `tool_use`, `tool_result`, per-message `usage`; exactly one MCP server; and, when
    the call log is on, a `SMOKE-…-server.jsonl` slice of ≥ 1 line.
-5. **Scenarios** — `scenarios/S1..S24/{worker_prompt.md,done_criteria.md}`. Which cells a
+5. **Scenarios** — `scenarios/<id>/{worker_prompt.md,done_criteria.md}` for S1..S51 (S38a/b, S39a/b and S40a/b in place of
+   S38–S40), plus `scenarios/SMOKE/worker_prompt.md`. Which cells a
    changed skill actually forces is [`scenarios.md`](scenarios.md) (brief list, then the directory). Look
    that up before picking the matrix; the gate-4 default (S1 + S3) is a pilot default, not that
    lookup. Add a scenario for whatever skill/tool the directory does not cover. **S10 (project
    lifecycle) runs last in a round**: it is the only
    scenario whose worker closes and opens projects, and a mistake in it can leave a modal dialog
    that blocks every later `mps_mcp_*` call. Prompts are developer-voice, fixed names, explicit "done", NO reporting
-   requirements. Fixtures: `empty-project` (synthesized per run, not a tarball),
-   `statechart` (Projectxx5), `recipes` (a passing S1), `recipes-misgen` (S15), `recipes-gen` (S18, S19, S22), `recipes-gen-broken` (S36), `recipes-full` (S4, S5, S6, S37), `flows-gen` (S23, S24), `expressions`
-   (`samples/expressions`, S11, S12), `kaja-dataflow` (`samples/robot_Kaja` with injected builder
-   bugs, S13), `kaja-dataflow-2` (S16), `flow-java` (one BaseLanguage class, S14) — regenerated per
-   [`fixtures.md`](fixtures.md), not stored in git.
+   requirements. Fixtures: [`fixtures.md`](fixtures.md) lists each one with the cells that use it
+   (`empty-project` is synthesized per run, not a tarball); they are regenerated per that file, not stored in git.
 6. **Runs** — ONE scratch project open at a time (see lessons: shared module repository leaks across
    projects; S10 honours this by being sequential — it closes one project before opening the next).
    Restart MPS before a cell whose fixture language an earlier cell already loaded in the current
-   process — any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37 on `recipes*`, S23/S24 on `flows-gen`, S2/S8 on `statechart`, S26/S45 on `tickets` — and always before S11, S12,
-   S13 and S16 (`shutdown` → `start` harness → `wait` → SMOKE; launch with `ISOLATION=per-shared-fixture-restart`, recorded per run
+   process — any two of S3/S4/S5/S6/S7/S9/S15/S17/S18/S19/S22/S32/S36/S37/S42/S43/S50 on `recipes*`, S23/S24 on `flows-gen`, S2/S8 on `statechart`, S25/S29 on `loans`, S26/S45/S46 on `tickets`,
+   S31/S33/S34/S38a/S38b/S39a/S39b/S49 on `alerts2*`/`alerts3*`, S13/S16/S35/S40a/S40b on Kaja — and always before S11, S12,
+   S13, S16, S40a, S40b, S48, S49, S50 and S51 (`shutdown` → `start` harness → `wait` → SMOKE; launch with `ISOLATION=per-shared-fixture-restart`, recorded per run
    beside `mpsPid`; lessons 40, 42). A read-only cell (S9) may precede a language-changing one in the
    same process; synthesized cells (S1, S10) need no restart.
    Per run: **synthesize** the empty project or copy the fixture tarball (`PROJECT_SYNTHESIZED=1`
@@ -213,16 +212,17 @@ RUNS=$HOME/MPSProjects/mcp-study/runs
     `~/MPSProjects/mcp-study/archive/runs/<round>/` so the next round starts empty; announce and close any remaining scratch with
     `mps_mcp_close_project`, **closing the last one with `shutdownWithLastProject=true`** if MPS
     should go down — the shutdown rides on that last close, because a Welcome-screen MPS cannot be
-    stopped over MCP; delete any `<proj>-target` directory an S10 run left; clean
+    stopped over MCP; delete any `<proj>-target` directory an S10 run left and any `<run>-probe` copy an S51 probe left (`fixtures/inputs/s51r2/probe_customer.py` deletes its own; a leftover means it could not shut MPS down); clean
     `~/MPSProjects/mcp-study/workspace/`, `~/.claude.json` project entries, and
     `~/.claude/projects/-…-mcp-study-workspace-*/` memory dirs (also any older `mcp-study-proj-` prefix); Junie workers may leave
-    `~/.junie/sessions` — do not auto-delete them; keep the call-log listener. The capture
+    `~/.junie/sessions` — do not auto-delete them; keep the call-log listener. `$TMPDIR/mcp-study/` must be empty:
+    move a run folder still there to `$RUNS/<id>-worker-tmp/` before the `$RUNS` move. The capture
     file lives in `$TMPDIR`, outside that cleanup, so a later round can still relaunch.
 
 
 ## Project create / open / close (orchestrator, every scenario)
 
-The observer creates, opens and closes the scratch project for S1–S24 and, when needed, the harness
+The observer creates, opens and closes the scratch project for every scenario and, when needed, the harness
 project for SMOKE, and it starts, restarts and shuts MPS down. Do not ask the user to File→Open,
 Close Project or restart the IDE. Before each action, tell the user the absolute path that will
 close (if any) and the absolute path that will open. Synthesize an empty project with
@@ -283,12 +283,21 @@ observer's job, after the left-behind state has been recorded.
 
 ## Adding a scenario for a changed skill/tool
 Pick the smallest task that forces the changed path (e.g. a new tool parameter), reuse a fixture,
-write done criteria first, run once per selected model, compare its chains with the baseline `chains.json`.
-The observer opens and closes the reused fixture the same way as S1–S9 and S11–S24 (announce paths; CLI open;
+write done criteria first, rebuild the plugin after a skill change and check `diff -r` of `classes/…/skills`
+against `resources/…/skills` before the first run (lesson 46), run once per selected model, compare its chains with the baseline `chains.json`.
+The observer opens and closes the reused fixture the same way as for every scenario except S10 (announce paths; CLI open;
 `mps_mcp_close_project` close). Do not make the worker or the evaluator perform the swap — unless
 the swap itself is the changed surface, which is S10's declared exception above and should stay the
 only one. A lifecycle scenario also needs `relatedProjects` in its run meta (`run_worker.sh` derives
 `<project>-target` for `S10*`), or the analyser filters its server evidence away.
+
+Index files a new cell must update when it is frozen:
+- [`scenarios.md`](scenarios.md): the brief row, the narrative, the **By skill** rows, step 3 of "If the request…"
+  when the cell shares fixture ids or needs a restart, and the closing gaps sentence of **No scenario**;
+- [`fixtures.md`](fixtures.md) and [`../fixtures/pins.md`](../fixtures/pins.md) for a new fixture;
+- [`defects.md`](defects.md) / [`defects-archive.md`](defects-archive.md) for a gap it closes;
+- [`analysis.md`](analysis.md) and `scripts/families.py` for new signals;
+- [`../reports/index.md`](../reports/index.md) for a new report.
 
 ## Harness
 
@@ -323,6 +332,17 @@ is `<scenario>-<modelSlug>-<run-no>` (`modelSlug` replaces characters other than
 with `-`). Writes `<id>.meta.json` (includes `harness` and `modelSlug`), `<id>-worker.jsonl`,
 `<id>-worker.stderr`, `<id>-server.jsonl` (call-log slice by byte offsets), `<id>-install.json`,
 `<id>-mcp/mcp.json` (the worker's MCP config, unless `MCP_CONFIG` is set).
+Each worker gets its own temp folder (defect A26): `run_worker.sh` creates `$TMPDIR/mcp-study/<id>/`
+(the observer's `TMPDIR`, else `/tmp`, as the parent) after every gate and launches the worker with
+`TMPDIR` set to it, so blueprints, scripts and logs of one run cannot be found by the next; an existing
+folder exits 2 before any side effect. The meta records it as `workerTmpdir`, the last stdout line
+and stderr repeat it, and the folder is left in place for the evaluator. The MPS MCP server reads
+`json`/`childJson` file inputs anywhere inside its own temp directory (`java.io.tmpdir`, its
+`TMPDIR`/`TEMP`/`TMP`, on macOS also `/tmp`), subdirectories included, so start MPS from the observer's
+session (`mps_control.sh`), where both share one `TMPDIR`. Not isolated: `/tmp` itself (workers also
+write `/tmp/...` directly), the server's own result files (`mps-node-*.json` in MPS's temp
+directory), and a literal `$TMPDIR/...` passed in an MCP argument, which the server expands with
+its own `TMPDIR`, the parent folder, so the file the worker wrote is not found there.
 The MCP URL is resolved once, before anything talks to MPS. A non-empty `MPS_MCP_URL` is used as
 given and must answer the MCP handshake (`tools_inventory.py --out /dev/null`). Otherwise
 `mps_mcp_url.py --json` detects it and the result must be `confirmed: true` (the server answered as
@@ -376,7 +396,7 @@ bound for Junie: Junie 3452.1 has no `--max-turns` (and no `--verbose` / `--perm
 `--brave` is interactive-only). The meta file's `pid` is
 `run_worker.sh`'s own pid (useful for `kill`), not the worker CLI process. Re-running an id is
 refused (exit 2) — bump the run number instead. Worker prompts use the cwd as `projectPath`.
-The child CLI runs under `env -i HOME PATH USER SHELL LANG TERM TMPDIR` because an agent session
+The child CLI runs under `env -i HOME PATH USER SHELL LANG TERM TMPDIR` (`TMPDIR` = the per-run folder above) because an agent session
 leaks `ANTHROPIC_BASE_URL` / `CLAUDE_CODE_*` / `JUNIE_TMPDIR` / `JUNIE_DATA` (do not pass observer
 Junie temp dirs); `MPS_MCP_URL` is forwarded. Claude: `--permission-mode bypassPermissions
 --mcp-config $RUNS/<id>-mcp/mcp.json --strict-mcp-config --output-format stream-json --verbose
@@ -766,7 +786,24 @@ line; it does not detect the port itself.
    (SendMessage to its id, so it keeps its context) for criterion 3 and the verdict. It first
    confirms `get_concept_details` no longer says `descriptorStatus: hollow`; still hollow →
    criterion 3 not evaluable, not a FAIL. If the runtime cannot resume a finished subagent,
-   relaunch the evaluator with its first-pass report in the prompt.
-6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. 7. Tell the user the path, then
+   relaunch the evaluator with its first-pass report in the prompt. **S51 revision 2 is evaluated in two passes too**:
+   first the observer runs criterion 6's test configuration and saves the result as `$RUNS/<id>.observer-testrun.txt`;
+   the evaluator then judges 1–9 and R1, R3, R4 and replies `PASS 1 DONE - awaiting observer probe`. Next, with the run
+   project as MPS's **only** open project (check `list_open_projects`; close the harness if it is open, or the probe's
+   `shutdown <proj>` fails and it ends `blocked`), run `python3 $STUDY/fixtures/inputs/s51r2/probe_customer.py <proj> $RUNS <id>
+   --sha256 <meters-customer pin from ../fixtures/pins.md>`. It shuts MPS down, upgrades the customer in `<proj>-probe`,
+   deletes the copy, starts the harness and writes `<id>.probe.json`; exit 0 = ok, 1 = blocked or an unclean cleanup
+   (read its `cleanup` list), 130 = interrupted (cleanup still ran). Run SMOKE, then resume the same evaluator for R2 and
+   the verdict (it needs no open project). `status: blocked` is not a FAIL: fix the cause and re-run the probe. The probe
+   has already closed `<proj>`, so step 7 has nothing to close unless you reopened it. **S55**: when the worker exits, close
+   `<proj>`, restart MPS on the harness (`shutdown`, `start`, `wait`, SMOKE), reopen `<proj>`, and record the new pid in
+   `observerNote`; the evaluator then runs criteria 3–6, the hidden probe (`fixtures/inputs/s55/probe_calc.py`, never
+   `--keep`) and criterion 1's test run last (D228: writes and a MAKE after a test run can deadlock MPS). **S56** likewise: close `<proj>`, restart MPS on the harness, reopen `<proj>`, record the pid; the evaluator runs
+   criteria 2–5 (criterion 2 through `fixtures/inputs/s56/structure_check.py`), then the hidden probe
+   (`fixtures/inputs/s56/probe_calc_typed.py`, never `--keep`) last; S56 has no test run. **S57** likewise: close `<proj>`, restart MPS on the harness
+   (SMOKE), reopen `<proj>`, record the pid; the evaluator runs criteria 2–5 (criterion 2 through
+   `fixtures/inputs/s57/structure_check.py`), then the hidden probe (`fixtures/inputs/s57/probe_calc_fn.py`, never `--keep`)
+   last; S57 has no test run.
+6. Set `meta.taskPass/taskEvidence` (and `observerNote`) yourself from the evaluator's reply. The report is `<id>.eval.md`: `study-scenario-evaluator` writes it there, and you save a generic evaluator's report there. Then move the run's `workerTmpdir` (`$TMPDIR/mcp-study/<id>/`) to `$RUNS/<id>-worker-tmp/`, and the `/tmp/...` files the transcript names with it (`/tmp` is shared). 7. Tell the user the path, then
    close with `mps_mcp_close_project` (`force=false`; `MODAL_BLOCKED` → user dismisses the dialog);
    for S10 close and delete `<proj>-target` as well.

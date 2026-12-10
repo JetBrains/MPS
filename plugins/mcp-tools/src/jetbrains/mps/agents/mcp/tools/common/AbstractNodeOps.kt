@@ -36,6 +36,7 @@ import jetbrains.mps.project.EditableFilteringScope
 import jetbrains.mps.project.MPSProject
 import jetbrains.mps.resolve.ResolverComponent
 import jetbrains.mps.scope.ErrorScope
+import jetbrains.mps.scope.Scope
 import jetbrains.mps.scope.VisibleDepsSearchScope
 import jetbrains.mps.smodel.BaseScope
 import jetbrains.mps.smodel.ConceptDescendantsCache
@@ -417,7 +418,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             node.setProperty(property, raw)
             warnings?.add(
                 "A constraint handler or setter changed '${node.concept.name}.${property.name}' to '$now'; the blueprint omits it, " +
-                    "so the current value '${raw ?: "unset"}' was kept (set it in the blueprint to change it)"
+                    (raw?.let { "so the current value '$it' was kept" } ?: "so it was left unset") + " (set it in the blueprint to change it)"
             )
         }
     }
@@ -531,16 +532,18 @@ abstract class AbstractNodeOps : AbstractOps() {
     /**
      * [performFixReferences] over [node]'s subtree, then the [deferredWrites] constraint handlers
      * (when given), with the rejected links taken out of the counts. For a single-subtree write.
+     * [explicitTargets] are the pins of the blueprint write, see [performFixReferences].
      */
     protected fun performFixReferencesAndDeferredHandlers(
         mpsProject: MPSProject,
         node: SNode,
         deferredWrites: DeferredConstraintWrites?,
         warnings: MutableList<String>?,
+        explicitTargets: Set<Pair<SNode, SReferenceLink>> = emptySet(),
     ): FixReferencesResult {
-        if (deferredWrites == null) return performFixReferences(mpsProject, node)
+        if (deferredWrites == null) return performFixReferences(mpsProject, node, explicitTargets = explicitTargets)
         val outcomes = HashMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>()
-        val fixResult = performFixReferences(mpsProject, node, outcomes, deferredWrites.linkKeys())
+        val fixResult = performFixReferences(mpsProject, node, outcomes, deferredWrites.linkKeys(), explicitTargets)
         val rejected = invokeDeferredConstraintHandlers(deferredWrites, warnings)
         return discountRejectedReferences(fixResult, rejected, outcomes)
     }
@@ -675,6 +678,160 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
     }
 
+    /**
+     * Whether [link] is deprecated: by its language runtime's concept presentation (no structure
+     * model needed; registered on the link's owner, as `ClassConcept.staticMethod` is), else by the
+     * `@Deprecated` annotation of its declaration, for a language not regenerated since. An editor
+     * migrated off such a role no longer has a cell for it, so children stored there are invisible
+     * in the editor, while checks, tests and the generator still see them (D274).
+     */
+    protected fun isDeprecatedContainmentLink(link: SContainmentLink, repository: SRepository?): Boolean {
+        if (!link.isValid) return false
+        val presentation = ConceptRegistry.getInstance().getConceptProperties(link.owner)
+        if (presentation?.isDeprecated(link) == true) return true
+        // A deployed (read-only) language is generated from its declaration, so its runtime says it all;
+        // only an editable one may have a deprecation that is not regenerated yet.
+        if (presentation != null && repository != null && languageModuleOf(repository, link.owner.language)?.isReadOnly != false) return false
+        return getDeprecationInfo(link.sourceNode?.resolve(repository)).startsWith("true")
+    }
+
+    /**
+     * The links of [concept] a child of the deprecated [link] belongs in instead: not deprecated,
+     * not generic (owned by or targeting BaseConcept), accepting [link]'s target concept, those of
+     * the same cardinality first (`member` for `ClassConcept.staticMethod`).
+     */
+    private fun replacementLinks(concept: SAbstractConcept, link: SContainmentLink, repository: SRepository?): List<SContainmentLink> {
+        val fitting = concept.containmentLinks.filter {
+            it != link && it.owner != SNodeUtil.concept_BaseConcept && it.targetConcept != SNodeUtil.concept_BaseConcept &&
+                link.targetConcept.isSubConceptOf(it.targetConcept) && !isDeprecatedContainmentLink(it, repository)
+        }
+        return fitting.filter { it.isMultiple == link.isMultiple }.ifEmpty { fitting }
+    }
+
+    /** " Use 'a' instead, which accepts T." for [replacementLinks], or "". */
+    private fun useInsteadClause(concept: SAbstractConcept, link: SContainmentLink, repository: SRepository?): String {
+        val replacements = replacementLinks(concept, link, repository)
+        if (replacements.isEmpty()) return ""
+        val verb = if (replacements.size == 1) "accepts" else "accept"
+        return " Use ${replacements.joinToString(" or ") { "'${it.name}'" }} instead, which $verb ${link.targetConcept.name}."
+    }
+
+    /**
+     * The warning for a write into the deprecated [link] of [concept] (stored, or with [dryRun] to
+     * be stored), naming its replacement; null when [link] is not deprecated.
+     */
+    protected fun deprecatedChildRoleWarning(
+        concept: SAbstractConcept,
+        link: SContainmentLink,
+        repository: SRepository?,
+        dryRun: Boolean = false,
+    ): String? {
+        if (!isDeprecatedContainmentLink(link, repository)) return null
+        val reason = getDeprecationInfo(link.sourceNode?.resolve(repository)).removePrefix("true").removePrefix(": ")
+        return "Child role '${concept.name}.${link.name}' is deprecated${if (reason.isNotEmpty()) " ($reason)" else ""}; " +
+            "the node${if (dryRun) " would be" else " is"} stored there, but MPS's editor may not show that role, " +
+            "while checks and the generator still see it." + useInsteadClause(concept, link, repository)
+    }
+
+    /** Adds [deprecatedChildRoleWarning] to [warnings] once per call. */
+    private fun addDeprecatedChildRoleWarning(
+        warnings: MutableList<String>?,
+        concept: SAbstractConcept,
+        link: SContainmentLink,
+        repository: SRepository?,
+        dryRun: Boolean,
+    ) {
+        if (warnings == null) return
+        val warning = deprecatedChildRoleWarning(concept, link, repository, dryRun) ?: return
+        if (warning !in warnings) warnings += warning
+    }
+
+    /**
+     * One line per node of [roots]' subtrees that holds children in a deprecated containment link,
+     * up to [limit] lines plus a count of the rest, for `check_root_node_problems`: the MPS checkers
+     * do not report such children, and the editor may not show them (D274).
+     */
+    protected fun deprecatedRoleContentWarnings(roots: Iterable<SNode>, repository: SRepository?, limit: Int = 5): List<String> {
+        val deprecated = HashMap<SContainmentLink, Boolean>()
+        val found = ArrayList<String>()
+        var more = 0
+        for (root in roots) {
+            for (node in org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(root)) {
+                val byLink = node.children.groupingBy { it.containmentLink }.eachCount()
+                for ((link, count) in byLink) {
+                    if (link == null || !deprecated.getOrPut(link) { isDeprecatedContainmentLink(link, repository) }) continue
+                    if (found.size >= limit) { more++; continue }
+                    found += "Node '${node.name ?: node.presentation}' (${PersistenceFacade.getInstance().asString(node.reference)}) " +
+                        "holds $count child${if (count == 1) "" else "ren"} in the deprecated role '${node.concept.name}.${link.name}', " +
+                        "which MPS's editor may not show." + useInsteadClause(node.concept, link, repository)
+                }
+            }
+        }
+        if (more > 0) found += "$more more deprecated-role holdings not listed"
+        return found
+    }
+
+    /**
+     * One warning per editable language used in [roots]' subtrees whose built runtime the checkers
+     * cannot be trusted with, for `check_root_node_problems`: the checkers judge nodes by the built
+     * runtime, so a feature deleted from the structure is still declared there and its stored values
+     * are not reported (D275). Either the structure changed since its last build (a MAKE not run yet,
+     * or one that failed in generation), or a stored feature's declaration is gone although the
+     * structure counts as built: a MAKE that generated the structure but failed later (javac) left the
+     * previous runtime loaded (D294).
+     */
+    protected fun staleLanguageWarnings(roots: Iterable<SNode>, mpsProject: MPSProject): List<String> {
+        val repository = mpsProject.repository
+        val nodes = roots.flatMap { org.jetbrains.mps.openapi.model.SNodeUtil.getDescendants(it) }
+        val editableModule = HashMap<SLanguage, Boolean>()
+        fun isEditable(language: SLanguage) = editableModule.getOrPut(language) {
+            languageModuleOf(repository, language)?.isReadOnly == false
+        }
+        val warnings = ArrayList<String>()
+        val staleLanguages = HashSet<SLanguage>()
+        for (language in nodes.mapTo(LinkedHashSet()) { it.concept.language }) {
+            if (!isEditable(language)) continue
+            val module = languageModuleOf(repository, language) ?: continue
+            val stale = LanguageReadiness.ofLanguage(module, mpsProject) as? ConceptReadiness.NotBuilt.Stale ?: continue
+            staleLanguages += language
+            warnings += "Language '${stale.languageName}' changed since its last build: this check judges nodes by its built runtime, " +
+                "so a feature added to or deleted from its structure since is not reported (e.g. the stored values of a deleted property). " +
+                "Run mps_mcp_alter_nodes MAKE on the language, then check again."
+        }
+        // Stored features the runtime declares but whose declaration node no longer resolves.
+        val declaredByConcept = HashMap<SAbstractConcept, Set<SConceptFeature>>()
+        val goneLanguage = HashMap<SConceptFeature, SLanguage?>()
+        val deletedByLanguage = LinkedHashMap<SLanguage, MutableMap<String, Int>>()
+        for (node in nodes) {
+            val concept = node.concept
+            if (!concept.isValid) continue
+            val declared = declaredByConcept.getOrPut(concept) {
+                HashSet<SConceptFeature>().apply { addAll(concept.properties); addAll(concept.referenceLinks); addAll(concept.containmentLinks) }
+            }
+            val stored = node.properties.asSequence<SConceptFeature>() + node.references.asSequence().map { it.link } +
+                node.children.asSequence().mapNotNull { it.containmentLink }
+            for (feature in stored) {
+                if (feature !in declared) continue
+                val language = goneLanguage.getOrPut(feature) {
+                    feature.owner.language.takeIf {
+                        it !in staleLanguages && isEditable(it) && feature.sourceNode?.resolve(repository) == null
+                    }
+                } ?: continue
+                deletedByLanguage.getOrPut(language) { LinkedHashMap() }.merge("${feature.owner.name}.${feature.name}", 1, Int::plus)
+            }
+        }
+        for ((language, features) in deletedByLanguage) {
+            val listed = features.entries.joinToString { (feature, count) -> "$feature (stored on $count node${if (count == 1) "" else "s"})" }
+            val one = features.size == 1
+            warnings += "Language '${language.qualifiedName}' is loaded from a build older than its structure: $listed " +
+                "${if (one) "no longer exists" else "no longer exist"} in its structure but ${if (one) "is" else "are"} still declared by the loaded runtime, " +
+                "so ${if (one) "its" else "their"} stored values are not flagged as undeclared (no MAKE of the language since, " +
+                "or one that failed after generating the structure, e.g. in compilation). " +
+                "Run mps_mcp_alter_nodes MAKE on the language (fixing its build errors first), then check again."
+        }
+        return warnings
+    }
+
     private fun describeHandlerException(e: Exception): String =
         e.javaClass.simpleName + (e.message?.let { " ('$it')" } ?: "")
 
@@ -697,10 +854,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         val oldRef = node.getReference(link)
         if (oldRef == null) {
             restoreReference(node, link, stagedRawTarget)
-            warnings?.add(
-                "Reference $feature did not resolve; " +
-                    "stored the unresolved reference directly and skipped referent set handler"
-            )
+            warnings?.add("Reference $feature did not resolve; stored it unresolved" + linkListAccessHint(node, link))
             return true
         }
         val oldTarget = SNodeOperations.getTargetNodeSilently(oldRef)
@@ -730,10 +884,23 @@ abstract class AbstractNodeOps : AbstractOps() {
         restoreReference(node, link, stagedRawTarget)
         warnings?.add(
             "Reference $feature did not resolve; stored the unresolved reference in place of the previous target ($oldDesc) " +
-                "and skipped onReferenceSet, which has no target node to be given"
+                "and skipped onReferenceSet, which has no target node to be given" + linkListAccessHint(node, link)
         )
         return true
     }
+
+    /**
+     * For an unresolved `SLinkAccess.link` (`node.link`), a pointer to `SLinkListAccess`: a by-name
+     * target that names a link of cardinality 0..n or 1..n is not in `SLinkAccess`'s scope, which
+     * offers single links only. Empty for any other link.
+     */
+    private fun linkListAccessHint(node: SNode, link: SReferenceLink): String =
+        if (link.name == "link" && node.concept.name == "SLinkAccess" && node.concept.language.qualifiedName == "jetbrains.mps.lang.smodel") {
+            " (SLinkAccess reads a single link; a link of cardinality 0..n or 1..n is read with " +
+                "jetbrains.mps.lang.smodel.structure.SLinkListAccess)"
+        } else {
+            ""
+        }
 
     private fun describePreviousReference(oldRef: SReference?, oldTarget: SNode?): String =
         oldTarget?.let { "'${it.name ?: it.nodeId}'" }
@@ -1052,15 +1219,16 @@ abstract class AbstractNodeOps : AbstractOps() {
         gate: ConceptGate?,
         requireRootable: Boolean = false,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): SNode {
         val newNode = createNode(
             jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate,
             enclosingNode = null, link = null, index = -1, requireRootable = requireRootable,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )
         fillChildren(
             newNode, jsonObject, model, dryRun, jsonPath, warnings, mpsProject, gate,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )
         return newNode
     }
@@ -1093,6 +1261,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         index: Int,
         requireRootable: Boolean = false,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): SNode {
         val conceptName = jsonObject.optionalBlueprintString("concept", jsonPath)
         val conceptRef = jsonObject.optionalBlueprintString("conceptReference", jsonPath)
@@ -1298,7 +1467,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                     }
                     throw McpInvalidRequestException(
                         "Unknown property '$propName' at $propPath: " +
-                                "concept '${sConcept.name}' has no such property"
+                                "concept '${sConcept.name}' has no such property" + knownPropertiesSuffix(sConcept)
                     )
                 }
                 if (isUnsetDefaultProperty(propObject, sProperty, propValue)) {
@@ -1349,7 +1518,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         undeclaredRoleRejection("Reference role", roleName, refPath, sConcept, "stored reference")
                     } else McpInvalidRequestException(
                         "Unknown reference role '$roleName' at $refPath: " +
-                                "concept '${sConcept.name}' has no such reference link"
+                                "concept '${sConcept.name}' has no such reference link" + knownReferenceRolesSuffix(sConcept)
                     )
                 if (!targetRefStr.isNullOrEmpty()) {
                     val factoryTarget = if (deferred != null) previousTargetOf(newNode, link) else null
@@ -1368,6 +1537,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         assignResolvedReferenceOnDryRun = true,
                         mpsProject = mpsProject,
                         deferDependencies = deferred != null,
+                        explicitTargets = explicitTargets,
                     ).warning?.let { warnings?.add(it) }
                     if (deferred != null) {
                         // The node's factory may already have set this link; validate and
@@ -1412,6 +1582,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         mpsProject: MPSProject?,
         gate: ConceptGate?,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ) {
         val sConcept = node.concept
         val children = jsonObject.requireArray("children", jsonPath) ?: return
@@ -1428,7 +1599,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                     undeclaredRoleRejection("Child role", roleName, rolePath, sConcept, "stored children")
                 } else McpInvalidRequestException(
                     "Unknown child role '$roleName' at $rolePath: " +
-                            "concept '${sConcept.name}' has no such containment link"
+                            "concept '${sConcept.name}' has no such containment link" + knownChildRolesSuffix(sConcept)
                 )
             // The blueprint is authoritative for the roles it names: drop whatever the node factory
             // put in this role so the two don't accumulate. Roles the blueprint does NOT name keep
@@ -1441,13 +1612,14 @@ abstract class AbstractNodeOps : AbstractOps() {
                 node.getChildren(link).toList().forEach { it.delete() }
             }
             if (!dryRun && childNodes.size() > 0) deferredWrites?.blueprintRoles?.add(node to link)
+            if (childNodes.size() > 0) addDeprecatedChildRoleWarning(warnings, sConcept, link, model.repository, dryRun)
             childNodes.forEachIndexed { nodeIndex, nodeElement ->
                 val childPath = "$rolePath.nodes[$nodeIndex]"
                 val childObject = nodeElement.asBlueprintObject(childPath)
                 val childNode = createNode(
                     childObject, model, dryRun, childPath, warnings, mpsProject, gate,
                     enclosingNode = node, link = link, index = node.getChildren(link).count(),
-                    deferredWrites = deferredWrites,
+                    deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                 )
                 if (!childNode.concept.isSubConceptOf(link.targetConcept)) {
                     throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
@@ -1455,7 +1627,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 node.addChild(link, childNode)
                 fillChildren(
                     childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate,
-                    deferredWrites = deferredWrites,
+                    deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                 )
             }
         }
@@ -1486,11 +1658,12 @@ abstract class AbstractNodeOps : AbstractOps() {
         gate: ConceptGate,
         errorPrefix: String,
         deferredWrites: DeferredConstraintWrites? = null,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): String? {
         try {
             fillChildren(
                 newNode, jsonObject, model, dryRun, "$", warnings, mpsProject, gate,
-                deferredWrites = deferredWrites,
+                deferredWrites = deferredWrites, explicitTargets = explicitTargets,
             )
             return null
         } catch (t: Throwable) {
@@ -1545,7 +1718,9 @@ abstract class AbstractNodeOps : AbstractOps() {
      * re-resolve it, as `SET REFERENCE` promises for plain names. The referent set handler runs only
      * after that scope pass, on whatever the link then points at: the in-scope target, or the
      * repository-wide match when the scope cannot resolve the name (which the scope pass leaves in
-     * place, as before this option existed).
+     * place, as before this option existed). For a resolved target, `needsScopeResolution == false` is
+     * exactly what [applyReferenceUpdate] records in its `explicitTargets` (the pins [performFixReferences]
+     * leaves out of the scope pass).
      */
     private data class ReferenceApplyOutcome(val warning: String? = null, val needsScopeResolution: Boolean = true)
 
@@ -1568,6 +1743,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         runConstraintHandlers: Boolean = false,
         warnings: MutableList<String>? = null,
         deferDependencies: Boolean = false,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ): ReferenceApplyOutcome {
         if (validateXmlReference) {
             failIfXMLReferenceIsUsed(targetRefStr, xmlReferencePath, xmlReferenceIndex)
@@ -1586,6 +1762,11 @@ abstract class AbstractNodeOps : AbstractOps() {
             if (!dryRun || assignResolvedReferenceOnDryRun) {
                 accepted = setResolvedReference(ownerNode, link, targetNode, runConstraintHandlers = runHandler, warnings = warnings)
             }
+            // An explicit target (r:/i: or Model.Root) is bound as given: the scope pass of
+            // performFixReferences must not re-resolve it by name (D249). A later write of the same
+            // link in the blueprint replaces the pin.
+            val key = ownerNode to link
+            if (!dryRun && !matchedByName && !runHandler) explicitTargets?.add(key) else explicitTargets?.remove(key)
             when {
                 dryRun || deferDependencies -> Unit
                 // The handler may have pointed the link elsewhere; a rejected target adds nothing.
@@ -1596,6 +1777,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             }
             return ReferenceApplyOutcome(needsScopeResolution = matchedByName)
         }
+        explicitTargets?.remove(ownerNode to link)
         if (targetRef != null) {
             if (!dryRun || assignResolvedReferenceOnDryRun) {
                 ownerNode.setReference(link, targetRef)
@@ -1684,6 +1866,7 @@ abstract class AbstractNodeOps : AbstractOps() {
 
     private fun resolveReferenceTarget(mpsProject: MPSProject?, repository: SRepository, targetRefStr: String, errorPath: String): SNodeReference? {
         failIfFeatureIdIsUsed(targetRefStr, errorPath)
+        failIfNodeIdIsAName(repository, targetRefStr, errorPath)
         val isPersistentRef = targetRefStr.startsWith("r:") || targetRefStr.startsWith("i:") || targetRefStr.contains(".")
         if (!isPersistentRef) return null
         if (mpsProject == null) return resolveNodeReference(repository, targetRefStr)
@@ -1725,6 +1908,41 @@ abstract class AbstractNodeOps : AbstractOps() {
         throw McpInvalidReferenceException(
             "$prefix It identifies the $kind '$name' of concept '$conceptName'; a reference to that declaration " +
                 "takes its `sourceNode`: set the target to $declaration."
+        )
+    }
+
+    /**
+     * Rejects a model reference followed by a node **name** where the node id goes
+     * (`r:<uuid>(<model>)/SumExpr`). No node id parses from a name, so the target used to be stored
+     * as a dynamic reference that never resolves, under `ok:true` (D271). The refusal names the
+     * root of that name in that model when there is one.
+     */
+    private fun failIfNodeIdIsAName(repository: SRepository, targetRefStr: String, errorPath: String) {
+        // A nameless `r:<uuid>/SumExpr` is checked in its completed form.
+        val completed = completeNamelessModelReference(repository, targetRefStr)?.text ?: targetRefStr.trim()
+        val match = MODEL_REFERENCE_WITH_NODE_PART.matchEntire(completed) ?: return
+        val (modelText, nodePart) = match.destructured
+        // Only an identifier: no node id has that shape (a regular id is numeric, a foreign one starts
+        // with `~`, a stub one with `^`, a typed one holds `:`), and no escaping is involved.
+        if (!IDENTIFIER.matches(nodePart)) return
+        val facade = PersistenceFacade.getInstance()
+        val model = try {
+            withoutInvalidModule(facade.createModelReference(modelText)).resolve(repository)
+        } catch (e: Exception) {
+            rethrowIfCancellation(e)
+            null
+        }
+        val roots = model?.rootNodes?.filter { it.name == nodePart }.orEmpty()
+        val advice = when {
+            roots.size == 1 -> " The root '$nodePart' of model '${model!!.name.value}' is '${facade.asString(roots.single().reference)}': set the target to that reference."
+            roots.size > 1 -> " Model '${model!!.name.value}' has ${roots.size} roots named '$nodePart': " +
+                roots.joinToString(", ") { "'${facade.asString(it.reference)}'" } + "."
+            model != null -> " Model '${model.name.value}' has no root named '$nodePart'; give the node's own reference, or the bare name '$nodePart' to resolve it in the role's scope."
+            else -> ""
+        }
+        throw McpInvalidReferenceException(
+            "Invalid node reference at $errorPath: '$targetRefStr' has '$nodePart' where the node id goes; " +
+                "a node reference ends in the node id (r:<uuid>(<model>)/<numeric id>), not a name.$advice"
         )
     }
 
@@ -1796,10 +2014,28 @@ abstract class AbstractNodeOps : AbstractOps() {
         ensureReferenceDependencies(model, target.reference, target)
     }
 
+    /**
+     * True when [model] already sees [targetModelRef] without a new import: the model itself, a
+     * direct import, or an accessory model of a used language, which the IDE does not import either
+     * (`ModelDependencyUpdate` counts accessory models as imported; see [accessoryModelsOfUsedLanguages]).
+     */
+    private fun isVisibleWithoutImport(
+        model: SModel,
+        targetModelRef: SModelReference,
+        implicitImports: Lazy<Set<SModelReference>> = implicitImportsOf(model),
+    ): Boolean {
+        if (model.reference == targetModelRef) return true
+        if ((model as? SModelInternal)?.modelImports?.contains(targetModelRef) == true) return true
+        return targetModelRef in implicitImports.value
+    }
+
+    /** The models [model] sees through its used languages (their accessory models), computed on first use. */
+    private fun implicitImportsOf(model: SModel): Lazy<Set<SModelReference>> = lazy { accessoryModelsOfUsedLanguages(model) }
+
     private fun ensureReferenceDependencies(model: SModel, targetRef: SNodeReference, targetNode: SNode) {
         val targetModelRef = targetRef.modelReference ?: return
         val editableModel = model as? SModelInternal ?: return
-        if (editableModel.modelImports.contains(targetModelRef)) return
+        if (isVisibleWithoutImport(model, targetModelRef)) return
         editableModel.addModelImport(targetModelRef)
 
         val targetModule = targetNode.model?.module ?: return
@@ -1823,7 +2059,7 @@ abstract class AbstractNodeOps : AbstractOps() {
     /** The warning for a skipped `declared:false` property; [stored] is true on the update path. */
     private fun undeclaredPropertyWarning(path: String, propName: String, concept: SAbstractConcept, stored: Boolean): String =
         "$path: property '$propName' is marked declared:false and concept '${concept.name}' does not declare it; " +
-            if (stored) "its stored value was left as it is" else "it was not applied"
+            if (stored) "its stored value was left as it is (mps_mcp_update_node SET PROPERTY '$propName' null removes it)" else "it was not applied"
 
     /**
      * The rejection for a `declared:false` child role or reference. Skipping it would hide that a
@@ -1958,7 +2194,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: throw McpInvalidRequestException("Missing 'name' at $path")
             val property = concept.properties.find { it.name == propName }
                 ?: throw if (isMarkedUndeclared(entry)) undeclaredTypeFeature("Property", propName, path, concept)
-                else McpInvalidRequestException("Unknown property '$propName' at $path: concept '${concept.name}' has no such property")
+                else McpInvalidRequestException("Unknown property '$propName' at $path: concept '${concept.name}' has no such property" + knownPropertiesSuffix(concept))
             val propValue = entry.optionalBlueprintPropertyValue("value", path)
             if (isUnsetDefaultProperty(entry, property, propValue)) {
                 node.setProperty(property, null)
@@ -1974,7 +2210,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: throw McpInvalidRequestException("Missing 'role' at $path")
             val link = concept.referenceLinks.find { it.name == roleName }
                 ?: throw if (isMarkedUndeclared(entry)) undeclaredTypeFeature("Reference role", roleName, path, concept)
-                else McpInvalidRequestException("Unknown reference role '$roleName' at $path: concept '${concept.name}' has no such reference link")
+                else McpInvalidRequestException("Unknown reference role '$roleName' at $path: concept '${concept.name}' has no such reference link" + knownReferenceRolesSuffix(concept))
             if (entry.get("target")?.isJsonNull == true) {
                 throw McpInvalidRequestException(
                     "Reference '$roleName' at $path has target null: it was unresolved when printed, so the type cannot be rebuilt from it"
@@ -2010,7 +2246,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 ?: throw McpInvalidRequestException("Missing 'role' at $rolePath")
             val link = concept.containmentLinks.find { it.name == roleName }
                 ?: throw if (isMarkedUndeclared(entry)) undeclaredTypeFeature("Child role", roleName, rolePath, concept)
-                else McpInvalidRequestException("Unknown child role '$roleName' at $rolePath: concept '${concept.name}' has no such containment link")
+                else McpInvalidRequestException("Unknown child role '$roleName' at $rolePath: concept '${concept.name}' has no such containment link" + knownChildRolesSuffix(concept))
             // A role printed as summaries (a depth-limited print_node) does not carry the child trees.
             if (!entry.has("nodes")) {
                 throw McpInvalidRequestException(
@@ -2081,6 +2317,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         addedLanguages: MutableSet<SLanguage>? = null,
         deferredWrites: DeferredConstraintWrites? = null,
         checkPropertiesOnDryRun: Boolean = false,
+        explicitTargets: MutableSet<Pair<SNode, SReferenceLink>>? = null,
     ) {
         val model = node.model ?: throw IllegalArgumentException("Node must be in a model")
         val sConcept = node.concept
@@ -2116,7 +2353,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                         }
                         throw McpInvalidRequestException(
                             "Unknown property '$propName' at $propPath: " +
-                                    "concept '${sConcept.name}' has no such property"
+                                    "concept '${sConcept.name}' has no such property" + knownPropertiesSuffix(sConcept)
                         )
                     }
                 if (isUnsetDefaultProperty(propObject, sProperty, propValue)) {
@@ -2155,7 +2392,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                             undeclaredRoleRejection("Child role", roleName, rolePath, sConcept, "stored children")
                         } else McpInvalidRequestException(
                             "Unknown child role '$roleName' at $rolePath: " +
-                                    "concept '${sConcept.name}' has no such containment link"
+                                    "concept '${sConcept.name}' has no such containment link" + knownChildRolesSuffix(sConcept)
                         )
                     childNodes.forEachIndexed { nodeIndex, nodeElement ->
                         val childPath = "$rolePath.nodes[$nodeIndex]"
@@ -2163,17 +2400,18 @@ abstract class AbstractNodeOps : AbstractOps() {
                         val childNode = createNode(
                             childObject, model, dryRun, childPath, warnings, mpsProject, gate,
                             enclosingNode = node, link = link, index = stagedChildren.count { it.first == link },
-                            deferredWrites = deferredWrites,
+                            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                         )
                         if (!childNode.concept.isSubConceptOf(link.targetConcept)) {
                             throw childAssignabilityFailure(childPath, childNode.concept, link, sConcept, model)
                         }
                         if (!dryRun) node.addChild(link, childNode)
+                        if (nodeIndex == 0) addDeprecatedChildRoleWarning(warnings, sConcept, link, model.repository, dryRun)
                         stagedChildren += link to childNode
                         deferredWrites?.blueprintRoles?.add(node to link)
                         fillChildren(
                             childNode, childObject, model, dryRun, childPath, warnings, mpsProject, gate,
-                            deferredWrites = deferredWrites,
+                            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
                         )
                     }
                 }
@@ -2195,7 +2433,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                             undeclaredRoleRejection("Reference role", roleName, refPath, sConcept, "stored reference")
                         } else McpInvalidRequestException(
                             "Unknown reference role '$roleName' at $refPath: " +
-                                    "concept '${sConcept.name}' has no such reference link"
+                                    "concept '${sConcept.name}' has no such reference link" + knownReferenceRolesSuffix(sConcept)
                         )
                     if (targetRefStr.isNullOrEmpty()) return@forEachIndexed
 
@@ -2335,6 +2573,7 @@ abstract class AbstractNodeOps : AbstractOps() {
                 validateXmlReference = false,
                 mpsProject = mpsProject,
                 deferDependencies = deferredWrites != null,
+                explicitTargets = explicitTargets,
             )
             recordReferenceWrite(deferredWrites, node, staged.link, previous = oldRootTargets[staged.link])
         }
@@ -2405,10 +2644,12 @@ abstract class AbstractNodeOps : AbstractOps() {
             return invalidJson(e.message)
         }
         val nodeWarnings = mutableListOf<String>()
+        deprecatedChildRoleWarning(parent.concept, role, model.repository, dryRun)?.let(nodeWarnings::add)
         val errorPrefix = "Failed to instantiate new child node from JSON"
         val gate = ConceptGate(mpsProject)
         gate.require(parent.concept, "Concept '${structureQualifiedName(parent.concept)}' of parent node '${PersistenceFacade.getInstance().asString(parent.reference)}'", NODE_EDIT_NOT_BUILT)
         val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+        val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
         val newChild = try {
             // The replaced child's slot, which the editor derives from a sampleNode. The replaced child
             // is not passed as the sampleNode: setupNode would copy its subtree into the factories, and
@@ -2416,7 +2657,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             createNode(
                 jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate,
                 enclosingNode = parent, link = role, index = parent.getChildren(role).indexOf(childNode),
-                deferredWrites = deferredWrites,
+                deferredWrites = deferredWrites, explicitTargets = explicitTargets,
             )
         } catch (e: Exception) {
             gate.undoImports()
@@ -2432,7 +2673,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         if (!dryRun) undoImportsOnFailure(gate) { parent.insertChildBefore(role, newChild, childNode) }
         fillChildrenOrDelete(
             newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )?.let { return it }
 
         if (dryRun) {
@@ -2444,7 +2685,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
 
         childNode.delete()
-        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings, explicitTargets)
         val warn = persistOrRefreshConsole(model, console)
         return okJson(
             withFixReferencesInfo(nodeInfoJsonObject(parent, mpsProject), fixResult),
@@ -2537,7 +2778,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         gate.require(parent.concept, "Concept '${structureQualifiedName(parent.concept)}' of parent node '$nodeReference'", NODE_EDIT_NOT_BUILT)
         val role = parent.concept.containmentLinks.find { it.name == childRole }
             ?: gate.staleFeature(parent.concept, StructureDeclarations.FeatureKind.CHILD, childRole, "parameter childRole", NODE_EDIT_NOT_BUILT)?.let { throw it }
-            ?: return errJson("Child role '$childRole' not found in concept '${parent.concept.name}'", McpErrorCode.NOT_FOUND)
+            ?: return errJson("Child role '$childRole' not found in concept '${parent.concept.name}'" + knownChildRolesSuffix(parent.concept), McpErrorCode.NOT_FOUND)
 
         // Snapshot existing children only for multi-cardinality roles; for 0..1 / 1 the
         // count and order are irrelevant — the role either replaces or rejects.
@@ -2563,6 +2804,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             return invalidJson(e.message)
         }
         val nodeWarnings = mutableListOf<String>()
+        deprecatedChildRoleWarning(parent.concept, role, model.repository, dryRun)?.let(nodeWarnings::add)
         val errorPrefix = "Failed to instantiate child node from JSON"
         // The slot the child takes, for its node factory: a single-cardinality role has only slot 0.
         val index = when {
@@ -2571,11 +2813,12 @@ abstract class AbstractNodeOps : AbstractOps() {
             else -> 0
         }
         val deferredWrites = if (runConstraintHandlers && !dryRun) DeferredConstraintWrites() else null
+        val explicitTargets = HashSet<Pair<SNode, SReferenceLink>>()
         val newChild = try {
             createNode(
                 jsonObject, model, dryRun, "$", nodeWarnings, mpsProject, gate,
                 enclosingNode = parent, link = role, index = index,
-                deferredWrites = deferredWrites,
+                deferredWrites = deferredWrites, explicitTargets = explicitTargets,
             )
         } catch (e: Exception) {
             gate.undoImports()
@@ -2612,7 +2855,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
         fillChildrenOrDelete(
             newChild, jsonObject, model, dryRun, nodeWarnings, mpsProject, gate, errorPrefix,
-            deferredWrites = deferredWrites,
+            deferredWrites = deferredWrites, explicitTargets = explicitTargets,
         )?.let { return it }
 
         if (dryRun) {
@@ -2624,7 +2867,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         }
 
         replacedOccupants.forEach { it.delete() }
-        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings)
+        val fixResult = performFixReferencesAndDeferredHandlers(mpsProject, newChild, deferredWrites, nodeWarnings, explicitTargets)
         val warn = persistOrRefreshConsole(model, console)
         if (summarize) {
             return okJson(jsonObject {
@@ -2660,7 +2903,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             gate.require(node.concept, "Concept '${structureQualifiedName(node.concept)}' of node '$nodeReference'", NODE_EDIT_NOT_BUILT)
             val sReferenceLink = node.concept.referenceLinks.find { it.name == referenceRole }
                 ?: gate.staleFeature(node.concept, StructureDeclarations.FeatureKind.REFERENCE, referenceRole, "parameter referenceRole", NODE_EDIT_NOT_BUILT)?.let { throw it }
-                ?: return@executeShortCommandOnEdt errJson("Reference link '$referenceRole' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
+                ?: return@executeShortCommandOnEdt errJson("Reference link '$referenceRole' not found in concept '${node.concept.name}'" + knownReferenceRolesSuffix(node.concept), McpErrorCode.NOT_FOUND)
 
             var fixResult: FixReferencesResult? = null
             val warnings = mutableListOf<String>()
@@ -2763,16 +3006,7 @@ abstract class AbstractNodeOps : AbstractOps() {
             val reference = node.getReference(link) ?: return generic
             val scope = ModelConstraints.getScope(reference)
             if (scope is ErrorScope) return generic
-            // getAvailableElements does a prefix match; keep only exact-name candidates, capped — we
-            // only need to tell "none" from "two or more" and to surface a few references to act on.
-            val found = ArrayList<SNode>()
-            for (candidate in scope.getAvailableElements(name)) {
-                if (scope.getReferenceText(node, candidate) == name) {
-                    found.add(candidate)
-                    if (found.size >= 6) break
-                }
-            }
-            found
+            exactNameMatches(scope, node, name, limit = 6)
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             return generic
@@ -2789,6 +3023,37 @@ abstract class AbstractNodeOps : AbstractOps() {
                 "(r:...) to disambiguate."
     }
 
+    /** `getAvailableElements` matches by prefix; this keeps the candidates whose reference text is exactly [name]. */
+    private fun exactNameMatches(scope: Scope, context: SNode, name: String, limit: Int): List<SNode> {
+        val found = ArrayList<SNode>()
+        for (candidate in scope.getAvailableElements(name)) {
+            if (scope.getReferenceText(context, candidate) == name) {
+                found.add(candidate)
+                if (found.size >= limit) break
+            }
+        }
+        return found
+    }
+
+    /**
+     * Binds a reference [ResolverComponent.resolveScopesOnly] left unresolved when exactly one in-scope candidate
+     * carries its text: some scopes never answer `resolve` (lang.typesystem's `TypeVarScope` returns null for every name).
+     */
+    private fun resolveUniqueByAvailableElements(refs: List<Pair<SNode, SReferenceLink>>) {
+        for ((source, link) in refs) {
+            try {
+                val ref = source.getReference(link) ?: continue
+                if (SNodeOperations.getTargetNodeSilently(ref) != null) continue
+                val text = (ref as? SRefImpl)?.resolveInfo?.takeIf { it.isNotEmpty() } ?: continue
+                val scope = ModelConstraints.getScope(ref)
+                if (scope is ErrorScope) continue
+                exactNameMatches(scope, source, text, limit = 2).singleOrNull()?.let { source.setReferenceTarget(link, it) }
+            } catch (e: Exception) {
+                rethrowIfCancellation(e)
+            }
+        }
+    }
+
     /** [addDependencies] false leaves imports to the caller, which adds them once a referent set handler accepts the target. */
     private fun performFixReference(mpsProject: MPSProject, node: SNode, link: SReferenceLink, addDependencies: Boolean = true): FixReferencesResult {
         val reference = node.getReference(link)
@@ -2800,6 +3065,7 @@ abstract class AbstractNodeOps : AbstractOps() {
 
         val resolver = mpsProject.getComponent(ResolverComponent::class.java)
         resolver?.resolveScopesOnly(reference, mpsProject.repository)
+        resolveUniqueByAvailableElements(listOf(node to link))
 
         val targetAfter = node.getReference(link)?.let { SNodeOperations.getTargetNodeSilently(it) }
         val sourceModel = node.model
@@ -2883,7 +3149,10 @@ abstract class AbstractNodeOps : AbstractOps() {
     protected enum class FixReferenceOutcome { FIXED, REPOINTED }
 
     /**
-     * Resolves every reference in the subtree of [node] within its scope and counts what changed.
+     * Resolves every reference in the subtree of [node] within its scope and counts what changed,
+     * except the resolved [explicitTargets] (a target the write was given as `r:`/`i:` or `Model.Root`),
+     * which keep their target and get only the model import and module dependency (below, or from the
+     * handler pass for [deferredLinks]).
      * When [outcomes] is given, it receives the (node, link) of each reference counted as fixed or
      * repointed, for [discountRejectedReferences]. Imports are not added for [deferredLinks]: their
      * referent set handlers have not run yet, and [invokeDeferredConstraintHandlers] adds them for
@@ -2894,6 +3163,7 @@ abstract class AbstractNodeOps : AbstractOps() {
         node: SNode,
         outcomes: MutableMap<Pair<SNode, SReferenceLink>, FixReferenceOutcome>? = null,
         deferredLinks: Set<Pair<SNode, SReferenceLink>> = emptySet(),
+        explicitTargets: Set<Pair<SNode, SReferenceLink>> = emptySet(),
     ): FixReferencesResult {
         val repo = mpsProject.repository
         val allRefs = mutableListOf<SReference>()
@@ -2922,18 +3192,27 @@ abstract class AbstractNodeOps : AbstractOps() {
         // target was renamed) could repoint the reference to whatever now carries the old name.
         for (ref in allRefs) refreshResolveInfo(ref)
 
-        // Attempt scope-based re-resolution on every reference
+        // Scope-based re-resolution of every reference but the explicit targets the write bound as
+        // given (D249): ScopeResolver re-resolves by name and overwrites the target, so a target in a
+        // model the source model does not import yet (out of the role's scope until the import below)
+        // would be "repointed" to whatever in-scope node carries the same name.
         val resolver = mpsProject.getComponent(ResolverComponent::class.java)
-        resolver?.resolveScopesOnly(allRefs, repo)
+        val toResolve = if (explicitTargets.isEmpty()) allRefs else allRefs.filterIndexed { i, _ ->
+            targetsBefore[i] == null || (srcNodes[i] to refLinks[i]) !in explicitTargets
+        }
+        resolver?.resolveScopesOnly(toResolve, repo)
+        resolveUniqueByAvailableElements(toResolve.map { it.sourceNode to it.link })
 
         // Auto-add model imports and module dependencies for newly-resolved references
         val sourceModel = node.model
         if (sourceModel is SModelInternal) {
+            // Computed once, on first need: adding imports does not change the used languages.
+            val implicitImports = implicitImportsOf(sourceModel)
             for (i in allRefs.indices) {
                 if (srcNodes[i] to refLinks[i] in deferredLinks) continue
                 val targetAfter = srcNodes[i].getReference(refLinks[i])?.let { SNodeOperations.getTargetNodeSilently(it) } ?: continue
                 val targetModelRef = targetAfter.model?.reference ?: continue
-                if (!sourceModel.modelImports.contains(targetModelRef)) {
+                if (!isVisibleWithoutImport(sourceModel, targetModelRef, implicitImports)) {
                     sourceModel.addModelImport(targetModelRef)
                     val targetModule = targetAfter.model?.module
                     val currentModule = sourceModel.module
@@ -3071,8 +3350,8 @@ abstract class AbstractNodeOps : AbstractOps() {
     }
 
     private fun keptPropertySuffix(node: SNode, sProperty: SProperty): String =
-        "; kept the previous value (${node.getProperty(sProperty)?.let { "'$it'" } ?: "unset"}); " +
-            "pass runConstraintHandlers=false to store it as given"
+        (node.getProperty(sProperty)?.let { "; kept the previous value '$it'" } ?: "; left it unset") +
+            "; pass runConstraintHandlers=false to store it as given"
 
     /**
      * Why the editor would refuse [value] for [sProperty] of [node], or null when it accepts it. The
@@ -3129,13 +3408,16 @@ abstract class AbstractNodeOps : AbstractOps() {
     ) {
         if (warnings == null) return
         val actualValue = SNodeAccessUtil.getPropertyValue(node, sProperty)
-        if (actualValue != expectedValue) {
-            warnings.add(
-                "Property '${node.concept.name}.${sProperty.name}' reads as '${formatPropertyValue(actualValue)}' " +
-                    "after running its constraint setter with '${formatPropertyValue(expectedValue)}' " +
-                    "(the setter may have normalized, ignored, or thrown an exception — check idea.log if unexpected)"
-            )
-        }
+        if (actualValue == expectedValue) return
+        // A derived getter (`$` + name) reads differently from what is stored: when the stored value
+        // is the one given, the setter did not change it, and the read-back is the getter's own value.
+        val storedValue = sProperty.type.fromString(node.getProperty(sProperty))
+        if (storedValue == expectedValue) return
+        warnings.add(
+            "Property '${node.concept.name}.${sProperty.name}' reads as '${formatPropertyValue(actualValue)}' " +
+                "after running its constraint setter with '${formatPropertyValue(expectedValue)}' " +
+                "(the setter may have normalized, ignored, or thrown an exception — check idea.log if unexpected)"
+        )
     }
 
     private fun formatPropertyValue(value: Any?): String = when (value) {
@@ -3161,7 +3443,9 @@ abstract class AbstractNodeOps : AbstractOps() {
      * node references — non-root references widen to their containing root). The "models"/
      * "modules"/"roots" parameters each accept either a JSON array of references or a single bare
      * reference string (see [scopeRefStrings]). Returns the scope (plus the root filter for scope
-     * "roots") or an error result.
+     * "roots") or an error result. An unknown value is rejected with the accepted list
+     * ([unsupportedScopeMessage]); [advertisedScopes] only shapes that text, for a caller that
+     * does not expose every scope (the root-name search has no "roots").
      *
      * The default "all"/"editable" scopes are rooted at [mpsProject], not at the shared global
      * module repository. Explicit "models"/"modules"/"roots" scopes may name elements from other
@@ -3171,7 +3455,8 @@ abstract class AbstractNodeOps : AbstractOps() {
     protected fun buildSearchScope(
         mpsProject: MPSProject,
         scopeParam: String,
-        params: JsonObject
+        params: JsonObject,
+        advertisedScopes: List<String> = SEARCH_SCOPE_VALUES,
     ): SearchScopeResolution {
         val repo = mpsProject.repository
         return when (scopeParam) {
@@ -3275,7 +3560,9 @@ abstract class AbstractNodeOps : AbstractOps() {
                 }
                 SearchScopeResolution.Ok(filteredScope(repo, allowedModels = modelRefs, allowedModules = null), rootRefs)
             }
-            else -> SearchScopeResolution.Err(errJson("Unsupported scope: $scopeParam"))
+            else -> SearchScopeResolution.Err(
+                errJson(unsupportedScopeMessage(scopeParam, advertisedScopes), McpErrorCode.INVALID_REQUEST)
+            )
         }
     }
 
@@ -3545,8 +3832,12 @@ abstract class AbstractNodeOps : AbstractOps() {
             val requested = ArrayList<SAbstractConcept>(conceptRefs.size)
             for (ref in conceptRefs) {
                 requested.add(
-                    resolveConceptPreferringProject(mpsProject, ref)
-                        ?: return@executeBackgroundRead errJson("Concept '$ref' not found", McpErrorCode.NOT_FOUND)
+                    resolveConceptPreferringProject(mpsProject, ref) ?: run {
+                        // D115/D125: name the closest concepts, and why a named `c:` reference whose id
+                        // and name disagree was refused. FIND_INSTANCES accepts interface concepts.
+                        val hint = conceptHint(mpsProject.repository, mpsProject, concept = null, conceptReference = ref, includeInterfaces = true)
+                        return@executeBackgroundRead errJson("Concept '$ref' not found" + hint.messageSuffix, McpErrorCode.NOT_FOUND, hint.details)
+                    }
                 )
             }
             val (searchScope, rootFilter) = when (val r = buildSearchScope(mpsProject, scopeParam, params)) {
@@ -3723,6 +4014,9 @@ abstract class AbstractNodeOps : AbstractOps() {
         /** Length a shape rejection is trimmed to by echoing fewer entries; the caller's prefix comes on top. */
         private const val SHAPE_MESSAGE_BUDGET = 550
 
+        /** A model reference with its `(model name)` and a `/<node part>`, as in `r:<uuid>(<model>)/<node id>`. */
+        private val MODEL_REFERENCE_WITH_NODE_PART = Regex("""(r:[^/()\s]+\([^()]+\))/([^/()\s]+)""")
+        private val IDENTIFIER = Regex("""[A-Za-z_][A-Za-z0-9_]*""")
         /** `SPropertyId` / `SContainmentLinkId` / `SReferenceLinkId.serialize()`: language UUID, concept id, feature id. */
         private val FEATURE_ID_SHAPE = Regex("([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/(-?\\d+)/(-?\\d+)")
 

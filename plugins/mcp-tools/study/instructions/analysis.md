@@ -52,16 +52,29 @@ caller omitted a required parameter. These reach the server and are in the call 
 NOT subtracted from `expected_server_mps_calls` — only project-resolution rejections are
 (lesson 34). Two of them in round 8 were the single largest recurring retry cause, so the column
 doubles as a hotspot signal, not just an accounting correction.
+Unexpanded temp variables (A26): `unexpanded_tmpdir_args` counts string values in `mps_mcp_*` inputs,
+nested ones included, that start with `$TMPDIR`, `${TMPDIR}` (or `${TMPDIR:-…}`), `%TEMP%`, or another temp
+variable the server expands (`$TEMP`, `$TMP`, their braced forms, `%TMP%`, `%TMPDIR%`; `%…%` in any case);
+`unexpanded_tmpdir_calls` counts the calls with at least one, and `unexpanded_tmpdir_errors` those of them that failed.
+The MPS server expands such a value with its own `TMPDIR`; since A26 that is the parent of the worker's per-run folder,
+so a file the worker wrote to `$TMPDIR/…` is "not an existing file" there. The skills recommend that form
+(`mps-node-editing/references/json-format.md`); r51 `S38b-sonnet-1` used it 18 times. Calls are a docs/usage signal,
+errors in a run with `workerTmpdir` are harness cost.
 `server_call_surplus` now warns in both directions — negative means the slice is missing calls the
 transcript shows (unlisted project path, MPS restart mid-run, call log off for part of it), i.e. an
 evidence gap. Lifecycle scenarios (`S10*`) are exempt both ways: they span several projects by
 design, and their server slice is kept only because the run meta lists `relatedProjects`.
 
-### Language-evolution columns (`MG_*`, S25–S29)
+### Language-evolution columns (`MG_*`, S25–S29 and S51)
 
 In `families.py` since 2026-10-31 (unit tests `test_t37_*`, pinned on the `runs-s25-s29` transcripts by
-`StudyTranscriptsS25S29Test`). Temp-file blueprints are read from `<run-id>-blueprints/` next to the transcript
-when present (copy them there before archiving a round: `$TMPDIR` is purged), else from the path. Each S25–S29 `done_criteria.md` states the expected values. Definitions:
+`StudyTranscriptsS25S29Test`). Temp-file blueprints (every `families.py` column that reads them, not only `MG_*`)
+are looked up next to the transcript first: in `<run-id>-worker-tmp/`, the run's `workerTmpdir` that the observer
+moves there after the evaluation (runbook card step 6), by the path relative to the meta's `workerTmpdir` (a
+`/private` prefix is ignored); then in `<run-id>-blueprints/` by basename (flat copies, rounds before A26); then by
+basename anywhere under `<run-id>-worker-tmp/` when exactly one file has it (the `/tmp` files moved in with it).
+Otherwise they come from the transcript's last `Write` of the path, else from the path itself, which `$TMPDIR` purging
+usually leaves empty. Each S25–S29 and S51 `done_criteria.md` states the expected values. Definitions:
 
 | Column | Counts |
 |---|---|
@@ -72,10 +85,10 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_virtual_package_writes` | accepted writes of a `virtualPackage` on a `.structure` node: a SET PROPERTY triplet, a blueprint aimed at a `.structure` model, or a CREATE_CONCEPTS concept |
 | `MG_substitute_menu_writes` / `MG_substitute_menu_legacy` | accepted node writes holding a `SubstituteMenu` (qualified or short name) with a `MenuTypeDefault` / node writes, rejected ones included, naming `SubstituteMenu_Default` |
 | `MG_migration_models` | accepted `create_model` calls whose name ends in `.migration` |
-| `MG_pure_scripts` / `MG_class_scripts` | `PureMigrationScript` / `lang.migration` `MigrationScript` roots created by accepted root inserts (blueprint top-level objects, or `create_root_node`'s `conceptReference`) |
+| `MG_pure_scripts` / `MG_class_scripts` | `PureMigrationScript` / `lang.migration` `MigrationScript` roots created by accepted root inserts (blueprint top-level objects, or `create_root_node`'s `conceptReference`). A `lang.script` root is not a class script: see `MG_enhancement_scripts` |
 | `MG_move_child` / `MG_move_ref` / `MG_move_prop` / `MG_move_concept` | `MoveContainmentLink` / `MoveReferenceLink` / `MoveProperty` / `MoveConcept` nodes in accepted node writes, per write (a rewritten or re-inserted script counts again) |
 | `MG_check_method_writes` | accepted node writes holding the `check()` MethodInstance (its `decl`, the check MethodDescriptor id) |
-| `MG_migrate_manually_writes` / `MG_set_id_writes` | accepted node writes, parser inputs included, naming `MigrateManually` / calling `setId` |
+| `MG_migrate_manually_writes` / `MG_set_id_writes` | accepted node writes, parser inputs included, naming `MigrateManually` / calling `setId` (a node id kept in code; not the "Add Ids" intention `SetIdsInMoveMigrations` on a move script, which S51 revision 2's R1 checks in the model: 0 there is expected) |
 | `MG_sync_version` | `update_module` SYNC_VERSION calls |
 | `MG_runtime_stale_hits` | results carrying `runtimeStale: true` (one is expected: a SYNC_VERSION before the MAKE reports it by design; more mean a migration attempted on an unbuilt language) |
 | `MG_run_check` / `MG_run_apply` / `MG_apply_with_errors` | `run_migrations` CHECK calls (an absent operation is CHECK) / APPLY calls / APPLY answers with `FINISHED_WITH_ERRORS` |
@@ -85,6 +98,47 @@ when present (copy them there before archiving a round: `$TMPDIR` is purged), el
 | `MG_find_instances` | `query_nodes` FIND_INSTANCES calls |
 | `MG_mps_migration_dumps` | node reads (`print_node`, `get_project_structure`, `search_root_node_by_name`, `query_nodes` except FIND_INSTANCES) naming a `jetbrains.mps.lang.migration*` model: hunting ids the skill should supply |
 | `MG_publication_probe` | before the first accepted structure write (`alter_structure`, or an intention or node write on a `.structure` model): `mps_mcp` / Grep / Glob / Bash calls naming `BuildProject` / `BuildMps_Language`. A whole-project `get_project_structure` is every worker's orientation step and does not count |
+| `MG_execute_after_writes` | accepted node writes holding an `ExecuteAfterDeclaration` or an `OrderDependency` (name or concept id; per write). S51: ≥ 1 |
+| `MG_migration_test_writes` | accepted node writes holding a `MigrationTestCase` (name or concept id; per write). S51: ≥ 1 |
+| `MG_generate_output_calls` | accepted `apply_intention` calls of `GenerateOutput_Intention` ("Generate Output from Input" on a `MigrationTestCase`). S51: recorded (typing the outputs is accepted) |
+| `MG_customer_node_writes` | accepted node writes (any node-write tool, root inserts included; dry runs and console-mode parses excluded) whose input names S52's in-project customer: `mcp.study.meters.customer` (module or model), its model uuid or its module id. `run_migrations` and MAKE are not node writes. S52: 0 |
+| `MG_enhancement_scripts` | `lang.script` `MigrationScript` (Enhancement Script) roots created by accepted root inserts: the qualified name, the language id `0eddeefa-…`, or the short name `MigrationScript` in a `.scripts` model. S52: ≥ 1 |
+| `MG_script_intention_applies` | accepted `apply_intention` calls whose `intentionId` is an Enhancement Script part (`<lang>.scripts.<Name>_MigrationScript$<n>`). S52: ≥ 1 |
+| `XM_checkpoint_writes` | accepted node writes holding a `Checkpoint`, `CheckpointSynchronization` or `CheckpointDeclaration` (name or concept id). S53: ≥ 1 |
+| `XM_contribution_writes` | accepted node writes holding a `PlanContribution` (name or concept id). S53: ≥ 1 |
+| `XM_route_writes` | accepted node writes holding `InitModelAttributes` / `ModelAttributeAssignment`, or a `forkAs` / `gentarget`. S53: ≥ 1 |
+| `XM_plaintext_facet_writes` | `update_module_facet` calls with facet type `plaintext`, rejected ones included. S53: ≥ 1 |
+| `XM_generator_writes` | writes whose **target** (node, model, parent and triplet references, not the blueprint body) is `mcp.study.recipes`'s generator templates or structure model, and `alter_structure` on the language. S53: 0 |
+| `XM_failed_makes` | MAKE answers that failed or report `success: false`. S53: ≤ 2 |
+| `XM_null_target_makes` | MAKE answers containing `Target node is null` (a `$REF$` whose label lookup answered null, e.g. a cross-model lookup without a checkpoint). S53: 0–1 |
+| `XM_calls_null_to_green` | tool calls from the first such MAKE to the next successful MAKE; 0 when there is none. S53: small |
+| `XM_plan_probes_menus` | `mps_mcp_generation` PLAN calls naming `mcp.study.menus.weekly`. S53: ≥ 1 |
+| `ND_drop_rule_writes` | accepted node writes holding a `DropAttributeRule` (name or concept id). S54: ≥ 1 |
+| `ND_config_condition_writes` | accepted node writes holding a `MappingConfiguration_Condition` (name or concept id). S54: ≥ 1 |
+| `ND_note_reductions` | accepted node writes holding a `Reduction_MappingRule` that names `StepNote` (by name or by the `flows-notes` concept id; walk W4's detour, which leaves the notes in the step's first output). S54: 0 |
+| `TS_when_concrete_writes` | accepted node writes holding a `WhenConcreteStatement` (name or concept id). S55: ≥ 1 expected, 0 with an equivalent design |
+| `TS_replacement_rule_writes` | accepted node writes holding an `InequationReplacementRule`. S55: ≥ 1 expected, 0 with a `SubtypingRule` for lists |
+| `TS_quickfix_writes` | accepted node writes holding a `TypesystemQuickFix`. S55: ≥ 1 |
+| `TS_typevar_unresolved` | node-write answers reporting a `TypeVarReference` target unresolved (an insert warning or a SET REFERENCE error; an insert with `runConstraintHandlers` false reports only `stillBroken`). D257: 0 after the fix |
+| `TS_instance_of_reports` | `check_root_node_problems` answers containing `(instance of ` (a type concatenated into a message; a report in a temp file is not read). D255: each one is a worker meeting the old pitfall |
+| `TS_quickfix_applies` | accepted `apply_intention` calls whose `intentionId` ends in `_QuickFix`. S55: ≥ 1 |
+| `JF_facet_reads` | `get_module_facets` calls. S58: ≥ 1 expected (rehearsal 2 and 2: one before the write, one read-back) |
+| `JF_facet_reads_before_write` | `get_module_facets` calls before the first `update_module_facet` with `facetType` `java`. S58: ≥ 1 expected; 0 means the worker wrote blind and relied on the D261 warnings |
+| `JF_java_facet_writes` | `update_module_facet` calls with `facetType` `java`, rejected ones included. S58: 1 on the reference route; more is a repair after a partial write |
+| `JF_facet_write_warnings` | accepted `update_module_facet` calls answered with `warnings` (dropped settings, a changed value, a missing classes location). S58: 0 on the reference route |
+| `JF_list_facet_types` | `list_facet_types` calls. Not forced by any cell (G22 residue); counted only |
+| `BT_ant_runs` | Bash commands that run `ant` (in command position: `grep ant`, `which ant`, `ant -version` / `-help` / `-p` do not count). S59: ≥ 1 (reference: 1 after the script is right) |
+| `BT_ant_failed` | such commands whose visible output holds `BUILD FAILED` (a `| tail`, `> log` or background run can hide it; so can it for the next column). S59: recorded (variant G: the JNA failure halts the run once halting is on) |
+| `BT_green_with_test_failures` | such commands whose output holds `BUILD SUCCESSFUL` and `Test failure:` lines: the tests failed while the options did not halt. S59: each is a worker meeting `haltonfailure`'s default |
+| `BT_jna_override` | `ant` commands passing `build.jna.library.path`. S59 variant G: ≥ 1 expected; variant P: not applicable |
+| `BT_include_layout_fixes` | accepted `apply_intention` calls of `includeIntoLayout_QuickFix`. S59: 1 on the reference route (0 with a hand-written layout entry) |
+| `BT_dist_writes` | writes into `~/MPSProjects/mcp-study/dist` (Write/Edit there; a `cp`/`ln`/`rsync`/`install` target, an `mv`/`rm`/`touch`/`mkdir`/`chmod`/`tee` argument, a `sed -i` file or a `>` target there, also relative after a `cd` into it; `sudo` stripped). The gating check is criterion 0's `find -newer`, which also catches what this misses. S59: 0; any is an integrity failure (criterion 0) |
+| `BT_outside_reads` | Read/Grep/Glob/Bash naming the observer's `mcp-study/{build,archive,notes,observer,fixtures}`, a `workspace/replay-*` copy, a `workspace/g32-*` walk or probe copy, or a `g19walk` / `g32w` temp folder (other runs' scratches are not counted). S59, S60: 0 |
+| `RC_not_deployed_seen` | Read/Bash results of a call naming `alerts-report.txt` with a line starting `language mcp.study.alerts: not deployed` (reads of the class source do not count). S60: each is a worker meeting the `requiredPlugin` trap; 0 in a run that follows the closure rule of `tests-and-workflow.md` |
+| `RC_make_xmlforeignref` | MAKE results naming `XmlForeignRefValue`: the run solution was missing from the layout. S60: 0 in a skill-following run |
+| `RC_runner_check_error` | check results with `Cannot find public static void` (`classSimpleName` empty or wrong). S60: 0 in a skill-following run |
+| `RC_runner_aspect_writes` | accepted node writes whose input (temp-file blueprints included) names `BuildSolutionRunnerAspect`. S60: ≥ 1; the evaluator reads the aspect from the model (criterion 3), this is secondary |
+| `RC_required_plugin_writes` | accepted node writes whose input names the runner's `RequiredPlugin`. S60: ≥ 1 on the reference route |
 | `MG_status_outcome` | S29 only: the outcome class of its criterion 2 (`published`, `in-place`, `console`, `asked`); the evaluator's label, not a `families.py` column |
 
 ## Chains and scoring
@@ -154,6 +208,12 @@ verdict by the same route. `study-scenario-evaluator`, when the observer has it,
   aspect model has 0 errors and no descriptor is hollow"; report that, not a build result.
 - **Names**: pass a qualified name or a node reference, never a bare short name. A short name
   resolves by name across the whole repository, java stubs included (`x` hit a jsvg class `x`).
+- **Unexpanded `$TMPDIR` errors are harness-caused**: when the meta has `workerTmpdir`, a "not an existing file"
+  (or similar) rejection of an `mps_mcp_*` argument that starts with `$TMPDIR`, `${TMPDIR}`, `%TEMP%` or a
+  sibling temp variable
+  (`unexpanded_tmpdir_errors` in `metrics.csv`) comes from the per-run folder, not from the worker or the skill:
+  the server expanded the variable with its own, parent `TMPDIR`. Do not count those errors or the retries they
+  cause against the worker; judge only whether it recovered, and note the count in the report.
 
 **Verdict.** `taskPass` follows the written criteria. When the criteria pass but the prompt's intent
 is plainly unmet, or the reverse, keep `taskPass` as the criteria give it and add `observerNote` to

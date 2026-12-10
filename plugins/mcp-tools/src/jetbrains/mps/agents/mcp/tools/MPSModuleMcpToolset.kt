@@ -11,6 +11,7 @@ import com.google.gson.JsonPrimitive
 import com.intellij.mcpserver.annotations.McpDescription
 import com.intellij.mcpserver.annotations.McpTool
 import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.util.io.FileUtil
 import jetbrains.mps.generator.CustomGenerationModuleFacet
 import jetbrains.mps.persistence.MementoImpl
 import jetbrains.mps.module.ModuleDeleteHelper
@@ -19,6 +20,7 @@ import jetbrains.mps.project.AbstractModule
 import jetbrains.mps.project.DevKit
 import jetbrains.mps.project.MPSProject
 import jetbrains.mps.project.Solution
+import jetbrains.mps.project.facets.JavaModuleFacet
 import jetbrains.mps.project.modules.DevkitProducer
 import jetbrains.mps.project.modules.LanguageAndSolutionsProducer
 import jetbrains.mps.project.modules.LanguageProducer
@@ -35,6 +37,7 @@ import jetbrains.mps.smodel.Language
 import jetbrains.mps.smodel.ModuleDependencyVersions
 import jetbrains.mps.smodel.adapter.MetaAdapterByDeclaration
 import jetbrains.mps.smodel.language.LanguageRegistry
+import jetbrains.mps.util.MacroHelper
 import jetbrains.mps.vfs.IFile
 import org.jetbrains.annotations.Nullable
 import org.jetbrains.mps.openapi.model.SModelReference
@@ -44,6 +47,7 @@ import org.jetbrains.mps.openapi.module.SModule
 import org.jetbrains.mps.openapi.module.SModuleReference
 import org.jetbrains.mps.openapi.persistence.Memento
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Paths
@@ -1486,9 +1490,11 @@ class MPSModuleMcpToolset : AbstractOps() {
 
         `settingsJson` accepts a flat object of primitive properties, or a structured memento object with optional `properties`, primitive `text`, and `children`. Structured `properties` must be an object; `children` must be an array of objects whose primitive `type` is present. Invalid settings return INVALID_REQUEST without changing the existing facet configuration. When `enabled=false`, settings are ignored and the facet is disabled.
 
-        Before anything changes, the settings are loaded into a scratch instance of the facet and saved back: settings the facet cannot load are refused (INVALID_REQUEST), and supplied keys or child types it does not keep are named in `warnings` (with the ones it keeps). A facet not applicable to the module kind is kept with a warning. DevKits are refused: a DevKit saves no facets (use `mps_mcp_update_module` SET_GENERATION_PLAN to give its models a plan). For the `generator` (Custom Generation) facet, prefer `mps_mcp_update_module` SET_GENERATION_PLAN, which validates the plan.
+        The settings replace the facet's whole saved state; nothing is merged. To change one setting of an existing facet, read its settings with `mps_mcp_get_module_facets` (`persistedFacets[].memento`) and send them back with only that change.
 
-        Returns a JSON object with 'ok':true and 'data':{"updated":true, "facetType":"..."} (plus `warnings`) on success, or 'ok':false and 'error':"..." on failure.
+        Before anything changes, the settings are loaded into a scratch instance of the facet and saved back: settings the facet cannot load are refused (INVALID_REQUEST), and `warnings` name supplied keys or child types it does not keep (with the ones it keeps), supplied values it saves as a different value, settings the facet had before and no longer has, and a compiled `java` facet left without a location for its generated classes. A facet not applicable to the module kind is kept with a warning. DevKits are refused: a DevKit saves no facets (use `mps_mcp_update_module` SET_GENERATION_PLAN to give its models a plan). For the `generator` (Custom Generation) facet, prefer `mps_mcp_update_module` SET_GENERATION_PLAN, which validates the plan.
+
+        Returns a JSON object with 'ok':true and 'data':{"updated":true, "facetType":"..."} (plus `warnings`, and `previousSettings` when the write or a removal dropped settings; `updated` is false when nothing changed) on success, or 'ok':false and 'error':"..." on failure.
     """)
     // See note above mps_mcp_list_facet_types regarding deprecated FacetsFacade.getInstance().
     @Suppress("DEPRECATION")
@@ -1505,6 +1511,8 @@ class MPSModuleMcpToolset : AbstractOps() {
         ?: withMpsProject("Updating module facet") { mpsProject ->
         val settings = settingsJson?.text
         val warnings = mutableListOf<String>()
+        var previousSettings: JsonObject? = null
+        var unchanged = false
         val validationError = withModalTimeoutOnEdt {
             var commandError: String? = null
             mpsProject.repository.modelAccess.executeCommand {
@@ -1524,6 +1532,13 @@ class MPSModuleMcpToolset : AbstractOps() {
                         }
 
                         if (enabled == false) {
+                            currentFacetState(abstractModule, descriptor, facetType)?.takeIf { it.keys.iterator().hasNext() || it.children.iterator().hasNext() }?.let {
+                                previousSettings = mementoToJson(it, facetType)
+                                warnings.add(
+                                    "Facet '$facetType' was removed with its settings; they are in data.previousSettings. " +
+                                        "To restore the facet, send them back as settingsJson with enabled=true."
+                                )
+                            }
                             descriptor.moduleFacetDescriptors.removeIf { it.type == facetType }
                         } else if (enabled == true || settings != null) {
                             if (FacetsFacade.getInstance().getFacetFactory(facetType) == null) {
@@ -1542,14 +1557,20 @@ class MPSModuleMcpToolset : AbstractOps() {
                                 // Rehearse the settings on a scratch facet before the descriptor changes: setModuleDescriptor
                                 // recreates every facet from the descriptor, and a facet whose load throws there takes the
                                 // module's other facets down with it.
-                                when (val rehearsal = rehearseFacetSettings(abstractModule, facetType, memento)) {
+                                val previous = currentFacetState(abstractModule, descriptor, facetType)
+                                when (val rehearsal = rehearseFacetSettings(abstractModule, facetType, memento, previous)) {
                                     is FacetRehearsal.Refused -> {
                                         commandError = errJson(rehearsal.message, McpErrorCode.INVALID_REQUEST)
                                         return@executeCommand
                                     }
-                                    is FacetRehearsal.Loaded -> warnings.addAll(rehearsal.warnings)
+                                    is FacetRehearsal.Loaded -> {
+                                        warnings.addAll(rehearsal.warnings)
+                                        if (rehearsal.droppedPrevious && previous != null) previousSettings = mementoToJson(previous, facetType)
+                                    }
                                 }
                             } else if (descriptor.moduleFacetDescriptors.any { it.type == facetType }) {
+                                warnings.add("Facet '$facetType' is already present; nothing changed. Pass settingsJson to change its settings.")
+                                unchanged = true
                                 return@executeCommand
                             }
                             if (facetType == GenerationPlanAttachment.FACET_TYPE && warnings.none { it.contains("SET_GENERATION_PLAN") }) {
@@ -1582,23 +1603,37 @@ class MPSModuleMcpToolset : AbstractOps() {
         if (validationError != null) return@withMpsProject validationError
 
         okJson(jsonObject {
-            addProperty("updated", true)
+            addProperty("updated", !unchanged)
             addProperty("facetType", facetType)
+            previousSettings?.let { add("previousSettings", it) }
         }, warnings)
     }
 
     private sealed class FacetRehearsal {
         class Refused(val message: String) : FacetRehearsal()
-        class Loaded(val warnings: List<String>) : FacetRehearsal()
+        class Loaded(val warnings: List<String>, val droppedPrevious: Boolean = false) : FacetRehearsal()
+    }
+
+    /**
+     * The saved state the module's [facetType] facet has now: what the live facet saves, or the descriptor's memento when
+     * the facet is not instantiated; null when the module has no such facet.
+     */
+    private fun currentFacetState(module: AbstractModule, descriptor: ModuleDescriptor, facetType: String): Memento? {
+        val persisted = descriptor.moduleFacetDescriptors.firstOrNull { it.type == facetType }?.memento ?: return null
+        val live = module.getFacetOfType(facetType) ?: return persisted
+        return MementoImpl().also { live.save(it, PersistenceContextImpl.forModule(module)) }
     }
 
     /**
      * Loads [settings] into a scratch instance of the [facetType] facet and saves it back. A load that throws refuses the
-     * settings; a supplied property key or child type the facet does not save back is one it ignores. Only those are
-     * compared: a facet may add defaults or normalize values (the Java facet rewrites paths), which is not a loss.
+     * settings; a supplied property key or child type the facet does not save back is one it ignores. A facet may add
+     * defaults or normalize values (the Java facet rewrites paths), which is not a loss; a supplied top-level value saved
+     * back as a different value (not just in case, and not the same path) is reported. Since the settings replace the
+     * facet's whole saved state, what [previous] had and the new state lacks is reported too, and so is a compiled Java
+     * facet without a location for its generated classes.
      */
     @Suppress("DEPRECATION")
-    private fun rehearseFacetSettings(module: AbstractModule, facetType: String, settings: Memento): FacetRehearsal {
+    private fun rehearseFacetSettings(module: AbstractModule, facetType: String, settings: Memento, previous: Memento?): FacetRehearsal {
         val factory = FacetsFacade.getInstance().getFacetFactory(facetType) ?: return FacetRehearsal.Loaded(emptyList())
         val context = PersistenceContextImpl.forModule(module)
         val saved = MementoImpl()
@@ -1611,23 +1646,102 @@ class MPSModuleMcpToolset : AbstractOps() {
                 "Facet '$facetType' cannot load these settings (${e.javaClass.simpleName}: ${e.message}); the module was not changed."
             )
         }
+        val warnings = mutableListOf<String>()
         val ignoredKeys = getEffectiveKeys(settings, facetType).filter { saved.get(it) == null }.sorted()
         val savedChildTypes = saved.children.map { it.type }.toSet()
         val ignoredChildren = settings.children.map { it.type }.filter { it !in savedChildTypes }.distinct().sorted()
-        if (ignoredKeys.isEmpty() && ignoredChildren.isEmpty()) return FacetRehearsal.Loaded(emptyList())
-        val kept = getEffectiveKeys(saved, facetType).sorted()
-        val hint = if (facetType == GenerationPlanAttachment.FACET_TYPE) {
-            " The Custom Generation facet keeps only `planModel` (a generation plan model reference); " +
-                "mps_mcp_update_module operation=SET_GENERATION_PLAN attaches a plan with validation."
-        } else ""
-        return FacetRehearsal.Loaded(listOf(
-            "Facet '$facetType' ignores " +
-                listOfNotNull(
-                    ignoredKeys.takeIf { it.isNotEmpty() }?.let { "the settings ${it.joinToString(", ")}" },
-                    ignoredChildren.takeIf { it.isNotEmpty() }?.let { "the child types ${it.joinToString(", ")}" },
-                ).joinToString(" and ") +
-                "; it keeps ${if (kept.isEmpty()) "no settings" else kept.joinToString(", ")}.$hint"
-        ))
+        if (ignoredKeys.isNotEmpty() || ignoredChildren.isNotEmpty()) {
+            val kept = getEffectiveKeys(saved, facetType).sorted()
+            val hint = if (facetType == GenerationPlanAttachment.FACET_TYPE) {
+                " The Custom Generation facet keeps only `planModel` (a generation plan model reference); " +
+                    "mps_mcp_update_module operation=SET_GENERATION_PLAN attaches a plan with validation."
+            } else ""
+            warnings.add(
+                "Facet '$facetType' ignores " +
+                    listOfNotNull(
+                        ignoredKeys.takeIf { it.isNotEmpty() }?.let { "the settings ${it.joinToString(", ")}" },
+                        ignoredChildren.takeIf { it.isNotEmpty() }?.let { "the child types ${it.joinToString(", ")}" },
+                    ).joinToString(" and ") +
+                    "; it keeps ${if (kept.isEmpty()) "no settings" else kept.joinToString(", ")}. Ignored settings still go into " +
+                    "the module file, where mps_mcp_get_module_facets reports them as a discrepancy; send the settings again without them.$hint"
+            )
+        }
+        val supplied = settings.children.groupingBy { it.type }.eachCount()
+        val kept = saved.children.groupingBy { it.type }.eachCount()
+        supplied.filter { (type, count) -> type in savedChildTypes && (kept[type] ?: 0) < count }.toSortedMap().forEach { (type, count) ->
+            warnings.add("Facet '$facetType' kept ${kept[type] ?: 0} of the $count supplied '$type' children; check the properties of the ones it dropped.")
+        }
+        if (facetType != GenerationPlanAttachment.FACET_TYPE) {
+            changedFacetValues(settings, saved, facetType, PersistenceContextImpl.macroHelper(context)).takeIf { it.isNotEmpty() }?.let {
+                val accepted = if (facetType == JavaModuleFacet.FACET_TYPE) " (accepted: compile mps|ext|off, classes mps|provided|off, ext yes|no)" else ""
+                warnings.add("Facet '$facetType' saved ${it.joinToString(", ")}; check that this is the value you meant$accepted.")
+            }
+        }
+        val dropped = previous?.let { droppedFacetSettings(it, settings, saved, facetType) }.orEmpty()
+        if (dropped.isNotEmpty()) {
+            warnings.add(
+                "These settings replace the whole saved state of facet '$facetType', and it no longer has ${dropped.joinToString(", ")}. " +
+                    "The previous settings are in data.previousSettings: to keep them, send them back with only your change."
+            )
+        }
+        if (facetType == JavaModuleFacet.FACET_TYPE && saved.get("compile") == "mps" &&
+            saved.getChildren("classes").none { "true".equals(it.get("generated"), ignoreCase = true) && !it.get("path").isNullOrEmpty() }
+        ) {
+            val path = if (module is Generator) "the generator folder's classes_gen" else "\${module}/classes_gen"
+            warnings.add(
+                "Facet 'java' has compile=mps but no location for generated classes (a child of type `classes` with " +
+                    "generated=true and a path, normally $path): MPS then compiles nothing and the module's classes are on no classpath."
+            )
+        }
+        return FacetRehearsal.Loaded(warnings, dropped.isNotEmpty())
+    }
+
+    /** Supplied top-level values the facet saved back as a different value, ignoring case-only changes and the same path. */
+    private fun changedFacetValues(settings: Memento, saved: Memento, facetType: String, macros: MacroHelper): List<String> =
+        getEffectiveKeys(settings, facetType).sorted().mapNotNull { key ->
+            val supplied = settings.get(key) ?: return@mapNotNull null
+            val kept = saved.get(key) ?: return@mapNotNull null
+            if (supplied.equals(kept, ignoreCase = true) || sameFacetPath(supplied, kept, macros)) null
+            else "$key as '$kept', not as the supplied '$supplied'"
+        }
+
+    private fun sameFacetPath(a: String, b: String, macros: MacroHelper): Boolean {
+        val pa = macros.expandPath(a) ?: return false
+        val pb = macros.expandPath(b) ?: return false
+        return FileUtil.filesEqual(File(pa).normalize(), File(pb).normalize())
+    }
+
+    /**
+     * What [previous] had that [saved] lacks: top-level keys, top-level keys left out of [settings] that fell back to a
+     * different default, and per child type either the keys a same-position child lost (when the count is unchanged) or the
+     * previous children no new child equals (when there are fewer).
+     */
+    private fun droppedFacetSettings(previous: Memento, settings: Memento, saved: Memento, facetType: String): List<String> {
+        val dropped = mutableListOf<String>()
+        for (key in getEffectiveKeys(previous, facetType).sorted()) {
+            val now = saved.get(key)
+            when {
+                now == null -> dropped.add("$key (was '${previous.get(key)}')")
+                settings.get(key) == null && now != previous.get(key) -> dropped.add("$key (was '${previous.get(key)}', now the default '$now')")
+            }
+        }
+        val newByType = saved.children.groupBy { it.type }
+        for ((type, before) in previous.children.groupBy { it.type }) {
+            val after = newByType[type].orEmpty()
+            if (after.size >= before.size) {
+                before.zip(after).forEach { (b, a) ->
+                    for (key in getEffectiveKeys(b).sorted()) {
+                        if (a.get(key) == null) dropped.add("$type.$key (was '${b.get(key)}')")
+                    }
+                }
+            } else {
+                before.filter { b -> after.none { mementosEqual(b, it) } }.forEach { b ->
+                    val props = getEffectiveKeys(b).sorted().joinToString(", ") { "$it=${b.get(it)}" }
+                    dropped.add("the child $type${if (props.isEmpty()) "" else " ($props)"}")
+                }
+            }
+        }
+        return dropped
     }
 
     /**
@@ -1920,6 +2034,13 @@ class MPSModuleMcpToolset : AbstractOps() {
         }
         if (!element.isJsonObject) {
             return mementoError("settingsJson must be a JSON object")
+        }
+        val wrapper = listOf("memento", "stateMemento").firstOrNull { element.asJsonObject.get(it)?.isJsonObject == true }
+        if (wrapper != null) {
+            return mementoError(
+                "settingsJson is a whole mps_mcp_get_module_facets entry; send only the object under `$wrapper` " +
+                    "({\"properties\": …, \"children\": […]}) as settingsJson."
+            )
         }
         return jsonToMemento(element.asJsonObject, memento, "settingsJson")
     }

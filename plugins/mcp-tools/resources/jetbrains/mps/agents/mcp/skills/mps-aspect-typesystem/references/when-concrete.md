@@ -21,13 +21,15 @@ when concrete (typeof(expr) as leftType) {
 ## Structural summary (`WhenConcreteStatement`)
 
 - `argument` child (1) — Expression to wait on (typically a `TypeOfExpression`)
-- `argumentRepresentator` child (1) — `WhenConcreteVariableDeclaration` with `name` property (the bound variable)
+- `argumentRepresentator` child (1) — `WhenConcreteVariableDeclaration` with `name` property (the bound variable) and a mandatory `type` child, an `UndefinedType` (JSON: `references/json-blueprints/operator-mapping-and-examples.md` (h))
 - `body` child (1) — `StatementList` containing code to run when concrete
 - Inside the body, reference the bound variable via `WhenConcreteVariableReference` (reference `whenConcreteVar` → the `WhenConcreteVariableDeclaration`)
 
+The bound variable is a `node<>` holding the concrete type. Test it with `isInstanceOf(PercentType)` or `isSubtype(at :< <NumberType()>)`; cast it (`at : ValueType`, `SNodeTypeCastExpression` with a `RefConcept_Reference`) where a `node<ValueType>` is required, for instance as a quick-fix argument, and `.copy` it before a quick fix stores it in the model. When the block reports an error instead of assigning a type, the node stays untyped (`GET_TYPE` answers `null`), so nodes that use it get no type either and report nothing more.
+
 ## `operation type(expr, leftType, rightType)`
 
-A `GetOperationType` expression that looks up the result type for a binary operation node given the resolved operand types. Useful when the result type of an operation depends on both operand types and the operator concept itself.
+A `GetOperationType` expression that looks up the result type for a binary operation node given the resolved operand types in the language's overloaded operation rules; `null` when no row matches. The table, its exactness flags and the one-rule-per-operator pattern are in `references/overloaded-operations.md`.
 
 ## Concept FQNs
 

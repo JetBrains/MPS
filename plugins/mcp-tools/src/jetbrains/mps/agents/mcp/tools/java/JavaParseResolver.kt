@@ -1,5 +1,6 @@
 package jetbrains.mps.agents.mcp.tools.java
 
+import jetbrains.mps.agents.mcp.tools.common.accessoryModelsOfUsedLanguages
 import jetbrains.mps.agents.mcp.tools.*
 import jetbrains.mps.agents.mcp.tools.languages.*
 import jetbrains.mps.agents.mcp.tools.common.UsedLanguages
@@ -104,6 +105,8 @@ internal class JavaParseResolver {
         }
 
         var fixed = 0
+        // Accessory models of used languages are visible without an import (as in updateModelDependencies).
+        val implicitImports by lazy { accessoryModelsOfUsedLanguages(model) }
         for (root in roots) {
             for (desc in SNodeOperations.getNodeDescendants(root, null, true, emptyArray())) {
                 val refs = desc.references.toList() // snapshot
@@ -117,7 +120,7 @@ internal class JavaParseResolver {
                         if (targetNode != null) {
                             desc.setReferenceTarget(ref.link, targetNode)
                             val targetModel = targetNode.model
-                            if (targetModel != null) {
+                            if (targetModel != null && targetModel.reference != model.reference && targetModel.reference !in implicitImports) {
                                 ModelImports(model).addModelImport(targetModel.reference)
                             }
                             fixed++

@@ -6,6 +6,8 @@ import jetbrains.mps.agents.mcp.tools.common.*
 import com.google.gson.JsonParser
 import jetbrains.mps.agents.mcp.tools.languages.BaseLanguageMeta
 import jetbrains.mps.extapi.model.GeneratableSModel
+import jetbrains.mps.extapi.persistence.SourceRootKinds
+import jetbrains.mps.persistence.DefaultModelRoot
 import jetbrains.mps.project.AbstractModule
 import jetbrains.mps.project.DevKit
 import jetbrains.mps.project.structure.modules.DevkitDescriptor
@@ -31,6 +33,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
+import java.nio.file.Paths
 import java.util.UUID
 import kotlinx.serialization.json.JsonPrimitive as McpJsonPrimitive
 
@@ -70,6 +74,86 @@ class MPSModelMcpToolsetIntegrationTest : McpIntegrationTestBase() {
         readOnRepo {
             val match = solution.models.singleOrNull { it.name.longName == newModelName }
             assertNotNull("created model must be registered with its module: $response", match)
+        }
+    }
+
+    @Test
+    fun `create_model on an existing model names that model instead of the model roots`() {
+        // D248: a second create of the same model answered "No suitable model root found in module …".
+        val solution = createSolution()
+        val solutionName = solution.moduleName!!
+        val modelName = "test.model${System.nanoTime()}"
+        val created = expectOk(runTool(toolset) { it.mps_mcp_create_model(solutionName, modelName) })
+
+        val envelope = JsonParser.parseString(runTool(toolset) { it.mps_mcp_create_model(solutionName, modelName) }).asJsonObject
+        assertFalse("expected error envelope: $envelope", envelope.get("ok").asBoolean)
+        assertEquals("INVALID_REQUEST", envelope.get("code").asString)
+        val err = envelope.get("error").asString
+        assertTrue("the error must say the model exists: $err", err.contains("already exists"))
+        assertFalse("and must not blame the model roots: $err", err.contains("No suitable model root"))
+        assertEquals(created.get("reference").asString, envelope.getAsJsonObject("details").get("existingModel").asString)
+        readOnRepo { assertEquals(1, solution.models.count { it.name.longName == modelName }) }
+    }
+
+    @Test
+    fun `create_model in a module without a model root says so`() {
+        // D248: a devkit has no model root; the old answer was the same "No suitable model root found".
+        val devkitName = "test.model.dk${System.nanoTime()}"
+        expectOk(runTool(MPSModuleMcpToolset()) {
+            it.mps_mcp_create_module("devkit", devkitName, freshPathInProject(devkitName), null, null, false, false, false)
+        })
+        val err = expectErr(runTool(toolset) { it.mps_mcp_create_model(devkitName, "test.model${System.nanoTime()}") })
+        assertTrue("the error must say the module has no usable model root: $err", err.contains("has no model root that can create models"))
+    }
+
+    @Test
+    fun `create_model over a stray model file says the model file exists, not that a model root is missing`() {
+        // D248: canCreateModel also fails when the model's file exists but no model of that name is loaded.
+        val solution = createSolution()
+        val modelName = "test.model${System.nanoTime()}"
+        // ModelFileCalculator resolves the model file through the same (deprecated, still the only) path.
+        @Suppress("DEPRECATION")
+        val sourceRoot = readOnRepo {
+            (solution.modelRoots.first() as DefaultModelRoot).getSourceRoots(SourceRootKinds.SOURCES).first().absolutePath
+        }
+        val stray = sourceRoot.findChild("$modelName.mps")
+        var created = false
+        executeCommand { sourceRoot.mkdirs(); created = stray.createNewFile() }
+        assertTrue("could not create $stray", created)
+        try {
+            val err = expectErr(runTool(toolset) { it.mps_mcp_create_model(solution.moduleName!!, modelName) })
+            assertTrue("the error must name the existing file: $err", err.contains("the file for it already exists"))
+            assertFalse("and must not advise deleting it: $err", err.contains("delete"))
+        } finally {
+            executeCommand { stray.deleteIfExists() }
+        }
+    }
+
+    @Test
+    fun `create_model with a name differing only in case points at the existing model when the file system ignores case`() {
+        // D248 review: `myLang.textgen` next to `myLang.textGen` collides on macOS and Windows.
+        val solution = createSolution()
+        val modelName = "test.Model${System.nanoTime()}"
+        val created = expectOk(runTool(toolset) { it.mps_mcp_create_model(solution.moduleName!!, modelName) })
+        val other = modelName.lowercase()
+        // Probe the volume of the solution's own source root, where the model files would collide.
+        @Suppress("DEPRECATION")
+        val sourceDir = readOnRepo {
+            (solution.modelRoots.first() as DefaultModelRoot).getSourceRoots(SourceRootKinds.SOURCES).first().absolutePath.path
+        }
+        val probe = Files.createFile(Paths.get(sourceDir, "CaseProbe${System.nanoTime()}.tmp"))
+        val caseInsensitive = try {
+            Files.exists(probe.resolveSibling(probe.fileName.toString().lowercase()))
+        } finally {
+            Files.deleteIfExists(probe)
+        }
+        val envelope = JsonParser.parseString(runTool(toolset) { it.mps_mcp_create_model(solution.moduleName!!, other) }).asJsonObject
+        if (caseInsensitive) {
+            assertFalse("expected error envelope: $envelope", envelope.get("ok").asBoolean)
+            assertTrue("the error must name the case-only twin: $envelope", envelope.get("error").asString.contains("differs from '$other' only in case"))
+            assertEquals(created.get("reference").asString, envelope.getAsJsonObject("details").get("existingModel").asString)
+        } else {
+            assertTrue("a case-sensitive file system creates the second model: $envelope", envelope.get("ok").asBoolean)
         }
     }
 
@@ -379,6 +463,118 @@ class MPSModelMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText("no.such.target"))
         }
         assertTrue(expectErr(response).contains("Target model not found"))
+    }
+
+    /** Two solutions that each own a model named [name], as a Java stub package is a model of every module holding it. */
+    private fun twoModelsNamed(name: String): Pair<SModel, SModel> {
+        val first = createModel(createSolution("test.dep.dup.a${System.nanoTime()}"), name)
+        val second = createModel(createSolution("test.dep.dup.b${System.nanoTime()}"), name)
+        return first to second
+    }
+
+    @Test
+    fun `add_model_dependency resolves a shared bare name to the model the source module already sees`() {
+        val name = "test.dep.dup.model${System.nanoTime()}"
+        val (first, second) = twoModelsNamed(name)
+        val sourceSolution = createSolution("test.dep.dup.src${System.nanoTime()}")
+        val sourceModel = createModel(sourceSolution, "test.dep.dup.src.model${System.nanoTime()}")
+        executeCommand {
+            sourceSolution.moduleDescriptor!!.dependencies.add(
+                jetbrains.mps.project.structure.modules.Dependency(second.module.moduleReference, SDependencyScope.DEFAULT, false)
+            )
+            sourceSolution.setChanged()
+        }
+
+        val response = runTool(toolset) { it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText(name)) }
+        expectOk(response)
+        readOnRepo {
+            val imports = (sourceModel as SModelInternal).modelImports
+            assertTrue("the visible module's model must be imported: $imports", imports.contains(second.reference))
+            assertFalse("the other module's model must not be imported: $imports", imports.contains(first.reference))
+            assertFalse("no dependency on the other module may be added",
+                sourceSolution.moduleDescriptor!!.dependencies.any { it.moduleRef.moduleId == first.module.moduleReference.moduleId })
+        }
+    }
+
+    @Test
+    fun `add_model_dependency refuses a shared bare name that no candidate makes unambiguous`() {
+        val name = "test.dep.dup.model${System.nanoTime()}"
+        val (first, second) = twoModelsNamed(name)
+        val sourceSolution = createSolution("test.dep.dup.src${System.nanoTime()}")
+        val sourceModel = createModel(sourceSolution, "test.dep.dup.src.model${System.nanoTime()}")
+
+        val response = runTool(toolset) { it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText(name)) }
+        val obj = JsonParser.parseString(response).asJsonObject
+        assertFalse(response, obj.get("ok").asBoolean)
+        assertEquals(response, "INVALID_REQUEST", obj.get("code").asString)
+        assertTrue(response, obj.get("error").asString.contains("Ambiguous target model name"))
+        val candidates = obj.getAsJsonObject("details").getAsJsonArray("candidates").map { it.asJsonObject.get("reference").asString }
+        assertEquals(response, setOf(modelRefOf(first), modelRefOf(second)), candidates.toSet())
+        readOnRepo {
+            assertTrue("nothing may be imported", (sourceModel as SModelInternal).modelImports.isEmpty())
+            assertTrue("no module dependency may be added", sourceSolution.moduleDescriptor!!.dependencies.isEmpty())
+        }
+
+        // The persistent reference of either candidate is accepted as given.
+        expectOk(runTool(toolset) { it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText(modelRefOf(first))) })
+    }
+
+    @Test
+    fun `add_model_dependency prefers the visible library model over a project model of the same name`() {
+        val name = "jetbrains.mps.lang.core.structure"
+        val projectTwin = createModel(createSolution("test.dep.dup.twin${System.nanoTime()}"), name)
+        val sourceSolution = createSolution("test.dep.dup.src${System.nanoTime()}")
+        val sourceModel = createModel(sourceSolution, "test.dep.dup.src.model${System.nanoTime()}")
+        val langCore = PersistenceFacade.getInstance().createModuleReference("ceab5195-25ea-4f22-9b92-103b95ca8c0c(jetbrains.mps.lang.core)")
+        executeCommand {
+            sourceSolution.moduleDescriptor!!.dependencies.add(
+                jetbrains.mps.project.structure.modules.Dependency(langCore, SDependencyScope.DEFAULT, false)
+            )
+            sourceSolution.setChanged()
+        }
+
+        expectOk(runTool(toolset) { it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText(name)) })
+        readOnRepo {
+            val imports = (sourceModel as SModelInternal).modelImports
+            assertFalse("the project twin must not be imported: $imports", imports.contains(projectTwin.reference))
+            assertTrue("the library model must be imported: $imports",
+                imports.any { it.resolve(myProject.repository)?.module?.moduleReference?.moduleId == langCore.moduleId })
+            assertFalse("no dependency on the twin's module may be added",
+                sourceSolution.moduleDescriptor!!.dependencies.any { it.moduleRef.moduleId == projectTwin.module.moduleReference.moduleId })
+        }
+    }
+
+    @Test
+    fun `add_model_dependency lets an earlier target of the same call disambiguate a later bare name`() {
+        val name = "test.dep.dup.model${System.nanoTime()}"
+        val (first, second) = twoModelsNamed(name)
+        val sibling = createModel(second.module, "test.dep.dup.sibling${System.nanoTime()}")
+        val sourceModel = createModel(createSolution("test.dep.dup.src${System.nanoTime()}"), "test.dep.dup.src.model${System.nanoTime()}")
+
+        val response = runTool(toolset) {
+            it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText("[\"${modelRefOf(sibling)}\", \"$name\"]"))
+        }
+        assertEquals(response, 2, parseDataObject(JsonParser.parseString(response).asJsonObject.get("data")).get("added").asInt)
+        readOnRepo {
+            val imports = (sourceModel as SModelInternal).modelImports
+            assertTrue(imports.contains(second.reference))
+            assertFalse(imports.contains(first.reference))
+        }
+    }
+
+    @Test
+    fun `remove_model_dependency by a shared bare name removes the model that is imported`() {
+        val name = "test.dep.dup.model${System.nanoTime()}"
+        val (first, second) = twoModelsNamed(name)
+        val sourceModel = createModel(createSolution("test.dep.dup.src${System.nanoTime()}"), "test.dep.dup.src.model${System.nanoTime()}")
+        expectOk(runTool(toolset) { it.mps_mcp_model_dependency(modelRefOf(sourceModel), JsonOrText(modelRefOf(second))) })
+
+        val response = runTool(toolset) { it.mps_mcp_model_dependency(modelRefOf(sourceModel), name, DependencyOperation.DELETE) }
+        assertTrue(response, response.contains("\"removed\":true"))
+        readOnRepo {
+            assertFalse((sourceModel as SModelInternal).modelImports.contains(second.reference))
+            assertFalse(sourceModel.modelImports.contains(first.reference))
+        }
     }
 
     @Test

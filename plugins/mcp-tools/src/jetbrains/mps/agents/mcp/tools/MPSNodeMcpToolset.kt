@@ -1095,9 +1095,9 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
     @McpDescription(
         """
         Validates an MPS node (and its descendants), an MPS model, or an MPS module. Accepts an SNodeReference, an SModelReference or a qualified model name (the same form `mps_mcp_get_project_structure` `startingPoint` accepts), or a module reference (`<uuid>(name)`) or module name. Pass any of these in `nodeReference` — there is no `modelReference` or `moduleReference` parameter. Returns `data:"no problems found"` when all relevant checks ran and no problems were found; if unchecked subtrees exist, `data` instead says `no problems found in checked nodes (N subtree(s) unchecked: one or more typesystem, constraints, scope or target-concept checks were skipped)`. Otherwise the problem tree: `data` is inline when the serialized report is <= `maxInlineBytes` (default 20000), and a temp-file path above that.
-        `info` items (advice such as `It's recommended to use string type`) never make an answer unclean: every verdict and report groups those of the checked scope in `details.infoMessages` (`[{severity, message, count, node, moreNodes?, quickFixIds?}]`, at most 5, `moreInfoMessages` when cut; not counted toward `maxInlineBytes`), including those a report also prints on the nodes it lists. `quickFixIds` (up to 3) are the fixes on `node`: apply one with `mps_mcp_apply_intention(nodeReference=node, intentionId=<id>)`.
-        A **model reference is exhaustive and is the preferred scope**: it validates the model itself (imports, used languages, devkits) AND runs the full checker stack on every root, so there is no need to follow up with a per-root check. Both the clean and the problem answer carry `details.scope:"model"` and `details.rootsChecked:<N>` stating the coverage; the problem report is the model object plus a `roots` array, one entry per root with problems (`root`, `name`, `concept`, `errors`, `warnings`, and `nodes`/`tree` per `onlyNodesWithProblems`). Pass `perRoot=true` to get `data` as one line per root instead — `[{root, name, concept, errors, warnings}]` for every root, clean ones included — which replaces N single-root calls with one. A row with problems adds `messages`, its distinct problem texts `[{severity, message, count, node, nodes?, moreNodes?, hasQuickFixes?}]` (capped at `details.messagesPerRow`, with `moreMessages` when cut); `nodes` lists the distinct nodes of a message reported on more than one (capped at `details.nodesPerMessage`) and `moreNodes` counts the distinct nodes not listed in `node`/`nodes`, so there is no need to re-check a root to read the texts or find the nodes. Re-check one only to list its quick fixes; model-level problems are in `details.modelProblems`.
-        A **module reference or module name** checks the module itself and every model it owns (a language's generators included, stub and `@descriptor` models excluded) in one call, with `details.scope:"module"`, `modulesChecked`, `modelsChecked` and `rootsChecked` — do not follow a clean module with per-model checks. Module-level warnings are listed in `details.moduleProblems` but do not make the module unclean. Problems come back as the module object with a `models` array of model reports; `perRoot=true` gives `[{model, name, rootsChecked, errors, warnings}]` per model. A row with problems adds `messages`, its distinct problem texts `[{severity, message, count, node?, nodes?, moreNodes?, hasQuickFixes?}]` (`nodes` and `moreNodes` as for a model), so there is no need to re-check a model or root to read them or find their nodes; model-level error/warning problems are merged into their model's row, whereas at model scope they go to `details.modelProblems`. A sweep that would run too long stops early with `details.truncated` and `details.modelsNotChecked`.
+        `info` items (advice such as `It's recommended to use string type`) never make an answer unclean: every verdict and report groups those of the checked scope in `details.infoMessages` (`[{severity, message, count, node, nodeConcept?, nodeName?, moreNodes?, quickFixIds?}]`, at most 5, `moreInfoMessages` when cut; not counted toward `maxInlineBytes`), including those a report also prints on the nodes it lists. `quickFixIds` (up to 3) are the fixes on `node`: apply one with `mps_mcp_apply_intention(nodeReference=node, intentionId=<id>)`.
+        A **model reference is exhaustive and is the preferred scope**: it validates the model itself (imports, used languages, devkits) AND runs the full checker stack on every root, so there is no need to follow up with a per-root check. Both the clean and the problem answer carry `details.scope:"model"` and `details.rootsChecked:<N>` stating the coverage; the problem report is the model object plus a `roots` array, one entry per root with problems (`root`, `name`, `concept`, `errors`, `warnings`, and `nodes`/`tree` per `onlyNodesWithProblems`). Pass `perRoot=true` to get `data` as one line per root instead — `[{root, name, concept, errors, warnings}]` for every root, clean ones included — which replaces N single-root calls with one. A row with problems adds `messages`, its distinct problem texts `[{severity, message, count, node, nodeConcept?, nodeName?, nodes?, moreNodes?, hasQuickFixes?}]` (capped at `details.messagesPerRow`, with `moreMessages` when cut); `nodeConcept` / `nodeName` say which node `node` is, `nodes` lists the distinct nodes of a message reported on more than one as `{reference, concept?, name?}` (capped at `details.nodesPerMessage`) and `moreNodes` counts the distinct nodes not listed in `node`/`nodes`, so there is no need to re-check a root to read the texts or find the nodes. Re-check one only to list its quick fixes; model-level problems are in `details.modelProblems`.
+        A **module reference or module name** checks the module itself and every model it owns (a language's generators included, stub and `@descriptor` models excluded) in one call, with `details.scope:"module"`, `modulesChecked`, `modelsChecked` and `rootsChecked` — do not follow a clean module with per-model checks. Module-level warnings are listed in `details.moduleProblems` but do not make the module unclean. Problems come back as the module object with a `models` array of model reports; `perRoot=true` gives `[{model, name, rootsChecked, errors, warnings}]` per model. A row with problems adds `messages`, its distinct problem texts `[{severity, message, count, node?, nodeConcept?, nodeName?, nodes?, moreNodes?, hasQuickFixes?}]` (`nodes` and `moreNodes` as for a model), so there is no need to re-check a model or root to read them or find their nodes; model-level error/warning problems are merged into their model's row, whereas at model scope they go to `details.modelProblems`. A sweep that would run too long stops early with `details.truncated` and `details.modelsNotChecked`.
         `onlyNodesWithProblems=true` (default) yields a flat list of nodes with problems; `onlyNodesWithProblems=false` returns the full subtree with `problems` arrays attached to every level. Each problem may carry a `quickFixes` array (`id`, `description`, `autoApplicable`); apply one with `mps_mcp_apply_intention(nodeReference=<the node's reference>, intentionId=<id>)`. A typesystem, constraints or scope problem may also carry `rules: [{rule, ruleReference, statement}]` — the rule root that reported it (and the reporting node inside it) first, then the rules a type inequality was nested in. Subtrees the typesystem checkers skip (marked `IDontApplyTypesystemRules`) or the constraints, scope and target-concept checkers skip (`ISkipConstraintsChecking`) — e.g. commented-out code — are counted as `uncheckedSubtrees` in `details` and in each root or model summary; a clean verdict then says so in `warnings`. Set `autoApplyQuickFixes=true` to run every problem (`info` items included) carrying exactly one auto-applicable fix within the given node's subtree (node/root branch only) before returning the final report; applied fixes' descriptions appear in `details.appliedQuickFixes`; fixes that threw during execution appear in `details.failedQuickFixes`; an auto-applicable fix that can change the code's meaning (BaseLanguage's "Fix syntax tree operation priorities", which rotates an expression tree) is not applied and appears with its reason in `details.skippedQuickFixes`. Note: applied fixes may write outside the target model; only the target model is saved automatically. As in the MPS editor, a problem that an `ISuppressErrors` node suppresses (the problem node, an ancestor, or an attribute of either: a `SuppressErrorsAnnotation`, the `before`/`result` trees of an `EditorTestCase`, template macros) is not reported; by default that covers constraints, typesystem and cardinality problems, not unresolved references, and lang.test's `has error`/`has warning` annotations never hide the problems they expect. Besides the standard structure/constraints/typesystem checkers, this also decodes the encoded feature ids on attribute nodes — `PropertyAttribute.propertyId` (used by `PropertyMacro`) and `LinkAttribute.linkId` (used by `ReferenceMacro`) — and flags a malformed, blank, or non-resolving id here instead of letting it surface only as an opaque generation-time error. See `mps-mcp-workflow/references/analysis-tools.md` for the output schema.
     """
     )
@@ -1106,7 +1106,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         @McpDescription("If true, returns only nodes with problems in a list instead of a full tree (default = true)") onlyNodesWithProblems: Boolean = true,
         @McpDescription("If true, apply every problem carrying exactly one auto-applicable fix within the node's subtree (node/root branch only) before returning the final report (default = false)") autoApplyQuickFixes: Boolean = false,
         @McpDescription("Inline the problem report in `data` when it is at most this many characters; larger reports are saved to a temp file whose path is returned instead (default 20000).") maxInlineBytes: Int = DEFAULT_MAX_INLINE_BYTES,
-        @McpDescription("Model and module references only: if true, `data` is one compact entry per root of a model — `[{root, name, concept, errors, warnings, messages?}]` — or per model of a module — `[{model, name, rootsChecked, errors, warnings, messages?}]` — clean ones included, with distinct problem `messages` (`[{severity, message, count, node?, nodes?, moreNodes?, hasQuickFixes?}]`; `nodes` lists the distinct nodes of a message reported on more than one, `moreNodes` counts those not listed) on rows that have problems, instead of the problem tree (default = false). Ignored for a node reference.") perRoot: Boolean = false
+        @McpDescription("Model and module references only: if true, `data` is one compact entry per root of a model — `[{root, name, concept, errors, warnings, messages?}]` — or per model of a module — `[{model, name, rootsChecked, errors, warnings, messages?}]` — clean ones included, with distinct problem `messages` (`[{severity, message, count, node?, nodeConcept?, nodeName?, nodes?, moreNodes?, hasQuickFixes?}]`; `nodeConcept` / `nodeName` say which node `node` is; `nodes` lists the distinct nodes of a message reported on more than one as `{reference, concept?, name?}`, `moreNodes` counts those not listed) on rows that have problems, instead of the problem tree (default = false). Ignored for a node reference.") perRoot: Boolean = false
     ): String {
         rejectMissingParameters(
             "mps_mcp_check_root_node_problems",
@@ -1143,9 +1143,9 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
     ): String {
         val repo = mpsProject.repository
 
-        // Try resolving as node reference
+        // Try resolving as node reference; `r:<uuid>/<node-id>` without the model name is completed by its uuid (D271).
         val sNodeRef = try {
-            withoutInvalidModule(PersistenceFacade.getInstance().createNodeReference(nodeReference))
+            withoutInvalidModule(PersistenceFacade.getInstance().createNodeReference(completeNamelessModelReference(repo, nodeReference)?.text ?: nodeReference))
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             null
@@ -1155,7 +1155,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         if (node != null) {
             val nodeScopeWarnings = listOfNotNull(
                 if (perRoot) "perRoot applies only to model and module references; ignored for node reference '$nodeReference'" else null,
-            )
+            ) + deprecatedRoleContentWarnings(listOf(node), repo) + staleLanguageWarnings(listOf(node.containingRoot), mpsProject)
             val nodeRef = node.reference
             val root = node.containingRoot
             val rootRef = root.reference
@@ -1271,6 +1271,8 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 }
             }
             val check = checkModel(mpsProject, model)
+            warnings += deprecatedRoleContentWarnings(check.roots, mpsProject.repository)
+            warnings += staleLanguageWarnings(check.roots, mpsProject)
             val details = mutableMapOf<String, Any?>("scope" to "model", "rootsChecked" to check.roots.size)
             val unchecked = check.uncheckedSubtrees.sum()
             if (unchecked > 0) details["uncheckedSubtrees"] = unchecked
@@ -1308,7 +1310,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         return errJson(
             "Reference '$nodeReference' resolved to neither a node, a model, nor a module. " +
                 "Pass a node reference (r:<uuid>(model)/<node-id>), a model reference (r:<uuid>(model)) or qualified model name, " +
-                "or a module reference (<uuid>(module)) or module name in nodeReference.",
+                "or a module reference (<uuid>(module)) or module name in nodeReference." + referenceNearMissHint(mpsProject, nodeReference),
             McpErrorCode.NOT_FOUND,
         )
     }
@@ -1428,6 +1430,8 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
             slowest = maxOf(slowest, System.nanoTime() - start)
         }
         val notChecked = models.drop(checks.size)
+        warnings += deprecatedRoleContentWarnings(checks.flatMap { it.roots }, mpsProject.repository)
+        warnings += staleLanguageWarnings(checks.flatMap { it.roots }, mpsProject)
 
         val details = mutableMapOf<String, Any?>(
             "scope" to "module",
@@ -1449,7 +1453,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
 
         if (perRoot) {
             val rows = checks.map { check ->
-                val modelSummary = modelProblemSummary(check.modelProblems)
+                val modelSummary = modelProblemSummary(check.modelProblems, mpsProject.repository)
                 var errors = modelSummary.errors
                 var warningCount = modelSummary.warnings
                 val tallies = modelSummary.tallies
@@ -1515,7 +1519,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         return if (parsedAsNode) {
             errJson("Node '$nodeReference' not found", McpErrorCode.NOT_FOUND)
         } else {
-            invalidReference("Invalid or unresolvable node reference: '$nodeReference'")
+            invalidReference("Invalid or unresolvable node reference: '$nodeReference'." + referenceNearMissHint(mpsProject, nodeReference))
         }
     }
 
@@ -1732,7 +1736,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
         @McpDescription("For ADD CHILD or SET CHILD: JSON blueprint (max 4 KB), sent as real JSON or as its string form, OR an absolute path to a TEMPORARY file (inside the system temp directory) containing the JSON. Prefer the file form for blueprints larger than ~4 KB to avoid MCP transport truncation. For SET CHILD, a null deletes the child — omit this parameter (or send an unquoted JSON null); the string \"null\" is rejected. Fields are arrays, not maps: `properties:[{name,value}]`, `references:[{role,target}]`, `children:[{role,nodes:[…]}]`. If you write a blueprint as JSON rather than through `mps_mcp_parse_java_and_insert`, and it holds a BaseLanguage body or nests more than ~5 node levels, generate it with mps-node-editing's `scripts/blueprint.py` and pass the printed temp-file path.") childJson: JsonOrText? = null,
         @McpDescription("Ref of the child to replace or delete (SET CHILD)") childNodeRef: String? = null,
         @McpDescription("If true, validate without mutating (ADD CHILD, SET CHILD only). A dry run does not look up reference targets given by name, so its warnings list every one, including names that exist; check `fixReferences.stillBroken` of the real write. Default: false.") dryRun: Boolean = false,
-        @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY") properties: List<List<String?>>? = null,
+        @McpDescription("Batch triplets [nodeRef, propertyName, value] for SET PROPERTY. For a name the concept no longer declares (a deleted property), null removes the stored value; any other value is refused.") properties: List<List<String?>>? = null,
         @McpDescription("Batch triplets [nodeRef, referenceRole, targetNodeRefOrName] for SET REFERENCE") references: List<List<String?>>? = null,
         @McpDescription("ADD CHILD only: `summary` for `{added, nodes:[{name, reference, concept}], fixReferences}`, `full` (the default for a single child) for the complete node-info envelope with `index`.") responseDetail: String? = null,
         @McpDescription("Optional, default true: on SET PROPERTY, SET REFERENCE and ADD/SET CHILD blueprints, run property validators, property setters and referent set handlers as the editor does (a value that fails its data type or validator is not written; a rejected `validate`/`keepsReference` keeps the previous target and skips `onReferenceSet`; both are reported in `warnings`; on blueprints the handlers run first, so a value or child the blueprint sets wins over a handler's change, and a target that does not resolve is stored without `onReferenceSet`, with a warning). Scopes and placement rules are still checked only by `mps_mcp_check_root_node_problems`. Pass false to store values and targets as given. Ignored on child deletion; on an ADD/SET CHILD `dryRun`, only the data type and validator checks run on the blueprint's property values (would-be refusals are listed in `warnings`, no setter or handler runs).") runConstraintHandlers: Boolean = true,
@@ -1973,7 +1977,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 gate.require(node.concept, "Concept '${structureQualifiedName(node.concept)}' of node '$nodeReference'", NODE_EDIT_NOT_BUILT)
                 val sProperty = node.concept.properties.find { it.name == propertyName }
                     ?: gate.staleFeature(node.concept, StructureDeclarations.FeatureKind.PROPERTY, propertyName, "parameter propertyName", NODE_EDIT_NOT_BUILT)?.let { throw it }
-                    ?: return@executeShortCommandOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
+                    ?: return@executeShortCommandOnEdt setUndeclaredProperty(node, model, console, propertyName, propertyValue, mpsProject)
 
                 val warnings = mutableListOf<String>()
                 setProperty(node, sProperty, propertyValue, runConstraintHandlers = runConstraintHandlers, warnings = warnings, validateDeletion = true)
@@ -1981,6 +1985,39 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                 okJson(nodeInfoJsonObject(node, mpsProject), warnings = warnings + listOfNotNull(warn))
             }
         }
+    }
+
+    /**
+     * SET PROPERTY of a name [node]'s concept does not declare (D275). A value stored under that
+     * name (the property was deleted from the structure) is removed by a null [propertyValue], with
+     * a warning; any other value is refused, as is a name with no stored value.
+     */
+    private fun setUndeclaredProperty(
+        node: SNode,
+        model: EditableSModel,
+        console: ConsoleTarget?,
+        propertyName: String,
+        propertyValue: String?,
+        mpsProject: MPSProject,
+    ): String {
+        val conceptName = node.concept.name
+        val stored = node.properties.find { it.name == propertyName }
+            ?: return errJson("Property '$propertyName' not found in concept '$conceptName'" + knownPropertiesSuffix(node.concept), McpErrorCode.NOT_FOUND)
+        val value = node.getProperty(stored)
+        if (propertyValue != null) {
+            return errJson(
+                "Property '$propertyName' is not declared by concept '$conceptName'; the node stores '$value' under it. " +
+                    "Only its removal is accepted: pass null as the value.",
+                McpErrorCode.INVALID_REQUEST,
+            )
+        }
+        node.setProperty(stored, null)
+        val warn = persistOrRefreshConsole(model, console)
+        return okJson(
+            nodeInfoJsonObject(node, mpsProject),
+            warnings = listOf("Property '$propertyName' is not declared by concept '$conceptName'; removed its stored value '$value'") +
+                listOfNotNull(warn),
+        )
     }
 
     private suspend fun moveNodeChild(
@@ -2066,7 +2103,8 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         ?: gate.staleFeature(parent.concept, StructureDeclarations.FeatureKind.CHILD, childRole, "parameter childRole", NODE_EDIT_NOT_BUILT)?.let { throw it }
                         ?: return@executeShortCommandOnEdt errJson(
                             "Child role '$childRole' not found in concept '${parent.concept.name}'" +
-                                (if (parentGiven) "" else " (the parent inferred from '$effectiveChildRef')"),
+                                (if (parentGiven) "" else " (the parent inferred from '$effectiveChildRef')") +
+                                knownChildRolesSuffix(parent.concept),
                             McpErrorCode.NOT_FOUND
                         )
                     if (childNode.containmentLink != found) {
@@ -2337,6 +2375,7 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
                         warnings = listOfNotNull(
                             emptiedRequiredRoleWarning(previousParent, previousLink),
                             incomingUsagesWarning(node).takeIf { crossModel },
+                            deprecatedChildRoleWarning(newParent.concept, containmentLink, repo),
                             warn,
                         ),
                         details = details + addedUsedLanguagesDetails(addedLanguages, mpsProject),

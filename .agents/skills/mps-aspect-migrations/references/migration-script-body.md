@@ -56,6 +56,7 @@ To adapt it, keep the skeleton (`ForEachStatement` over `model.nodes(C)`, then a
 - `.isNull` is `Node_IsNullOperation`.
 - `.set new(C)` is `Link_SetNewChildOperation→concept`.
 - Assignment is `ExpressionStatement(AssignmentExpression(lValue, rValue))`.
+- An unset `integer` property reads as `0`, and assigning that stores `0` (verified). A sweep that copies a value another language's script has not written yet therefore stores zeros, with no error: order it with [form-selection.md](form-selection.md) § Ordering migrations.
 
 For any other smodel operation, see `references/property-and-mutation-ops.md` in the `mps-model-manipulation` skill root after loading that companion skill from the same origin. If a name is ambiguous in scope, `stillBroken` is above 0. Put that reference's persistent `r:…/id` in its `target` instead.
 

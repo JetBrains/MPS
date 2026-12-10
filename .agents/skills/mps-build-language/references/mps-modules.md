@@ -12,7 +12,7 @@ A `BuildMps_Language`, `BuildMps_Solution`, or `BuildMps_Generator` is a *declar
 | `dependencies` | `BuildMps_ExtractedModuleDependency` wrapping `BuildMps_ModuleDependencyOnModule` (reference `module`) | Other modules this one depends on |
 | `runtime` | `BuildMps_ModuleSolutionRuntime` (reference `solution`) | (on `Language`) runtime solution(s) |
 | `generator` | `BuildMps_Generator` | (on `Language`) the language's generator module |
-| `sourcesKind` (property) | enum `sources` / `tests` / `sources_and_tests` / `none` | (on `Solution`) which roots are compiled — see `references/tests-and-workflow.md`. The enum has no stored default and Reload does not fill it. An empty value builds as `sources` (`hasSources()` treats it so), but `mps_mcp_check_root_node_problems` reports it as "Empty enumeration property"; set `sources` explicitly to keep the MCP check clean |
+| `sourcesKind` (property) | enum `sources` / `tests` / `sources_and_tests` / `none` | (on `Solution`) which roots are compiled — see `references/tests-and-workflow/module-tests.md`. The enum has no stored default and Reload does not fill it. An empty value builds as `sources` (`hasSources()` treats it so), but `mps_mcp_check_root_node_problems` reports it as "Empty enumeration property"; set `sources` explicitly to keep the MCP check clean |
 
 `compact` only folds the node in the editor (intention *Fold* / *Unfold <name>*); declarations inserted from a blueprint or in the editor get `compact = true`, those Reload creates do not. It has no effect on the build.
 

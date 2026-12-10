@@ -13,6 +13,7 @@ import jetbrains.mps.project.AbstractModule
 import jetbrains.mps.project.DevKit
 import jetbrains.mps.project.MPSProject
 import jetbrains.mps.project.ModelsAutoImportsManager
+import jetbrains.mps.project.dependency.GlobalModuleDependenciesManager
 import jetbrains.mps.smodel.SModelInternal
 import jetbrains.mps.smodel.language.LanguageAspectSupport
 import org.jetbrains.mps.openapi.language.SLanguage
@@ -21,6 +22,7 @@ import org.jetbrains.mps.openapi.model.SModel
 import org.jetbrains.mps.openapi.model.SModelName
 import org.jetbrains.mps.openapi.model.SModelReference
 import org.jetbrains.mps.openapi.model.SNodeUtil
+import org.jetbrains.mps.openapi.module.SModule
 import org.jetbrains.mps.openapi.module.SModuleReference
 import org.jetbrains.mps.openapi.module.SDependencyScope
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
@@ -35,7 +37,7 @@ class MPSModelMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Adds or deletes one or more imports to an MPS model and gives the containing module a `Default` dependency on each target's module when it has none. An existing dependency on that module keeps its scope (any scope, including Extends and Generation Target, already makes the model visible); a Design or Generation Target one adds a warning, as it does not load the module's Java classes. Already-imported targets are skipped when adding. `targetModels` accepts a single name/reference or a JSON array. ADD returns `{ "added": N, "alreadyPresent": M }`; DELETE returns `{ "removed": true|false }` where `removed:false` means the import was not present — a successful idempotent no-op, not a failure. A model never imports itself, so when source and target resolve to the same model the ADD is dropped (no import is written) and DELETE returns `removed:false`.
+        Adds or deletes one or more imports to an MPS model and gives the containing module a `Default` dependency on each target's module when it has none. An existing dependency on that module keeps its scope (any scope, including Extends and Generation Target, already makes the model visible); a Design or Generation Target one adds a warning, as it does not load the module's Java classes. Already-imported targets are skipped when adding. `targetModels` accepts a single name/reference or a JSON array; prefer persistent references. A bare name that several models have (a Java stub package such as `jetbrains.mps.smodel.language@java_stub` is a model of every module whose jars contain it) resolves to the one the source module already sees (its own model, one of a visible module, or one of a module an earlier target of the same call adds); when several are visible, the single one of this project among them is taken, and when none is, the single one of this project; otherwise ADD is refused with `INVALID_REQUEST` and `details.candidates` (`reference`, `module`) and nothing changes. DELETE by such a name removes the import of that name the model has. ADD returns `{ "added": N, "alreadyPresent": M }`; DELETE returns `{ "removed": true|false }` where `removed:false` means the import was not present — a successful idempotent no-op, not a failure. A model never imports itself, so when source and target resolve to the same model the ADD is dropped (no import is written) and DELETE returns `removed:false`.
         `modelReference: "console"` targets the model of the MPS Console's current editable tab, so typed Java inserted with `mps_mcp_parse_java_and_insert` (`insert.mode:"console"`) can resolve MPS classes. Console writes are not saved, return `"console": true` and a lifetime warning (Console > Clear, a plugin reload or project close drops the imports), and DELETE warns when the console still references the model, since the console may then add the import back (execute and paste re-derive imports from the input and history, Clear from the input only).
         Supported operations: ADD or DELETE.
     """
@@ -118,6 +120,7 @@ class MPSModelMcpToolset : AbstractNodeOps() {
         // ever saved to disk but was visible to subsequent operations within the same
         // session. Resolving up front converts the operation into an all-or-nothing batch.
         val resolvedTargets = mutableListOf<SModel>()
+        val batchModules = mutableSetOf<SModuleReference>()
         for (targetModel in targetList) {
             // Resolve the input (which may be a persistent r:UUID(name) reference OR a bare
             // qualified name) to an actual SModel and use that model's reference. This is
@@ -125,9 +128,12 @@ class MPSModelMcpToolset : AbstractNodeOps() {
             // — it returns a name-only SModelReference with no UUID, which would then be
             // serialized into the .mps file as a malformed <import ref="<name>"/> entry and
             // would also fail to match existing UUID-bearing imports in the duplicate check.
-            val targetModelResolved = resolveModelPreferringProject(mpsProject, targetModel)
-                ?: return errJson("Target model not found: $targetModel")
-            resolvedTargets += targetModelResolved
+            val resolved = when (val target = resolveImportTarget(mpsProject, module, targetModel, batchModules)) {
+                is ImportTarget.Found -> target.model
+                is ImportTarget.Refused -> return target.errJson
+            }
+            resolvedTargets += resolved
+            resolved.module?.moduleReference?.let(batchModules::add)
         }
 
         var added = 0
@@ -189,6 +195,53 @@ class MPSModelMcpToolset : AbstractNodeOps() {
         }, scopeWarnings)
     }
 
+    private sealed interface ImportTarget {
+        class Found(val model: SModel) : ImportTarget
+        class Refused(val errJson: String) : ImportTarget
+    }
+
+    /**
+     * Resolves one ADD target of [mps_mcp_model_dependency]. A persistent reference is taken as given. A bare name may
+     * address several models (a Java stub package is a model of every module whose jars hold it); taking the first one
+     * in repository order used to import a model of an unrelated module and add a dependency on that module. Among
+     * several, the one the source [module] already sees is taken: its own model, one of a module visible to it, or one
+     * of a module that an earlier target of the same call ([batchModules]) brings in. When that leaves none or several,
+     * a single candidate of the selected project is taken; otherwise the call is refused with the candidates.
+     */
+    private fun resolveImportTarget(
+        mpsProject: MPSProject,
+        module: SModule?,
+        target: String,
+        batchModules: Set<SModuleReference>,
+    ): ImportTarget {
+        resolveModelByReference(mpsProject, target)?.let { return ImportTarget.Found(it) }
+        val candidates = modelsNamed(mpsProject, target)
+        when (candidates.size) {
+            0 -> return ImportTarget.Refused(errJson("Target model not found: $target", McpErrorCode.NOT_FOUND))
+            1 -> return ImportTarget.Found(candidates.single())
+        }
+        val visibleModules = batchModules + module?.let { source ->
+            GlobalModuleDependenciesManager(source).getModules(GlobalModuleDependenciesManager.Deptype.VISIBLE)
+                .map { it.moduleReference } + source.moduleReference
+        }.orEmpty()
+        val visible = candidates.filter { it.module?.moduleReference in visibleModules }
+        val listed = visible.ifEmpty { candidates }
+        (visible.singleOrNull() ?: listed.singleOrNull { isModelInSelectedProject(mpsProject, it) })
+            ?.let { return ImportTarget.Found(it) }
+        val source = module?.moduleName ?: "the source module"
+        val why = if (visible.isEmpty()) "none of them is visible from $source" else "${visible.size} of them are visible from $source"
+        return ImportTarget.Refused(errJson(
+            "Ambiguous target model name '$target': ${candidates.size} models have it, $why. Pass the persistent " +
+                "reference of the one to import (details.candidates); its module becomes a dependency when the source " +
+                "module does not depend on it yet.",
+            McpErrorCode.INVALID_REQUEST,
+            mapOf("candidates" to candidateDetails(listed.map { it.reference })),
+        ))
+    }
+
+    private fun candidateDetails(refs: List<SModelReference>): List<Map<String, String?>> =
+        refs.map { mapOf("reference" to PersistenceFacade.getInstance().asString(it), "module" to it.moduleReference?.moduleName) }
+
     private suspend fun removeModelDependency(modelReference: String, targetModelRef: String
     ): String = withMpsProject("Removing MPS model dependency") { mpsProject ->
         // Create the Console's lazy content outside the model lock (MPS-40309, see resolveConsoleEditableTab).
@@ -210,7 +263,19 @@ class MPSModelMcpToolset : AbstractNodeOps() {
         // Resolve the target as ADD does: a bare name gives createModelReference a name-only
         // reference that never equals the stored, id-bearing import. The parse fallback still
         // removes an import whose target model is gone from the repository.
-        val targetRef = resolveModelPreferringProject(mpsProject, targetModelRef)?.reference
+        // A bare name that several models have (see resolveImportTarget) means the one this model imports.
+        val importedNamed = if (resolveModelByReference(mpsProject, targetModelRef) != null) emptyList()
+        else model.modelImports.filter { modelReferenceNamed(it, targetModelRef) }
+        if (importedNamed.size > 1) {
+            return errJson(
+                "Ambiguous target model name '$targetModelRef': ${model.name} imports ${importedNamed.size} models of " +
+                    "that name. Pass the persistent reference of the one to remove (details.candidates).",
+                McpErrorCode.INVALID_REQUEST,
+                mapOf("candidates" to candidateDetails(importedNamed)),
+            )
+        }
+        val targetRef = importedNamed.singleOrNull()
+            ?: resolveModelPreferringProject(mpsProject, targetModelRef)?.reference
             ?: tryCreateReference { PersistenceFacade.getInstance().createModelReference(targetModelRef) }
             ?: return errJson("Invalid target model reference: $targetModelRef")
 
@@ -462,7 +527,7 @@ class MPSModelMcpToolset : AbstractNodeOps() {
     @McpTool
     @McpDescription(
         """
-        Creates a new, empty MPS model in the given module. Returns the model info envelope (`name`, `reference`, `moduleReference`, `isReadOnly`).
+        Creates a new, empty MPS model in the given module. Returns the model info envelope (`name`, `module`, `reference`, `readOnly`, `present`). A model of that name already in the module is not created again: the call fails with `INVALID_REQUEST` and `details.existingModel`, its reference (also for a name that differs only in case where the file system ignores case).
         Language aspect models use the qualified name form `<langModule>.<aspectId>` (case-sensitive, no stereotype, e.g. `myLang.textGen`); generator/genplan/tests/descriptor models use `name@stereotype` (e.g. `myTests@tests`). See the `mps-mcp-workflow` skill's `aspect-model-stereotypes.md` for the full table.
         For recognized language aspect models, the tool auto-populates the aspect's default used languages, used devkits, and model imports (mirroring the MPS "New Aspect Model" action). Body-specific extras (e.g. `jetbrains.mps.lang.smodel`, `closures`, `collections` used inside method bodies) are NOT added automatically — the caller adds those via `mps_mcp_model_used_language` / `mps_mcp_model_dependency` as needed.
     """
@@ -483,8 +548,42 @@ class MPSModelMcpToolset : AbstractNodeOps() {
                 return@executeShortCommandOnEdt errJson(it, McpErrorCode.INVALID_REQUEST)
             }
             val modelNameObj = SModelName(modelName)
+            // D248: an existing model and a module without a usable model root both used to answer
+            // "No suitable model root found", which sent the caller looking at model roots.
+            module.models.firstOrNull { it.name == modelNameObj }?.let { existing ->
+                val existingRef = PersistenceFacade.getInstance().asString(existing.reference)
+                return@executeShortCommandOnEdt errJson(
+                    "Model '$modelName' already exists in module '${module.moduleName}' ($existingRef); use it instead of creating it",
+                    McpErrorCode.INVALID_REQUEST,
+                    mapOf("existingModel" to existingRef),
+                )
+            }
             val root = module.modelRoots.find { it.canCreateModel(modelNameObj) }
-                ?: return@executeShortCommandOnEdt errJson("No suitable model root found in module '$moduleName' to create model '$modelName'", McpErrorCode.INVALID_REQUEST)
+            if (root == null) {
+                if (module.modelRoots.none { it.canCreateModels() }) {
+                    return@executeShortCommandOnEdt errJson(
+                        "Module '${module.moduleName}' has no model root that can create models (it has none, the module is " +
+                            "read-only, or its roots are stub roots or have no source root); create model '$modelName' in another module",
+                        McpErrorCode.INVALID_REQUEST,
+                    )
+                }
+                // Normally the data source exists. A model whose name differs only in case owns it on a
+                // case-insensitive file system (aspect ids are case-sensitive: `textGen`, not `textgen`).
+                module.models.firstOrNull { it.name.value.equals(modelName, ignoreCase = true) }?.let { twin ->
+                    val twinRef = PersistenceFacade.getInstance().asString(twin.reference)
+                    return@executeShortCommandOnEdt errJson(
+                        "Model '${twin.name.value}' ($twinRef) in module '${module.moduleName}' differs from '$modelName' only in " +
+                            "case, and their files collide on this file system; use that model, or pick another name",
+                        McpErrorCode.INVALID_REQUEST,
+                        mapOf("existingModel" to twinRef),
+                    )
+                }
+                return@executeShortCommandOnEdt errJson(
+                    "Module '${module.moduleName}' has no model '$modelName' loaded, but the file for it already exists under " +
+                        "the module's model root; run `mps_mcp_reload_all` to load that file, or pick another name",
+                    McpErrorCode.INVALID_REQUEST,
+                )
+            }
             val model = root.createModel(modelNameObj)
                 ?: return@executeShortCommandOnEdt errJson("Failed to create model", McpErrorCode.INVALID_REQUEST)
             if (model is EditableSModel) {

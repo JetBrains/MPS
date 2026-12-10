@@ -142,9 +142,18 @@ internal object HeadlessMigrations {
     fun setup(mpsProject: MPSProject, scope: List<SModuleReference>?): MigrationSetup =
         if (scope == null) MigrationSetup(mpsProject) else MigrationSetup(mpsProject, modulesOf(mpsProject, scope))
 
-    /** Requires model read. */
-    fun plan(mpsProject: MPSProject, scope: List<SModuleReference>?): Plan {
-        val setup = setup(mpsProject, scope)
+    /** The pending module migrations and version updates of a [setup], without the rest of a [Plan]. */
+    class PendingWork(val scripts: List<PendingScript>, val versionUpdates: List<String>)
+
+    /**
+     * Only the pending module migrations and version updates of [scope] (null: the whole project).
+     * Requires model read. Skips only [plan]'s blockers and runtime problems; collecting the scripts of
+     * every module costs the same.
+     */
+    fun pendingWork(mpsProject: MPSProject, scope: List<SModuleReference>?): PendingWork =
+        pendingWork(setup(mpsProject, scope))
+
+    private fun pendingWork(setup: MigrationSetup): PendingWork {
         val facade = PersistenceFacade.getInstance()
         val pendingScripts = setup.moduleMigrations.map { applied ->
             val ref = applied.scriptReference()
@@ -158,11 +167,18 @@ internal object HeadlessMigrations {
                 affectedModules = applied.affectedModules().map { it.moduleName ?: facade.asString(it) },
             )
         }
-        val pendingProject = setup.projectMigrations.map { describe(it) }
         val versionUpdates = setup.modulesToUpdateVersions().map { it.moduleName ?: facade.asString(it) }
+        return PendingWork(pendingScripts, versionUpdates)
+    }
+
+    /** Requires model read. */
+    fun plan(mpsProject: MPSProject, scope: List<SModuleReference>?): Plan {
+        val setup = setup(mpsProject, scope)
+        val work = pendingWork(setup)
+        val pendingProject = setup.projectMigrations.map { describe(it) }
         val forceSave = if (setup.isRepositorySaveRequired) mpsProject.projectModulesWithGenerators.size else 0
         return Plan(
-            pendingScripts, pendingProject, versionUpdates, forceSave,
+            work.scripts, pendingProject, work.versionUpdates, forceSave,
             blockers(mpsProject), runtimeProblems(mpsProject, scope),
         )
     }

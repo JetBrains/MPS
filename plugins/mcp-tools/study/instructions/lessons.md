@@ -312,6 +312,10 @@
     Recurred 2026-12-01 in the S43 rehearsals: `mps-quotations` was fixed in `resources/` and passed
     `McpContractAndSkillsTestSuite` (which reads `resources/`), but `classes/` dated from 2026-11-19, so
     rehearsal 1 and `S43-opus-2` ran the pre-fix catalog under an unchanged `skillsSha256`.
+    Recurred 2026-12-07 in the S54 rehearsal: `S54-opus-1` ran the HEAD `mps-aspect-generator` (`classes/` from
+    2026-12-04) and became a pre-fix baseline. An IDEA build of just the changed resource files refreshed
+    `classes/`, and the running MPS served the new catalog at the next install without a restart
+    (`skillsSha256` 8331412e… → 108ce469…).
 47. **A worker that reads the MPS sources is telling you where the docs are silent.** In the
     2026-11-01 editor-dynamics probe (`../reports/assessments/editor-dynamics.md`) opus workers on a
     from-sources MPS read the checkout's runtime and generated code 22–37 times per run before the
@@ -418,3 +422,79 @@
     `FIXTURE.log`, `PROBLEMS.log`, pins) for writes that rely on the old behaviour. Run each hidden probe once on a
     reference copy against the branch. Put the opt-out, or the new expectation, into the probe and its key, not into
     the evaluator's judgement.
+59. **A skill example that renames the cell's answer is still the answer key.** The G9 walk first moved the
+    typesystem examples to a "settings" domain; the review found a one-to-one map onto S55's solution (the declared
+    type, the covariant one-argument list, the quick fix that rewrites the declared type, the message shape). →
+    Under lesson 19, change the *shape* of every example, not only its names: another anchor for the check (an
+    argument against its parameter), another arity (`Map<K, V>`), another fix (wrap the value). Grep for the cell's
+    names and texts as well (S55 "Lesson 19 guard").
+60. **Order an evaluation around D228.** Both recorded MPS deadlocks came after an in-process test run followed by
+    model writes and a MAKE (the cycle is in MPS core, `ClassesGenPolicy` under the indexing lock). → In a cell that
+    runs tests, restart MPS between the worker's exit and the evaluation, run read-only criteria and probes first,
+    and the observer's test run last, with nothing written after it (S55). In a walk, restart after a test run before
+    the next MAKE.
+61. **A delta fixture keeps `source_gen` in its tarball.** The first `calc-typed` tarball excluded `source_gen*`; the
+    copy opened with no built runtime, and the walk's first insert failed `LANGUAGE_NOT_BUILT` (S56 W6). → Tar a
+    fixture whose language is built with `source_gen` and `classes_gen`, as `calc` is, and open one copy of the tarball
+    before the walk, not the build project.
+62. **"No observable difference" in a walk means "none on the inputs I tried".** The G31 walk recorded `check` versus
+    `infer` as unobservable in calc, because every operand it typed was concrete, and planned a structural gate. The
+    fable reviewer pointed at an erroring inner call (`round(sum(true))`), whose open type variable an `infer` binds to
+    `Dec` and a `check` leaves untyped; one more walk made check-only a probe row (S57 W9). The skill reviewer, reading
+    the engine, found that a strong check against a `join` is decided weakly, which no walk variant had touched. →
+    Before settling for a structural gate, ask what input leaves the distinguishing state open (a type variable, an
+    error upstream, a weak-only pair inside a union) and walk it; give the skill reviewer the engine sources as well
+    as the walk's evidence.
+63. **A tool whose answer says `ok` is not proof the write meant what the caller meant.** The G22 walk sent a one-key
+    Java facet setting and got `{"updated":true}` with no warning; the module then made "successfully", checked clean,
+    and failed to run, because the settings had replaced the facet's whole state. Its docs described the accepted JSON
+    shapes, not the replace semantics. The rehearsal after the fix (S58) was then easy for both models, so the cell's
+    pre-fix evidence is the walk, not a worker run. → For a write tool, walk the partial and mis-cased forms of its
+    input and read the state back with the matching read tool, not only the envelope; when the remedy lands before the
+    rehearsal, record the walk as the pre-fix baseline and call the cell a regression cell.
+64. **A finished run's scratch is a reference solution for the next worker, and a directory mtime is not a write.** The
+    S59 rehearsal left opus's scratch, with a working `AlertsBuild`, in `workspace/` beside the next scratch, where a
+    worker's glob (`workspace/S59*/…`, seen in `S59-sonnet-1`) can reach it; the preflight `grep -rl AlertsBuild` caught
+    it only because it was written for the observer walk. The post-run `find -newer` sweep of `dist/` then flagged
+    `dist/MPS/system/log`, whose mtime Ant `generate` changes by creating and deleting a temp file, although no file in
+    it changed. → Archive and delete each run's scratch before the next launch whenever the task leaves a solution on
+    disk, and sweep a folder that must stay unchanged for files and links (`-type f -o -type l`), not for directories.
+65. **A prompt's self-check can rewrite the evidence a criterion dates.** S60's "Done when" asks the worker to run
+    `publishReport` on its own with no `build/` folder; S60-opus-1 did that with `rm -rf build` after its `build` run, so
+    criterion 4's "report mtime inside criterion 5's run" could not hold for a correct solution (rev 1 FAIL, rev 2 PASS).
+    The same walk's preflight pattern `*g32*` matched the test suites' `mcp-calllog32…` temp folders. → When a prompt asks
+    for a check that deletes or rewrites artifacts, gate the artifacts by content and the route by a clean-room replay,
+    not by which run wrote them last; anchor preflight name patterns (`g32*`, not `*g32*`).
+
+## From round 57 (2026-12-08/09; full study S1–S60, opus and sonnet medium, n=1)
+
+66. **A renderer change moves every pin of its output, not only the pins the gate checks.** D144 changed the leading
+    whitespace of PLAIN TEXT. The step-1a gate re-pinned S39 (62/62, 67/67). The S35 `FIXTURE.md` pins and the S38a
+    AlertBook_Editor pin went stale anyway, and two evaluators had to argue "whitespace only" (A24). → After any
+    `print_node` change, list every pin of that output in `fixtures/inputs/*/` and `scenarios/*/done_criteria.md`, and
+    gate all of them before the round. Lesson 58 asks the same for stored values.
+67. **A shared `TMPDIR` is a shared workspace, and a sweep does not make it private.** Lesson 53's sweep ran. Even so,
+    `S41-sonnet-1` found the `$TMPDIR/gw` that `S41-opus-1` had left minutes earlier (generator script, expected output,
+    blueprints). `bp` held 18 stale files, and S35's `kaja` leftovers reached S40's preflight. The same sharing lost
+    evidence: `S60-opus-1`'s blueprint file was gone before the analysis, so its `RC_*` counters read 0 (A26). → Give
+    each worker its own temp folder and archive it with the run. Until that exists, copy each run's temp-file
+    blueprints into `<run-id>-blueprints/` right after the run, not at archive time. (Since 2026-12-09 it exists:
+    `run_worker.sh` sets a per-run `TMPDIR`, the observer moves it to `<id>-worker-tmp/`, and `families.py` reads
+    blueprints there as well as in `<run-id>-blueprints/`.)
+68. **Old scratch copies in `workspace/` are one path completion away from the wrong evaluation.** Before
+    `S55-opus-1`'s evaluation, a 12-07 rehearsal copy of the same cell was opened instead of the run's scratch. Both
+    names start with `S55-opus-1-`. It cost an extra MPS restart. → Before a round, archive every scratch from earlier
+    days (lesson 64 covers same-day runs), and open evaluation projects only by the exact path in `projects.txt`.
+69. **In zsh, an unmatched glob aborts the whole command line, and unquoted variables are not split into words.**
+    Workers still hit the glob abort (`S39a-opus-1:84`, `S38b-opus-1:36`), and so did this wrap-up. A loop over
+    `archive/runs/r53/S*-sonnet-1-worker.jsonl` aborted with "no matches found" (round 53 ran opus only). A
+    `set -- $a` loop handed one word to `show_steps.py`. → In observer and analysis shell code, glob through `find`
+    or Python's `glob`, or `setopt null_glob` first. Read argument lists with `while read`, not with word splitting.
+70. **An observer's candidate list is a list of hypotheses.** Of 73 candidates, two fell on reading the evidence:
+    - `S43-opus-1:30`, "a quick fix applied without reporting it": the answer carries `details.appliedQuickFixes`;
+    - the "caret cell ids inside a component" docs gap: it is documented in `cell-ids.md:7` and routed from two
+      files.
+
+    The PLAUSIBLE D249 interaction (`S50-sonnet-1`) turned out to be D86's old gap. → Before filing, open the tool
+    result at full length with `show_steps.py` and grep the skills for the claimed gap. File what is left, and name the
+    refuted candidates in the report. This is lesson 52 (claims about analysis tools) applied to product claims.

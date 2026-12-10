@@ -10,7 +10,7 @@ Use this workflow when authoring non-trivial BaseLanguage code via JSON blueprin
 
 * **Stage large roots**: don't insert a full complex root at once; use a staged approach (Skeleton → Members → Bodies).
 * **Reference stability**: references (especially `baseMethodDeclaration`) are fragile. Use persistent refs (`r:...`) instead of names for stable wiring.
-* **Validation gates**: always use `dryRun` (structure), `mps_mcp_check_root_node_problems` (semantics), and `MAKE` (generation/compilation).
+* **Validation gates**: `dryRun` (structure) for a hand-built AST whose concepts, roles or assignability you are unsure of, then the write once; `mps_mcp_check_root_node_problems` (semantics); and `MAKE` (generation/compilation).
 * **Generated Java as signal**: if `MAKE` fails, check the generated Java for hints (`new ()` or `???()`).
 
 ## Recommended Workflow
@@ -28,7 +28,7 @@ Use this workflow when authoring non-trivial BaseLanguage code via JSON blueprin
 5. **Patch & Apply**:
     * Replace placeholder targets in your JSON with the harvested/derived persistent refs (especially for `ClassCreator` and `InstanceMethodCallOperation`).
     * Apply the full AST using `mps_mcp_update_root_node_from_json` or `mps_mcp_update_node`.
-6. **Final Validation**: `dryRun` → `mps_mcp_check_root_node_problems` → `MAKE`.
+6. **Final Validation**: `mps_mcp_check_root_node_problems` → `MAKE` (a dry run, if any, belongs before the write in step 5).
 
 ## Reference Rules
 

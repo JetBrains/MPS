@@ -31,7 +31,7 @@ reduction UnlessStatement -> IfStatement   condition = Not($COPY_SRC$[condition]
 // unless (door.isOpen) { close(); }  →  if (!(door.isOpen)) { close(); }
 ```
 
-**Typesystem — integrate into the lattice, don't bypass it.** Type the new concept in terms of the base type system. When an extension adds new *types* but should reuse *existing operators* (`+`, `*`, `==`), use **overloaded operation containers** rather than cloning operators — this keeps modularity additive and avoids two near-identical `+` concepts at completion. → `mps-aspect-typesystem`.
+**Typesystem — integrate into the lattice, don't bypass it.** Type the new concept in terms of the base type system. When an extension adds new *types* but should reuse *existing operators* (`+`, `*`, `==`), use **overloaded operation containers** (the overloaded-operations reference of `mps-aspect-typesystem`) rather than cloning operators — this keeps modularity additive and avoids two near-identical `+` concepts at completion. → `mps-aspect-typesystem`.
 
 ```text
 concept MoneyType extends Type;  concept MoneyLiteral extends Expression  // 19.99 EUR

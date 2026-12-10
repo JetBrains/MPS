@@ -43,6 +43,7 @@ Each row names the file(s) for one job. Read them — two files in one parallel 
 | reference-site scope over a computed sequence (`ListScope` + anonymous `getName`) | `references/referent-constraints/computed-sequences-listscope.md`, `references/referent-constraints/computed-sequences-blueprint.md` |
 | reference-site scope assembled with `CompositeScope.addScope` | `references/referent-constraints/composite-scope-addscope.md` |
 | reference-site scope over imported models' roots (`rootsIncludingImported`) | `references/referent-constraints/cross-model-filtered-scope.md` |
+| exclude the referrer itself (no self-reference, `ListScope.forNamedElements` refs) | `references/referent-constraints/cross-model-filtered-scope.md` |
 | scope that offers structure declarations (`LinkDeclaration` referents) | `references/referent-constraints/meta-level-scope.md` |
 | scope belongs to an ancestor / getScope | `references/referent-constraints/inherited-scope.md` |
 | setting a ref must rename/copy/keep original | `references/referent-constraints/referent-set-handler.md` |

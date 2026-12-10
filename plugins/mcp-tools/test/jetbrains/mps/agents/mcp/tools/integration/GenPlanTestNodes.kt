@@ -68,4 +68,44 @@ internal object GenPlanTestNodes {
     /** A PlanContribution root that forks into [plan]. */
     fun contributionNode(plan: SNode): SNode =
         jetbrains.mps.smodel.SNode(PLAN_CONTRIBUTION).apply { setReferenceTarget(PLAN_CONTRIBUTION_PLAN, plan) }
+
+    private val FORK_GENTARGET = MetaAdapterFactory.getProperty(PLAN_LANG_HI, PLAN_LANG_LO, 0x2bf683196b12a3cbL, 0x33ac1343399331bdL, "gentarget")
+    private val INCLUDE_PLAN: SConcept = MetaAdapterFactory.getConcept(PLAN_LANG_HI, PLAN_LANG_LO, 0x336c2500000e1b2fL, "jetbrains.mps.lang.generator.plan.structure.IncludePlan")
+    private val INCLUDE_PLAN_PLAN = MetaAdapterFactory.getReferenceLink(PLAN_LANG_HI, PLAN_LANG_LO, 0x336c2500000e1b2fL, 0x336c2500000e1b32L, "plan")
+    private val MODEL_ATTRIBUTE_DECLARATION: SConcept =
+        MetaAdapterFactory.getConcept(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a45801a6L, "jetbrains.mps.lang.generator.plan.structure.ModelAttributeDeclaration")
+    private val INIT_MODEL_ATTRIBUTES: SConcept =
+        MetaAdapterFactory.getConcept(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a45808b5L, "jetbrains.mps.lang.generator.plan.structure.InitModelAttributes")
+    private val INIT_MODEL_ATTRIBUTES_ENTRIES = MetaAdapterFactory.getContainmentLink(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a45808b5L, 0x5a533c20a4581c6cL, "entries")
+    private val MODEL_ATTRIBUTE_ASSIGNMENT: SConcept =
+        MetaAdapterFactory.getConcept(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a458048fL, "jetbrains.mps.lang.generator.plan.structure.ModelAttributeAssignment")
+    private val ASSIGNMENT_ATTRIBUTE = MetaAdapterFactory.getReferenceLink(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a458048fL, 0x5a533c20a458070cL, "attribute")
+    private val ASSIGNMENT_VALUE = MetaAdapterFactory.getContainmentLink(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a458048fL, 0x5a533c20a4580ac9L, "value")
+    private val STRING_ATTRIBUTE_VALUE: SConcept =
+        MetaAdapterFactory.getConcept(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a4581102L, "jetbrains.mps.lang.generator.plan.structure.StringAttributeValue")
+    private val STRING_ATTRIBUTE_VALUE_VALUE = MetaAdapterFactory.getProperty(PLAN_LANG_HI, PLAN_LANG_LO, 0x5a533c20a4581102L, 0x5a533c20a45813b5L, "value")
+
+    /** A plan's `modelAttributes`. */
+    val PLAN_MODEL_ATTRIBUTES = MetaAdapterFactory.getContainmentLink(PLAN_LANG_HI, PLAN_LANG_LO, 0x19443180a20717fbL, 0x5a533c20a4592e1eL, "modelAttributes")
+
+    /** A Fork step into [plan] with the legacy `gentarget` property (the facet type the branch needs and targets). */
+    fun gentargetForkNode(plan: SNode, gentarget: String): SNode = forkNode(plan).apply { setProperty(FORK_GENTARGET, gentarget) }
+
+    /** An IncludePlan step of [plan]. */
+    fun includePlanNode(plan: SNode): SNode = jetbrains.mps.smodel.SNode(INCLUDE_PLAN).apply { setReferenceTarget(INCLUDE_PLAN_PLAN, plan) }
+
+    /**
+     * A ModelAttributeDeclaration root named [name]; `GenPlanTranslator` keys an assignment by its declaration's name, so
+     * a local `targetFacet` declaration acts as `jetbrains.mps.generator.extensions.common`'s.
+     */
+    fun attributeDeclarationNode(name: String): SNode =
+        jetbrains.mps.smodel.SNode(MODEL_ATTRIBUTE_DECLARATION).apply { setProperty(SNodeUtil.property_INamedConcept_name, name) }
+
+    /** InitModelAttributes setting [declaration] to [value], for a plan's [PLAN_MODEL_ATTRIBUTES]. */
+    fun initModelAttributesNode(declaration: SNode, value: String): SNode = jetbrains.mps.smodel.SNode(INIT_MODEL_ATTRIBUTES).apply {
+        addChild(INIT_MODEL_ATTRIBUTES_ENTRIES, jetbrains.mps.smodel.SNode(MODEL_ATTRIBUTE_ASSIGNMENT).apply {
+            setReferenceTarget(ASSIGNMENT_ATTRIBUTE, declaration)
+            addChild(ASSIGNMENT_VALUE, jetbrains.mps.smodel.SNode(STRING_ATTRIBUTE_VALUE).apply { setProperty(STRING_ATTRIBUTE_VALUE_VALUE, value) })
+        })
+    }
 }

@@ -56,6 +56,15 @@ One `ParameterizedIntentionDeclaration` blueprint expands into **multiple** menu
 - The `queryFunction` body just returns an `Iterable<paramType>` — `arraylist`, `new ArrayList<>(...)`, a scope query, a `node.children`, etc. are all fine.
 - `isApplicableFunction` runs **once per parameter value** produced by `queryFunction`. Use it as a per-entry filter (e.g. `parameter > 0`) as well as a node-level gate (`!node.cardinalityVisible`). Values for which it returns `false` are dropped from the popup.
 
+## A node as the parameter
+
+`paramType` may be a node type: `SNodeType` (`node<C>`, reference `concept`), with a `queryFunction` that returns nodes (`node.ancestor<concept = Book>.descendants<concept = Item>`). The description then reads `"Add " + parameter.name`, and `isApplicableFunction` drops the values that do not fit, e.g. `!node.items.any({~it => it.target :eq: parameter; })` (a link access on a node list, `node.items.target`, does not type-check: "operation is not applicable to nlist<…>").
+
+## Running one row
+
+- `mps_mcp_list_node_intentions` lists one row per value (`parameterized: true`, the row text in `description`); `mps_mcp_apply_intention` needs that `description` to pick the row.
+- In an editor test, `invoke intention <Name>` takes the value in its `parameter` child (any expression). The runtime picks the row whose parameter `equals` it, so for a node parameter pass the node of the test's own copy: label it in `before` with a `TestNodeAnnotation` and pass `node<label>` (`TestNodeReference`). Without a `parameter`, a declaration with two or more rows fails the test with `Expected one, found <n> intentions matching id: …`, while one with exactly one row runs it (so such a test does not prove the parameter); a value that matches no row fails with `Expected one, found 0`, and a `parameter` that evaluates to `null` fails with a `NullPointerException`. Statement details: `references/editor-test-case/statements-and-actions.md` in the `mps-tests` skill root after loading that companion skill from the same origin.
+
 ## Common failure — empty popup
 
 If a parameterized intention shows nothing:

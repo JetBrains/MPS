@@ -7,6 +7,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import jetbrains.mps.intentions.IntentionsManager
+import org.jetbrains.mps.openapi.model.SNode
 import org.jetbrains.mps.openapi.persistence.PersistenceFacade
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -214,6 +215,50 @@ class MPSIntentionsMcpToolsetIntegrationTest : McpIntegrationTestBase() {
             "with includeAncestors=false, no entry should target the ancestor concept; got $withoutAncestors",
             withoutAncestors.none { it.get("targetNode").asString == conceptRef },
         )
+    }
+
+    @Test
+    fun `a child filter is judged with the caret on the queried node`() {
+        // MakeClassFinal is available in child nodes, and its child filter admits only the class's
+        // `visibility` child. Headless listing and apply must judge it as the editor does with the caret
+        // on the queried node: offered from the visibility and on the class itself, not from a method.
+        val makeFinalId = "jetbrains.mps.baseLanguage.intentions.MakeClassFinal_Intention"
+        val model = createModel(createSolution(), "test.childfilter${System.nanoTime()}")
+        val seeded = runTool(MPSJavaMcpToolset()) {
+            it.mps_mcp_parse_java_and_insert(
+                """{"code":"public class Filtered { public void m() {} }","featureKind":"CLASS","insert":{"mode":"root","modelRef":"${modelRefOf(model)}"}}"""
+            )
+        }
+        expectOk(seeded)
+        val (classRef, visibilityRef, methodRef) = readOnRepo {
+            val cls = model.rootNodes.single()
+            val refOf = { n: SNode -> PersistenceFacade.getInstance().asString(n.reference) }
+            Triple(
+                refOf(cls),
+                refOf(cls.children.single { it.containmentLink?.name == "visibility" }),
+                refOf(cls.children.single { it.containmentLink?.name == "member" }),
+            )
+        }
+
+        val fromVisibility = listOn(visibilityRef, includeQuickFixes = false)
+        assertTrue(
+            "MakeClassFinal must be listed from the class's visibility, targeting the class; got $fromVisibility",
+            fromVisibility.any { it.get("id").asString == makeFinalId && it.get("targetNode").asString == classRef },
+        )
+        val fromMethod = listOn(methodRef, includeQuickFixes = false)
+        assertTrue(
+            "the child filter hides MakeClassFinal from a method; got $fromMethod",
+            fromMethod.none { it.get("id").asString == makeFinalId },
+        )
+        val onClass = listOn(classRef, includeQuickFixes = false)
+        assertTrue(
+            "on the class itself the filter does not apply; got $onClass",
+            onClass.any { it.get("id").asString == makeFinalId },
+        )
+
+        val applied = runTool(MPSIntentionsMcpToolset()) { it.mps_mcp_apply_intention(classRef, makeFinalId) }
+        assertTrue("apply on the class must succeed: $applied", expectOk(applied).get("applied").asBoolean)
+        assertTrue("MakeClassFinal must set isFinal", booleanProp(classRef, "isFinal"))
     }
 
     @Test

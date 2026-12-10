@@ -98,8 +98,8 @@ Blueprint of the whole `node-ptr/Pancakes/.resolve(project.getRepository())`:
 
 - **Import the target's model first** (`mps_mcp_model_dependency` `ADD`; it also adds the module
   dependency, so think twice before a language module imports a sandbox model). The `target` scope is the roots of the code's own model plus those of its imported models.
-  Without the import, a name stays `fixReferences.stillBroken` ("Unresolved reference: Pancakes"). With it,
-  a name or an `r:` ref resolves; after an `r:` ref, check that `fixReferences.repointed` is 0.
+  Without the import, a name stays `fixReferences.stillBroken` ("Unresolved reference: Pancakes"); with it,
+  a name resolves. An `r:` ref resolves either way, and the write adds the missing import.
 - **Used language:** `jetbrains.mps.lang.smodel`. The insert tools add `jetbrains.mps.lang.modelapi`
   (the language of `NamedNodeReference`) themselves.
 - **Nested nodes:** `node-ptr/Root->Inner->member/` is a `NamedNodeReference` whose optional `child`

@@ -68,13 +68,18 @@
 | `QuickFixArgumentReference` | `jetbrains.mps.lang.typesystem.structure.QuickFixArgumentReference` | Reading a declared arg inside the quick-fix body |
 | `MessageTarget` | `jetbrains.mps.lang.typesystem.structure.MessageTarget` | Abstract; child in `messageTarget` slot |
 | `PropertyMessageTarget` | `jetbrains.mps.lang.typesystem.structure.PropertyMessageTarget` | `propertyDeclaration` ref → property to highlight |
+| `ReferenceMessageTarget` | `jetbrains.mps.lang.typesystem.structure.ReferenceMessageTarget` | `linkDeclaration` ref → reference **or containment** link to highlight |
+| `PropertyNameTarget` / `ReferenceRoleTarget` | `jetbrains.mps.lang.typesystem.structure.PropertyNameTarget` / `…ReferenceRoleTarget` | The same, chosen by an expression child (`propertySpec` / `referenceRole`; not verified, `references/messages-and-helpers.md`) |
+| `JoinType` | `jetbrains.mps.lang.typesystem.structure.JoinType` | `join(A \| B)` union type; `argument` children are `IType` (`references/join-coerce-strong.md`) |
+| `CoerceExpression` / `CoerceStatement` | `jetbrains.mps.lang.typesystem.structure.CoerceExpression` / `…CoerceStatement` | `coerce(t :< C)`; children `nodeToCoerce`, `pattern` (`ApplicableNodeCondition`, usually a `ConceptReference`); the statement adds `body`, `elseClause` |
 
 ### `applicableNode` plumbing
 
 | Concept | FQN | Purpose |
 |---|---|---|
-| `ApplicableNodeCondition` | `jetbrains.mps.lang.typesystem.structure.ApplicableNodeCondition` | Rule's `applicableNode` child (container) |
-| `ConceptReference` | `jetbrains.mps.lang.typesystem.structure.ConceptReference` | Inside `ApplicableNodeCondition`; `name` prop + `concept` ref |
+| `ApplicableNodeCondition` | `jetbrains.mps.lang.typesystem.structure.ApplicableNodeCondition` | Abstract type of the rule's `applicableNode` (and of `supertypeNode` / `anotherNode`); never instantiated |
+| `ConceptReference` | `jetbrains.mps.lang.typesystem.structure.ConceptReference` | The usual `applicableNode` child itself, no wrapper: `name` prop (the bound variable) + `concept` ref (the concept declaration's `r:` ref) |
+| `PatternCondition` | `jetbrains.mps.lang.typesystem.structure.PatternCondition` | The other `applicableNode` child: a `pattern` (`PatternExpression`) instead of a concept |
 | `ApplicableNodeReference` | `jetbrains.mps.lang.typesystem.structure.ApplicableNodeReference` | Usage of the bound variable in the body |
 
 ### Equation/inequation AST nodes

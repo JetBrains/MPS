@@ -23,7 +23,7 @@ Skip this classification and you can still compose *syntax* later, but not *sema
 
 ## Terminology trap: MPS "extends" ≠ the taxonomy
 
-MPS uses *extension* broadly at the tool level: whenever one language definition uses/refers to another's concepts, you declare an `extends`/used-language relation. That **module-level wiring** is independent of the **design-level classification** — you can be doing referencing, extension, reuse, or embedding while the module says "A extends/uses B." Conflating them leads to bad choices (e.g. assuming an `extends` declaration means you must integrate syntax). Tool-level wiring → `mps-aspect-accessories`, `mps-language-inheritance`; design-level is what this skill decides.
+MPS uses *extension* broadly at the tool level: whenever one language definition uses/refers to another's concepts, you declare an `extends` relation or a dependency — `extends` when your concepts inherit from its concepts, a plain dependency when they only hold its concepts as children or reference them (the exact rule: `mps-language-inheritance`). That **module-level wiring** is independent of the **design-level classification** — you can be doing referencing, extension, reuse, or embedding while the module says "A extends/uses B." Conflating them leads to bad choices (e.g. assuming an `extends` declaration means you must integrate syntax). Tool-level wiring → `mps-aspect-accessories`, `mps-language-inheritance`; design-level is what this skill decides.
 
 ## Annotations — the escape hatch (not a fifth kind)
 

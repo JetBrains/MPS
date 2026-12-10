@@ -1,6 +1,6 @@
 ## Concept operations
 
-On `concept<>` values — the receiver is a concept, not a node; produced by `node.concept`, `concept/C/`, or a `concept<>` parameter. All are `SNodeOperation` subtypes in the `operation` role of a `DotExpression`, package `jetbrains.mps.lang.smodel.structure`. The operand typed as `concept<C>` can itself be a plain `ConceptIdRefExpression` (e.g. `concept/State/.new()`) or any expression of `SConceptType`.
+On `concept<>` values — the receiver is a concept, not a node; produced by `node.concept` (`Node_GetSConceptOperation`), `concept/C/`, or a `concept<>` parameter. All are `SNodeOperation` subtypes in the `operation` role of a `DotExpression`, package `jetbrains.mps.lang.smodel.structure`. The operand typed as `concept<C>` can itself be a plain `ConceptIdRefExpression` (e.g. `concept/State/.new()`) or any expression of `SConceptType`.
 
 | Concept | ID | MPS notation | Notes |
 |---|---|---|---|

@@ -534,6 +534,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
         // long as future contributors remembered the rule — a single var removes that hazard.
         var failure: String? = null
         val createdReferences = mutableMapOf<String, String>() // Track node references to return
+        var wiring: StructureWiring? = null
 
         executeShortCommandOnEdt(mpsProject) {
             // Require an editable model up-front via the shared helper, which returns structured
@@ -745,10 +746,16 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
                     safelyRollbackNodes(createdNodes)
                     failure = errJson("Errors during concept creation:\n" + errors.joinToString("\n"))
                 } else {
+                    // A cross-language extends / implements / target was set by reference only:
+                    // import its model, add the module dependency and the extension MPS requires (D225).
+                    val w = StructureWiring(model)
+                    wiring = w
+                    w.apply(createdNodes, extendLanguages = true)
                     // saveOrRollback persists, runs safelyRollbackNodes on failure, and returns a
                     // pre-formatted INTERNAL_ERROR errJson (or null on success). See its KDoc for
                     // why every successful structure-model write in this file goes through it.
                     failure = saveOrRollback(model, createdNodes, structureModelRef)
+                    if (failure != null) w.revert()
                 }
             } catch (e: Throwable) {
                 // Mirrors createConcepts / mps_mcp_create_enum: a throw out of the two creation
@@ -757,6 +764,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
                 // save() and no signal to the caller — to be picked up by the next unrelated save.
                 rethrowIfCancellation(e)
                 if (e is Error) throw e
+                wiring?.revert()
                 safelyRollbackNodes(createdNodes)
                 failure = errJson(
                     "Failed to build concepts in structure model '$structureModelRef': ${e.message ?: e.javaClass.name}",
@@ -772,6 +780,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
             val gson = Gson()
             val result = mutableMapOf<String, Any>()
             result["createdReferences"] = createdReferences
+            wiring?.reportInto(result)
 
             // If make is requested, build the language so the created concepts are served by its
             // runtime: the shared staged recovery (ensureLanguageRuntime, D112) runs a module-scoped
@@ -819,8 +828,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
                 }
             }
 
-            val resultJson = gson.toJson(result)
-            okJson(resultJson)
+            okJson(gson.toJsonTree(result), wiring?.warnings.orEmpty())
         }
     }
 
@@ -1182,7 +1190,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
             val node = sNodeRef.resolve(repo)
                 ?: return@executeShortReadOnEdt errJson("Node '$nodeReference' not found", McpErrorCode.NOT_FOUND)
             val sProperty = node.concept.properties.find { it.name == propertyName }
-                ?: return@executeShortReadOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'", McpErrorCode.NOT_FOUND)
+                ?: return@executeShortReadOnEdt errJson("Property '$propertyName' not found in concept '${node.concept.name}'" + knownPropertiesSuffix(node.concept), McpErrorCode.NOT_FOUND)
             val type = sProperty.type
             if (type is SEnumeration) {
                 val list = type.literals.map { literal ->
@@ -1272,6 +1280,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
                 val propNode = existingProp ?: SNodeFactoryOperations.addNewChild(conceptNode, LINK_PropertyDeclaration, CONCEPT_PropertyDeclaration)
                 propNode.setProperty(PROP_Name, propertyName)
                 propNode.setReferenceTarget(LINK_PropertyDeclaration_DataType, dataTypeNode)
+                StructureWiring(model).apply(listOf(propNode), extendLanguages = false)
             }
             saveModelAndModule(model)
             postEditReadiness = postFeatureEditReadiness(model, mpsProject)
@@ -1338,6 +1347,7 @@ class MPSLanguageStructureMcpToolset : AbstractNodeOps() {
 
                 setLinkMetaClass(linkNode, isChild)
                 SPropertyOperations.setEnum(linkNode, PROP_LinkDeclaration_SourceCardinality, cardinalityId, cardinalityName)
+                StructureWiring(model).apply(listOf(linkNode), extendLanguages = false)
             }
             saveModelAndModule(model)
             postEditReadiness = postFeatureEditReadiness(model, mpsProject)
