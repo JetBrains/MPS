@@ -253,3 +253,4 @@ Finally, if a temporary worktree was created for this issue (`worktreeKind = tem
 - `references/review-cycles.md` — design/code review iteration protocol and user summary.
 - `references/teamcity-validation.md` — CI procedure, evidence, and report template.
 - `references/completion-comment.md` — YouTrack closing-comment template and completion reminders.
+- `scripts/wait-ij-suite.sh` — bounded waiter for an IDEA JUnit suite run (`execute_run_configuration` with `waitForExit=false`): exits on the last suite class's `testSuiteFinished`, on test-JVM exit, or on timeout; `--running` lists running test JVMs. Usage in `references/local-tests/1-local-test-routing-matrix.md`, “Whole-suite runs” item 3.
