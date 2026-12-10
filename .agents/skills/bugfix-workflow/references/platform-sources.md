@@ -24,7 +24,7 @@ After the target MPS base branch is confirmed, read its expected platform source
 git show origin/<base-branch>:build/version.properties | grep -E '^mps\.idea\.platform\.number='
 ```
 
-Use the concrete `mps.idea.platform.number` value (for example `261.27258`) as the expected source branch/build. Do not treat `idea.platform.version` as source revision evidence. Treat `idea.commit` as usable only when it is a concrete resolved value; if it literally contains a template such as `${mps.idea.platform.number}`, it is not a revision and must not be reported as one.
+Use the concrete `mps.idea.platform.number` value (for example `261.27258`) as the expected source branch/build. This repository property is the full platform build; the TeamCity project parameter of the same name holds only the three-digit branch prefix (`261`) and says nothing about the platform revision. Do not treat `idea.platform.version` as source revision evidence. Treat `idea.commit` as usable only when it is a concrete resolved value; if it literally contains a template such as `${mps.idea.platform.number}`, it is not a revision and must not be reported as one.
 
 In the platform checkout, read both the active branch and the checked-out build metadata:
 
@@ -46,13 +46,29 @@ git -C <platform-path> rev-parse --verify refs/remotes/origin/<number>
 git -C <platform-path> ls-remote --heads origin <number>
 ```
 
-The final command checks the current remote without updating local refs. Compare the local tracking-ref SHA from `rev-parse` with the remote SHA from `ls-remote`; a local ref that is absent or differs from the remote is not current evidence. Report whether the checkout is dirty, whether the local ref matches the remote, and whether the branch currently exists on `origin`. If the checkout is dirty, do not offer a switch as an immediate action; report the exact status and ask the user how to proceed. Never stash, discard, or overwrite platform changes.
+The final command checks the current remote without updating local refs. Compare the local tracking-ref SHA from `rev-parse` with the remote SHA from `ls-remote`; a local ref that is absent or differs from the remote is not current evidence. Report whether the checkout is dirty, whether the local ref matches the remote, and whether the branch currently exists on `origin`. The local `origin/<number>` ref is often missing, because platform checkouts rarely fetch every release branch; that is not an error. Do not wrap these commands in `timeout`: it is not installed on macOS.
+
+### Dirty checkout
+
+A checkout is dirty when `status --short` lists any entry other than untracked (`??`) files. Untracked files alone do not make it dirty for this purpose: list them and leave them.
+
+Never stash, discard, or overwrite platform changes on your own initiative, and never switch a dirty checkout. A dirty platform checkout is common and often holds only IDE-written settings (`.idea/misc.xml`, `.idea/vcs.xml`). Show the user `git -C <platform-path> status --short` and `git -C <platform-path> diff HEAD` (staged changes included), then ask one question with these options, offering 1 and 2 only when `ls-remote` found the branch:
+
+1. **Read without switching** (no change to the working tree, no reindexing): fetch only the ref with `git -C <platform-path> fetch origin <number>:refs/remotes/origin/<number>` and use the read-only fallback below.
+2. **Restore the listed files, then fetch and switch.** Either the user cleans the checkout, or the user tells you explicitly to restore exactly the tracked files shown. Only then run `git -C <platform-path> restore --staged --worktree -- <those files>`; never `git stash`, `git reset --hard`, `git clean`, or a restore of a file whose diff the user did not see. Afterwards re-run the prechecks; if the checkout is now clean, fetch and switch as in “Clean checkout” without asking its question again, because choosing this option is the switch consent.
+3. **MPS-only analysis**, with the platform limitation stated in the RCA.
+
+Recommend option 1 when the diff holds anything beyond IDE-written settings.
+
+### Clean checkout
 
 If the checkout is clean and the remote branch exists, ask once:
 
 > The MPS target expects platform revision `<number>`. The available checkout is `<branch/ref>`, with `build.txt` `<build-value>`. The checkout is clean; `origin/<number>` is <current locally | missing or stale locally, but present on the remote>. Should I <switch to the current local ref | fetch the current `origin/<number>` and switch to it> in `<platform-path>`? IDEA may reindex the project if it is open.
 
 Only after an explicit yes may you fetch when needed and switch (use `git switch --detach origin/<number>` for the current local ref). Then recheck `HEAD`, branch containment, and `build.txt`. If the remote branch does not exist, stop and ask how to proceed; do not invent a revision. If the user declines, follow their answer; otherwise offer waiting for matching sources or proceeding with MPS-only analysis, as a single question.
+
+### Read-only fallback
 
 A user-approved read-only fallback may use:
 
@@ -61,4 +77,4 @@ git -C <platform-path> show origin/<number>:<path>
 git -C <platform-path> grep <pattern> origin/<number> -- <path>
 ```
 
-This is authoritative textual evidence only for the exact path/revision and lines shown; cite the ref and path. It does not prove IDEA indexing, permit broad semantic conclusions, or replace IDEA MCP navigation when callers/usages or project context matter. Use `origin/<number>` only when the local ref was verified to match the remote. If it is absent or stale and the user declined fetching, do not run a failing `git show`/`git grep`; state that no version-matched source lookup is available, then ask once whether to wait or proceed with MPS-only analysis. Label any successful lookup clearly as read-only textual evidence. Never modify, compile, or run platform sources.
+This is authoritative textual evidence only for the exact path/revision and lines shown; cite the ref and path. It does not prove IDEA indexing, permit broad semantic conclusions, or replace IDEA MCP navigation when callers/usages or project context matter. Use `origin/<number>` only when the local ref was verified to match the remote. If it is absent or stale, fetch it with the user's approval using the explicit refspec `git -C <platform-path> fetch origin <number>:refs/remotes/origin/<number>`; a plain `git fetch origin <number>` updates only `FETCH_HEAD` when the checkout's `remote.origin.fetch` does not cover that branch (a single-branch or narrowed clone). The fetch changes neither the working tree nor `HEAD`. If the user declined fetching, do not run a failing `git show`/`git grep`; state that no version-matched source lookup is available, then ask once whether to wait or proceed with MPS-only analysis. Label any successful lookup clearly as read-only textual evidence. Never edit, compile, or run platform sources; restoring files the user explicitly told you to restore (Dirty checkout, option 2) is the only change you make to their working tree.

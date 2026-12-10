@@ -6,13 +6,13 @@ Load `mps-build-language` before editing a build script, and `mps-distribution-b
 
 ## When to run this
 
-After any change that affects module dependencies, whether made by you or by a tool on your behalf:
+Pass `projectPath="<worktreePath>"` (`references/worktrees.md`) on every `mps_mcp_*` call below. Run this procedure after any change that affects module dependencies or test-module registration, whether made by you or by a tool on your behalf:
 
 - a dependency, used language, used devkit, extended language, or runtime solution added to or removed from a module (`mps_mcp_module_dependency`, `mps_mcp_update_module`, or a model-level import that added a module dependency);
 - a library jar or Java source root added to or removed from a module;
-- a module created, renamed, moved, or deleted, including a test module created for the fix.
+- a module or `@tests` model created, renamed, moved, or deleted, including a test module created for the fix.
 
-Run it once after the dependency changes are complete and before local validation, and again if later changes touch dependencies.
+Run it once after the dependency changes are complete and before the Phase 6 local validation gate (`references/local-tests.md`), and again if later changes touch dependencies.
 
 ## 1. Check the build model
 
@@ -52,7 +52,7 @@ If the error still stands after both, stop and report it with the check output; 
 
 ## 3. New, moved, or deleted modules
 
-A new module must be declared in the build script that owns its area (and referenced from the layout or the test configuration that should include it); a deleted or moved module must have its declaration removed or its path corrected. Declare the module with its descriptor `path`, then apply Reload Modules From Disk to fill in the rest. A test module that TeamCity should run also has to be part of the corresponding test configuration. If it is unclear which build script should own a new module, ask the user.
+A new module must be declared in the build script that owns its area (and referenced from the layout or the test configuration that should include it); a deleted or moved module must have its declaration removed or its path corrected. Declare the module with its descriptor `path`, then apply Reload Modules From Disk to fill in the rest. Whenever a new test module or `@tests` model is added, verify that its owning module is included in the corresponding `jetbrains.mps.ide.build` test configuration (such as `mpsTesting` or the area test `BuildProject`) so regeneration updates `build/tests/mps*.xml` and TeamCity executes the tests (`references/local-tests.md` §1–§2). If it is unclear which build script should own a new module, ask the user.
 
 ## 4. Regenerate
 
@@ -66,7 +66,7 @@ mps_mcp_alter_nodes
 
 This make is incremental: it generates only what is out of date and answers “Nothing to make” when the output is current, so running it is also the way to find out whether regeneration was needed. Do not regenerate while step 1 still reports the out-of-sync error.
 
-Then run `git status --short build/ plugins/mps-build/`. Regeneration rewrites the `build/*.xml` Ant scripts; they are checked in and belong in the same change as the model edit. Never hand-edit them. If the make changed generated files that have nothing to do with your change, report that to the user instead of silently including or reverting them.
+Then run `git -C <worktreePath> status --short build/ plugins/mps-build/`. Regeneration rewrites the `build/*.xml` Ant scripts; they are checked in and belong in the same change as the model edit. Never hand-edit them. If the make changed generated files that have nothing to do with your change, report that to the user instead of silently including or reverting them.
 
 ## 5. Report
 

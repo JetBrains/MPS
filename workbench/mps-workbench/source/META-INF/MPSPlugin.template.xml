@@ -193,6 +193,8 @@
 <!--    <orderRootType implementation="com.intellij.openapi.roots.JavadocOrderRootType"/>-->
 
     <dynamicActionConfigurationCustomizer  implementation="jetbrains.mps.ide.projectPane.ProjectPaneActionsCustomizer"/>
+    <!-- MPS-40595: the platform File Structure action must not be offered for an editor without structure -->
+    <dynamicActionConfigurationCustomizer implementation="jetbrains.mps.workbench.structureview.FileStructurePopupCustomizer"/>
   </extensions>
 
   <actions>

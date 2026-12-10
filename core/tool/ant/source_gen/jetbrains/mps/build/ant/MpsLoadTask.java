@@ -50,6 +50,7 @@ public class MpsLoadTask extends Task {
   public static final String CONFIGURATION_NAME = "configuration.name";
   public static final String BUILD_NUMBER = "build.number";
   public static final String DEFAULT_JNA_LIBRARY_PATH = "lib/jna";
+  private static final String JNA_BOOT_LIBRARY_PATH_ARG = "-Djna.boot.library.path=";
   private File myMpsHome;
   protected final Script myWhatToDo = new Script();
   private boolean myUsePropertiesAsMacro = false;
@@ -129,14 +130,11 @@ public class MpsLoadTask extends Task {
    * PlatformStarter.startApplicationAsync() via MPSHeadlessPlatformStarter. MpsEnvironment on the other hand
    * does not require JNA libraries. This setter is therefore currently used only in MigrationTask and MpsRunnerTask.
    * 
-   * NOTE, with some tasks using explicit jvmarg with {@code -Djna.boot.library.path=} conflicts with the way value supplied here ends up in a command line.
-   *       Perhaps, shall use {@code addConfiguredJvmArgs()} , instead, to facilitate proper replacement (if user supplies own jvmarg) and a single occurrence of the argument.
-   *       However, with {@code getMpsHome_Checked()} not available at construction time, there's no easy way to use {@code addConfiguredJvmArgs()} .
+   * An explicit -Djna.boot.library.path jvmarg overrides this default.
    * 
    * @param jnaLibraryPath path to a directory containing native JNA library, relative to MPS home (the one we use to launch the task)
    */
   public void setJnaLibraryPath(String jnaLibraryPath) {
-    // FIXME now there's confusion as some tasks specify JNA lib path with both -D system property and default in the task's constructor
     this.myJnaLibraryPath = jnaLibraryPath;
   }
 
@@ -272,10 +270,7 @@ public class MpsLoadTask extends Task {
           commandLine.add("--add-opens=" + p + "=ALL-UNNAMED");
         }
       }
-      if ((myJnaLibraryPath != null && myJnaLibraryPath.length() > 0)) {
-        String fullPath = new File(getMpsHome_Checked(), myJnaLibraryPath).getAbsolutePath();
-        commandLine.add("-Djna.boot.library.path=" + fullPath);
-      }
+      addJnaLibraryPath(commandLine);
       commandLine.add(getWorker());
       dumpPropertiesToWhatToDo();
       try {
@@ -328,6 +323,18 @@ public class MpsLoadTask extends Task {
       } finally {
         Thread.currentThread().setContextClassLoader(threadContextCL);
       }
+    }
+  }
+
+  private void addJnaLibraryPath(List<String> commandLine) {
+    for (String arg : myJvmArgs.getArgs()) {
+      // An explicit -Djna.boot.library.path jvmarg was given, it takes precedence
+      if (arg.startsWith(JNA_BOOT_LIBRARY_PATH_ARG)) {
+        return;
+      }
+    }
+    if (myJnaLibraryPath != null && !(myJnaLibraryPath.isEmpty())) {
+      commandLine.add(JNA_BOOT_LIBRARY_PATH_ARG + new File(getMpsHome_Checked(), myJnaLibraryPath).getAbsolutePath());
     }
   }
 

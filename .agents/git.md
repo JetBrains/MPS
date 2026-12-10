@@ -34,7 +34,9 @@ If the current branch already follows `<MPS_VERSION>/<user_name>/<topic>` and th
 
 ## Git worktrees
 
-Use Git worktrees for new branches only when asked explicitly.
+Do not create a new Git worktree for ad-hoc branch work unless the user asks for one.
+
+Structured workflows such as `bugfix-workflow` are an exception: after confirming the target release, they inspect `git worktree list`, prefer reusing an existing clean worktree whose `HEAD` matches the fetched target release base (or holds unmerged work for the ticket), and may propose creating an isolated bugfix worktree when switching branches in place would disturb another release, uncommitted changes, or an active IDE session. Always confirm the worktree path with the user before running `git worktree add`, and ask at completion before removing a temporary worktree created for the task.
 
 ## Commit format
 
