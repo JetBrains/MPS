@@ -12,12 +12,11 @@ has been positively identified as pre-existing on the base branch.
 
 ## 1. Validation workflow
 
-Run this after the branch has been pushed. Pushing is an outward-facing action — get the user's
-go-ahead first (`.agents/git.md`).
+Before requesting push approval or starting a TeamCity personal build, confirm that the Phase 6/7 local validation gate (`references/local-tests.md`) has passed in `<worktreePath>` — zero `caused by my change` failures, verified CI suite registration for new tests, and an up-to-date `Local Validation Report`. Do not spend a 45–60 minute TeamCity chain on a change that has not cleared local checks.
 
-If that go-ahead is refused or deferred, do not push anyway and do not drop the gate silently: use
-§3 for partial signal and close out with an explicit `CI: not validated — push declined` verdict
-(`completion-comment.md`).
+Run this workflow after the branch has been pushed from `<worktreePath>` (`git -C <worktreePath> push -u origin <branch>`). Pushing is an outward-facing action — get the user's go-ahead first (`.agents/git.md`).
+
+If that go-ahead is refused or deferred (or no approved commit exists), do not push anyway and do not drop the gate silently: use §3 for partial signal when applicable, include the `Local Validation Report` summary, and close out with an explicit `CI: not validated — <reason>` verdict (`references/completion-comment.md`).
 
 ### Step 1 — confirm authentication and locate the run
 
@@ -146,13 +145,13 @@ test that fails deterministically elsewhere is not.
 
 ## 3. Pre-push validation (and the fallback when the push is declined)
 
-To get CI signal without publishing a branch, run a personal build with uncommitted changes:
+After the local validation gate (`references/local-tests.md`) passes, you can get CI signal without publishing a branch by running a personal build from `<worktreePath>` with uncommitted or local changes:
 
 ```bash
-teamcity run start MPS_<ver>_FeatureBranches_TestBinaries --local-changes --personal --no-push
+cd <worktreePath> && teamcity run start MPS_<ver>_FeatureBranches_TestBinaries --local-changes --personal --no-push
 ```
 
-Useful for a quick check of one test job. It does not replace the full chain on the pushed branch.
+Useful for a quick check of one test job (for example when a suite could not be run locally). It does not replace the full chain on the pushed branch; when closing without a pushed-branch chain, present both the `Local Validation Report` and any personal-build result alongside `CI: not validated — <reason>`.
 
 ---
 

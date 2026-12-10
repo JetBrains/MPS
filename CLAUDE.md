@@ -61,7 +61,7 @@ Current environment uses:
 
 ## Platform sources
 
-This project builds on top of the IntelliJ platform, bundled as jar files. Platform Java/Kotlin classes live in `com.intellij...` packages; MPS code lives in `jetbrains.mps...`. When platform sources are needed, follow the procedure in [`.agents/tools.md`](.agents/tools.md); never modify, compile, or re-branch them.
+This project builds on top of the IntelliJ platform, bundled as jar files. Platform Java/Kotlin classes live in `com.intellij...` packages; MPS code lives in `jetbrains.mps...`. When platform sources are needed, follow the procedure in [`.agents/tools.md`](.agents/tools.md). Never edit, compile, or run them. The Git state of a platform checkout may change only on the user's explicit instruction and only as described in [the bugfix workflow](.claude/skills/bugfix-workflow/references/platform-sources.md): fetching the ref that matches the target MPS build, switching a clean checkout to it after version verification, and, in a dirty checkout, restoring exactly the files whose diff the user was shown and told you to restore. Never stash, reset, or clean a platform checkout.
 
 ## Global rules
 
