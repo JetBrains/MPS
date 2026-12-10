@@ -8,7 +8,7 @@ Fixed in branch `<branch-name>` (targeting <MPS version>).
 **Root cause**: <one sentence>
 **Fix**: <one sentence describing what changed>
 **Files changed**: <comma-separated key files>
-**CI**: TeamCity <compositeRunId> — <SUCCESS | SUCCESS except pre-existing failures> (<web URL>)
+**CI**: TeamCity <compositeRunId> at <validated SHA> — <SUCCESS | FAILURE with only proven pre-existing failures> (<web URL>)
 **Review**: <independent review completed / declined / not applicable; brief outcome>
 
 Co-Authored-By: <identity of the AI agent>
@@ -23,6 +23,8 @@ For an additional fix or backport, use this opening instead:
 ```text
 Additional fix for <short issue symptom> in branch `<branch-name>` (targeting <MPS version>).
 ```
+
+When history reconciliation found non-ticket commits, include their SHAs, purpose, CI impact, and the patch-equivalence / revalidation summary from `references/revision-drift.md`; carry the same disclosure into any PR description.
 
 The `Review` line is optional; summarize only if useful. The full review history must already have been presented to the user during Phases 4 and 7. The `Co-Authored-By` trailer is required for YouTrack comments (see `.agents/tools.md`).
 

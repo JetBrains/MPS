@@ -47,7 +47,7 @@ A launch limitation described in `.agents/quality-gates.md` and `references/loca
 ```text
 Reproduction tests: <N> created in <location> | declined | not feasible
 - Tests: <class or root names and what each asserts>
-- Run: <suite / run configuration / command>; for a whole-suite run, the log path and whether its other failing names are confirmed by a second run
+- Run: <suite / run configuration / command>; for a whole-suite run, the log path and baseline evidence under references/local-tests.md §1 and §4
 - Outcome: <reproduced | not reproduced | not feasible>, with the failure excerpt or the reason
 - Open points: <uncertainties, separate defects noticed, or none>
 ```
