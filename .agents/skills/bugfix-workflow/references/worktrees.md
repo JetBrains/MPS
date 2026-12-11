@@ -9,8 +9,10 @@ Target checkout:
 - worktreePath: <absolute path>
 - worktreeKind: current-checkout | existing-worktree | temporary-worktree
 - baseRef: origin/<base-branch> | HEAD
-- baseCommit: <exact 40-char target-release baseline SHA for full diff & failure comparison>
+- baseCommit: <exact 40-char target-release baseline SHA: failure baseline; also the review base unless nonTicketCommits exist>
 - analysisCommit: <exact 40-char SHA inspected in Phase 2/3 & branch start before Phase 6 edits>
+- reviewBase: <baseCommit | analysisCommit when nonTicketCommits is not empty: where the reviewed ticket diff starts>
+- nonTicketCommits: <none | SHAs of baseCommit..analysisCommit on a user-selected topic branch>
 - dependenciesReady: yes | bootstrapped via ant platform | pending user IDE build
 - ideWrittenFiles: <paths the IDEs changed on opening the worktree | none>
 - ideaProjectPath: <absolute path verified via IDEA MCP | unavailable>

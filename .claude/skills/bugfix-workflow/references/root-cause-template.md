@@ -21,7 +21,7 @@ Present to the user:
  platform sources were unavailable/not needed.>
 
 ### Evidence and Confidence
-<Target-release baseline (`<baseRef>` @ `<baseCommit>`) and pinned analysis revision (`<analysisCommit>` in `<worktreePath>`; include `<baseCommit>..<analysisCommit>` summary when continuing a ticket branch), reproduction/test result, source evidence, and any remaining uncertainty>
+<Target-release baseline (`<baseRef>` @ `<baseCommit>`) and pinned analysis revision (`<analysisCommit>` in `<worktreePath>`; include `<baseCommit>..<analysisCommit>` summary when continuing a ticket branch, or the `nonTicketCommits` of a user-selected branch), reproduction/test result, source evidence, and any remaining uncertainty>
 
 ### Affected Versions
 <Which versions are likely affected and why>

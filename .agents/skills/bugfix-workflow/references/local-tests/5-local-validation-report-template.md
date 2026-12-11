@@ -13,5 +13,5 @@ Local validation — checkout `<worktreePath>` (branch `<branch>`, release base 
 - Neighboring local suites: <configurations/commands run -> pass/fail counts; for a whole-suite run, failing names compared with the baseline: <N> new, <M> no longer failing>
 - History reconciliation: <unchanged | old/new HEAD and remote SHA; non-ticket commits, patch equivalence, and checks repeated/retained per references/revision-drift.md>
 - IDE-written files left out of the diff: <paths | none>
-- Remaining local issues: <none | pre-existing on release base <baseCommit> (<evidence>) | launch limitation (<details>)>
+- Remaining local issues: <none | pre-existing on release base <baseCommit> (<evidence>) | caused by non-ticket commits <SHAs> (<evidence; user's decision>) | launch limitation (<details>)>
 ```

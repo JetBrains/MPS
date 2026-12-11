@@ -12,9 +12,9 @@ has been positively identified as pre-existing on the base branch.
 
 ## 1. Validation workflow
 
-Before requesting push approval or starting a TeamCity personal build, confirm that the Phase 6/7 local validation gate (`references/local-tests.md`) has passed in `<worktreePath>` — zero `caused by my change` failures, verified CI suite registration for new tests, and an up-to-date `Local Validation Report`. Do not spend a 45–60 minute TeamCity chain on a change that has not cleared local checks.
+Before requesting push approval or starting a TeamCity personal build, confirm that the Phase 6/7 local validation gate (`references/local-tests.md`) has passed in `<worktreePath>` — zero `caused by my change` failures, the user's decision on any `caused by non-ticket commits` failure, verified CI suite registration for new tests, and an up-to-date `Local Validation Report`. Do not spend a 45–60 minute TeamCity chain on a change that has not cleared local checks.
 
-Run the feature-branch chain checks once the validated candidate is published. If a push from `<worktreePath>` is needed, publish the approved commit (`git -C <worktreePath> push -u origin <branch>`). Pushing is an outward-facing action — get the user's go-ahead first (`.agents/git.md`).
+Run the feature-branch chain checks once the validated candidate is published. If a push from `<worktreePath>` is needed, publish the approved commit (`git -C <worktreePath> push -u origin <branch>`). Pushing is an outward-facing action — get the user's go-ahead first (`.agents/git.md`), unless the Phase 7 answer already named the push of this commit.
 
 If publication is still needed and that go-ahead is refused or deferred (or no approved commit exists to publish), do not push anyway and do not drop the gate silently: use §3 for partial signal when applicable, include the `Local Validation Report` summary, and close out with an explicit `CI: not validated — <reason>` verdict (`references/completion-comment.md`).
 
@@ -32,15 +32,24 @@ appears after a few minutes: the VCS root polls every 120 s, so allow ~5 minutes
 nothing, verify the branch matches the prefix spec, then start the composite by hand as in
 `.agents/tools.md` (`--no-push`).
 
+Check that the run builds the published commit before watching it:
+`teamcity run changes <compositeRunId> --no-files` lists the commits the run picked up, newest
+first, and the first must be `candidateSHA`. The composite itself has no revision (and
+`lastChanges` in `teamcity run view --json` can belong to another VCS root); for the full SHA, or
+when the list is empty, read it from the `Binaries` child found with `teamcity run tree`:
+`teamcity api "/app/rest/builds/id:<binariesRunId>?fields=revisions(revision(version,vcs-root-instance(name)))"`.
+
 ### Step 2 — watch until finished
 
 ```bash
-teamcity run watch <compositeRunId>          # or --watch on run start
+teamcity run watch <compositeRunId> --quiet --timeout 90m
 ```
 
 A chain takes 45–60 minutes. Prefer a background watch over blocking the session if the host
-allows it. Do not report the task complete while a build is still running, and never predict a
-running build's outcome.
+allows it. The timeout bounds the wait: if it expires while the build is still running, start
+another bounded watch. Read the outcome from Step 3, not from the watch's exit status. Do not
+report the task complete while a build is still running, and never predict a running build's
+outcome.
 
 ### Step 3 — read the result
 
@@ -67,8 +76,10 @@ Remember the chain fails bottom-up: the **deepest** failed dependency is the roo
 Classify each failure with evidence; unresolved cases remain `not validated`:
 
 1. **Caused by the branch delta** (the local gate's `caused by my change`) → fix it, push,
-   and re-validate. This includes non-ticket commits introduced by a history change;
-   report any correction outside the authorized scope before implementing it.
+   and re-validate. This includes non-ticket commits, whether recorded as `nonTicketCommits`
+   in Phase 1 or introduced by a history change; report any correction outside the
+   authorized scope before implementing it. If the user chooses to carry such a failure
+   instead, the verdict is `not validated — <failure> caused by non-ticket commits <SHAs>`.
 2. **Pre-existing on the base branch** → prove it (§2), then report it as out of scope.
 3. **Infrastructure / flaky** → prove it (§2), then report it. Do not paper over it.
 
