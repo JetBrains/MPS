@@ -168,6 +168,8 @@
       <concept id="1239714755177" name="jetbrains.mps.baseLanguage.structure.AbstractUnaryNumberOperation" flags="nn" index="2$Kvd9">
         <child id="1239714902950" name="expression" index="2$L3a6" />
       </concept>
+      <concept id="1188206331916" name="jetbrains.mps.baseLanguage.structure.Annotation" flags="ig" index="2ABs$o" />
+      <concept id="1188206574119" name="jetbrains.mps.baseLanguage.structure.AnnotationMethodDeclaration" flags="ig" index="2ACnGN" />
       <concept id="1188207840427" name="jetbrains.mps.baseLanguage.structure.AnnotationInstance" flags="nn" index="2AHcQZ">
         <reference id="1188208074048" name="annotation" index="2AI5Lk" />
       </concept>
@@ -387,6 +389,7 @@
       <concept id="1107461130800" name="jetbrains.mps.baseLanguage.structure.Classifier" flags="ng" index="3pOWGL">
         <property id="521412098689998745" name="nonStatic" index="2bfB8j" />
         <child id="5375687026011219971" name="member" index="jymVt" unordered="true" />
+        <child id="1107880067339" name="method" index="3MN40a" />
       </concept>
       <concept id="1171903607971" name="jetbrains.mps.baseLanguage.structure.WildCardType" flags="in" index="3qTvmN" />
       <concept id="1171903862077" name="jetbrains.mps.baseLanguage.structure.LowerBoundType" flags="in" index="3qUtgH">
@@ -39582,6 +39585,93 @@
               </node>
             </node>
             <node concept="1v1jN8" id="WQaE3IIZkS" role="2OqNvi" />
+          </node>
+        </node>
+      </node>
+    </node>
+  </node>
+  <node concept="1lH9Xt" id="3MiHOnoGlUz">
+    <property role="3DII0k" value="2hh8MJdVwqX/command" />
+    <property role="TrG5h" value="AnnotationMembers" />
+    <property role="3GE5qa" value="behavior" />
+    <node concept="1qefOq" id="3MiHOnoGlU$" role="1SKRRt">
+      <node concept="2ABs$o" id="3MiHOnoGlU_" role="1qenE9">
+        <property role="2bfB8j" value="true" />
+        <property role="TrG5h" value="SampleAnnotation" />
+        <node concept="2ACnGN" id="3MiHOnoGlUC" role="3MN40a">
+          <property role="TrG5h" value="m1" />
+          <property role="1EzhhJ" value="true" />
+          <node concept="17QB3L" id="3MiHOnoGlUF" role="3clF45" />
+          <node concept="3clFbS" id="3MiHOnoGlUG" role="3clF47" />
+          <node concept="3Tm1VV" id="3MiHOnoGlUH" role="1B3o_S" />
+          <node concept="3xLA65" id="3MiHOnoGlUI" role="lGtFl">
+            <property role="TrG5h" value="m1" />
+          </node>
+        </node>
+        <node concept="2ACnGN" id="3MiHOnoGlUJ" role="3MN40a">
+          <property role="TrG5h" value="m2" />
+          <property role="1EzhhJ" value="true" />
+          <node concept="10Oyi0" id="3MiHOnoGlUM" role="3clF45" />
+          <node concept="3clFbS" id="3MiHOnoGlUN" role="3clF47" />
+          <node concept="3Tm1VV" id="3MiHOnoGlUO" role="1B3o_S" />
+          <node concept="3xLA65" id="3MiHOnoGlUP" role="lGtFl">
+            <property role="TrG5h" value="m2" />
+          </node>
+        </node>
+        <node concept="Wx3nA" id="3MiHOnoGlUQ" role="jymVt">
+          <property role="3TUv4t" value="true" />
+          <property role="TrG5h" value="FIELD" />
+          <node concept="10Oyi0" id="3MiHOnoGlUT" role="1tU5fm" />
+          <node concept="3cmrfG" id="3MiHOnoGlUU" role="33vP2m">
+            <property role="3cmrfH" value="1" />
+          </node>
+          <node concept="3Tm1VV" id="3MiHOnoGlUV" role="1B3o_S" />
+          <node concept="3xLA65" id="3MiHOnoGlUW" role="lGtFl">
+            <property role="TrG5h" value="field" />
+          </node>
+        </node>
+        <node concept="312cEu" id="3MiHOnoGlUX" role="jymVt">
+          <property role="TrG5h" value="Nested" />
+          <node concept="3Tm1VV" id="3MiHOnoGlUZ" role="1B3o_S" />
+          <node concept="3xLA65" id="3MiHOnoGlV0" role="lGtFl">
+            <property role="TrG5h" value="nested" />
+          </node>
+        </node>
+        <node concept="3Tm1VV" id="3MiHOnoGlV1" role="1B3o_S" />
+        <node concept="3xLA65" id="3MiHOnoGlV2" role="lGtFl">
+          <property role="TrG5h" value="annotation" />
+        </node>
+      </node>
+    </node>
+    <node concept="1LZb2c" id="3MiHOnoGlV3" role="1SL9yI">
+      <property role="TrG5h" value="annotationMethodsAreListedOnce" />
+      <node concept="3cqZAl" id="3MiHOnoGlV5" role="3clF45" />
+      <node concept="3clFbS" id="3MiHOnoGlV6" role="3clF47">
+        <node concept="3vlDli" id="3MiHOnoGlV7" role="3cqZAp">
+          <node concept="2ShNRf" id="3MiHOnoGlV8" role="3tpDZB">
+            <node concept="Tc6Ow" id="3MiHOnoGlV9" role="2ShVmc">
+              <node concept="3Tqbb2" id="3MiHOnoGlVa" role="HW$YZ" />
+              <node concept="3xONca" id="3MiHOnoGlVb" role="HW$Y0">
+                <ref role="3xOPvv" node="3MiHOnoGlUI" resolve="m1" />
+              </node>
+              <node concept="3xONca" id="3MiHOnoGlVc" role="HW$Y0">
+                <ref role="3xOPvv" node="3MiHOnoGlUP" resolve="m2" />
+              </node>
+              <node concept="3xONca" id="3MiHOnoGlVd" role="HW$Y0">
+                <ref role="3xOPvv" node="3MiHOnoGlUW" resolve="field" />
+              </node>
+              <node concept="3xONca" id="3MiHOnoGlVe" role="HW$Y0">
+                <ref role="3xOPvv" node="3MiHOnoGlV0" resolve="nested" />
+              </node>
+            </node>
+          </node>
+          <node concept="2OqwBi" id="3MiHOnoGlVf" role="3tpDZA">
+            <node concept="3xONca" id="3MiHOnoGlVg" role="2Oq$k0">
+              <ref role="3xOPvv" node="3MiHOnoGlV2" resolve="annotation" />
+            </node>
+            <node concept="3zqWPK" id="3MiHOnoGlVh" role="2OqNvi">
+              <ref role="37wK5l" to="tpek:hEwJjl2" resolve="getMembers" />
+            </node>
           </node>
         </node>
       </node>
