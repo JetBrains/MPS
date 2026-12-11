@@ -8,9 +8,11 @@ When independent Explore agents are available, launch 2–3 focused MPS investig
 - **Similar handling**: “In the MPS target checkout at `<worktreePath>`, find analogous cases and existing error handling for issue `<issue-id>`. Return relevant files, line ranges, and the invariant or pattern they establish.”
 - **Test coverage**: “In the MPS target checkout at `<worktreePath>`, find tests covering this subsystem or path. Return test files, method names, local run configuration or suite names, and identify the smallest useful regression-test location.”
 
+Adapt the prompts to the issue: name the classes, actions, or UI from the report instead of sending the generic text. When the issue says that something should behave like an existing feature (“as the project pane does”), replace *Similar handling* with **Reference behavior**: “Find where `<reference feature>` implements `<behavior>` — in `<worktreePath>`, and in the version-matched platform sources at `<path>` when it is platform code. Return files, line ranges, the exact rule it applies (ordering, comparator, filter), and whether that code is MPS or platform.”
+
 Read every source file returned under `<worktreePath>` yourself and synthesize the findings; agent summaries are not a substitute for inspecting the code. The analysis itself does not add or edit tests: if the user asked for reproduction tests, they already exist from Phase 2 — give their location in `<worktreePath>` and failure output to the Explore agents; otherwise only identify and describe a possible test. Test cases covering the fix are written in Phase 6, after the Phase 4 authorization.
 
-Only when platform behavior is needed and the platform source checkout has been version-matched using `platform-sources.md`, launch a separate Explore agent:
+Only when platform behavior is needed and the platform sources have been version-matched using `platform-sources.md` (the bundled zip, extracted, or a matched checkout), launch a separate Explore agent:
 
 - “In the IntelliJ platform sources at `<absolute platform path>`, inspect the APIs/classes used by the MPS path above. Could platform behavior explain the symptom? Return evidence with file and line references; do not assume a different platform revision is representative.”
 

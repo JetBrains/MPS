@@ -2,6 +2,21 @@
 
 Use platform sources only when the root cause or a safe fix may depend on platform behavior, such as a platform API contract, implementation, lifecycle, threading, or compatibility detail that cannot be established from the MPS code and tests alone. If uncertain, explain why and ask whether platform analysis is needed; do not block an MPS-only path without reason.
 
+## Bundled sources first
+
+The dependency bootstrap (`ant platform`, `references/worktrees.md` §2) unpacks the platform archive, which carries the sources of the platform build MPS compiles against as `<checkout>/lib/src/platform-sources.zip` and that build's number as `lib/build.txt`, and the IDEA project attaches that zip to its platform libraries. No platform checkout, second IDEA project, or Git state is involved, so use it before anything below.
+
+```bash
+cat <checkout>/lib/build.txt     # MPS-<platform build>, e.g. MPS-263.8311.764
+git -C <worktreePath> show <analysisCommit>:build/version.properties | grep -E '^mps\.(idea\.platform\.number|platform\.build)='
+```
+
+The zip is version-matched when `lib/build.txt` equals `MPS-` plus `mps.platform.build` with `${mps.idea.platform.number}` filled in. If `mps.platform.build` is a `latest.*` selector, only the `mps.idea.platform.number` prefix can be compared: say that the build number is unverified. `<checkout>` is `<worktreePath>`; a zip from another checkout counts only if it passes the same comparison.
+
+Locate a class with IDEA MCP on the MPS project — `search_symbol(q="<ClassName>", include_external=true, projectPath="<checkout>")` returns `lib/src/platform-sources.zip!/<path>` with line ranges — or with `unzip -l <zip> | grep <ClassName>`, and read it with `unzip -p <zip> <path>`. For an Explore agent, extract the packages in question into a new directory outside the repository (`unzip -q <zip> '<package path>/*' -d "$(mktemp -d)"`) and pass that path. Cite such evidence as `platform-sources.zip!/<path>:<lines>` together with the build from `lib/build.txt`.
+
+A matched zip is version-matched platform source for Phase 3, and the wait-or-proceed question does not arise. Go on to a platform checkout, as described in the rest of this file, only when the zip is missing or mismatched, lacks the code in question, or the question needs history (`git log`, blame) or a usage search across the platform.
+
 ## Locate and verify access
 
 First check only likely sibling checkouts, for example:
