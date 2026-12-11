@@ -1,11 +1,10 @@
 /*
- * Copyright 2000-2025 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
+ * Copyright 2000-2026 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
  */
 package jetbrains.mps.ide.make.actions;
 
 import javax.swing.JPanel;
 import javax.swing.JLabel;
-import jetbrains.mps.icons.MPSIcons;
 import javax.swing.SwingConstants;
 import com.intellij.util.ui.UIUtil;
 import java.awt.event.MouseAdapter;
@@ -20,7 +19,7 @@ import com.intellij.util.ui.JBUI;
 
   public TransientModelsPanel(TransientModelsWidget widget) {
     myWidget = widget;
-    this.label = new JLabel(widget.getMaxPossibleText(), MPSIcons.Nodes.TransientModule, SwingConstants.LEFT);
+    this.label = new JLabel(widget.getMaxPossibleText(), widget.getIcon(), SwingConstants.LEFT);
     this.label.setIconTextGap(0);
     this.label.setFont(UIUtil.getToolbarFont());
     this.label.setPreferredSize(this.label.getPreferredSize());
