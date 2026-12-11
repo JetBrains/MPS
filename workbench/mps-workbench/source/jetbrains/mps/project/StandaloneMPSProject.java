@@ -169,6 +169,11 @@ public class StandaloneMPSProject extends MPSProject implements PersistentStateC
       //noinspection UnstableApiUsage
       FutureKt.asCompletableFuture(StartupManager.getInstance(getProject()).getAllActivitiesPassedFuture()).thenRunAsync(() -> {
         NodeVirtualFileSystem.getInstance().internalHandleUnresolvedFiles();
+      }).whenComplete((r, ex) -> {
+        if (ex != null) {
+          // otherwise lost with the future, leaving editors restored for project nodes at "Loading..." (MPS-40600)
+          LOG.error("Failed to adopt files of editors restored before the project was open", ex);
+        }
       });
     }
   }

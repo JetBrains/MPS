@@ -19,12 +19,14 @@ import com.intellij.codeHighlighting.BackgroundEditorHighlighter;
 import com.intellij.ide.FileEditorProvider;
 import com.intellij.ide.SelectInContext;
 import com.intellij.ide.structureView.StructureViewBuilder;
+import com.intellij.ide.structureView.StructureViewFactory;
 import com.intellij.openapi.actionSystem.DataSink;
 import com.intellij.openapi.actionSystem.LangDataKeys;
 import com.intellij.openapi.actionSystem.PlatformDataKeys;
 import com.intellij.openapi.actionSystem.UiDataProvider;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.fileEditor.DocumentsEditor;
+import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.fileEditor.FileEditorState;
 import com.intellij.openapi.fileEditor.FileEditorStateLevel;
 import com.intellij.openapi.project.Project;
@@ -56,6 +58,7 @@ import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.beans.PropertyChangeListener;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -69,6 +72,8 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
   // See: https://youtrack.jetbrains.com/issue/MPS-24409
   private EditorState myDelayedState = null;
   private boolean mySelected;
+  // the same instance to cancel in dispose()
+  private final Runnable myWhenFileReady = () -> initializeWhenReady(true);
 
   public MPSFileNodeEditor(@NotNull MPSProject project, MPSNodeVirtualFile file) {
     // there's at least 1 scenario when file == null, although I'd like it to become @NotNull
@@ -82,7 +87,9 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
     myComponent.add(label, BorderLayout.CENTER);
 
     NodeEditorSModelChangeListener.getInstance(myProject).oneUp(this);
-    myFile.whenReady(this::initEditor);
+    if (!myFile.internalAddReadyCallbackIfPending(myWhenFileReady)) {
+      initializeWhenReady(false);
+    }
   }
 
   @Nullable
@@ -257,6 +264,7 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
 
   @Override
   public void dispose() {
+    myFile.internalRemoveReadyCallback(myWhenFileReady);
     NodeEditorSModelChangeListener.getInstance(myProject).oneDown(this);
     if (myNodeEditor != null) {
       myNodeEditor.dispose();
@@ -301,13 +309,50 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
     }
   }
 
-  private void initEditor() {
-    Runnable createEditor = () -> recreateEditor(myNodeEditor != null ? getState(FileEditorStateLevel.FULL).getEditorState() : null);
+  private void initializeWhenReady(boolean refreshStructure) {
     if (ThreadUtils.isInEDT()) {
       // it's important not to delay editor creation, MPSEditorOpener may want to access component right after editor instantiation.
-      myProject.getModelAccess().runReadAction(createEditor);
+      initIfWaiting(refreshStructure);
     } else {
-      myProject.getModelAccess().runReadInEDT(createEditor);
+      // Always refresh: the editor may already have been selected by the time the queued initialization runs.
+      myProject.getModelAccess().runReadInEDT(this::internalInitIfWaiting);
+    }
+  }
+
+  /**
+   * Creates the node editor if there's none yet and the file is ready, i.e. once a file of an editor restored before its node was available gets adopted.
+   * Does nothing otherwise, so that an editor is never created twice. Requires EDT, takes model read.
+   */
+  @Internal
+  public void internalInitIfWaiting() {
+    initIfWaiting(true);
+  }
+
+  private void initIfWaiting(boolean refreshStructure) {
+    ThreadUtils.assertEDT();
+    final boolean created = new ModelAccessHelper(myProject.getModelAccess()).runReadAction(() -> {
+      if (myNodeEditor != null) {
+        return false;
+      }
+      recreateEditor(null);
+      return myNodeEditor != null;
+    });
+    if (created && refreshStructure) {
+      refreshStructureView();
+    }
+  }
+
+  private void refreshStructureView() {
+    // MPS-40600: the Structure tool window doesn't rebuild the view for the same file once it found no structure for it (see
+    // StructureViewWrapperImpl.setFile()), which is the case while the editor waits for its node. Ask it to rebuild now that there's a node editor.
+    final Project ideaProject = myProject.getProject();
+    if (!Arrays.asList(FileEditorManager.getInstance(ideaProject).getSelectedFiles()).contains(myFile)) {
+      return;
+    }
+    // the service comes from an optional platform module
+    final StructureViewFactory structureViewFactory = StructureViewFactory.getInstance(ideaProject);
+    if (structureViewFactory != null) {
+      structureViewFactory.refreshStructureView();
     }
   }
 
@@ -373,7 +418,9 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
         dataSink.set(LangDataKeys.STRUCTURE_VIEW_TARGET_FILE_KEY, Optional.of(file));
       }
       dataSink.lazy(SelectInContext.DATA_KEY, () -> {
-        EditorComponent editorComponent = MPSFileNodeEditor.this.getNodeEditor().getCurrentEditorComponent();
+        final Editor nodeEditor = MPSFileNodeEditor.this.getNodeEditor();
+        // no node editor while waiting for the node
+        EditorComponent editorComponent = nodeEditor == null ? null : nodeEditor.getCurrentEditorComponent();
         if (editorComponent == null || editorComponent.getEditedNode() == null) {
           return null;
         }
