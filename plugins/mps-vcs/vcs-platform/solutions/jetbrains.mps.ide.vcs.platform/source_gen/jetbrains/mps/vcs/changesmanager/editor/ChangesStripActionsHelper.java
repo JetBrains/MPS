@@ -29,6 +29,14 @@ import java.util.ArrayList;
 import org.jetbrains.mps.openapi.language.SContainmentLink;
 import java.util.Objects;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.AttributeOperations;
+import org.jetbrains.mps.openapi.model.SModelReference;
+import java.util.Map;
+import java.util.HashMap;
+import jetbrains.mps.smodel.CopyUtil;
+import org.jetbrains.mps.openapi.model.SReference;
+import org.jetbrains.mps.openapi.model.ResolveInfo;
+import jetbrains.mps.smodel.SNodePointer;
+import jetbrains.mps.lang.smodel.generator.smodelAdapter.SLinkOperations;
 import java.util.stream.Collectors;
 import jetbrains.mps.ide.datatransfer.CopyPasteUtil;
 
@@ -169,10 +177,27 @@ public final class ChangesStripActionsHelper {
       }
     }
 
+    // Old model is a renamed (X@repository), unregistered clone. References from copied nodes to old model nodes outside of
+    // the copied fragment would make CopyPasteUtil suggest X@repository as a necessary import (MPS-38863).
+    // Copy the nodes and point such references to the same node id in the live model instead.
+    SModelReference newModelRef = myEditorContext.getModel().getReference();
+    Map<SNode, SNode> original2copy = new HashMap<SNode, SNode>();
+    List<SNode> copies = CopyUtil.copy(nodesToCopy, original2copy);
+    for (SNode original : original2copy.keySet()) {
+      SNode copy = original2copy.get(original);
+      for (SReference ref : original.getReferences()) {
+        SNode target = jetbrains.mps.util.SNodeOperations.getTargetNodeSilently(ref);
+        if (target == null || target.getModel() != oldModel || original2copy.containsKey(target)) {
+          continue;
+        }
+        copy.setReference(ref.getLink(), ResolveInfo.of(new SNodePointer(newModelRef, target.getNodeId()), SLinkOperations.getResolveInfo(ref)));
+      }
+    }
+
     // used to be text built by CopyPasteUtil.putToClipboard(), debug text with newline separators. However, as I stick to mere name here, and it's not of any importance, comma seems fine.
     String text = ListSequence.fromList(nodesToCopy).select((it) -> SNodeOperations.present(it)).toStream(false).collect(Collectors.joining(","));
-    CopyPasteUtil.putToClipboard(nodesToCopy, null, text, false);
-    check_ikrecr_a72a91(getPainter(), this);
+    CopyPasteUtil.putToClipboard(copies, null, text, false);
+    check_ikrecr_a53a91(getPainter(), this);
   }
   private static ChangeGroup check_ikrecr_a0a5(ChangeStripsPainter checkedDotOperand, EditorContext myEditorContext, Boolean next, ChangesStripActionsHelper checkedDotThisExpression) {
     if (null != checkedDotOperand) {
@@ -228,7 +253,7 @@ public final class ChangesStripActionsHelper {
     }
     return null;
   }
-  private static void check_ikrecr_a72a91(ChangeStripsPainter checkedDotOperand, ChangesStripActionsHelper checkedDotThisExpression) {
+  private static void check_ikrecr_a53a91(ChangeStripsPainter checkedDotOperand, ChangesStripActionsHelper checkedDotThisExpression) {
     if (null != checkedDotOperand) {
       checkedDotOperand.showPopupForGroup(null);
     }
