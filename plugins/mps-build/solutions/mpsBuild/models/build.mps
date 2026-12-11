@@ -36826,6 +36826,15 @@
         <node concept="398223" id="BJYGrH08XK" role="39821P">
           <node concept="3ygNvl" id="6xv$4WsFwDk" role="39821P">
             <ref role="3ygNvj" node="3IKDaVZmzS8" />
+            <node concept="3LWZYq" id="3gm$B1TOr5E" role="1juEy9">
+              <property role="3LWZYl" value="plugins/terminal/libghostty-vt/" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5F" role="1juEy9">
+              <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5G" role="1juEy9">
+              <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
+            </node>
           </node>
           <node concept="398223" id="6xv$4WsFw$_" role="39821P">
             <node concept="3_J27D" id="6xv$4WsFw$A" role="Nbhlr">
@@ -38030,6 +38039,15 @@
         <node concept="398223" id="5BQuGro_mE3" role="39821P">
           <node concept="3ygNvl" id="5lvEvl1L$BT" role="39821P">
             <ref role="3ygNvj" node="3IKDaVZmzS8" />
+            <node concept="3LWZYq" id="3gm$B1TOr5H" role="1juEy9">
+              <property role="3LWZYl" value="plugins/terminal/libghostty-vt/" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5I" role="1juEy9">
+              <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5J" role="1juEy9">
+              <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
+            </node>
           </node>
           <node concept="15jnD9" id="D3r752eOks" role="39821P">
             <ref role="15jnDb" node="6_YjkAJ1zfb" resolve="jbr-linux-x64.tar" />
@@ -38492,6 +38510,15 @@
         <node concept="398223" id="jNaJppejtj" role="39821P">
           <node concept="3ygNvl" id="jNaJppejtk" role="39821P">
             <ref role="3ygNvj" node="3IKDaVZmzS8" />
+            <node concept="3LWZYq" id="3gm$B1TOr5K" role="1juEy9">
+              <property role="3LWZYl" value="plugins/terminal/libghostty-vt/" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5L" role="1juEy9">
+              <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5M" role="1juEy9">
+              <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
+            </node>
           </node>
           <node concept="15jnD9" id="jNaJppejtl" role="39821P">
             <ref role="15jnDb" node="6_YjkAJ1zo8" resolve="jbr-linux-aarch64.tar" />
@@ -38953,6 +38980,15 @@
         <node concept="398223" id="AwiPu7jHQ9" role="39821P">
           <node concept="3ygNvl" id="AwiPu7jHQa" role="39821P">
             <ref role="3ygNvj" node="3IKDaVZmzS8" />
+            <node concept="3LWZYq" id="3gm$B1TOr5N" role="1juEy9">
+              <property role="3LWZYl" value="plugins/terminal/libghostty-vt/" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5O" role="1juEy9">
+              <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            </node>
+            <node concept="3LWZYq" id="3gm$B1TOr5P" role="1juEy9">
+              <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
+            </node>
           </node>
           <node concept="398223" id="AwiPu7jHQb" role="39821P">
             <node concept="3_J27D" id="AwiPu7jHQc" role="Nbhlr">
@@ -39448,6 +39484,15 @@
               <ref role="3ygNvj" node="3IKDaVZmzS8" />
               <node concept="3LWZYq" id="1Up7vLvslbc" role="1juEy9">
                 <property role="3LWZYl" value="build.txt" />
+              </node>
+              <node concept="3LWZYq" id="3gm$B1TOr5Q" role="1juEy9">
+                <property role="3LWZYl" value="plugins/terminal/libghostty-vt/" />
+              </node>
+              <node concept="3LWZYq" id="3gm$B1TOr5R" role="1juEy9">
+                <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+              </node>
+              <node concept="3LWZYq" id="3gm$B1TOr5S" role="1juEy9">
+                <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
               </node>
             </node>
             <node concept="3_J27D" id="1dONgcPskH_" role="Nbhlr">
