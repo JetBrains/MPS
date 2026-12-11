@@ -76,7 +76,6 @@ public class Mpsdevkit_ApplicationPlugin extends BaseApplicationPlugin {
     addAction(new ShowGeneratorTargetLanguages_Action());
     addAction(new ShowNodeInExplorer_Action());
     addAction(new ShowOriginNode_Action());
-    addAction(new ShowStructure_Action());
     addAction(new ShowTypeSystemTrace_Action());
     // groups
     addGroup(new AccessoriesGroupActions_ActionGroup(this));
@@ -101,14 +100,12 @@ public class Mpsdevkit_ApplicationPlugin extends BaseApplicationPlugin {
     addGroup(new PullGeneratorUp_Contrib_ActionGroup(this));
     addGroup(new RuntimeFolderActions_ActionGroup(this));
     addGroup(new ShowNodeIn_ActionGroup(this));
-    addGroup(new StructureAdditions_ActionGroup(this));
     addGroup(new ToolsInternalEx_ActionGroup(this));
     addGroup(new TraceActions_ActionGroup(this));
   }
   public void adjustRegularGroups() {
     insertGroupIntoAnother(GenerateEditorPopup_ActionGroup.ID, "EditorPopup_ActionGroupgoto", null);
     insertGroupIntoAnother(ProjectNewActionsEx_ActionGroup.ID, ProjectNewActions_ActionGroup.ID, ProjectNewActions_ActionGroup.LABEL_ID_languageExt);
-    insertGroupIntoAnother(StructureAdditions_ActionGroup.ID, "Code_ActionGroupstructure", null);
     insertGroupIntoAnother(GenerationTraceActions_ActionGroup.ID, DebugActions_ActionGroup.ID, DebugActions_ActionGroup.LABEL_ID_generator);
     insertGroupIntoAnother(LanguageNewGenerator_ActionGroup.ID, LanguageNewActions_ActionGroup.ID, LanguageNewActions_ActionGroup.LABEL_ID_newSubModule);
     insertGroupIntoAnother(LanguageNewActionsEx_ActionGroup.ID, LanguageNewActions_ActionGroup.ID, LanguageNewActions_ActionGroup.LABEL_ID_newModel);
