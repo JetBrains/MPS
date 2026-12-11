@@ -1118,16 +1118,19 @@ class MPSNodeMcpToolset : AbstractNodeOps() {
             ),
         )?.let { return it }
         rejectUnknownTopLevelParameters("mps_mcp_check_root_node_problems")?.let { return it }
-        // Taken before the EDT dispatch: the modal timeout also covers the wait for the EDT and
-        // the read lock, so a budget that started in the body could still overrun it.
+        // Taken before the dispatch: the modal timeout also covers the wait for the EDT (auto-apply)
+        // and the read lock, so a budget that started in the body could still overrun it.
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(moduleCheckBudgetMs)
         return withMpsProject("Checking MPS problems") { mpsProject ->
             // Auto-apply mutates the model, so it needs a write command; the default (report-only)
-            // mode keeps the read wrapper to avoid needless write locks.
+            // mode only reads, and runs in a background read action like the editor highlighter does:
+            // checkers may call into the platform in ways that are forbidden on the EDT (e.g. the
+            // naming-policy check calls Grazie's language detector, whose lazy initialisation uses
+            // runBlockingCancellable; MPS-40556).
             if (autoApplyQuickFixes) {
                 executeShortCommandOnEdt(mpsProject) { checkRootNodeProblemsBody(mpsProject, nodeReference, onlyNodesWithProblems, applyFixes = true, maxInlineBytes = maxInlineBytes, perRoot = perRoot, deadline = deadline) }
             } else {
-                executeShortReadOnEdt(mpsProject) { checkRootNodeProblemsBody(mpsProject, nodeReference, onlyNodesWithProblems, applyFixes = false, maxInlineBytes = maxInlineBytes, perRoot = perRoot, deadline = deadline) }
+                executeBackgroundRead(mpsProject) { checkRootNodeProblemsBody(mpsProject, nodeReference, onlyNodesWithProblems, applyFixes = false, maxInlineBytes = maxInlineBytes, perRoot = perRoot, deadline = deadline) }
             }
         }
     }
