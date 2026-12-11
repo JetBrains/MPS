@@ -176,7 +176,11 @@
           <globmapper from="*" to="product-info.json" />
         </copy>
         <zip destfile="${build.layout}/${mps.build.number}.zip">
-          <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
+            <exclude name="plugins/terminal/libghostty-vt/" />
+            <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
+          </zipfileset>
           <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin/win">
             <include name="defender-exclusions*" />
           </zipfileset>
@@ -286,7 +290,11 @@
           <globmapper from="*" to="product-info.json" />
         </copy>
         <tar destfile="${build.layout}/${mps.build.number}-linux.tar.gz" compression="gzip" longfile="gnu">
-          <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
+            <exclude name="plugins/terminal/libghostty-vt/" />
+            <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
+          </tarfileset>
           <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-x64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
           <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
           <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-linux-x64.so" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
@@ -366,7 +374,11 @@
           <globmapper from="*" to="product-info.json" />
         </copy>
         <tar destfile="${build.layout}/${mps.build.number}-linux-aarch64.tar.gz" compression="gzip" longfile="gnu">
-          <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
+            <exclude name="plugins/terminal/libghostty-vt/" />
+            <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
+          </tarfileset>
           <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
           <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/icudtl.dat" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
           <tarfileset file="${basedir}/lib/skiko-awt-runtime-all/libskiko-linux-arm64.so" prefix="MPS ${mpsBootstrapCore.version}/lib/skiko-awt-runtime-all" />
@@ -448,7 +460,11 @@
           <globmapper from="*" to="product-info.json" />
         </copy>
         <zip destfile="${build.layout}/${mps.build.number}-windows.zip">
-          <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}" />
+          <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
+            <exclude name="plugins/terminal/libghostty-vt/" />
+            <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
+          </zipfileset>
           <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin">
             <include name="defender-exclusions*" />
           </zipfileset>
@@ -533,6 +549,9 @@
         <tar destfile="${build.layout}/${mps.build.number}-macos-aarch64.tar.gz" compression="gzip" longfile="gnu">
           <tarfileset dir="${artifacts.mps}" prefix="MPS.app/Contents">
             <exclude name="build.txt" />
+            <exclude name="plugins/terminal/libghostty-vt/" />
+            <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
           </tarfileset>
           <tarfileset src="${artifacts.resources}/openJDK/jbr-osx-aarch64.tar" prefix="MPS.app/Contents" />
           <tarfileset file="${artifacts.mps}/build.txt" prefix="MPS.app/Contents/Resources" />
