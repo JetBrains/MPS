@@ -6,8 +6,8 @@ import jetbrains.mps.lang.pattern.GeneratedMatcher;
 import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
 
-/*package*/ class Pattern_x583g4_b0a0qe extends GeneratedMatcher {
-  public Pattern_x583g4_b0a0qe(SNode patternNode) {
+/*package*/ class Pattern_x583g4_b0a0we extends GeneratedMatcher {
+  public Pattern_x583g4_b0a0we(SNode patternNode) {
     super(patternNode, false);
 
 

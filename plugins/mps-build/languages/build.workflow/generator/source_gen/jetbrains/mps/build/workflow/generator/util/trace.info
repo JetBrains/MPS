@@ -119,154 +119,174 @@
   </root>
   <root nodeRef="r:2b3dd9e8-e205-47a3-b3cc-ff31af700b6b(jetbrains.mps.build.workflow.generator.util)/3961775458390509937">
     <file name="SubTaskOrderHelper.java">
-      <node id="3961775458390509953" at="23,0,24,0" concept="5" trace="list" />
-      <node id="3961775458390512293" at="24,0,25,0" concept="5" trace="map" />
-      <node id="3961775458390512518" at="25,0,26,0" concept="5" trace="genContext" />
-      <node id="3961775458390509956" at="26,80,27,21" concept="4" />
-      <node id="3961775458390512521" at="27,21,28,33" concept="4" />
-      <node id="1318790912298314571" at="30,22,31,18" concept="10" />
-      <node id="1318790912298549665" at="31,18,32,74" concept="10" />
-      <node id="3961775458390510592" at="33,27,34,47" concept="10" />
-      <node id="3961775458390510598" at="34,47,35,27" concept="4" />
-      <node id="1318790912298554215" at="35,27,36,34" concept="4" />
-      <node id="3961775458390512404" at="39,85,40,87" concept="10" />
-      <node id="3961775458390512544" at="41,32,42,81" concept="4" />
-      <node id="3961775458390512550" at="42,81,43,19" concept="3" />
-      <node id="3961775458390512436" at="44,9,45,45" concept="4" />
-      <node id="3961775458390512480" at="47,86,48,88" concept="10" />
-      <node id="3961775458390512528" at="49,33,50,81" concept="4" />
-      <node id="3961775458390512543" at="50,81,51,19" concept="3" />
-      <node id="3961775458390512496" at="52,9,53,46" concept="4" />
-      <node id="1318790912298314805" at="55,5,56,37" concept="10" />
-      <node id="1318790912298554253" at="57,33,58,45" concept="4" />
-      <node id="1318790912298554317" at="59,5,60,49" concept="10" />
-      <node id="1318790912298554333" at="60,49,61,0" concept="13" />
-      <node id="1318790912298554359" at="61,0,62,40" concept="4" />
-      <node id="3961775458390512660" at="64,29,65,47" concept="10" />
-      <node id="3961775458390512668" at="65,47,66,47" concept="4" />
-      <node id="3961775458390512769" at="68,22,69,28" concept="4" />
-      <node id="3961775458390512786" at="70,11,71,98" concept="4" />
-      <node id="3961775458390512882" at="73,31,74,28" concept="4" />
-      <node id="3961775458390512642" at="75,9,76,81" concept="4" />
-      <node id="3961775458390512901" at="76,81,77,17" concept="3" />
-      <node id="3961775458390512919" at="78,7,79,75" concept="4" />
-      <node id="1318790912298314628" at="83,0,84,0" concept="5" trace="index" />
-      <node id="3961775458390510512" at="84,0,85,0" concept="5" trace="task" />
-      <node id="3961775458390510521" at="85,0,86,0" concept="5" trace="targets" />
-      <node id="3961775458390510515" at="86,43,87,23" concept="4" />
-      <node id="1318790912298314631" at="87,23,88,25" concept="4" />
-      <node id="1318790912298554300" at="90,31,91,28" concept="4" />
-      <node id="1318790912298314663" at="91,28,92,42" concept="10" />
-      <node id="1318790912298558163" at="93,30,94,19" concept="11" />
-      <node id="1318790912298314716" at="95,7,96,16" concept="10" />
-      <node id="1318790912298314722" at="97,35,98,23" concept="4" />
-      <node id="1318790912298314741" at="99,7,100,33" concept="0" />
-      <node id="1318790912298314516" at="101,27,102,25" concept="4" />
-      <node id="1318790912298314772" at="103,7,104,17" concept="11" />
-      <node id="3961775458390510548" at="106,28,107,18" concept="11" />
-      <node id="1318790912298314642" at="109,27,110,19" concept="11" />
-      <node id="3961775458390509937" at="115,0,116,0" concept="14" trace="after$dfj4" />
-      <node id="3961775458390509937" at="116,0,117,0" concept="14" trace="target$btZ8" />
-      <node id="3961775458390509937" at="117,0,118,0" concept="14" trace="before$buA6" />
-      <node id="3961775458390509937" at="121,0,122,0" concept="14" trace="name$MnvL" />
-      <node id="3961775458390510641" at="56,37,59,5" concept="7" />
-      <node id="3961775458390512758" at="67,57,70,11" concept="8" />
-      <node id="3961775458390512858" at="72,9,75,9" concept="8" />
-      <node id="1318790912298558149" at="92,42,95,7" concept="8" />
-      <node id="1318790912298314698" at="96,16,99,7" concept="7" />
-      <node id="1318790912298558167" at="100,33,103,7" concept="8" />
-      <node id="3961775458390510544" at="106,0,109,0" concept="9" trace="getTask#()Lorg/jetbrains/mps/openapi/model/SNode;" />
-      <node id="1318790912298314638" at="109,0,112,0" concept="9" trace="getIndex#()I" />
-      <node id="3961775458390509939" at="26,0,30,0" concept="2" trace="SubTaskOrderHelper#(Ljava/util/List;Ljetbrains/mps/generator/template/TemplateQueryContext;)V" />
-      <node id="3961775458390512421" at="40,87,44,9" concept="8" />
-      <node id="3961775458390512489" at="48,88,52,9" concept="8" />
-      <node id="3961775458390510492" at="86,0,90,0" concept="2" trace="SubTask#(Lorg/jetbrains/mps/openapi/model/SNode;I)V" />
-      <node id="3961775458390510590" at="32,74,37,5" concept="7" />
-      <node id="3961775458390512717" at="66,47,72,9" concept="6" />
-      <node id="3961775458390512339" at="38,33,46,7" concept="7" />
-      <node id="3961775458390512471" at="46,7,54,7" concept="7" />
-      <node id="3961775458390512621" at="63,36,78,7" concept="8" />
-      <node id="1318790912298314366" at="90,0,106,0" concept="9" trace="getTargets#()[I" />
-      <node id="3961775458390512327" at="37,5,55,5" concept="7" />
-      <node id="3961775458390512612" at="62,40,80,5" concept="7" />
-      <node id="3961775458390509949" at="30,0,82,0" concept="9" trace="sort#()V" />
-      <scope id="3961775458390510642" at="57,33,58,45" />
-      <scope id="3961775458390512759" at="68,22,69,28" />
-      <scope id="3961775458390512859" at="73,31,74,28" />
-      <scope id="1318790912298558150" at="93,30,94,19" />
-      <scope id="1318790912298314699" at="97,35,98,23" />
-      <scope id="1318790912298558168" at="101,27,102,25" />
-      <scope id="3961775458390510547" at="106,28,107,18" />
-      <scope id="1318790912298314641" at="109,27,110,19" />
-      <scope id="3961775458390509942" at="26,80,28,33" />
-      <scope id="3961775458390512422" at="41,32,43,19" />
-      <scope id="3961775458390512490" at="49,33,51,19" />
-      <scope id="3961775458390510495" at="86,43,88,25" />
-      <scope id="3961775458390510591" at="33,27,36,34">
+      <node id="3961775458390509953" at="25,0,26,0" concept="5" trace="list" />
+      <node id="3961775458390512293" at="26,0,27,0" concept="5" trace="map" />
+      <node id="3961775458390512518" at="27,0,28,0" concept="5" trace="genContext" />
+      <node id="3961775458390509956" at="28,80,29,21" concept="4" />
+      <node id="3961775458390512521" at="29,21,30,33" concept="4" />
+      <node id="1318790912298314571" at="32,22,33,18" concept="10" />
+      <node id="1318790912298549665" at="33,18,34,74" concept="10" />
+      <node id="3961775458390510592" at="35,27,36,47" concept="10" />
+      <node id="3961775458390510598" at="36,47,37,27" concept="4" />
+      <node id="1318790912298554215" at="37,27,38,34" concept="4" />
+      <node id="3961775458390512404" at="41,85,42,87" concept="10" />
+      <node id="3961775458390512544" at="43,32,44,131" concept="4" />
+      <node id="3961775458390512550" at="44,131,45,19" concept="3" />
+      <node id="3961775458390512436" at="46,9,47,45" concept="4" />
+      <node id="3961775458390512480" at="49,86,50,88" concept="10" />
+      <node id="3961775458390512528" at="51,33,52,131" concept="4" />
+      <node id="3961775458390512543" at="52,131,53,19" concept="3" />
+      <node id="3961775458390512496" at="54,9,55,46" concept="4" />
+      <node id="1318790912298314805" at="57,5,58,37" concept="10" />
+      <node id="1318790912298554253" at="59,33,60,45" concept="4" />
+      <node id="1318790912298554317" at="61,5,62,49" concept="10" />
+      <node id="1318790912298554333" at="62,49,63,0" concept="13" />
+      <node id="1318790912298554359" at="63,0,64,40" concept="4" />
+      <node id="3961775458390512660" at="66,29,67,47" concept="10" />
+      <node id="3961775458390512668" at="67,47,68,47" concept="4" />
+      <node id="3961775458390512769" at="70,22,71,28" concept="4" />
+      <node id="3961775458390512786" at="72,11,73,98" concept="4" />
+      <node id="3961775458390512882" at="75,31,76,28" concept="4" />
+      <node id="3961775458390512642" at="77,9,78,81" concept="4" />
+      <node id="3961775458390512901" at="78,81,79,17" concept="3" />
+      <node id="3961775458390512919" at="80,7,81,75" concept="4" />
+      <node id="1318790912298314628" at="85,0,86,0" concept="5" trace="index" />
+      <node id="3961775458390510512" at="86,0,87,0" concept="5" trace="task" />
+      <node id="3961775458390510521" at="87,0,88,0" concept="5" trace="targets" />
+      <node id="3961775458390510515" at="88,43,89,23" concept="4" />
+      <node id="1318790912298314631" at="89,23,90,25" concept="4" />
+      <node id="1318790912298554300" at="92,31,93,28" concept="4" />
+      <node id="1318790912298314663" at="93,28,94,42" concept="10" />
+      <node id="1318790912298558163" at="95,30,96,19" concept="11" />
+      <node id="1318790912298314716" at="97,7,98,16" concept="10" />
+      <node id="1318790912298314722" at="99,35,100,23" concept="4" />
+      <node id="1318790912298314741" at="101,7,102,33" concept="0" />
+      <node id="1318790912298314516" at="103,27,104,25" concept="4" />
+      <node id="1318790912298314772" at="105,7,106,17" concept="11" />
+      <node id="3961775458390510548" at="108,28,109,18" concept="11" />
+      <node id="1318790912298314642" at="111,27,112,19" concept="11" />
+      <node id="202713605720503388" at="115,84,116,114" concept="10" />
+      <node id="202713605720503396" at="116,114,117,51" concept="4" />
+      <node id="202713605720503403" at="117,51,118,18" concept="11" />
+      <node id="4034704809141571018" at="120,45,121,550" concept="11" />
+      <node id="3961775458390509937" at="125,0,126,0" concept="14" trace="after$dfj4" />
+      <node id="3961775458390509937" at="126,0,127,0" concept="14" trace="target$btZ8" />
+      <node id="3961775458390509937" at="127,0,128,0" concept="14" trace="before$buA6" />
+      <node id="3961775458390509937" at="128,0,129,0" concept="14" trace="subTasks$TN$v" />
+      <node id="3961775458390509937" at="132,0,133,0" concept="14" trace="name$MnvL" />
+      <node id="3961775458390509937" at="136,0,137,0" concept="14" trace="BwfSubTask$X" />
+      <node id="3961775458390510641" at="58,37,61,5" concept="7" />
+      <node id="3961775458390512758" at="69,57,72,11" concept="8" />
+      <node id="3961775458390512858" at="74,9,77,9" concept="8" />
+      <node id="1318790912298558149" at="94,42,97,7" concept="8" />
+      <node id="1318790912298314698" at="98,16,101,7" concept="7" />
+      <node id="1318790912298558167" at="102,33,105,7" concept="8" />
+      <node id="3961775458390510544" at="108,0,111,0" concept="9" trace="getTask#()Lorg/jetbrains/mps/openapi/model/SNode;" />
+      <node id="1318790912298314638" at="111,0,114,0" concept="9" trace="getIndex#()I" />
+      <node id="4034704809141571010" at="120,0,123,0" concept="9" trace="dependencyError#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/lang/String;" />
+      <node id="3961775458390509939" at="28,0,32,0" concept="2" trace="SubTaskOrderHelper#(Ljava/util/List;Ljetbrains/mps/generator/template/TemplateQueryContext;)V" />
+      <node id="3961775458390512421" at="42,87,46,9" concept="8" />
+      <node id="3961775458390512489" at="50,88,54,9" concept="8" />
+      <node id="3961775458390510492" at="88,0,92,0" concept="2" trace="SubTask#(Lorg/jetbrains/mps/openapi/model/SNode;I)V" />
+      <node id="3961775458390510590" at="34,74,39,5" concept="7" />
+      <node id="202713605713912280" at="115,0,120,0" concept="15" trace="sortBranch#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/generator/template/TemplateQueryContext;)Ljava/util/List;" />
+      <node id="3961775458390512717" at="68,47,74,9" concept="6" />
+      <node id="3961775458390512339" at="40,33,48,7" concept="7" />
+      <node id="3961775458390512471" at="48,7,56,7" concept="7" />
+      <node id="3961775458390512621" at="65,36,80,7" concept="8" />
+      <node id="1318790912298314366" at="92,0,108,0" concept="9" trace="getTargets#()[I" />
+      <node id="3961775458390512327" at="39,5,57,5" concept="7" />
+      <node id="3961775458390512612" at="64,40,82,5" concept="7" />
+      <node id="3961775458390509949" at="32,0,84,0" concept="9" trace="sort#()V" />
+      <scope id="3961775458390510642" at="59,33,60,45" />
+      <scope id="3961775458390512759" at="70,22,71,28" />
+      <scope id="3961775458390512859" at="75,31,76,28" />
+      <scope id="1318790912298558150" at="95,30,96,19" />
+      <scope id="1318790912298314699" at="99,35,100,23" />
+      <scope id="1318790912298558168" at="103,27,104,25" />
+      <scope id="3961775458390510547" at="108,28,109,18" />
+      <scope id="1318790912298314641" at="111,27,112,19" />
+      <scope id="4034704809141571017" at="120,45,121,550" />
+      <scope id="3961775458390509942" at="28,80,30,33" />
+      <scope id="3961775458390512422" at="43,32,45,19" />
+      <scope id="3961775458390512490" at="51,33,53,19" />
+      <scope id="3961775458390510495" at="88,43,90,25" />
+      <scope id="3961775458390510591" at="35,27,38,34">
         <var name="wrapper" id="3961775458390510593" />
       </scope>
-      <scope id="3961775458390510641" at="56,37,59,5">
+      <scope id="3961775458390510641" at="58,37,61,5">
         <var name="st" id="3961775458390510648" />
       </scope>
-      <scope id="1318790912298314698" at="96,16,99,7">
+      <scope id="1318790912298314698" at="98,16,101,7">
         <var name="val" id="1318790912298314701" />
       </scope>
-      <scope id="3961775458390510544" at="106,0,109,0" />
-      <scope id="1318790912298314638" at="109,0,112,0" />
-      <scope id="3961775458390509939" at="26,0,30,0">
+      <scope id="3961775458390510544" at="108,0,111,0" />
+      <scope id="1318790912298314638" at="111,0,114,0" />
+      <scope id="202713605720503387" at="115,84,118,18">
+        <var name="result" id="202713605720503389" />
+      </scope>
+      <scope id="4034704809141571010" at="120,0,123,0">
+        <var name="dep" id="4034704809141571015" />
+      </scope>
+      <scope id="3961775458390509939" at="28,0,32,0">
         <var name="genContext" id="3961775458390512515" />
         <var name="list" id="3961775458390509947" />
       </scope>
-      <scope id="3961775458390512718" at="67,57,71,98" />
-      <scope id="3961775458390510492" at="86,0,90,0">
+      <scope id="3961775458390512718" at="69,57,73,98" />
+      <scope id="3961775458390510492" at="88,0,92,0">
         <var name="index" id="1318790912298314623" />
         <var name="task" id="3961775458390510500" />
       </scope>
-      <scope id="3961775458390510590" at="32,74,37,5">
+      <scope id="3961775458390510590" at="34,74,39,5">
         <var name="st" id="3961775458390510638" />
       </scope>
-      <scope id="3961775458390512342" at="39,85,45,45">
+      <scope id="202713605713912280" at="115,0,120,0">
+        <var name="branch" id="202713605713912281" />
+        <var name="context" id="202713605713912283" />
+      </scope>
+      <scope id="3961775458390512342" at="41,85,47,45">
         <var name="afterTask" id="3961775458390512405" />
       </scope>
-      <scope id="3961775458390512479" at="47,86,53,46">
+      <scope id="3961775458390512479" at="49,86,55,46">
         <var name="beforeTask" id="3961775458390512481" />
       </scope>
-      <scope id="3961775458390512717" at="66,47,72,9">
+      <scope id="3961775458390512717" at="68,47,74,9">
         <var name="i" id="3961775458390512720" />
       </scope>
-      <scope id="3961775458390512339" at="38,33,46,7">
+      <scope id="3961775458390512339" at="40,33,48,7">
         <var name="dep" id="3961775458390512340" />
       </scope>
-      <scope id="3961775458390512471" at="46,7,54,7">
+      <scope id="3961775458390512471" at="48,7,56,7">
         <var name="dep" id="3961775458390512472" />
       </scope>
-      <scope id="3961775458390512622" at="64,29,77,17">
+      <scope id="3961775458390512622" at="66,29,79,17">
         <var name="sb" id="3961775458390512661" />
       </scope>
-      <scope id="1318790912298314369" at="90,31,104,17">
+      <scope id="1318790912298314369" at="92,31,106,17">
         <var name="arr" id="1318790912298314664" />
         <var name="i" id="1318790912298314717" />
       </scope>
-      <scope id="3961775458390512328" at="38,33,54,7" />
-      <scope id="3961775458390512613" at="63,36,79,75" />
-      <scope id="1318790912298314366" at="90,0,106,0" />
-      <scope id="3961775458390512327" at="37,5,55,5">
+      <scope id="3961775458390512328" at="40,33,56,7" />
+      <scope id="3961775458390512613" at="65,36,81,75" />
+      <scope id="1318790912298314366" at="92,0,108,0" />
+      <scope id="3961775458390512327" at="39,5,57,5">
         <var name="st" id="3961775458390512334" />
       </scope>
-      <scope id="3961775458390512612" at="62,40,80,5">
+      <scope id="3961775458390512612" at="64,40,82,5">
         <var name="cycle" id="3961775458390512615" />
       </scope>
-      <scope id="3961775458390509952" at="30,22,80,5">
+      <scope id="3961775458390509952" at="32,22,82,5">
         <var name="count" id="1318790912298314572" />
         <var name="graph" id="1318790912298314806" />
         <var name="partitions" id="1318790912298554318" />
         <var name="subtasks" id="1318790912298549666" />
       </scope>
-      <scope id="3961775458390509949" at="30,0,82,0" />
-      <unit id="3961775458390509937" at="120,0,123,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$PROPS" />
-      <unit id="3961775458390509937" at="114,0,119,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$LINKS" />
-      <unit id="3961775458390510490" at="82,0,113,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$SubTask" />
-      <unit id="3961775458390509937" at="22,0,124,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper" />
+      <scope id="3961775458390509949" at="32,0,84,0" />
+      <unit id="3961775458390509937" at="131,0,134,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$PROPS" />
+      <unit id="3961775458390509937" at="135,0,138,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$CONCEPTS" />
+      <unit id="3961775458390509937" at="124,0,130,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$LINKS" />
+      <unit id="3961775458390510490" at="84,0,115,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper$SubTask" />
+      <unit id="3961775458390509937" at="24,0,139,0" name="jetbrains.mps.build.workflow.generator.util.SubTaskOrderHelper" />
     </file>
   </root>
   <root nodeRef="r:2b3dd9e8-e205-47a3-b3cc-ff31af700b6b(jetbrains.mps.build.workflow.generator.util)/4755209551904406840">

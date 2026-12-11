@@ -123,6 +123,10 @@
       <target name="check"/>
       <property name="mps_home" value="${mps_build_home}"/>
     </ant>
+    <ant antfile="build/tests/mpsAntTaskTest.xml" inheritAll="true" useNativeBasedir="true">
+      <target name="checkParallelLayout"/>
+      <property name="mps_home" value="${mps_build_home}"/>
+    </ant>
     <ant antfile="build/tests/mpsActions.xml" inheritAll="true" useNativeBasedir="true">
       <target name="build"/>
       <target name="check"/>

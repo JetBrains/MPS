@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<debug-info version="2">
+  <root nodeRef="r:9099385d-8b6b-439e-bc0d-52f7e7d58dc8(jetbrains.mps.build.sandbox.parallelLayout)/202713605716773006">
+    <file name="parallelLayout.xml">
+      <unit id="202713605716773006" at="1,0,136,10" name="jetbrains.mps.build.sandbox.parallelLayout.parallelLayout" />
+    </file>
+  </root>
+</debug-info>
+

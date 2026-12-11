@@ -11,4 +11,7 @@ public class BuildLayout_TransparentContainer_Editor extends DefaultNodeEditor {
   public EditorCell createEditorCell(EditorContext editorContext, SNode node) {
     return new BuildLayout_TransparentContainer_EditorBuilder(editorContext, node).createCell();
   }
+  public EditorCell createInspectedCell(EditorContext editorContext, SNode node) {
+    return new BuildLayout_TransparentContainer_InspectorBuilder(editorContext, node).createCell();
+  }
 }

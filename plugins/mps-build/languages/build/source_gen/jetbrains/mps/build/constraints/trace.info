@@ -14,7 +14,7 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/5351203823916750322:jetbrains.mps.baseLanguage.structure.TryUniversalStatement" />
   <root>
     <file name="ConstraintsAspectDescriptor.java">
-      <unit at="15,0,100,0" name="jetbrains.mps.build.constraints.ConstraintsAspectDescriptor" />
+      <unit at="15,0,102,0" name="jetbrains.mps.build.constraints.ConstraintsAspectDescriptor" />
     </file>
   </root>
   <root nodeRef="r:5076fdb3-19c3-4563-aa26-7ace7591e78d(jetbrains.mps.build.constraints)/1258644073389103233">
@@ -279,6 +279,50 @@
       <unit id="1224588814561883818" at="43,0,53,0" name="jetbrains.mps.build.constraints.BuildLayout_CompileOutputOf_Constraints$RD1" />
       <unit id="2591537044435952571" at="29,32,40,5" name="jetbrains.mps.build.constraints.BuildLayout_CompileOutputOf_Constraints$1" />
       <unit id="2591537044435952571" at="25,0,68,0" name="jetbrains.mps.build.constraints.BuildLayout_CompileOutputOf_Constraints" />
+    </file>
+  </root>
+  <root nodeRef="r:5076fdb3-19c3-4563-aa26-7ace7591e78d(jetbrains.mps.build.constraints)/2597035710106934721">
+    <file name="BuildLayout_Container_Constraints.java">
+      <node id="2597035710106934721" at="18,95,19,58" concept="10" />
+      <node id="2597035710106934722" at="19,58,20,37" concept="1" />
+      <node id="2597035710106934722" at="24,60,25,67" concept="10" />
+      <node id="2597035710106934722" at="28,109,29,100" concept="4" />
+      <node id="2597035710106934722" at="30,53,31,160" concept="1" />
+      <node id="2597035710106934722" at="32,7,33,20" concept="5" />
+      <node id="2597035710106934725" at="35,82,36,32" concept="5" />
+      <node id="2597035710106934721" at="41,0,42,0" concept="8" trace="BuildLayout_Container$vv" />
+      <node id="2597035710106934721" at="45,0,46,0" concept="8" trace="threadCount$vTKB" />
+      <node id="2597035710106934722" at="24,0,27,0" concept="0" trace="ThreadCount_PD#(Ljetbrains/mps/smodel/runtime/ConstraintsDescriptor;)V" />
+      <node id="2597035710106934722" at="29,100,32,7" concept="2" />
+      <node id="2597035710106934722" at="35,0,38,0" concept="9" trace="staticValidateProperty#(Lorg/jetbrains/mps/openapi/model/SNode;I)Z" />
+      <node id="2597035710106934721" at="18,0,22,0" concept="0" trace="BuildLayout_Container_Constraints#(Ljetbrains/mps/smodel/runtime/ConstraintsDescriptorInitContext;)V" />
+      <node id="2597035710106934722" at="27,0,35,0" concept="3" trace="validateValue#(Lorg/jetbrains/mps/openapi/model/SNode;Ljava/lang/Object;Ljetbrains/mps/smodel/runtime/CheckingNodeContext;)Z" />
+      <scope id="2597035710106934722" at="24,60,25,67" />
+      <scope id="2597035710106934722" at="30,53,31,160" />
+      <scope id="2597035710106934724" at="35,82,36,32" />
+      <scope id="2597035710106934721" at="18,95,20,37" />
+      <scope id="2597035710106934722" at="24,0,27,0">
+        <var name="container" id="2597035710106934722" />
+      </scope>
+      <scope id="2597035710106934722" at="35,0,38,0">
+        <var name="node" id="2597035710106934722" />
+        <var name="propertyValue" id="2597035710106934722" />
+      </scope>
+      <scope id="2597035710106934721" at="18,0,22,0">
+        <var name="initContext" id="2597035710106934721" />
+      </scope>
+      <scope id="2597035710106934722" at="28,109,33,20">
+        <var name="result" id="2597035710106934722" />
+      </scope>
+      <scope id="2597035710106934722" at="27,0,35,0">
+        <var name="checkingNodeContext" id="2597035710106934722" />
+        <var name="node" id="2597035710106934722" />
+        <var name="propertyValue" id="2597035710106934722" />
+      </scope>
+      <unit id="2597035710106934721" at="40,0,43,0" name="jetbrains.mps.build.constraints.BuildLayout_Container_Constraints$CONCEPTS" />
+      <unit id="2597035710106934721" at="44,0,47,0" name="jetbrains.mps.build.constraints.BuildLayout_Container_Constraints$PROPS" />
+      <unit id="2597035710106934722" at="23,0,39,0" name="jetbrains.mps.build.constraints.BuildLayout_Container_Constraints$ThreadCount_PD" />
+      <unit id="2597035710106934721" at="17,0,48,0" name="jetbrains.mps.build.constraints.BuildLayout_Container_Constraints" />
     </file>
   </root>
   <root nodeRef="r:5076fdb3-19c3-4563-aa26-7ace7591e78d(jetbrains.mps.build.constraints)/2750015747481358840">

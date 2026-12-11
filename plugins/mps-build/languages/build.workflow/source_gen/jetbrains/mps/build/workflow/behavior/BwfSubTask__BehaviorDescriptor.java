@@ -14,10 +14,12 @@ import java.util.List;
 import java.util.Arrays;
 import org.jetbrains.annotations.NotNull;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SNodeOperations;
+import jetbrains.mps.scope.SimpleRoleScope;
 import jetbrains.mps.scope.FilteringScope;
 import org.jetbrains.annotations.Nullable;
 import jetbrains.mps.core.aspects.behaviour.api.BHMethodNotFoundException;
 import org.jetbrains.mps.openapi.language.SConcept;
+import org.jetbrains.mps.openapi.language.SContainmentLink;
 
 public final class BwfSubTask__BehaviorDescriptor extends BaseBHDescriptor {
   private static final SAbstractConcept CONCEPT = MetaAdapterFactory.getConcept(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5a6275L, "jetbrains.mps.build.workflow.structure.BwfSubTask");
@@ -29,7 +31,7 @@ public final class BwfSubTask__BehaviorDescriptor extends BaseBHDescriptor {
 
   /*package*/ static Scope getScope_id52_Geb4QDV$(@NotNull SNode __thisNode__, SAbstractConcept kind, SNode child) {
     if (kind == CONCEPTS.BwfSubTask$X) {
-      Scope scope = Scope.getScope(SNodeOperations.getParent(__thisNode__), __thisNode__, kind);
+      Scope scope = (SNodeOperations.isInstanceOf(SNodeOperations.getParent(__thisNode__), CONCEPTS.BwfParallelBranch$kZ) ? SimpleRoleScope.forNamedElements(SNodeOperations.getParent(__thisNode__), LINKS.subTasks$TN$v) : Scope.getScope(SNodeOperations.getParent(__thisNode__), __thisNode__, kind));
       if (scope != null) {
         final SNode filterOut = __thisNode__;
         return new FilteringScope(scope) {
@@ -87,5 +89,10 @@ public final class BwfSubTask__BehaviorDescriptor extends BaseBHDescriptor {
 
   private static final class CONCEPTS {
     /*package*/ static final SConcept BwfSubTask$X = MetaAdapterFactory.getConcept(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5a6275L, "jetbrains.mps.build.workflow.structure.BwfSubTask");
+    /*package*/ static final SConcept BwfParallelBranch$kZ = MetaAdapterFactory.getConcept(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2d02ef34bac21f4L, "jetbrains.mps.build.workflow.structure.BwfParallelBranch");
+  }
+
+  private static final class LINKS {
+    /*package*/ static final SContainmentLink subTasks$TN$v = MetaAdapterFactory.getContainmentLink(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2d02ef34bac21f4L, 0x2d02ef34bac21f7L, "subTasks");
   }
 }

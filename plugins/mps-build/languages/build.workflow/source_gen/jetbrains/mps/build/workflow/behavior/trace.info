@@ -643,83 +643,86 @@
   </root>
   <root nodeRef="r:6da6c71a-0aac-4fb2-b0ad-1b3a207cc189(jetbrains.mps.build.workflow.behavior)/3961775458390497598">
     <file name="BwfSubTask__BehaviorDescriptor.java">
-      <node id="3961775458390497598" at="23,0,24,0" concept="10" trace="CONCEPT" />
-      <node id="3961775458390497598" at="25,0,26,0" concept="10" trace="getScope_id52_Geb4QDV$" />
-      <node id="3961775458390497598" at="27,0,28,0" concept="3" trace="BH_METHODS" />
-      <node id="3961775458390497644" at="31,40,32,96" concept="7" />
-      <node id="3961775458390497859" at="33,26,34,45" concept="7" />
-      <node id="3961775458390497847" at="37,49,38,37" concept="8" />
-      <node id="3961775458390497626" at="42,5,43,16" concept="8" />
-      <node id="3961775458390497598" at="51,114,52,49" concept="7" />
-      <node id="3961775458390497598" at="53,26,54,56" concept="13" />
-      <node id="3961775458390497598" at="57,13,58,115" concept="8" />
-      <node id="3961775458390497598" at="59,14,60,58" concept="13" />
-      <node id="3961775458390497598" at="65,128,66,49" concept="7" />
-      <node id="3961775458390497598" at="67,26,68,56" concept="13" />
-      <node id="3961775458390497598" at="71,14,72,58" concept="13" />
-      <node id="3961775458390497598" at="78,48,79,22" concept="8" />
-      <node id="3961775458390497598" at="84,40,85,19" concept="8" />
-      <node id="3961775458390497598" at="89,0,90,0" concept="10" trace="BwfSubTask$X" />
-      <node id="3961775458390497598" at="46,0,48,0" concept="0" trace="BwfSubTask__BehaviorDescriptor#()V" />
-      <node id="3961775458390497598" at="52,49,55,5" concept="5" />
-      <node id="3961775458390497598" at="66,49,69,5" concept="5" />
-      <node id="3961775458390497836" at="36,0,40,0" concept="6" trace="isExcluded#(Lorg/jetbrains/mps/openapi/model/SNode;)Z" />
-      <node id="3961775458390497598" at="69,5,73,5" concept="12" />
-      <node id="3961775458390497598" at="76,0,81,0" concept="6" trace="getDeclaredMethods#()Ljava/util/List;" />
-      <node id="3961775458390497598" at="82,0,87,0" concept="6" trace="getConcept#()Lorg/jetbrains/mps/openapi/language/SAbstractConcept;" />
-      <node id="3961775458390497824" at="34,45,40,10" concept="8" />
-      <node id="3961775458390497598" at="55,5,61,5" concept="12" />
-      <node id="3961775458390497655" at="32,96,41,7" concept="5" />
-      <node id="3961775458390497598" at="64,0,75,0" concept="6" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
-      <node id="3961775458390497617" at="30,116,42,5" concept="5" />
-      <node id="3961775458390497598" at="50,0,63,0" concept="6" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
-      <node id="3961775458390497598" at="30,0,45,0" concept="11" trace="getScope_id52_Geb4QDV$#(Lorg/jetbrains/mps/openapi/model/SNode;Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Lorg/jetbrains/mps/openapi/model/SNode;)Ljetbrains/mps/scope/Scope;" />
-      <scope id="3961775458390497598" at="46,48,46,48" />
-      <scope id="3961775458390497839" at="37,49,38,37" />
-      <scope id="3961775458390497598" at="53,26,54,56" />
-      <scope id="3961775458390497598" at="57,13,58,115" />
-      <scope id="3961775458390497598" at="59,14,60,58" />
-      <scope id="3961775458390497598" at="67,26,68,56" />
-      <scope id="3961775458390497598" at="71,14,72,58" />
-      <scope id="3961775458390497598" at="78,48,79,22" />
-      <scope id="3961775458390497598" at="84,40,85,19" />
-      <scope id="3961775458390497598" at="46,0,48,0" />
-      <scope id="3961775458390497836" at="36,0,40,0">
+      <node id="3961775458390497598" at="25,0,26,0" concept="10" trace="CONCEPT" />
+      <node id="3961775458390497598" at="27,0,28,0" concept="10" trace="getScope_id52_Geb4QDV$" />
+      <node id="3961775458390497598" at="29,0,30,0" concept="3" trace="BH_METHODS" />
+      <node id="3961775458390497644" at="33,40,34,298" concept="7" />
+      <node id="3961775458390497859" at="35,26,36,45" concept="7" />
+      <node id="3961775458390497847" at="39,49,40,37" concept="8" />
+      <node id="3961775458390497626" at="44,5,45,16" concept="8" />
+      <node id="3961775458390497598" at="53,114,54,49" concept="7" />
+      <node id="3961775458390497598" at="55,26,56,56" concept="13" />
+      <node id="3961775458390497598" at="59,13,60,115" concept="8" />
+      <node id="3961775458390497598" at="61,14,62,58" concept="13" />
+      <node id="3961775458390497598" at="67,128,68,49" concept="7" />
+      <node id="3961775458390497598" at="69,26,70,56" concept="13" />
+      <node id="3961775458390497598" at="73,14,74,58" concept="13" />
+      <node id="3961775458390497598" at="80,48,81,22" concept="8" />
+      <node id="3961775458390497598" at="86,40,87,19" concept="8" />
+      <node id="3961775458390497598" at="91,0,92,0" concept="10" trace="BwfSubTask$X" />
+      <node id="3961775458390497598" at="92,0,93,0" concept="10" trace="BwfParallelBranch$kZ" />
+      <node id="3961775458390497598" at="96,0,97,0" concept="10" trace="subTasks$TN$v" />
+      <node id="3961775458390497598" at="48,0,50,0" concept="0" trace="BwfSubTask__BehaviorDescriptor#()V" />
+      <node id="3961775458390497598" at="54,49,57,5" concept="5" />
+      <node id="3961775458390497598" at="68,49,71,5" concept="5" />
+      <node id="3961775458390497836" at="38,0,42,0" concept="6" trace="isExcluded#(Lorg/jetbrains/mps/openapi/model/SNode;)Z" />
+      <node id="3961775458390497598" at="71,5,75,5" concept="12" />
+      <node id="3961775458390497598" at="78,0,83,0" concept="6" trace="getDeclaredMethods#()Ljava/util/List;" />
+      <node id="3961775458390497598" at="84,0,89,0" concept="6" trace="getConcept#()Lorg/jetbrains/mps/openapi/language/SAbstractConcept;" />
+      <node id="3961775458390497824" at="36,45,42,10" concept="8" />
+      <node id="3961775458390497598" at="57,5,63,5" concept="12" />
+      <node id="3961775458390497655" at="34,298,43,7" concept="5" />
+      <node id="3961775458390497598" at="66,0,77,0" concept="6" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
+      <node id="3961775458390497617" at="32,116,44,5" concept="5" />
+      <node id="3961775458390497598" at="52,0,65,0" concept="6" trace="invokeSpecial0#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/core/aspects/behaviour/api/SMethod;[Ljava/lang/Object;)null" />
+      <node id="3961775458390497598" at="32,0,47,0" concept="11" trace="getScope_id52_Geb4QDV$#(Lorg/jetbrains/mps/openapi/model/SNode;Lorg/jetbrains/mps/openapi/language/SAbstractConcept;Lorg/jetbrains/mps/openapi/model/SNode;)Ljetbrains/mps/scope/Scope;" />
+      <scope id="3961775458390497598" at="48,48,48,48" />
+      <scope id="3961775458390497839" at="39,49,40,37" />
+      <scope id="3961775458390497598" at="55,26,56,56" />
+      <scope id="3961775458390497598" at="59,13,60,115" />
+      <scope id="3961775458390497598" at="61,14,62,58" />
+      <scope id="3961775458390497598" at="69,26,70,56" />
+      <scope id="3961775458390497598" at="73,14,74,58" />
+      <scope id="3961775458390497598" at="80,48,81,22" />
+      <scope id="3961775458390497598" at="86,40,87,19" />
+      <scope id="3961775458390497598" at="48,0,50,0" />
+      <scope id="3961775458390497836" at="38,0,42,0">
         <var name="node" id="3961775458390497841" />
       </scope>
-      <scope id="3961775458390497598" at="76,0,81,0" />
-      <scope id="3961775458390497598" at="82,0,87,0" />
-      <scope id="3961775458390497656" at="33,26,40,10">
+      <scope id="3961775458390497598" at="78,0,83,0" />
+      <scope id="3961775458390497598" at="84,0,89,0" />
+      <scope id="3961775458390497656" at="35,26,42,10">
         <var name="filterOut" id="3961775458390497860" />
       </scope>
-      <scope id="3961775458390497598" at="65,128,73,5">
+      <scope id="3961775458390497598" at="67,128,75,5">
         <var name="methodIndex" id="3961775458390497598" />
       </scope>
-      <scope id="3961775458390497619" at="31,40,41,7">
+      <scope id="3961775458390497619" at="33,40,43,7">
         <var name="scope" id="3961775458390497645" />
       </scope>
-      <scope id="3961775458390497598" at="51,114,61,5">
+      <scope id="3961775458390497598" at="53,114,63,5">
         <var name="methodIndex" id="3961775458390497598" />
       </scope>
-      <scope id="3961775458390497598" at="64,0,75,0">
+      <scope id="3961775458390497598" at="66,0,77,0">
         <var name="concept" id="3961775458390497598" />
         <var name="method" id="3961775458390497598" />
         <var name="parameters" id="3961775458390497598" />
       </scope>
-      <scope id="3961775458390497603" at="30,116,43,16" />
-      <scope id="3961775458390497598" at="50,0,63,0">
+      <scope id="3961775458390497603" at="32,116,45,16" />
+      <scope id="3961775458390497598" at="52,0,65,0">
         <var name="method" id="3961775458390497598" />
         <var name="node" id="3961775458390497598" />
         <var name="parameters" id="3961775458390497598" />
       </scope>
-      <scope id="3961775458390497598" at="30,0,45,0">
+      <scope id="3961775458390497598" at="32,0,47,0">
         <var name="__thisNode__" id="3961775458390497598" />
         <var name="child" id="767594943503000168" />
         <var name="kind" id="767594943503000166" />
       </scope>
-      <unit id="3961775458390497598" at="88,0,91,0" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor$CONCEPTS" />
-      <unit id="3961775458390497833" at="35,19,40,9" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor$1" />
-      <unit id="3961775458390497598" at="22,0,92,0" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor" />
+      <unit id="3961775458390497598" at="95,0,98,0" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor$LINKS" />
+      <unit id="3961775458390497598" at="90,0,94,0" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor$CONCEPTS" />
+      <unit id="3961775458390497833" at="37,19,42,9" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor$1" />
+      <unit id="3961775458390497598" at="24,0,99,0" name="jetbrains.mps.build.workflow.behavior.BwfSubTask__BehaviorDescriptor" />
     </file>
   </root>
   <root nodeRef="r:6da6c71a-0aac-4fb2-b0ad-1b3a207cc189(jetbrains.mps.build.workflow.behavior)/6647099934207210772">

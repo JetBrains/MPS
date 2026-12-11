@@ -15,6 +15,113 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1068580123157:jetbrains.mps.baseLanguage.structure.Statement" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1070462154015:jetbrains.mps.baseLanguage.structure.StaticFieldDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1081236700938:jetbrains.mps.baseLanguage.structure.StaticMethodDeclaration" />
+  <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1076505808687:jetbrains.mps.baseLanguage.structure.WhileStatement" />
+  <root nodeRef="r:9a95c968-dcbf-4b0d-8fd9-b8db00f89883(jetbrains.mps.build.generator.util)/202713605713186936">
+    <file name="ParallelLayoutHelper.java">
+      <node id="4034704809136576172" at="22,74,23,131" concept="10" />
+      <node id="4034704809136576222" at="25,60,26,193" concept="10" />
+      <node id="4034704809141638907" at="28,69,29,107" concept="11" />
+      <node id="4034704809136576111" at="29,107,30,51" concept="4" />
+      <node id="4034704809136576127" at="32,89,33,37" concept="4" />
+      <node id="6188575748356008575" at="37,55,38,168" concept="10" />
+      <node id="6188575748358061696" at="42,85,43,20" concept="10" />
+      <node id="6188575748358061698" at="44,7,45,45" concept="4" />
+      <node id="6188575748358061704" at="46,5,47,16" concept="10" />
+      <node id="4034704809136575819" at="49,75,50,71" concept="9" />
+      <node id="4034704809136575828" at="50,71,51,32" concept="4" />
+      <node id="8004192712232957950" at="52,25,53,55" concept="4" />
+      <node id="4034704809136575851" at="54,5,55,18" concept="10" />
+      <node id="4034704809141557816" at="57,62,58,409" concept="10" />
+      <node id="6188575748356973683" at="60,54,61,250" concept="10" />
+      <node id="4034704809141553328" at="63,57,64,119" concept="11" />
+      <node id="6188575748356979657" at="65,33,66,18" concept="10" />
+      <node id="6188575748356979668" at="68,150,69,185" concept="10" />
+      <node id="6188575748356979676" at="70,5,71,182" concept="10" />
+      <node id="6188575748356983012" at="74,33,75,18" concept="10" />
+      <node id="6188575748356983014" at="76,5,77,183" concept="10" />
+      <node id="202713605713186936" at="81,0,82,0" concept="13" trace="BuildLayout_Node$Rb" />
+      <node id="202713605713186936" at="82,0,83,0" concept="13" trace="BuildLayout_Container$vv" />
+      <node id="202713605713186936" at="83,0,84,0" concept="13" trace="IWorkflowParticipant$QH" />
+      <node id="202713605713186936" at="87,0,88,0" concept="13" trace="parallel$xvW0" />
+      <node id="6188575748351113822" at="22,0,25,0" concept="14" trace="layoutNodes#(Lorg/jetbrains/mps/openapi/model/SNode;Z)Ljava/util/List;" />
+      <node id="6188575748351113845" at="25,0,28,0" concept="14" trace="parallelContainers#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/util/List;" />
+      <node id="4034704809136576122" at="31,82,34,7" concept="7" />
+      <node id="6188575748351113914" at="37,0,40,0" concept="14" trace="branches#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/util/List;" />
+      <node id="6188575748358061689" at="41,28,44,7" concept="7" />
+      <node id="4034704809136575825" at="51,32,54,5" concept="7" />
+      <node id="4034704809141188815" at="57,0,60,0" concept="14" trace="assembleParticipants#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/util/List;" />
+      <node id="6188575748356973678" at="60,0,63,0" concept="14" trace="isParallelBranch#(Lorg/jetbrains/mps/openapi/model/SNode;)Z" />
+      <node id="6188575748356979652" at="64,119,67,5" concept="7" />
+      <node id="6188575748356979659" at="67,5,70,5" concept="7" />
+      <node id="6188575748356983007" at="73,58,76,5" concept="7" />
+      <node id="4034704809136576116" at="30,51,35,5" concept="6" />
+      <node id="6188575748358061682" at="40,52,46,5" concept="15" />
+      <node id="6188575748356983002" at="73,0,79,0" concept="14" trace="getAssembleDependency#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/lang/String;" />
+      <node id="4034704809136575809" at="49,0,57,0" concept="14" trace="regionNodes#(Lorg/jetbrains/mps/openapi/model/SNode;Z)Ljava/util/List;" />
+      <node id="6188575748351113866" at="28,0,37,0" concept="14" trace="collectRegion#(Lorg/jetbrains/mps/openapi/model/SNode;Ljava/util/List;)V" />
+      <node id="6188575748358061674" at="40,0,49,0" concept="14" trace="containingBranch#(Lorg/jetbrains/mps/openapi/model/SNode;)Lorg/jetbrains/mps/openapi/model/SNode;" />
+      <node id="6188575748356979647" at="63,0,73,0" concept="14" trace="getPrepareDependency#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljava/lang/String;" />
+      <scope id="4034704809136576171" at="22,74,23,131" />
+      <scope id="4034704809136576221" at="25,60,26,193" />
+      <scope id="4034704809136576126" at="32,89,33,37" />
+      <scope id="6188575748356008574" at="37,55,38,168" />
+      <scope id="6188575748358061695" at="42,85,43,20" />
+      <scope id="4034704809136575827" at="52,25,53,55" />
+      <scope id="4034704809141557815" at="57,62,58,409" />
+      <scope id="6188575748356973682" at="60,54,61,250" />
+      <scope id="6188575748356979656" at="65,33,66,18" />
+      <scope id="6188575748356979667" at="68,150,69,185" />
+      <scope id="6188575748356983011" at="74,33,75,18" />
+      <scope id="6188575748351113822" at="22,0,25,0">
+        <var name="includeRoot" id="6188575748351113825" />
+        <var name="root" id="6188575748351113823" />
+      </scope>
+      <scope id="6188575748351113845" at="25,0,28,0">
+        <var name="root" id="6188575748351113846" />
+      </scope>
+      <scope id="4034704809136576121" at="31,82,34,7" />
+      <scope id="6188575748351113914" at="37,0,40,0">
+        <var name="container" id="6188575748351113915" />
+      </scope>
+      <scope id="4034704809141188815" at="57,0,60,0">
+        <var name="root" id="4034704809141188820" />
+      </scope>
+      <scope id="6188575748356973678" at="60,0,63,0">
+        <var name="node" id="5368800112086302882" />
+      </scope>
+      <scope id="6188575748358061688" at="41,28,45,45" />
+      <scope id="6188575748356983006" at="73,58,77,183" />
+      <scope id="4034704809136576116" at="30,51,35,5">
+        <var name="child" id="4034704809136576117" />
+      </scope>
+      <scope id="4034704809136575818" at="49,75,55,18">
+        <var name="result" id="4034704809136575820" />
+      </scope>
+      <scope id="6188575748356983002" at="73,0,79,0">
+        <var name="node" id="5368800112086302886" />
+      </scope>
+      <scope id="4034704809136576110" at="28,69,35,5" />
+      <scope id="6188575748358061681" at="40,52,47,16" />
+      <scope id="4034704809136575809" at="49,0,57,0">
+        <var name="includeRoot" id="4034704809136575816" />
+        <var name="root" id="4034704809136575814" />
+      </scope>
+      <scope id="6188575748356979651" at="63,57,71,182" />
+      <scope id="6188575748351113866" at="28,0,37,0">
+        <var name="node" id="6188575748351113867" />
+        <var name="result" id="6188575748351113873" />
+      </scope>
+      <scope id="6188575748358061674" at="40,0,49,0">
+        <var name="node" id="6188575748358061679" />
+      </scope>
+      <scope id="6188575748356979647" at="63,0,73,0">
+        <var name="node" id="5368800112086302884" />
+      </scope>
+      <unit id="202713605713186936" at="86,0,89,0" name="jetbrains.mps.build.generator.util.ParallelLayoutHelper$PROPS" />
+      <unit id="202713605713186936" at="80,0,85,0" name="jetbrains.mps.build.generator.util.ParallelLayoutHelper$CONCEPTS" />
+      <unit id="202713605713186936" at="21,0,90,0" name="jetbrains.mps.build.generator.util.ParallelLayoutHelper" />
+    </file>
+  </root>
   <root nodeRef="r:9a95c968-dcbf-4b0d-8fd9-b8db00f89883(jetbrains.mps.build.generator.util)/8775597636506088045">
     <file name="JavaExternalLibraryHelper.java">
       <node id="8775597636506088069" at="31,0,32,0" concept="5" trace="library" />

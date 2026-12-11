@@ -20,10 +20,10 @@
     <import index="unno" ref="r:61e3d524-8c49-4491-b5e3-f6d6e9364527(jetbrains.mps.util)" />
     <import index="tpck" ref="r:00000000-0000-4000-0000-011c89590288(jetbrains.mps.lang.core.structure)" />
     <import index="nq57" ref="r:6da6c71a-0aac-4fb2-b0ad-1b3a207cc189(jetbrains.mps.build.workflow.behavior)" />
-    <import index="iuxj" ref="r:64db3a92-5968-4a73-b456-34504a2d97a6(jetbrains.mps.core.xml.structure)" />
-    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
     <import index="i51s" ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea/java:jetbrains.mps.lang.smodel.generator.smodelAdapter(MPS.Core/)" />
     <import index="c17a" ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34/java:org.jetbrains.mps.openapi.language(MPS.OpenAPI/)" />
+    <import index="iuxj" ref="r:64db3a92-5968-4a73-b456-34504a2d97a6(jetbrains.mps.core.xml.structure)" />
+    <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
   </imports>
   <registry>
     <language id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior">
@@ -230,6 +230,9 @@
         <child id="1217960314448" name="messageText" index="2k5Stb" />
         <child id="1217960407512" name="referenceNode" index="2k6f33" />
       </concept>
+      <concept id="1229477454423" name="jetbrains.mps.lang.generator.generationContext.structure.GenerationContextOp_GetOriginalCopiedInputByOutput" flags="nn" index="12$id9">
+        <child id="1229477520175" name="outputNode" index="12$y8L" />
+      </concept>
       <concept id="1216860049633" name="jetbrains.mps.lang.generator.generationContext.structure.GenerationContextType" flags="in" index="1iwH7U" />
     </language>
     <language id="7866978e-a0f0-4cc7-81bc-4d213d9375e1" name="jetbrains.mps.lang.smodel">
@@ -269,6 +272,7 @@
       <concept id="3562215692195599741" name="jetbrains.mps.lang.smodel.structure.SLinkImplicitSelect" flags="nn" index="13MTOL">
         <reference id="3562215692195600259" name="link" index="13MTZf" />
       </concept>
+      <concept id="1139613262185" name="jetbrains.mps.lang.smodel.structure.Node_GetParentOperation" flags="nn" index="1mfA1w" />
       <concept id="1139621453865" name="jetbrains.mps.lang.smodel.structure.Node_IsInstanceOfOperation" flags="nn" index="1mIQ4w">
         <child id="1177027386292" name="conceptArgument" index="cj9EA" />
       </concept>
@@ -2938,11 +2942,24 @@
                           <ref role="3cqZAo" node="3rV3sBXexe6" resolve="genContext" />
                         </node>
                         <node concept="2k5nB$" id="3rV3sBXexez" role="2OqNvi">
-                          <node concept="Xl_RD" id="3rV3sBXexe$" role="2k5Stb">
-                            <property role="Xl_RC" value="dependency on non-existing subtask" />
+                          <node concept="1rXfSq" id="3vY9EmEsoTi" role="2k5Stb">
+                            <ref role="37wK5l" node="3vY9EmEsoR2" resolve="dependencyError" />
+                            <node concept="37vLTw" id="3vY9EmEsoTj" role="37wK5m">
+                              <ref role="3cqZAo" node="3rV3sBXexbk" resolve="dep" />
+                            </node>
                           </node>
-                          <node concept="37vLTw" id="3GM_nagTwxz" role="2k6f33">
-                            <ref role="3cqZAo" node="3rV3sBXexbk" resolve="dep" />
+                          <node concept="2OqwBi" id="6WkAHOur58t" role="2k6f33">
+                            <node concept="37vLTw" id="6WkAHOur58u" role="2Oq$k0">
+                              <ref role="3cqZAo" node="3rV3sBXexe6" resolve="genContext" />
+                            </node>
+                            <node concept="12$id9" id="6WkAHOur58v" role="2OqNvi">
+                              <node concept="2OqwBi" id="6WkAHOur58w" role="12$y8L">
+                                <node concept="37vLTw" id="6WkAHOur58x" role="2Oq$k0">
+                                  <ref role="3cqZAo" node="3rV3sBXexbk" resolve="dep" />
+                                </node>
+                                <node concept="1mfA1w" id="6WkAHOur58y" role="2OqNvi" />
+                              </node>
+                            </node>
                           </node>
                         </node>
                       </node>
@@ -3034,11 +3051,24 @@
                           <ref role="3cqZAo" node="3rV3sBXexe6" resolve="genContext" />
                         </node>
                         <node concept="2k5nB$" id="3rV3sBXexeq" role="2OqNvi">
-                          <node concept="Xl_RD" id="3rV3sBXexes" role="2k5Stb">
-                            <property role="Xl_RC" value="dependency on non-existing subtask" />
+                          <node concept="1rXfSq" id="3vY9EmEsoTs" role="2k5Stb">
+                            <ref role="37wK5l" node="3vY9EmEsoR2" resolve="dependencyError" />
+                            <node concept="37vLTw" id="3vY9EmEsoTt" role="37wK5m">
+                              <ref role="3cqZAo" node="3rV3sBXexdo" resolve="dep" />
+                            </node>
                           </node>
-                          <node concept="37vLTw" id="3GM_nagTrPx" role="2k6f33">
-                            <ref role="3cqZAo" node="3rV3sBXexdo" resolve="dep" />
+                          <node concept="2OqwBi" id="6WkAHOur58D" role="2k6f33">
+                            <node concept="37vLTw" id="6WkAHOur58E" role="2Oq$k0">
+                              <ref role="3cqZAo" node="3rV3sBXexe6" resolve="genContext" />
+                            </node>
+                            <node concept="12$id9" id="6WkAHOur58F" role="2OqNvi">
+                              <node concept="2OqwBi" id="6WkAHOur58G" role="12$y8L">
+                                <node concept="37vLTw" id="6WkAHOur58H" role="2Oq$k0">
+                                  <ref role="3cqZAo" node="3rV3sBXexdo" resolve="dep" />
+                                </node>
+                                <node concept="1mfA1w" id="6WkAHOur58I" role="2OqNvi" />
+                              </node>
+                            </node>
                           </node>
                         </node>
                       </node>
@@ -3661,6 +3691,170 @@
           <node concept="3clFbF" id="19dilzOzuIi" role="3cqZAp">
             <node concept="37vLTw" id="2BHiRxeukHm" role="3clFbG">
               <ref role="3cqZAo" node="19dilzOzuI4" resolve="index" />
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+    <node concept="2YIFZL" id="bgbJdbHQ7o" role="jymVt">
+      <property role="TrG5h" value="sortBranch" />
+      <node concept="37vLTG" id="bgbJdbHQ7p" role="3clF46">
+        <property role="TrG5h" value="branch" />
+        <node concept="3Tqbb2" id="bgbJdc6Zhp" role="1tU5fm">
+          <ref role="ehGHo" to="8xvf:bgbJdbF27O" resolve="BwfParallelBranch" />
+        </node>
+      </node>
+      <node concept="37vLTG" id="bgbJdbHQ7r" role="3clF46">
+        <property role="TrG5h" value="context" />
+        <node concept="1iwH7U" id="bgbJdc6Zhq" role="1tU5fm" />
+      </node>
+      <node concept="3clFbS" id="bgbJdc6Zhr" role="3clF47">
+        <node concept="3cpWs8" id="bgbJdc6Zhs" role="3cqZAp">
+          <node concept="3cpWsn" id="bgbJdc6Zht" role="3cpWs9">
+            <property role="TrG5h" value="result" />
+            <node concept="2I9FWS" id="bgbJdc6Zhu" role="1tU5fm">
+              <ref role="2I9WkF" to="8xvf:2pKPpytmA9P" resolve="BwfSubTask" />
+            </node>
+            <node concept="2OqwBi" id="bgbJdc6Zhv" role="33vP2m">
+              <node concept="2OqwBi" id="bgbJdc6Zhw" role="2Oq$k0">
+                <node concept="37vLTw" id="bgbJdc6Zhx" role="2Oq$k0">
+                  <ref role="3cqZAo" node="bgbJdbHQ7p" resolve="branch" />
+                </node>
+                <node concept="3Tsc0h" id="bgbJdc6Zhy" role="2OqNvi">
+                  <ref role="3TtcxE" to="8xvf:bgbJdbF27R" resolve="subTasks" />
+                </node>
+              </node>
+              <node concept="ANE8D" id="bgbJdc6Zhz" role="2OqNvi" />
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbF" id="bgbJdc6Zh$" role="3cqZAp">
+          <node concept="2OqwBi" id="bgbJdc6Zh_" role="3clFbG">
+            <node concept="2ShNRf" id="bgbJdc6ZhA" role="2Oq$k0">
+              <node concept="1pGfFk" id="bgbJdc6ZhB" role="2ShVmc">
+                <property role="373rjd" value="true" />
+                <ref role="37wK5l" node="3rV3sBXew_N" resolve="SubTaskOrderHelper" />
+                <node concept="37vLTw" id="bgbJdc6ZhC" role="37wK5m">
+                  <ref role="3cqZAo" node="bgbJdc6Zht" resolve="result" />
+                </node>
+                <node concept="37vLTw" id="bgbJdc6ZhD" role="37wK5m">
+                  <ref role="3cqZAo" node="bgbJdbHQ7r" resolve="context" />
+                </node>
+              </node>
+            </node>
+            <node concept="liA8E" id="bgbJdc6ZhE" role="2OqNvi">
+              <ref role="37wK5l" node="3rV3sBXew_X" resolve="sort" />
+            </node>
+          </node>
+        </node>
+        <node concept="3cpWs6" id="bgbJdc6ZhF" role="3cqZAp">
+          <node concept="37vLTw" id="bgbJdc6ZhG" role="3cqZAk">
+            <ref role="3cqZAo" node="bgbJdc6Zht" resolve="result" />
+          </node>
+        </node>
+      </node>
+      <node concept="3Tm1VV" id="bgbJdbHQ7V" role="1B3o_S" />
+      <node concept="2I9FWS" id="bgbJdc6Zho" role="3clF45">
+        <ref role="2I9WkF" to="8xvf:2pKPpytmA9P" resolve="BwfSubTask" />
+      </node>
+    </node>
+    <node concept="3clFb_" id="3vY9EmEsoR2" role="jymVt">
+      <property role="TrG5h" value="dependencyError" />
+      <node concept="3Tm6S6" id="3vY9EmEsoR5" role="1B3o_S" />
+      <node concept="17QB3L" id="3vY9EmEsoR6" role="3clF45" />
+      <node concept="37vLTG" id="3vY9EmEsoR7" role="3clF46">
+        <property role="TrG5h" value="dep" />
+        <node concept="3Tqbb2" id="3vY9EmEsoR8" role="1tU5fm">
+          <ref role="ehGHo" to="8xvf:2pKPpytmOAS" resolve="BwfSubTaskDependency" />
+        </node>
+      </node>
+      <node concept="3clFbS" id="3vY9EmEsoR9" role="3clF47">
+        <node concept="3cpWs6" id="3vY9EmEsoRa" role="3cqZAp">
+          <node concept="3K4zz7" id="3vY9EmEsoRb" role="3cqZAk">
+            <node concept="2OqwBi" id="3vY9EmEsoRc" role="3K4Cdx">
+              <node concept="2OqwBi" id="3vY9EmEsoRd" role="2Oq$k0">
+                <node concept="37vLTw" id="3vY9EmEsoRe" role="2Oq$k0">
+                  <ref role="3cqZAo" node="3vY9EmEsoR7" resolve="dep" />
+                </node>
+                <node concept="3TrEf2" id="3vY9EmEsoRf" role="2OqNvi">
+                  <ref role="3Tt5mk" to="8xvf:2pKPpytmOAT" resolve="target" />
+                </node>
+              </node>
+              <node concept="3x8VRR" id="3vY9EmEsoRg" role="2OqNvi" />
+            </node>
+            <node concept="3cpWs3" id="6WkAHOur57i" role="3K4E3e">
+              <node concept="3cpWs3" id="6WkAHOur57j" role="3uHU7B">
+                <node concept="3cpWs3" id="6WkAHOur57k" role="3uHU7B">
+                  <node concept="3cpWs3" id="6WkAHOur57l" role="3uHU7B">
+                    <node concept="Xl_RD" id="6WkAHOur57m" role="3uHU7B">
+                      <property role="Xl_RC" value="Subtask '" />
+                    </node>
+                    <node concept="2OqwBi" id="6WkAHOur57n" role="3uHU7w">
+                      <node concept="1PxgMI" id="6WkAHOur57o" role="2Oq$k0">
+                        <property role="1BlNFB" value="true" />
+                        <node concept="2OqwBi" id="6WkAHOur57p" role="1m5AlR">
+                          <node concept="37vLTw" id="6WkAHOur57q" role="2Oq$k0">
+                            <ref role="3cqZAo" node="3vY9EmEsoR7" resolve="dep" />
+                          </node>
+                          <node concept="1mfA1w" id="6WkAHOur57r" role="2OqNvi" />
+                        </node>
+                        <node concept="chp4Y" id="6WkAHOur57s" role="3oSUPX">
+                          <ref role="cht4Q" to="8xvf:2pKPpytmA9P" resolve="BwfSubTask" />
+                        </node>
+                      </node>
+                      <node concept="3TrcHB" id="6WkAHOur57t" role="2OqNvi">
+                        <ref role="3TsBF5" to="tpck:h0TrG11" resolve="name" />
+                      </node>
+                    </node>
+                  </node>
+                  <node concept="Xl_RD" id="6WkAHOur57u" role="3uHU7w">
+                    <property role="Xl_RC" value="' has a dependency on '" />
+                  </node>
+                </node>
+                <node concept="2OqwBi" id="6WkAHOur57v" role="3uHU7w">
+                  <node concept="2OqwBi" id="6WkAHOur57w" role="2Oq$k0">
+                    <node concept="37vLTw" id="6WkAHOur57x" role="2Oq$k0">
+                      <ref role="3cqZAo" node="3vY9EmEsoR7" resolve="dep" />
+                    </node>
+                    <node concept="3TrEf2" id="6WkAHOur57y" role="2OqNvi">
+                      <ref role="3Tt5mk" to="8xvf:2pKPpytmOAT" resolve="target" />
+                    </node>
+                  </node>
+                  <node concept="3TrcHB" id="6WkAHOur57z" role="2OqNvi">
+                    <ref role="3TsBF5" to="tpck:h0TrG11" resolve="name" />
+                  </node>
+                </node>
+              </node>
+              <node concept="Xl_RD" id="6WkAHOur57$" role="3uHU7w">
+                <property role="Xl_RC" value="' across a group boundary" />
+              </node>
+            </node>
+            <node concept="3cpWs3" id="6WkAHOur57Z" role="3K4GZi">
+              <node concept="3cpWs3" id="6WkAHOur580" role="3uHU7B">
+                <node concept="Xl_RD" id="6WkAHOur581" role="3uHU7B">
+                  <property role="Xl_RC" value="Subtask '" />
+                </node>
+                <node concept="2OqwBi" id="6WkAHOur582" role="3uHU7w">
+                  <node concept="1PxgMI" id="6WkAHOur583" role="2Oq$k0">
+                    <property role="1BlNFB" value="true" />
+                    <node concept="2OqwBi" id="6WkAHOur584" role="1m5AlR">
+                      <node concept="37vLTw" id="6WkAHOur585" role="2Oq$k0">
+                        <ref role="3cqZAo" node="3vY9EmEsoR7" resolve="dep" />
+                      </node>
+                      <node concept="1mfA1w" id="6WkAHOur586" role="2OqNvi" />
+                    </node>
+                    <node concept="chp4Y" id="6WkAHOur587" role="3oSUPX">
+                      <ref role="cht4Q" to="8xvf:2pKPpytmA9P" resolve="BwfSubTask" />
+                    </node>
+                  </node>
+                  <node concept="3TrcHB" id="6WkAHOur588" role="2OqNvi">
+                    <ref role="3TsBF5" to="tpck:h0TrG11" resolve="name" />
+                  </node>
+                </node>
+              </node>
+              <node concept="Xl_RD" id="6WkAHOur589" role="3uHU7w">
+                <property role="Xl_RC" value="' has an unresolved subtask dependency" />
+              </node>
             </node>
           </node>
         </node>

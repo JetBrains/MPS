@@ -13,7 +13,7 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1070475587102:jetbrains.mps.baseLanguage.structure.SuperConstructorInvocation" />
   <root>
     <file name="ConstraintsAspectDescriptor.java">
-      <unit at="15,0,44,0" name="jetbrains.mps.build.workflow.constraints.ConstraintsAspectDescriptor" />
+      <unit at="15,0,46,0" name="jetbrains.mps.build.workflow.constraints.ConstraintsAspectDescriptor" />
     </file>
   </root>
   <root nodeRef="r:8c3c79a2-2377-4680-a62f-78d39fdded56(jetbrains.mps.build.workflow.constraints)/1117643560963285901">
@@ -58,6 +58,50 @@
       <unit id="1117643560963285901" at="43,0,50,0" name="jetbrains.mps.build.workflow.constraints.BwfTaskLibrary_Constraints$CONCEPTS" />
       <unit id="1117643560963285901" at="24,23,35,5" name="jetbrains.mps.build.workflow.constraints.BwfTaskLibrary_Constraints$1" />
       <unit id="1117643560963285901" at="21,0,51,0" name="jetbrains.mps.build.workflow.constraints.BwfTaskLibrary_Constraints" />
+    </file>
+  </root>
+  <root nodeRef="r:8c3c79a2-2377-4680-a62f-78d39fdded56(jetbrains.mps.build.workflow.constraints)/2597035710106934751">
+    <file name="BwfParallel_Constraints.java">
+      <node id="2597035710106934751" at="18,85,19,48" concept="10" />
+      <node id="2597035710106934752" at="19,48,20,37" concept="1" />
+      <node id="2597035710106934752" at="24,60,25,67" concept="10" />
+      <node id="2597035710106934752" at="28,109,29,100" concept="4" />
+      <node id="2597035710106934752" at="30,53,31,169" concept="1" />
+      <node id="2597035710106934752" at="32,7,33,20" concept="5" />
+      <node id="2597035710106934755" at="35,82,36,32" concept="5" />
+      <node id="2597035710106934751" at="41,0,42,0" concept="8" trace="BwfParallel$OE" />
+      <node id="2597035710106934751" at="45,0,46,0" concept="8" trace="threadCount$80pJ" />
+      <node id="2597035710106934752" at="24,0,27,0" concept="0" trace="ThreadCount_PD#(Ljetbrains/mps/smodel/runtime/ConstraintsDescriptor;)V" />
+      <node id="2597035710106934752" at="29,100,32,7" concept="2" />
+      <node id="2597035710106934752" at="35,0,38,0" concept="9" trace="staticValidateProperty#(Lorg/jetbrains/mps/openapi/model/SNode;I)Z" />
+      <node id="2597035710106934751" at="18,0,22,0" concept="0" trace="BwfParallel_Constraints#(Ljetbrains/mps/smodel/runtime/ConstraintsDescriptorInitContext;)V" />
+      <node id="2597035710106934752" at="27,0,35,0" concept="3" trace="validateValue#(Lorg/jetbrains/mps/openapi/model/SNode;Ljava/lang/Object;Ljetbrains/mps/smodel/runtime/CheckingNodeContext;)Z" />
+      <scope id="2597035710106934752" at="24,60,25,67" />
+      <scope id="2597035710106934752" at="30,53,31,169" />
+      <scope id="2597035710106934754" at="35,82,36,32" />
+      <scope id="2597035710106934751" at="18,85,20,37" />
+      <scope id="2597035710106934752" at="24,0,27,0">
+        <var name="container" id="2597035710106934752" />
+      </scope>
+      <scope id="2597035710106934752" at="35,0,38,0">
+        <var name="node" id="2597035710106934752" />
+        <var name="propertyValue" id="2597035710106934752" />
+      </scope>
+      <scope id="2597035710106934751" at="18,0,22,0">
+        <var name="initContext" id="2597035710106934751" />
+      </scope>
+      <scope id="2597035710106934752" at="28,109,33,20">
+        <var name="result" id="2597035710106934752" />
+      </scope>
+      <scope id="2597035710106934752" at="27,0,35,0">
+        <var name="checkingNodeContext" id="2597035710106934752" />
+        <var name="node" id="2597035710106934752" />
+        <var name="propertyValue" id="2597035710106934752" />
+      </scope>
+      <unit id="2597035710106934751" at="40,0,43,0" name="jetbrains.mps.build.workflow.constraints.BwfParallel_Constraints$CONCEPTS" />
+      <unit id="2597035710106934751" at="44,0,47,0" name="jetbrains.mps.build.workflow.constraints.BwfParallel_Constraints$PROPS" />
+      <unit id="2597035710106934752" at="23,0,39,0" name="jetbrains.mps.build.workflow.constraints.BwfParallel_Constraints$ThreadCount_PD" />
+      <unit id="2597035710106934751" at="17,0,48,0" name="jetbrains.mps.build.workflow.constraints.BwfParallel_Constraints" />
     </file>
   </root>
   <root nodeRef="r:8c3c79a2-2377-4680-a62f-78d39fdded56(jetbrains.mps.build.workflow.constraints)/2769948622284605888">

@@ -2632,5 +2632,76 @@
       </node>
     </node>
   </node>
+  <node concept="24kQdi" id="3vY9EmEqKvc">
+    <property role="3GE5qa" value="Tasks" />
+    <ref role="1XX52x" to="8xvf:bgbJdbF27O" resolve="BwfParallelBranch" />
+    <node concept="3EZMnI" id="3vY9EmEqKve" role="2wV5jI">
+      <node concept="l2Vlx" id="3vY9EmEqKvf" role="2iSdaV" />
+      <node concept="3F0ifn" id="2QZoaBm_XIp" role="3EZMnx">
+        <property role="3F0ifm" value="branch:" />
+        <node concept="pVoyu" id="2QZoaBm_XIq" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+      </node>
+      <node concept="3F2HdR" id="3vY9EmEqKvi" role="3EZMnx">
+        <ref role="1NtTu8" to="8xvf:bgbJdbF27R" resolve="subTasks" />
+        <node concept="pVoyu" id="3vY9EmEqKvk" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+        <node concept="lj46D" id="3vY9EmEqKvl" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+        <node concept="pj6Ft" id="3vY9EmEqKvm" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+        <node concept="l2Vlx" id="3vY9EmEqKvn" role="2czzBx" />
+      </node>
+    </node>
+  </node>
+  <node concept="24kQdi" id="2QZoaBmA7Ng">
+    <property role="3GE5qa" value="Tasks" />
+    <ref role="1XX52x" to="8xvf:2QZoaBm_HaK" resolve="BwfParallel" />
+    <node concept="3EZMnI" id="2QZoaBmA7Nh" role="2wV5jI">
+      <node concept="l2Vlx" id="2QZoaBmA7Ni" role="2iSdaV" />
+      <node concept="3F0ifn" id="2QZoaBmA7Nj" role="3EZMnx">
+        <property role="3F0ifm" value="subtasks in parallel" />
+        <node concept="pVoyu" id="2QZoaBmA7Nk" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+      </node>
+      <node concept="3F0ifn" id="2gaxzvUltVp" role="3EZMnx">
+        <property role="3F0ifm" value="(threads:" />
+      </node>
+      <node concept="3F0A7n" id="2gaxzvUltVI" role="3EZMnx">
+        <property role="1$x2rV" value="auto" />
+        <property role="1O74Pk" value="true" />
+        <ref role="1NtTu8" to="8xvf:2gaxzvTQlis" resolve="threadCount" />
+      </node>
+      <node concept="3F0ifn" id="2gaxzvUltW3" role="3EZMnx">
+        <property role="3F0ifm" value="):" />
+        <node concept="11L4FC" id="2gaxzvUltW4" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+      </node>
+      <node concept="3F2HdR" id="2QZoaBmA7Nl" role="3EZMnx">
+        <ref role="1NtTu8" to="8xvf:2QZoaBm_HaM" resolve="branches" />
+        <node concept="pVoyu" id="2QZoaBmA7Nm" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+        <node concept="lj46D" id="2QZoaBmA7Nn" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+        <node concept="pj6Ft" id="2QZoaBmA7No" role="3F10Kt">
+          <property role="VOm3f" value="true" />
+        </node>
+        <node concept="l2Vlx" id="2QZoaBmA7Np" role="2czzBx" />
+      </node>
+    </node>
+  </node>
+  <node concept="22mcaB" id="2QZoaBmIsdO">
+    <property role="3GE5qa" value="Tasks" />
+    <ref role="aqKnT" to="8xvf:2QZoaBm_HaK" resolve="BwfParallel" />
+    <node concept="22hDWj" id="2QZoaBmIsdP" role="22hAXT" />
+  </node>
 </model>
 

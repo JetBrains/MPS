@@ -1,0 +1,185 @@
+<project name="parallelLayoutTest" default="test">
+  <macrodef name="assert-text">
+    <attribute name="expected" />
+    <element name="resource" implicit="true" />
+    <sequential>
+      <local name="actual" />
+      <loadresource property="actual" encoding="UTF-8">
+        <resource />
+      </loadresource>
+      <fail message="Expected '@{expected}', got '${actual}'">
+        <condition>
+          <not>
+            <equals arg1="@{expected}" arg2="${actual}" />
+          </not>
+        </condition>
+      </fail>
+    </sequential>
+  </macrodef>
+
+  <target name="test" depends="generate,verify" />
+
+  <target name="init">
+    <tempfile property="test.dir" destdir="${java.io.tmpdir}" prefix="mps-parallel-layout-" />
+  </target>
+
+  <target name="generate" depends="init">
+    <fail unless="mps_home" message="Set mps_home to the MPS distribution whose generator is under test." />
+    <property name="parallel.layout.basedir" location="${test.dir}/sandbox" />
+    <copy todir="${parallel.layout.basedir}">
+      <fileset dir="..">
+        <include name="jetbrains.mps.build.sandbox.msd" />
+        <include name="models/jetbrains.mps.build.sandbox.parallelLayout.mps" />
+        <include name="samples/parallel-input.*" />
+        <include name="samples/parallel-plugin/plugin.xml" />
+      </fileset>
+    </copy>
+    <taskdef resource="jetbrains/mps/build/ant/antlib.xml">
+      <classpath>
+        <pathelement location="${mps_home}/lib/ant/lib/ant-mps.jar" />
+        <pathelement location="${mps_home}/lib/util-8.jar" />
+      </classpath>
+    </taskdef>
+    <generate mpshome="${mps_home}" fork="true" targetJavaVersion="21" logLevel="warn">
+      <settings inplaceTransform="false" skipUnmodifiedModels="false" />
+      <plugin path="${mps_home}/lib/mps-workbench.jar" id="com.intellij.modules.mps" />
+      <plugin path="${mps_home}/plugins/mps-build" id="jetbrains.mps.build" />
+      <plugin path="${mps_home}/plugins/mps-core" id="jetbrains.mps.core" />
+      <chunk>
+        <module file="${parallel.layout.basedir}/jetbrains.mps.build.sandbox.msd" />
+      </chunk>
+      <jvmargs>
+        <arg value="-ea" />
+        <arg value="-Didea.config.path=${test.dir}/config" />
+        <arg value="-Didea.system.path=${test.dir}/system" />
+      </jvmargs>
+    </generate>
+    <property name="parallel.layout.script" location="${parallel.layout.basedir}/source_gen/jetbrains/mps/build/sandbox/parallelLayout/parallelLayout.xml" />
+  </target>
+
+  <target name="verify" depends="init">
+    <property name="parallel.layout.script" location="../parallelLayout.xml" />
+    <property name="parallel.layout.basedir" location=".." />
+    <property name="artifacts" location="${test.dir}/artifacts/parallelLayout" />
+    <xslt in="${parallel.layout.script}" out="${test.dir}/parallel-layout-check.txt">
+      <style>
+        <string><![CDATA[
+          <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+            <xsl:output method="text" />
+            <xsl:template match="/">
+              <xsl:variable name="root" select="/project/target[@name='assemble']/parallel" />
+              <xsl:variable name="folder" select="$root/sequential[mkdir[contains(@dir, '/folder-a')]]/parallel" />
+              <xsl:variable name="archive" select="$root/sequential[zip[contains(@destfile, '/bundle.zip')]]/parallel" />
+              <xsl:variable name="tar" select="$root/sequential[tar[contains(@destfile, '/bundle.tar')]]/parallel" />
+              <xsl:if test="count(//parallel) != 4 or count($root/sequential) != 7
+                            or count($folder/sequential) != 2 or count($archive/sequential) != 2
+                            or count($tar/sequential) != 2">
+                <xsl:text>Expected seven root branches and three nested groups of two branches each.&#10;</xsl:text>
+              </xsl:if>
+              <xsl:if test="not($root/sequential/jar[contains(@destfile, '/app.war')])
+                            or not($root/sequential/jar[contains(@destfile, '/parallel-plugin/lib/parallel-plugin.jar')])">
+                <xsl:text>Expected the WAR and the plugin to be assembled in parallel branches.&#10;</xsl:text>
+              </xsl:if>
+              <xsl:if test="//parallel[@failonany='true']">
+                <xsl:text>Parallel groups must wait for running branches after a failure.&#10;</xsl:text>
+              </xsl:if>
+              <xsl:if test="not($root/@threadCount = '2') or not($folder/@threadCount = '1')
+                            or not($archive/@threadCount = '3') or $tar/@threadCount
+                            or count(//parallel[@threadCount]) != 3">
+                <xsl:text>Expected independent thread limits of 2, 1 and 3, with no inherited limit.&#10;</xsl:text>
+              </xsl:if>
+              <xsl:if test="not($root/following-sibling::echo[contains(@file, '/root.txt')])
+                            or not($folder/following-sibling::echo[contains(@file, '/folder-a/remainder.txt')])
+                            or not($archive/following-sibling::echo[contains(@file, '/bundle.zip/remainder.txt')]
+                                             /following-sibling::zip[contains(@destfile, '/bundle.zip')])
+                            or not($tar/following-sibling::echo[contains(@file, '/bundle.tar/remainder.txt')]
+                                         /following-sibling::tar[contains(@destfile, '/bundle.tar')])
+                            or not($root/sequential/mkdir[contains(@dir, '/single/only')]
+                                         /following-sibling::echo[contains(@file, '/single/remainder.txt')])">
+                <xsl:text>Expected the remaining entries after the branches and before parent packaging.&#10;</xsl:text>
+              </xsl:if>
+            </xsl:template>
+          </xsl:stylesheet>
+        ]]></string>
+      </style>
+    </xslt>
+    <loadfile property="parallel.layout.errors" srcFile="${test.dir}/parallel-layout-check.txt" encoding="UTF-8" />
+    <fail if="parallel.layout.errors" message="${parallel.layout.errors}" />
+    <ant antfile="${parallel.layout.script}" dir="${parallel.layout.basedir}" target="build" inheritall="false">
+      <property name="build.dir" location="${test.dir}" />
+    </ant>
+
+    <assert-text expected="root remainder">
+      <file file="${artifacts}/root.txt" />
+    </assert-text>
+    <assert-text expected="single remainder">
+      <file file="${artifacts}/single/remainder.txt" />
+    </assert-text>
+    <assert-text expected="zero branch contents">
+      <file file="${artifacts}/single/only/leaf.txt" />
+    </assert-text>
+    <assert-text expected="zip contents">
+      <file file="${artifacts}/single/only/from-zip.txt" />
+    </assert-text>
+    <assert-text expected="folder remainder">
+      <file file="${artifacts}/folder-a/remainder.txt" />
+    </assert-text>
+    <assert-text expected="nested folder">
+      <file file="${artifacts}/folder-a/nested/nested.txt" />
+    </assert-text>
+    <assert-text expected="zip contents">
+      <file file="${artifacts}/folder-a/nested/from-zip.txt" />
+    </assert-text>
+    <assert-text expected="first archive">
+      <zipentry zipfile="${artifacts}/folder-a/first.zip" name="first.txt" />
+    </assert-text>
+    <assert-text expected="archive remainder">
+      <zipentry zipfile="${artifacts}/bundle.zip" name="remainder.txt" />
+    </assert-text>
+    <assert-text expected="archive folder">
+      <zipentry zipfile="${artifacts}/bundle.zip" name="content/content.txt" />
+    </assert-text>
+    <assert-text expected="left contents">
+      <zipentry zipfile="${artifacts}/plain.jar" name="left/left.txt" />
+    </assert-text>
+    <assert-text expected="right contents">
+      <zipentry zipfile="${artifacts}/plain.jar" name="right/right.txt" />
+    </assert-text>
+    <assert-text expected="web contents">
+      <zipentry zipfile="${artifacts}/app.war" name="index.html" />
+    </assert-text>
+    <unzip src="${artifacts}/parallel-plugin/lib/parallel-plugin.jar" dest="${test.dir}/plugin">
+      <patternset includes="META-INF/plugin.xml" />
+    </unzip>
+    <xmlproperty file="${test.dir}/plugin/META-INF/plugin.xml" prefix="parallel.layout.plugin" />
+    <fail message="Expected the packaged descriptor for test.parallel.layout">
+      <condition>
+        <not>
+          <equals arg1="${parallel.layout.plugin.idea-plugin.id}" arg2="test.parallel.layout" />
+        </not>
+      </condition>
+    </fail>
+
+    <untar src="${artifacts}/bundle.tar" dest="${test.dir}/tar" />
+    <assert-text expected="tar left">
+      <file file="${test.dir}/tar/left/left.txt" />
+    </assert-text>
+    <assert-text expected="tar right">
+      <file file="${test.dir}/tar/right/right.txt" />
+    </assert-text>
+    <assert-text expected="tar remainder">
+      <file file="${test.dir}/tar/remainder.txt" />
+    </assert-text>
+
+    <unzip src="${artifacts}/bundle.zip" dest="${test.dir}/nested">
+      <patternset includes="inside.jar" />
+    </unzip>
+    <assert-text expected="inside jar">
+      <zipentry zipfile="${test.dir}/nested/inside.jar" name="inside.txt" />
+    </assert-text>
+    <assert-text expected="jar contents">
+      <zipentry zipfile="${test.dir}/nested/inside.jar" name="from-jar.txt" />
+    </assert-text>
+    <delete dir="${test.dir}" />
+  </target>
+</project>

@@ -54,6 +54,17 @@
   </target>
   <!--todo remove duplication with mpsMigrationTest end-->
 
+  <target name="checkParallelLayout" depends="compileTestClasses">
+    <junit fork="true" dir="${mps_build_home}" showoutput="true" haltonfailure="false" haltonerror="false">
+      <classpath refid="test_classpath"/>
+      <jvmarg value="-Dant.home=${ant.home}"/>
+      <jvmarg value="-Dmps_home=${mps_home}"/>
+      <jvmarg value="-Dparallel.layout.test.script=${basedir}/plugins/mps-build/solutions/jetbrains.mps.build.sandbox/samples/parallelLayoutTest.xml"/>
+      <test name="jetbrains.mps.ant.ParallelLayoutAntTest" todir="${basedir}"/>
+      <formatter type="xml"/>
+    </junit>
+  </target>
+
   <target name="checkAll" depends="compileTestClasses">
     <custom mpshome="${mps_build_home}" worker="${worker.class}" args="${ref.baseLanguage} false">
       <repository/>

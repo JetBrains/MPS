@@ -25,6 +25,8 @@ public class ConceptPresentationAspectImpl extends ConceptPresentationAspectBase
   private ConceptPresentation props_BwfJavaModuleReference;
   private ConceptPresentation props_BwfMacro;
   private ConceptPresentation props_BwfMacroListImport;
+  private ConceptPresentation props_BwfParallel;
+  private ConceptPresentation props_BwfParallelBranch;
   private ConceptPresentation props_BwfPathDeclaration;
   private ConceptPresentation props_BwfPathReference;
   private ConceptPresentation props_BwfProject;
@@ -160,6 +162,22 @@ public class ConceptPresentationAspectImpl extends ConceptPresentationAspectBase
           props_BwfMacroListImport = cpb.create();
         }
         return props_BwfMacroListImport;
+      case LanguageConceptSwitch.BwfParallel:
+        if (props_BwfParallel == null) {
+          ConceptPresentationBuilder cpb = new ConceptPresentationBuilder();
+          cpb.shortDesc("Internal parallel block of subtask branches");
+          cpb.rawPresentation("BwfParallel");
+          props_BwfParallel = cpb.create();
+        }
+        return props_BwfParallel;
+      case LanguageConceptSwitch.BwfParallelBranch:
+        if (props_BwfParallelBranch == null) {
+          ConceptPresentationBuilder cpb = new ConceptPresentationBuilder();
+          cpb.shortDesc("Internal branch of a parallel subtask block");
+          cpb.rawPresentation("BwfParallelBranch");
+          props_BwfParallelBranch = cpb.create();
+        }
+        return props_BwfParallelBranch;
       case LanguageConceptSwitch.BwfPathDeclaration:
         if (props_BwfPathDeclaration == null) {
           ConceptPresentationBuilder cpb = new ConceptPresentationBuilder();
