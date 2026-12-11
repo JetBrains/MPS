@@ -13,12 +13,16 @@
     <import index="tpck" ref="r:00000000-0000-4000-0000-011c89590288(jetbrains.mps.lang.core.structure)" />
     <import index="wyt6" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.lang(JDK/)" />
     <import index="iuxj" ref="r:64db3a92-5968-4a73-b456-34504a2d97a6(jetbrains.mps.core.xml.structure)" />
+    <import index="zdap" ref="498d89d2-c2e9-11e2-ad49-6cf049e62fe5/java:com.intellij.openapi.util.text(MPS.IDEA/)" />
   </imports>
   <registry>
     <language id="f3061a53-9226-4cc5-a443-f952ceaf5816" name="jetbrains.mps.baseLanguage">
       <concept id="1080223426719" name="jetbrains.mps.baseLanguage.structure.OrExpression" flags="nn" index="22lmx$" />
       <concept id="1153417849900" name="jetbrains.mps.baseLanguage.structure.GreaterThanOrEqualsExpression" flags="nn" index="2d3UOw" />
       <concept id="1202948039474" name="jetbrains.mps.baseLanguage.structure.InstanceMethodCallOperation" flags="nn" index="liA8E" />
+      <concept id="1239714755177" name="jetbrains.mps.baseLanguage.structure.AbstractUnaryNumberOperation" flags="nn" index="2$Kvd9">
+        <child id="1239714902950" name="expression" index="2$L3a6" />
+      </concept>
       <concept id="1197027756228" name="jetbrains.mps.baseLanguage.structure.DotExpression" flags="nn" index="2OqwBi">
         <child id="1197027771414" name="operand" index="2Oq$k0" />
         <child id="1197027833540" name="operation" index="2OqNvi" />
@@ -32,6 +36,8 @@
       <concept id="1081236700937" name="jetbrains.mps.baseLanguage.structure.StaticMethodCall" flags="nn" index="2YIFZM">
         <reference id="1144433194310" name="classConcept" index="1Pybhc" />
       </concept>
+      <concept id="1070534058343" name="jetbrains.mps.baseLanguage.structure.NullLiteral" flags="nn" index="10Nm6u" />
+      <concept id="1068580123152" name="jetbrains.mps.baseLanguage.structure.EqualsExpression" flags="nn" index="3clFbC" />
       <concept id="1068580123155" name="jetbrains.mps.baseLanguage.structure.ExpressionStatement" flags="nn" index="3clFbF">
         <child id="1068580123156" name="expression" index="3clFbG" />
       </concept>
@@ -59,6 +65,7 @@
         <child id="8356039341262087992" name="line" index="1aUNEU" />
       </concept>
       <concept id="1080120340718" name="jetbrains.mps.baseLanguage.structure.AndExpression" flags="nn" index="1Wc70l" />
+      <concept id="8064396509828172209" name="jetbrains.mps.baseLanguage.structure.UnaryMinus" flags="nn" index="1ZRNhn" />
     </language>
     <language id="3f4bc5f5-c6c1-4a28-8b10-c83066ffa4a1" name="jetbrains.mps.lang.constraints">
       <concept id="6702802731807420587" name="jetbrains.mps.lang.constraints.structure.ConstraintFunction_CanBeAParent" flags="ig" index="9SLcT" />
@@ -344,10 +351,44 @@
       <node concept="QB0g5" id="2gaxzvTVpRx" role="QCWH9">
         <node concept="3clFbS" id="2gaxzvTVpRy" role="2VODD2">
           <node concept="3cpWs6" id="2gaxzvTVpRz" role="3cqZAp">
-            <node concept="2d3UOw" id="2gaxzvTVs6b" role="3cqZAk">
-              <node concept="1Wqviy" id="2gaxzvTVs6e" role="3uHU7B" />
-              <node concept="3cmrfG" id="2gaxzvTVs6d" role="3uHU7w">
-                <property role="3cmrfH" value="0" />
+            <node concept="22lmx$" id="3gm$B1Uq8$i" role="3cqZAk">
+              <node concept="22lmx$" id="3gm$B1Uq8$j" role="3uHU7B">
+                <node concept="22lmx$" id="3gm$B1Uq8$k" role="3uHU7B">
+                  <node concept="3clFbC" id="3gm$B1Uq8$l" role="3uHU7B">
+                    <node concept="1Wqviy" id="3gm$B1Uq8$x" role="3uHU7B" />
+                    <node concept="10Nm6u" id="3gm$B1Uq8$n" role="3uHU7w" />
+                  </node>
+                  <node concept="2OqwBi" id="3gm$B1Uq8_5" role="3uHU7w">
+                    <node concept="1Wqviy" id="3gm$B1Uq8$y" role="2Oq$k0" />
+                    <node concept="liA8E" id="3gm$B1Uq8_6" role="2OqNvi">
+                      <ref role="37wK5l" to="wyt6:~String.isEmpty()" resolve="isEmpty" />
+                    </node>
+                  </node>
+                </node>
+                <node concept="2OqwBi" id="3gm$B1Uq8_l" role="3uHU7w">
+                  <node concept="1Wqviy" id="3gm$B1Uq8$$" role="2Oq$k0" />
+                  <node concept="liA8E" id="3gm$B1Uq8_m" role="2OqNvi">
+                    <ref role="37wK5l" to="wyt6:~String.contains(java.lang.CharSequence)" resolve="contains" />
+                    <node concept="Xl_RD" id="3gm$B1Uq8_n" role="37wK5m">
+                      <property role="Xl_RC" value="${" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="2d3UOw" id="3gm$B1Uq8$r" role="3uHU7w">
+                <node concept="2YIFZM" id="3gm$B1Uqfhj" role="3uHU7B">
+                  <ref role="1Pybhc" to="zdap:~StringUtil" resolve="StringUtil" />
+                  <ref role="37wK5l" to="zdap:~StringUtil.parseInt(java.lang.String,int)" resolve="parseInt" />
+                  <node concept="1Wqviy" id="3gm$B1Uqfhk" role="37wK5m" />
+                  <node concept="1ZRNhn" id="3gm$B1Uqfhl" role="37wK5m">
+                    <node concept="3cmrfG" id="3gm$B1Uqfhm" role="2$L3a6">
+                      <property role="3cmrfH" value="1" />
+                    </node>
+                  </node>
+                </node>
+                <node concept="3cmrfG" id="3gm$B1Uq8$w" role="3uHU7w">
+                  <property role="3cmrfH" value="0" />
+                </node>
               </node>
             </node>
           </node>

@@ -83,10 +83,14 @@
               <xsl:if test="//parallel[@failonany='true']">
                 <xsl:text>Parallel groups must wait for running branches after a failure.&#10;</xsl:text>
               </xsl:if>
-              <xsl:if test="not($root/@threadCount = '2') or not($folder/@threadCount = '1')
+              <xsl:if test="not(/project/property[@name='parallel.layout.threads' and @value='2'])
+                            or not($root/@threadCount = concat('$', '{parallel.layout.threads}'))">
+                <xsl:text>Expected the root thread limit to use parallel.layout.threads with a default of 2.&#10;</xsl:text>
+              </xsl:if>
+              <xsl:if test="not($folder/@threadCount = '1')
                             or not($archive/@threadCount = '3') or $tar/@threadCount
                             or count(//parallel[@threadCount]) != 3">
-                <xsl:text>Expected independent thread limits of 2, 1 and 3, with no inherited limit.&#10;</xsl:text>
+                <xsl:text>Expected independent nested thread limits of 1 and 3, with no inherited limit.&#10;</xsl:text>
               </xsl:if>
               <xsl:if test="not($root/following-sibling::echo[contains(@file, '/root.txt')])
                             or not($folder/following-sibling::echo[contains(@file, '/folder-a/remainder.txt')])

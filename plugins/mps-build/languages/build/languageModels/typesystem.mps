@@ -4,6 +4,10 @@
   <languages>
     <use id="7a5dda62-9140-4668-ab76-d5ed1746f2b2" name="jetbrains.mps.lang.typesystem" version="5" />
     <use id="f2801650-65d5-424e-bb1b-463a8781b786" name="jetbrains.mps.baseLanguage.javadoc" version="3" />
+    <use id="f3061a53-9226-4cc5-a443-f952ceaf5816" name="jetbrains.mps.baseLanguage" version="12" />
+    <use id="7866978e-a0f0-4cc7-81bc-4d213d9375e1" name="jetbrains.mps.lang.smodel" version="19" />
+    <use id="83888646-71ce-4f1c-9c53-c54016f6ad4f" name="jetbrains.mps.baseLanguage.collections" version="2" />
+    <use id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior" version="2" />
     <devkit ref="00000000-0000-4000-0000-1de82b3a4936(jetbrains.mps.devkit.aspect.typesystem)" />
   </languages>
   <imports>
@@ -13,7 +17,7 @@
     <import index="33ny" ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065/java:java.util(JDK/)" />
     <import index="unno" ref="r:61e3d524-8c49-4491-b5e3-f6d6e9364527(jetbrains.mps.util)" />
     <import index="mhbf" ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34/java:org.jetbrains.mps.openapi.model(MPS.OpenAPI/)" />
-    <import index="tpck" ref="r:00000000-0000-4000-0000-011c89590288(jetbrains.mps.lang.core.structure)" implicit="true" />
+    <import index="tpck" ref="r:00000000-0000-4000-0000-011c89590288(jetbrains.mps.lang.core.structure)" />
   </imports>
   <registry>
     <language id="af65afd8-f0dd-4942-87d9-63a55f2a9db1" name="jetbrains.mps.lang.behavior">
@@ -31,6 +35,12 @@
       <concept id="1153417849900" name="jetbrains.mps.baseLanguage.structure.GreaterThanOrEqualsExpression" flags="nn" index="2d3UOw" />
       <concept id="4836112446988635817" name="jetbrains.mps.baseLanguage.structure.UndefinedType" flags="in" index="2jxLKc" />
       <concept id="1202948039474" name="jetbrains.mps.baseLanguage.structure.InstanceMethodCallOperation" flags="nn" index="liA8E" />
+      <concept id="8118189177080264853" name="jetbrains.mps.baseLanguage.structure.AlternativeType" flags="ig" index="nSUau">
+        <child id="8118189177080264854" name="alternative" index="nSUat" />
+      </concept>
+      <concept id="1239714755177" name="jetbrains.mps.baseLanguage.structure.AbstractUnaryNumberOperation" flags="nn" index="2$Kvd9">
+        <child id="1239714902950" name="expression" index="2$L3a6" />
+      </concept>
       <concept id="1154032098014" name="jetbrains.mps.baseLanguage.structure.AbstractLoopStatement" flags="nn" index="2LF5Ji">
         <child id="1154032183016" name="body" index="2LFqv$" />
       </concept>
@@ -48,6 +58,7 @@
       <concept id="1070475926800" name="jetbrains.mps.baseLanguage.structure.StringLiteral" flags="nn" index="Xl_RD">
         <property id="1070475926801" name="value" index="Xl_RC" />
       </concept>
+      <concept id="4952749571008284462" name="jetbrains.mps.baseLanguage.structure.CatchVariable" flags="ng" index="XOnhg" />
       <concept id="1081236700937" name="jetbrains.mps.baseLanguage.structure.StaticMethodCall" flags="nn" index="2YIFZM">
         <reference id="1144433194310" name="classConcept" index="1Pybhc" />
       </concept>
@@ -107,6 +118,7 @@
       <concept id="1079359253375" name="jetbrains.mps.baseLanguage.structure.ParenthesizedExpression" flags="nn" index="1eOMI4">
         <child id="1079359253376" name="expression" index="1eOMHV" />
       </concept>
+      <concept id="1081506773034" name="jetbrains.mps.baseLanguage.structure.LessThanExpression" flags="nn" index="3eOVzh" />
       <concept id="1081516740877" name="jetbrains.mps.baseLanguage.structure.NotExpression" flags="nn" index="3fqX7Q">
         <child id="1081516765348" name="expression" index="3fr31v" />
       </concept>
@@ -128,6 +140,10 @@
         <child id="1081773367579" name="rightExpression" index="3uHU7w" />
         <child id="1081773367580" name="leftExpression" index="3uHU7B" />
       </concept>
+      <concept id="3093926081414150598" name="jetbrains.mps.baseLanguage.structure.MultipleCatchClause" flags="ng" index="3uVAMA">
+        <child id="8276990574895933173" name="catchBody" index="1zc67A" />
+        <child id="8276990574895933172" name="throwable" index="1zc67B" />
+      </concept>
       <concept id="1073239437375" name="jetbrains.mps.baseLanguage.structure.NotEqualsExpression" flags="nn" index="3y3z36" />
       <concept id="1178549954367" name="jetbrains.mps.baseLanguage.structure.IVisible" flags="ngI" index="1B3ioH">
         <child id="1178549979242" name="visibility" index="1B3o_S" />
@@ -137,6 +153,10 @@
       </concept>
       <concept id="1144230876926" name="jetbrains.mps.baseLanguage.structure.AbstractForStatement" flags="nn" index="1DupvO">
         <child id="1144230900587" name="variable" index="1Duv9x" />
+      </concept>
+      <concept id="5351203823916750322" name="jetbrains.mps.baseLanguage.structure.TryUniversalStatement" flags="nn" index="3J1_TO">
+        <child id="8276990574886367510" name="catchClause" index="1zxBo5" />
+        <child id="8276990574886367508" name="body" index="1zxBo7" />
       </concept>
       <concept id="1163668896201" name="jetbrains.mps.baseLanguage.structure.TernaryOperatorExpression" flags="nn" index="3K4zz7">
         <child id="1163668914799" name="condition" index="3K4Cdx" />
@@ -151,6 +171,7 @@
       <concept id="1200397529627" name="jetbrains.mps.baseLanguage.structure.CharConstant" flags="nn" index="1Xhbcc">
         <property id="1200397540847" name="charConstant" index="1XhdNS" />
       </concept>
+      <concept id="8064396509828172209" name="jetbrains.mps.baseLanguage.structure.UnaryMinus" flags="nn" index="1ZRNhn" />
     </language>
     <language id="fd392034-7849-419d-9071-12563d152375" name="jetbrains.mps.baseLanguage.closures">
       <concept id="2524418899405758586" name="jetbrains.mps.baseLanguage.closures.structure.InferredClosureParameterDeclaration" flags="ig" index="gl6BB" />
@@ -321,6 +342,7 @@
       <concept id="1225727723840" name="jetbrains.mps.baseLanguage.collections.structure.FindFirstOperation" flags="nn" index="1z4cxt" />
       <concept id="1202120902084" name="jetbrains.mps.baseLanguage.collections.structure.WhereOperation" flags="nn" index="3zZkjj" />
       <concept id="1202128969694" name="jetbrains.mps.baseLanguage.collections.structure.SelectOperation" flags="nn" index="3$u5V9" />
+      <concept id="1176501494711" name="jetbrains.mps.baseLanguage.collections.structure.IsNotEmptyOperation" flags="nn" index="3GX2aA" />
     </language>
   </registry>
   <node concept="18kY7G" id="5KZfyKsV9gA">
@@ -2570,6 +2592,159 @@
     <node concept="1YaCAy" id="56QrJhyEtg5" role="1YuTPh">
       <property role="TrG5h" value="buildFolderMacro" />
       <ref role="1YaFvo" to="3ior:6qcrfIJFt02" resolve="BuildFolderMacro" />
+    </node>
+  </node>
+  <node concept="18kY7G" id="3gm$B1UqIh_">
+    <property role="TrG5h" value="check_BuildLayoutThreadCount" />
+    <property role="3GE5qa" value="Layout" />
+    <node concept="1YaCAy" id="3gm$B1UqIhA" role="1YuTPh">
+      <property role="TrG5h" value="layout" />
+      <ref role="1YaFvo" to="3ior:450ejGzh8b3" resolve="BuildLayout_Container" />
+    </node>
+    <node concept="3clFbS" id="3gm$B1UqIhB" role="18ibNy">
+      <node concept="3cpWs8" id="3gm$B1UqIhC" role="3cqZAp">
+        <node concept="3cpWsn" id="3gm$B1UqIhD" role="3cpWs9">
+          <property role="TrG5h" value="threads" />
+          <node concept="3Tqbb2" id="3gm$B1UqIhE" role="1tU5fm">
+            <ref role="ehGHo" to="3ior:3NagsOfThPf" resolve="BuildString" />
+          </node>
+          <node concept="2OqwBi" id="3gm$B1UqIhF" role="33vP2m">
+            <node concept="1YBJjd" id="3gm$B1UqIhG" role="2Oq$k0">
+              <ref role="1YBMHb" node="3gm$B1UqIhA" resolve="layout" />
+            </node>
+            <node concept="3TrEf2" id="3gm$B1UqIhH" role="2OqNvi">
+              <ref role="3Tt5mk" to="3ior:3gm$B1UpL8J" resolve="threadCountExpression" />
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="3clFbJ" id="3gm$B1UqIhI" role="3cqZAp">
+        <node concept="22lmx$" id="3gm$B1UqIhJ" role="3clFbw">
+          <node concept="2OqwBi" id="3gm$B1UqIhK" role="3uHU7B">
+            <node concept="37vLTw" id="3gm$B1UqIhL" role="2Oq$k0">
+              <ref role="3cqZAo" node="3gm$B1UqIhD" resolve="threads" />
+            </node>
+            <node concept="3w_OXm" id="3gm$B1UqIhM" role="2OqNvi" />
+          </node>
+          <node concept="2OqwBi" id="3gm$B1UqIhN" role="3uHU7w">
+            <node concept="2OqwBi" id="3gm$B1UqIhO" role="2Oq$k0">
+              <node concept="2OqwBi" id="3gm$B1UqIhP" role="2Oq$k0">
+                <node concept="37vLTw" id="3gm$B1UqIhQ" role="2Oq$k0">
+                  <ref role="3cqZAo" node="3gm$B1UqIhD" resolve="threads" />
+                </node>
+                <node concept="3Tsc0h" id="3gm$B1UqIhR" role="2OqNvi">
+                  <ref role="3TtcxE" to="3ior:4gdvEeQzbDb" resolve="parts" />
+                </node>
+              </node>
+              <node concept="v3k3i" id="3gm$B1UqIhS" role="2OqNvi">
+                <node concept="chp4Y" id="3gm$B1UqIhT" role="v3oSu">
+                  <ref role="cht4Q" to="3ior:4gdvEeQyRO1" resolve="BuildVarRefStringPart" />
+                </node>
+              </node>
+            </node>
+            <node concept="3GX2aA" id="3gm$B1UqIhU" role="2OqNvi" />
+          </node>
+        </node>
+        <node concept="3clFbS" id="3gm$B1UqIhV" role="3clFbx">
+          <node concept="3cpWs6" id="3gm$B1UqIhW" role="3cqZAp" />
+        </node>
+      </node>
+      <node concept="3cpWs8" id="3gm$B1UqIhX" role="3cqZAp">
+        <node concept="3cpWsn" id="3gm$B1UqIhY" role="3cpWs9">
+          <property role="TrG5h" value="value" />
+          <node concept="17QB3L" id="3gm$B1UqIhZ" role="1tU5fm" />
+          <node concept="2OqwBi" id="3gm$B1UqIi0" role="33vP2m">
+            <node concept="37vLTw" id="3gm$B1UqIi1" role="2Oq$k0">
+              <ref role="3cqZAo" node="3gm$B1UqIhD" resolve="threads" />
+            </node>
+            <node concept="3zqWPK" id="3gm$B1UqIi2" role="2OqNvi">
+              <ref role="37wK5l" to="vbkb:3NagsOfTioI" resolve="getText" />
+              <node concept="10Nm6u" id="3gm$B1UqIi3" role="37wK5m" />
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="3cpWs8" id="3gm$B1Uuvn5" role="3cqZAp">
+        <node concept="3cpWsn" id="3gm$B1Uuvn4" role="3cpWs9">
+          <property role="TrG5h" value="threadCount" />
+          <node concept="10Oyi0" id="3gm$B1Uuvn6" role="1tU5fm" />
+        </node>
+      </node>
+      <node concept="3J1_TO" id="3gm$B1Uuvnr" role="3cqZAp">
+        <node concept="3uVAMA" id="3gm$B1Uuvns" role="1zxBo5">
+          <node concept="3clFbS" id="3gm$B1Uuvnl" role="1zc67A">
+            <node concept="3clFbF" id="3gm$B1Uuvnm" role="3cqZAp">
+              <node concept="37vLTI" id="3gm$B1Uuvnn" role="3clFbG">
+                <node concept="37vLTw" id="3gm$B1Uuvno" role="37vLTJ">
+                  <ref role="3cqZAo" node="3gm$B1Uuvn4" resolve="threadCount" />
+                </node>
+                <node concept="1ZRNhn" id="3gm$B1Uuvnp" role="37vLTx">
+                  <node concept="3cmrfG" id="3gm$B1Uuvnq" role="2$L3a6">
+                    <property role="3cmrfH" value="1" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+          <node concept="XOnhg" id="3gm$B1Uuvnh" role="1zc67B">
+            <property role="TrG5h" value="ignored" />
+            <node concept="nSUau" id="3gm$B1Uuvnj" role="1tU5fm">
+              <node concept="3uibUv" id="3gm$B1Uuvni" role="nSUat">
+                <ref role="3uigEE" to="wyt6:~NumberFormatException" resolve="NumberFormatException" />
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbS" id="3gm$B1Uuvn8" role="1zxBo7">
+          <node concept="3clFbF" id="3gm$B1Uuvn9" role="3cqZAp">
+            <node concept="37vLTI" id="3gm$B1Uuvna" role="3clFbG">
+              <node concept="37vLTw" id="3gm$B1Uuvnb" role="37vLTJ">
+                <ref role="3cqZAo" node="3gm$B1Uuvn4" resolve="threadCount" />
+              </node>
+              <node concept="3K4zz7" id="3gm$B1Uuvng" role="37vLTx">
+                <node concept="2OqwBi" id="3gm$B1UuvnK" role="3K4Cdx">
+                  <node concept="37vLTw" id="3gm$B1Uuvnt" role="2Oq$k0">
+                    <ref role="3cqZAo" node="3gm$B1UqIhY" resolve="value" />
+                  </node>
+                  <node concept="liA8E" id="3gm$B1UuvnL" role="2OqNvi">
+                    <ref role="37wK5l" to="wyt6:~String.isEmpty()" resolve="isEmpty" />
+                  </node>
+                </node>
+                <node concept="3cmrfG" id="3gm$B1Uuvnd" role="3K4E3e">
+                  <property role="3cmrfH" value="0" />
+                </node>
+                <node concept="2YIFZM" id="3gm$B1Uuvnv" role="3K4GZi">
+                  <ref role="1Pybhc" to="wyt6:~Integer" resolve="Integer" />
+                  <ref role="37wK5l" to="wyt6:~Integer.parseInt(java.lang.String)" resolve="parseInt" />
+                  <node concept="37vLTw" id="3gm$B1Uuvnw" role="37wK5m">
+                    <ref role="3cqZAo" node="3gm$B1UqIhY" resolve="value" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="3clFbJ" id="3gm$B1UqIi4" role="3cqZAp">
+        <node concept="3eOVzh" id="3gm$B1Uuw7i" role="3clFbw">
+          <node concept="37vLTw" id="3gm$B1Uuw7j" role="3uHU7B">
+            <ref role="3cqZAo" node="3gm$B1Uuvn4" resolve="threadCount" />
+          </node>
+          <node concept="3cmrfG" id="3gm$B1Uuw7k" role="3uHU7w">
+            <property role="3cmrfH" value="0" />
+          </node>
+        </node>
+        <node concept="3clFbS" id="3gm$B1UqIif" role="3clFbx">
+          <node concept="2MkqsV" id="3gm$B1UqIig" role="3cqZAp">
+            <node concept="37vLTw" id="3gm$B1UqIih" role="1urrMF">
+              <ref role="3cqZAo" node="3gm$B1UqIhD" resolve="threads" />
+            </node>
+            <node concept="Xl_RD" id="3gm$B1UqIii" role="2MkJ7o">
+              <property role="Xl_RC" value="Thread count must be a non-negative integer" />
+            </node>
+          </node>
+        </node>
+      </node>
     </node>
   </node>
 </model>

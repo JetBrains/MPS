@@ -10,6 +10,7 @@ import org.jetbrains.mps.openapi.model.SNode;
 import jetbrains.mps.smodel.runtime.CheckingNodeContext;
 import jetbrains.mps.lang.smodel.generator.smodelAdapter.SPropertyOperations;
 import jetbrains.mps.smodel.SNodePointer;
+import com.intellij.openapi.util.text.StringUtil;
 import org.jetbrains.mps.openapi.language.SConcept;
 import jetbrains.mps.smodel.adapter.structure.MetaAdapterFactory;
 import org.jetbrains.mps.openapi.language.SProperty;
@@ -26,14 +27,14 @@ public class BwfParallel_Constraints extends BaseConstraintsDescriptor {
     }
     @Override
     public boolean validateValue(SNode node, Object propertyValue, CheckingNodeContext checkingNodeContext) {
-      boolean result = staticValidateProperty(node, SPropertyOperations.castInteger(propertyValue));
+      boolean result = staticValidateProperty(node, SPropertyOperations.castString(propertyValue));
       if (!(result) && checkingNodeContext != null) {
         checkingNodeContext.setBreakingNode(new SNodePointer("r:8c3c79a2-2377-4680-a62f-78d39fdded56(jetbrains.mps.build.workflow.constraints)", "2597035710106934753"));
       }
       return result;
     }
-    private static boolean staticValidateProperty(SNode node, int propertyValue) {
-      return propertyValue >= 0;
+    private static boolean staticValidateProperty(SNode node, String propertyValue) {
+      return propertyValue == null || propertyValue.isEmpty() || propertyValue.contains("${") || StringUtil.parseInt(propertyValue, -1) >= 0;
     }
   }
 

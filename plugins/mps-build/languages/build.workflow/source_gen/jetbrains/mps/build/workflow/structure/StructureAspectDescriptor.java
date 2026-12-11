@@ -348,7 +348,7 @@ public class StructureAspectDescriptor extends BaseStructureAspectDescriptor {
     b.super_(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2670d5989d5b4a1bL);
     b.origin("r:ed179f4d-7cf2-479d-8348-50c1fc63b96a(jetbrains.mps.build.workflow.structure)/3296459734824440496");
     b.version(3);
-    b.property("threadCount", 0x240a8637f9d9549cL).type(PrimitiveTypeId.INTEGER).origin("2597035710105605276").done();
+    b.property("threadCount", 0x240a8637f9d9549cL).type(PrimitiveTypeId.STRING).origin("2597035710105605276").done();
     b.aggregate("branches", 0x2dbf60a9d696d2b2L).target(0x698a8d22a10447a0L, 0xba8d10e3ec237f13L, 0x2d02ef34bac21f4L).optional(true).ordered(true).multiple(true).origin("3296459734824440498").done();
     return b.create();
   }
