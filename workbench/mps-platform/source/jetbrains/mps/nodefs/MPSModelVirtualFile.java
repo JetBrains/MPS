@@ -74,6 +74,13 @@ public final class MPSModelVirtualFile extends VirtualFile implements VirtualFil
     });
   }
 
+  /**
+   * @return {@code true} if this file was created for a path that did not resolve and no repository adopted it yet
+   */
+  /*package*/ boolean isPending() {
+    return myRepoFiles.forUnknownFiles();
+  }
+
   /*package*/ void adopted(@NotNull SModel model, RepositoryVirtualFiles properOwner) {
     assert myRepoFiles != properOwner;
     myRepoFiles.forgetMe(this);

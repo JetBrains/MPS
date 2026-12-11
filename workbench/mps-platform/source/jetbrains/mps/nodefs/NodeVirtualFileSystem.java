@@ -27,6 +27,7 @@ import com.intellij.util.messages.MessageBus;
 import com.intellij.util.messages.Topic;
 import jetbrains.mps.core.platform.Platform;
 import jetbrains.mps.ide.MPSCoreComponents;
+import jetbrains.mps.logging.Logger;
 import jetbrains.mps.smodel.MPSModuleRepository;
 import jetbrains.mps.smodel.ModelAccessHelper;
 import jetbrains.mps.smodel.RepoListenerRegistrar;
@@ -54,9 +55,9 @@ import org.jetbrains.mps.openapi.module.SRepositoryContentAdapter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -65,6 +66,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class NodeVirtualFileSystem extends VirtualFileSystem implements Disposable {
+  private static final Logger LOG = Logger.getLogger(NodeVirtualFileSystem.class);
+
   /**
    * Custom notification topic for events from this FS. We use it instead of VirtualFileManager.VFS_CHANGES to deal with
    * {@link com.intellij.openapi.command.impl.FileUndoProvider} invalidating undo actions for any beforeFileDeleted event from an FS which is not
@@ -184,33 +187,77 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
   @Hack
   @Internal
   public void internalHandleUnresolvedFiles() {
-    ArrayList<VFSNotifier> notifiers = new ArrayList<>();
-    List<RepositoryVirtualFiles> repositories;
+    List<RepositoryVirtualFiles> projectFiles;
     synchronized (myRepoVFLock) {
-      repositories = new ArrayList<>(myPerRepositoryFiles);
+      // only project repositories adopt files of editors restored before the project was up; e.g. a repository of a VCS diff dialog shall not
+      projectFiles = myPerRepositoryFiles.stream().filter(RepositoryVirtualFiles::forProject).toList();
     }
-    for (RepositoryVirtualFiles repoFiles : repositories) {
+    final List<VirtualFile> candidates = myUnresolvedFiles.getUnresolvedFiles();
+    if (projectFiles.isEmpty() || candidates.isEmpty()) {
+      return;
+    }
+    LinkedHashSet<VFSNotifier> notifiers = new LinkedHashSet<>();
+    ArrayList<Runnable> callbacks = new ArrayList<>();
+    for (RepositoryVirtualFiles repoFiles : projectFiles) {
       // Keep lock ordering: always ReadAccess => myRepoVFLock to avoid deadlocks
       repoFiles.getRepository().getModelAccess().runReadAction(() -> {
-        ArrayList<VirtualFile> adopted = new ArrayList<>();
-        ArrayList<VirtualFile> unresolved = new ArrayList<>();
+        RepositoryVirtualFiles.Adoption adoption = new RepositoryVirtualFiles.Adoption();
         synchronized (myRepoVFLock) {
-          myUnresolvedFiles.adoptFilesIfResolve(repoFiles, adopted, unresolved);
-          // we send notification about MPSNodeVirtualFiles only
-          List<MPSNodeVirtualFile> adoptedNodes = adopted.stream().filter(MPSNodeVirtualFile.class::isInstance).map(MPSNodeVirtualFile.class::cast).toList();
-          List<MPSNodeVirtualFile> unresolvedNodes = unresolved.stream().filter(MPSNodeVirtualFile.class::isInstance).map(MPSNodeVirtualFile.class::cast).toList();
-          if (!adoptedNodes.isEmpty() || !unresolvedNodes.isEmpty()) {
-            VFSNotifier notifier = repoFiles.getNotifier(new VFSNotifier(repoFiles));
-            notifier.changed(adoptedNodes);
-            // For files left unresolved (not adopted), report them as 'deleted' (e.g., temp/transient files on re-open)
-            //          System.out.printf("Reporting %d unresolved files as deleted: %s\n", unresolvedNodes.size(), unresolvedNodes.stream().map(MPSNodeVirtualFile::getName).toList());
-            notifier.deleted(unresolvedNodes);
-            notifiers.add(notifier);
+          if (!myPerRepositoryFiles.contains(repoFiles)) {
+            return;
           }
+          myUnresolvedFiles.adoptFilesIfResolve(repoFiles, adoption);
+          registerAdoption(repoFiles, adoption, notifiers);
         }
+        callbacks.addAll(adoption.getCallbacks());
       });
     }
+    // Files no repository could adopt are reported as 'deleted' (e.g., temp/transient files on re-open), once all repositories had their chance.
+    // They stay re-adoptable, in case another project comes up later.
+    final RepositoryVirtualFiles reporter = projectFiles.get(projectFiles.size() - 1);
+    reporter.getRepository().getModelAccess().runReadAction(() -> {
+      synchronized (myRepoVFLock) {
+        // we send notification about MPSNodeVirtualFiles only
+        List<MPSNodeVirtualFile> unresolvedNodes = candidates.stream().filter(MPSNodeVirtualFile.class::isInstance).map(MPSNodeVirtualFile.class::cast)
+                                                             .filter(MPSNodeVirtualFile::isPending).toList();
+        if (!unresolvedNodes.isEmpty()) {
+          VFSNotifier notifier = reporter.getNotifier(new VFSNotifier(reporter));
+          notifier.deleted(unresolvedNodes);
+          notifiers.add(notifier);
+        }
+      }
+    });
     notifiers.forEach(VFSNotifier::execute);
+    runCallbacks(callbacks);
+  }
+
+  /**
+   * Runs adoption callbacks, logging failures so the remaining callbacks still run.
+   */
+  private static void runCallbacks(List<Runnable> callbacks) {
+    for (Runnable callback : callbacks) {
+      try {
+        callback.run();
+      } catch (VirtualMachineError e) {
+        throw e;
+      } catch (Throwable t) {
+        LOG.error("Failed to notify that an adopted file is ready", t);
+      }
+    }
+  }
+
+  /**
+   * Registers notifications about what an adoption did: adopted files changed, replaced files deleted (which closes their editors and invalidates them).
+   * Expects model read and myRepoVFLock, like the adoption itself, so that the notifier can not run in between.
+   */
+  private void registerAdoption(RepositoryVirtualFiles repoFiles, RepositoryVirtualFiles.Adoption adoption, Collection<VFSNotifier> notifiers) {
+    if (adoption.getAdopted().isEmpty() && adoption.getRetired().isEmpty()) {
+      return;
+    }
+    VFSNotifier notifier = repoFiles.getNotifier(new VFSNotifier(repoFiles));
+    notifier.changed(adoption.getAdopted());
+    notifier.deleted(adoption.getRetired());
+    notifiers.add(notifier);
   }
 
   public MPSNodeVirtualFile getFileFor(@NotNull SRepository repository, @NotNull final SNode node) {
@@ -265,41 +312,44 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
   public VirtualFile findFileByPath(final @NotNull @NonNls String path) {
     final VirtualFile vf = myUnresolvedFiles.findFileByPath(path, false);
     for (RepositoryVirtualFiles rvf : myPerRepositoryFiles) { // going by snapshot here and checking all persisted repositories
-      VirtualFile file = new ModelAccessHelper(rvf.getRepository()).runReadAction(() -> {
-        synchronized (myRepoVFLock) {
-          if (myPerRepositoryFiles.contains(rvf)) { // double check
-            return rvf.findFileByPath(path, vf);
-          }
-          return null;
-        }
-      });
+      if (vf != null && !rvf.forProject()) {
+        // a file waiting for its path to resolve is for a project repository (or the global one, below) to adopt, see internalHandleUnresolvedFiles()
+        continue;
+      }
+      VirtualFile file = findFileByPath(rvf, path, vf, true);
       if (file != null) {
-        if (vf != null) {
-          //noinspection UseVirtualFileEquals
-          assert vf == file;
-          if (file instanceof MPSNodeVirtualFile nvf) {
-            VFSNotifier notifier = rvf.getNotifier(new VFSNotifier(rvf));
-            notifier.changed(Collections.singleton(nvf));
-            notifier.execute();
-          }
-        }
         return file;
       }
     }
-    VirtualFile globalFile = new ModelAccessHelper(myGlobalRepoFiles.getRepository()).runReadAction(() -> myGlobalRepoFiles.findFileByPath(path, vf));
+    VirtualFile globalFile = findFileByPath(myGlobalRepoFiles, path, vf, false);
     if (globalFile != null) {
-      if (vf != null) {
-        //noinspection UseVirtualFileEquals
-        assert vf == globalFile;
-        if (globalFile instanceof MPSNodeVirtualFile nvf) {
-          VFSNotifier notifier = myGlobalRepoFiles.getNotifier(new VFSNotifier(myGlobalRepoFiles));
-          notifier.changed(Collections.singleton(nvf));
-          notifier.execute();
-        }
-      }
       return globalFile;
     }
     return vf != null ? vf : myUnresolvedFiles.findFileByPath(path, true);
+  }
+
+  /**
+   * @param registered {@code true} if repoFiles comes from myPerRepositoryFiles, and is to be checked to be still there
+   * @return the file of the path in the repository, adopting instanceToAdopt if not null, see {@link RepositoryVirtualFiles#findFileByPath(String, VirtualFile, RepositoryVirtualFiles.Adoption)}
+   */
+  @Nullable
+  private VirtualFile findFileByPath(RepositoryVirtualFiles repoFiles, String path, @Nullable VirtualFile instanceToAdopt, boolean registered) {
+    LinkedHashSet<VFSNotifier> notifiers = new LinkedHashSet<>();
+    RepositoryVirtualFiles.Adoption adoption = new RepositoryVirtualFiles.Adoption();
+    // Keep lock ordering: always ReadAccess => myRepoVFLock to avoid deadlocks
+    VirtualFile file = new ModelAccessHelper(repoFiles.getRepository()).runReadAction(() -> {
+      synchronized (myRepoVFLock) {
+        if (registered && !myPerRepositoryFiles.contains(repoFiles)) { // double check
+          return null;
+        }
+        VirtualFile rv = repoFiles.findFileByPath(path, instanceToAdopt, adoption);
+        registerAdoption(repoFiles, adoption, notifiers);
+        return rv;
+      }
+    });
+    notifiers.forEach(VFSNotifier::execute);
+    runCallbacks(adoption.getCallbacks());
+    return file;
   }
 
   @NotNull

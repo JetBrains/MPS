@@ -18,6 +18,7 @@ package jetbrains.mps.nodefs;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import jetbrains.mps.ide.vfs.FileSystemBridge;
+import jetbrains.mps.logging.Logger;
 import jetbrains.mps.project.MPSProject;
 import jetbrains.mps.vfs.IFile;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +31,7 @@ import org.jetbrains.mps.openapi.module.SRepository;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,6 +44,7 @@ import java.util.concurrent.atomic.AtomicMarkableReference;
  * @since 3.4
  */
 final class RepositoryVirtualFiles {
+  private static final Logger LOG = Logger.getLogger(RepositoryVirtualFiles.class);
   private final NodeVirtualFileSystem myFileSystem;
   private final SRepository myRepository;
   private final Map<SNodeReference, MPSNodeVirtualFile> myVirtualFiles = new ConcurrentHashMap<>();
@@ -49,6 +52,7 @@ final class RepositoryVirtualFiles {
   private final NiceReferenceSerializer myPathFacility;
   private final FileSystemBridge myFileBridge;
   private final boolean myForUnknownFiles;
+  private final boolean myForProject;
 
   /*package*/ RepositoryVirtualFiles(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull SRepository repository) {
     this(mpsFileSystem, repository, false);
@@ -60,6 +64,7 @@ final class RepositoryVirtualFiles {
     myPathFacility = new NiceReferenceSerializer(repository);
     myFileBridge = new LocalFSOnly();
     myForUnknownFiles = forUnknownFiles;
+    myForProject = false;
   }
 
   /*package*/ RepositoryVirtualFiles(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull MPSProject mpsProject) {
@@ -68,6 +73,7 @@ final class RepositoryVirtualFiles {
     myPathFacility = new NiceReferenceSerializer(myRepository);
     myFileBridge = mpsProject.getFileSystem();
     myForUnknownFiles = false;
+    myForProject = true;
   }
 
   /**
@@ -107,40 +113,42 @@ final class RepositoryVirtualFiles {
     return myForUnknownFiles;
   }
 
+  /**
+   * @return {@code true} for the files of a project's repository; only these adopt files of editors restored before the project was up
+   */
+  /*package*/ boolean forProject() {
+    return myForProject;
+  }
+
   public Optional<MPSNodeVirtualFile> lookupFileFor(@NotNull final SNodeReference nodePointer) {
-    if (hasVirtualFileFor(nodePointer)) {
-      return Optional.of(getVirtualFile(nodePointer));
-    }
-    return Optional.empty();
+    return Optional.ofNullable(getVirtualFile(nodePointer));
   }
 
   public MPSNodeVirtualFile getFileFor(@NotNull final SNodeReference nodePointer) {
-    if (hasVirtualFileFor(nodePointer)) {
-      return getVirtualFile(nodePointer);
+    MPSNodeVirtualFile existing = getVirtualFile(nodePointer);
+    if (existing != null) {
+      return existing;
     }
-
+    // Not computeIfAbsent(): the constructor takes model read, which shall not happen inside the map's lock.
+    // Another thread may map a file meanwhile (e.g. an adoption, see #findFileByPath(String, VirtualFile, Adoption)), and the file in the map wins.
     MPSNodeVirtualFile vf = new MPSNodeVirtualFile(nodePointer, this);
-    myVirtualFiles.put(nodePointer, vf);
-    return vf;
+    MPSNodeVirtualFile mapped = myVirtualFiles.putIfAbsent(nodePointer, vf);
+    return mapped != null ? mapped : vf;
   }
 
   public MPSModelVirtualFile getFileFor(@NotNull final SModelReference modelReference) {
-    if (myModelVirtualFiles.containsKey(modelReference)) {
-      return myModelVirtualFiles.get(modelReference);
+    MPSModelVirtualFile existing = myModelVirtualFiles.get(modelReference);
+    if (existing != null) {
+      return existing;
     }
-
+    // see getFileFor(SNodeReference) for why not computeIfAbsent()
     final MPSModelVirtualFile vf = new MPSModelVirtualFile(modelReference, this);
-    myModelVirtualFiles.put(modelReference, vf);
-
-    return vf;
+    MPSModelVirtualFile mapped = myModelVirtualFiles.putIfAbsent(modelReference, vf);
+    return mapped != null ? mapped : vf;
   }
 
   /*package*/ boolean hasVirtualFileFor(SNodeReference nodePointer) {
     return myVirtualFiles.containsKey(nodePointer);
-  }
-
-  private boolean hasVirtualFileFor(SModelReference nodePointer) {
-    return myModelVirtualFiles.containsKey(nodePointer);
   }
 
   /**
@@ -162,8 +170,9 @@ final class RepositoryVirtualFiles {
     return rv;
   }
 
-  /*package*/ void forgetVirtualFile(SNodeReference nodeRef) {
-    myVirtualFiles.remove(nodeRef);
+  /*package*/ void forgetVirtualFile(SNodeReference nodeRef, MPSNodeVirtualFile vf) {
+    // vf may be no longer the file of the node, e.g. if an adopted file took its place
+    myVirtualFiles.remove(nodeRef, vf);
   }
 
   /*package*/ void remindVirtualFile(SNodeReference nodePointer, MPSNodeVirtualFile vf) {
@@ -187,16 +196,35 @@ final class RepositoryVirtualFiles {
 
   /*package*/ void forgetMe(MPSNodeVirtualFile vf) {
     assert myForUnknownFiles : "method intended solely for specific scenario";
-    myUnresolvedFiles.remove(vf.getPath());
+    myUnresolvedFiles.remove(vf.getPath(), vf);
   }
 
   /*package*/ void forgetMe(MPSModelVirtualFile vf) {
     assert myForUnknownFiles : "method intended solely for specific scenario";
-    myUnresolvedFiles.remove(vf.getPath());
+    myUnresolvedFiles.remove(vf.getPath(), vf);
   }
 
+  /**
+   * @return snapshot of files {@linkplain #findFileByPath(String, boolean) created} for paths that did not resolve, which no repository adopted yet
+   */
+  /*package*/ List<VirtualFile> getUnresolvedFiles() {
+    assert myForUnknownFiles : "method intended solely for specific scenario";
+    return new ArrayList<>(myUnresolvedFiles.values());
+  }
+
+  /**
+   * Finds the file for the path, if it resolves in this repository.
+   * <p>
+   * With {@code instanceToAdopt}, a file still waiting for its path to resolve (see {@link #findFileByPath(String, boolean)}), the found node or model
+   * gets that very file instance, even if this container has handed out another file for it meanwhile (e.g. to the Project View, MPS-40600). The other
+   * file is replaced and reported in {@code adoption} for the caller to {@linkplain MPSNodeVirtualFile#invalidate() retire} it. Callers adopt under
+   * model read and the file system lock, so that a file is adopted only once.
+   *
+   * @return {@code instanceToAdopt} if adopted or already the file of the node/model, the existing or a new file of the node/model if no instance to adopt
+   * was supplied, or {@code null} if the path does not resolve or {@code instanceToAdopt} has been adopted by another repository.
+   */
   @Nullable
-  /*package*/ VirtualFile findFileByPath(final @NotNull String path, final @Nullable VirtualFile instanceToAdopt) {
+  /*package*/ VirtualFile findFileByPath(final @NotNull String path, final @Nullable VirtualFile instanceToAdopt, @NotNull Adoption adoption) {
     assert !forUnknownFiles();
     try {
       if (path.startsWith(MPSNodeVirtualFile.NODE_PREFIX)) {
@@ -204,25 +232,43 @@ final class RepositoryVirtualFiles {
         if (node == null) {
           return null;
         }
+        final SNodeReference nodeRef = node.getReference();
         if (instanceToAdopt instanceof MPSNodeVirtualFile nvf) {
-          assert !hasVirtualFileFor(node.getReference());
-          myVirtualFiles.put(node.getReference(), nvf);
-          nvf.adopted(node, this);
+          if (getVirtualFile(nodeRef) == nvf) {
+            return nvf;
+          }
+          if (!nvf.isPending()) {
+            return null;
+          }
+          // adopted() first: if it fails, the file stays pending and the map intact
+          adoption.myCallbacks.addAll(nvf.adopted(node, this));
+          MPSNodeVirtualFile replaced = myVirtualFiles.put(nodeRef, nvf);
+          if (replaced != null && replaced != nvf) {
+            adoption.myRetired.add(replaced);
+          }
+          adoption.myAdopted.add(nvf);
           return nvf;
         }
-        return getFileFor(node.getReference());
+        return getFileFor(nodeRef);
       } else if (path.startsWith(MPSModelVirtualFile.MODEL_PREFIX)) {
         SModel model = getPathFacility().deserializeModel(path.substring(MPSModelVirtualFile.MODEL_PREFIX.length()));
         if (model == null) {
           return null;
         }
+        final SModelReference modelRef = model.getReference();
         if (instanceToAdopt instanceof MPSModelVirtualFile mvf) {
-          assert !hasVirtualFileFor(model.getReference());
-          myModelVirtualFiles.put(model.getReference(), mvf);
+          if (myModelVirtualFiles.get(modelRef) == mvf) {
+            return mvf;
+          }
+          if (!mvf.isPending()) {
+            return null;
+          }
           mvf.adopted(model, this);
+          // a model file handed out meanwhile is simply replaced, there are no editors for model files
+          myModelVirtualFiles.put(modelRef, mvf);
           return mvf;
         }
-        return getFileFor(model.getReference());
+        return getFileFor(modelRef);
       }
     } catch (IllegalArgumentException e) {
       // ignore, parse model ref exception
@@ -230,18 +276,52 @@ final class RepositoryVirtualFiles {
     return null;
   }
 
-  /*package*/ void adoptFilesIfResolve(@NotNull final RepositoryVirtualFiles repoFiles, @NotNull Collection<VirtualFile> adopted, @NotNull Collection<VirtualFile> unresolved) {
+  /**
+   * Adopts the files of this container whose paths resolve in {@code repoFiles}. Expects model read of {@code repoFiles} and the file system lock.
+   */
+  /*package*/ void adoptFilesIfResolve(@NotNull final RepositoryVirtualFiles repoFiles, @NotNull Adoption adoption) {
     assert forUnknownFiles();
     repoFiles.getRepository().getModelAccess().checkReadAccess();
     // need a copy as findFileByPath() -> adopted() may change myUnresolvedFiles
-    final ArrayList<VirtualFile> toCheck = new ArrayList<>(myUnresolvedFiles.values());
-    for (VirtualFile vf : toCheck) {
-      // != null return value indicates vf has been 'adopted' by the new RVF
-      if (repoFiles.findFileByPath(vf.getPath(), vf) != null) {
-        adopted.add(vf);
-      } else {
-        unresolved.add(vf);
+    for (VirtualFile vf : getUnresolvedFiles()) {
+      try {
+        repoFiles.findFileByPath(vf.getPath(), vf, adoption);
+      } catch (VirtualMachineError e) {
+        throw e;
+      } catch (Throwable t) {
+        // one file shall not keep the other ones from adoption (MPS-40600)
+        LOG.error("Failed to adopt file " + vf.getPath(), t);
       }
+    }
+  }
+
+  /**
+   * What {@link #findFileByPath(String, VirtualFile, Adoption)} did with files to adopt, for the caller to notify about.
+   */
+  /*package*/ static final class Adoption {
+    private final List<MPSNodeVirtualFile> myAdopted = new ArrayList<>();
+    private final List<MPSNodeVirtualFile> myRetired = new ArrayList<>();
+    private final List<Runnable> myCallbacks = new ArrayList<>();
+
+    /**
+     * @return adopted node files, to report as changed
+     */
+    /*package*/ List<MPSNodeVirtualFile> getAdopted() {
+      return myAdopted;
+    }
+
+    /**
+     * @return node files replaced by adopted ones, to report as deleted
+     */
+    /*package*/ List<MPSNodeVirtualFile> getRetired() {
+      return myRetired;
+    }
+
+    /**
+     * @return callbacks of adopted files, to run outside of model access and the file system lock
+     */
+    /*package*/ List<Runnable> getCallbacks() {
+      return myCallbacks;
     }
   }
 

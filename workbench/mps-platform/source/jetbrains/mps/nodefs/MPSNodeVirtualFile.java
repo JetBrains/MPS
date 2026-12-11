@@ -44,6 +44,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 
 // FWIW, seems there's no reason to implement IdeDocumentHistoryImpl.OptionallyIncluded, as it seems to affect editor navigation b/w commands
@@ -66,7 +68,8 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
   private boolean myValid = true;
   // true if this file is for a node from a transient model or module
   private boolean myForTransientNode = true;
-  private Runnable myWhenReady;
+  // guarded by this, together with the switch of myRepoFiles from the container of unknown files in adopted()
+  private final List<Runnable> myWhenReady = new ArrayList<>();
 
   MPSNodeVirtualFile(@NotNull SNodeReference nodePointer, @NotNull RepositoryVirtualFiles vfs) {
     myNode = nodePointer;
@@ -115,32 +118,64 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
     });
   }
 
-  /*
-   * mechanism gor MPSFileNodeEditor to get notified once the file is ready to be used in UI,
-   * independent of regular node change or VF change notifications (which get tricky for files that change state internally)
+  /**
+   * Registers a callback to run on adoption, in the adopting thread after it releases its model read and file system lock.
+   * Lets MPSFileNodeEditor learn the file is ready independent of regular node or VF change notifications, which get tricky
+   * for files that change state internally. Several editors may wait for the same file (MPS-40600), e.g. a temporary one
+   * of the Structure tool window.
+   *
+   * @return {@code true} if the file is pending and the callback was registered, {@code false} if the file is already ready
    */
   @Hack
   @Internal
-  public void whenReady(@NotNull Runnable runnable) {
-    if (myRepoFiles.forUnknownFiles()) {
-      myWhenReady = runnable;
-    } else {
-      runnable.run();
+  public boolean internalAddReadyCallbackIfPending(@NotNull Runnable runnable) {
+    synchronized (this) {
+      if (isPending()) {
+        myWhenReady.add(runnable);
+        return true;
+      }
+      return false;
     }
   }
 
-  /*package*/ void adopted(@NotNull SNode node, @NotNull RepositoryVirtualFiles properOwner) {
+  /**
+   * Removes a callback that is still waiting for adoption.
+   */
+  @Internal
+  public void internalRemoveReadyCallback(@NotNull Runnable runnable) {
+    synchronized (this) {
+      myWhenReady.remove(runnable);
+    }
+  }
+
+  /**
+   * @return {@code true} if this file was created for a path that did not resolve and no repository adopted it yet
+   */
+  /*package*/ boolean isPending() {
+    return myRepoFiles.forUnknownFiles();
+  }
+
+  /**
+   * @return {@linkplain #internalAddReadyCallbackIfPending(Runnable) callbacks} to run after releasing model access and locks
+   */
+  /*package*/ List<Runnable> adopted(@NotNull SNode node, @NotNull RepositoryVirtualFiles properOwner) {
     assert myRepoFiles != properOwner;
-    myRepoFiles.forgetMe(this);
-    myRepoFiles = properOwner;
-    myNode = node.getReference();
-    // here I assume we never adopt a node from transient module, and don't care to update presentation name
-    myForTransientNode = false;
-    myName = myPresentationName = String.valueOf(node.getPresentation());
-    myTimeStamp = node.getModel().getSource().getTimestamp();
-    myValid = true;
-    if (myWhenReady != null) {
-      myWhenReady.run();
+    // evaluate first what may fail, not to leave the file half-adopted
+    final SNodeReference nodeRef = node.getReference();
+    final String name = String.valueOf(node.getPresentation());
+    final long timeStamp = node.getModel().getSource().getTimestamp();
+    synchronized (this) {
+      myRepoFiles.forgetMe(this);
+      myRepoFiles = properOwner;
+      myNode = nodeRef;
+      // here I assume we never adopt a node from transient module, and don't care to update presentation name
+      myForTransientNode = false;
+      myName = myPresentationName = name;
+      myTimeStamp = timeStamp;
+      myValid = true;
+      List<Runnable> callbacks = new ArrayList<>(myWhenReady);
+      myWhenReady.clear();
+      return callbacks;
     }
   }
 
@@ -291,7 +326,7 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
       }
       return;
     }
-    myRepoFiles.forgetVirtualFile(myNode);
+    myRepoFiles.forgetVirtualFile(myNode, this);
     myValid = false;
   }
 

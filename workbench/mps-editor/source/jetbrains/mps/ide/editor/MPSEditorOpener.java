@@ -247,6 +247,8 @@ public class MPSEditorOpener {
     FileEditorManager editorManager = FileEditorManager.getInstance(myProject.getProject());
     FileEditor fileEditor = editorManager.openFile(file, focus, true)[0];
     MPSFileNodeEditor fileNodeEditor = (MPSFileNodeEditor) fileEditor;
+    // MPS-40600: an editor restored before its node was available may still wait for the node editor, which is scheduled once its file got adopted
+    fileNodeEditor.internalInitIfWaiting();
     return fileNodeEditor.getNodeEditor();
   }
 
