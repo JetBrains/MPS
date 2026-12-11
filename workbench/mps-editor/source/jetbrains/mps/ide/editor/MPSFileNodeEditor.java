@@ -71,6 +71,8 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
   private boolean myDisposed = false;
   // See: https://youtrack.jetbrains.com/issue/MPS-24409
   private EditorState myDelayedState = null;
+  // state the platform supplied before myNodeEditor got created (MPS-39859), applied once the file is ready
+  private EditorState myPendingState = null;
   private boolean mySelected;
   // the same instance to cancel in dispose()
   private final Runnable myWhenFileReady = () -> initializeWhenReady(true);
@@ -161,10 +163,18 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
 
   @Override
   public void setState(final @NotNull FileEditorState state) {
-    if (myNodeEditor == null || !(state instanceof MPSEditorStateWrapper)) {
+    if (!(state instanceof MPSEditorStateWrapper)) {
       return;
     }
     final MPSEditorStateWrapper wrapper = (MPSEditorStateWrapper) state;
+    if (myNodeEditor == null) {
+      // MPS-39859: on project reopen, the file of a project node is a stub until its model is loaded,
+      // and the platform restores editor state before initIfWaiting() runs. Keep it for initIfWaiting().
+      if (wrapper.getLevel() != FileEditorStateLevel.UNDO) {
+        myPendingState = wrapper.getEditorState();
+      }
+      return;
+    }
     setState(wrapper.getEditorState(), wrapper.getLevel() == FileEditorStateLevel.UNDO);
   }
 
@@ -304,7 +314,8 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
 
     // TabbedEditor.showNode() must be called as a last step to show the content (as MPSEditorOpener.openEditor does).
     // Note: Maybe put this directly into TabbedEditor constructor instead of relying on external call?
-    if (myNodeEditor.isTabbed()) {
+    // Unless the state above has shown a node already (e.g. a restored aspect tab, MPS-39859), which we shall not override.
+    if (myNodeEditor.isTabbed() && myNodeEditor.getCurrentlyEditedNode() == null) {
       myNodeEditor.showNode(myFile.getNode(), false);
     }
   }
@@ -334,7 +345,11 @@ public class MPSFileNodeEditor extends UserDataHolderBase implements DocumentsEd
       if (myNodeEditor != null) {
         return false;
       }
-      recreateEditor(null);
+      recreateEditor(myPendingState);
+      if (myNodeEditor != null) {
+        // clear state we've recorded for later use only when editor creation succeeds.
+        myPendingState = null;
+      }
       return myNodeEditor != null;
     });
     if (created && refreshStructure) {
