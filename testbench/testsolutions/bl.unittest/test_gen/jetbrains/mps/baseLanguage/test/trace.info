@@ -6608,6 +6608,36 @@
       <unit id="4246614868164067000" at="6,0,10,0" name="jetbrains.mps.baseLanguage.test.SomeMapper" />
     </file>
   </root>
+  <root nodeRef="r:00000000-0000-4000-0000-011c895902c7(jetbrains.mps.baseLanguage.test@tests)/4364752499491561123">
+    <file name="AnnotationMembers_Test.java">
+      <node id="4364752499491561123" at="24,35,25,60" concept="11" />
+      <node id="4364752499491561155" at="29,70,30,61" concept="4" />
+      <node id="4364752499491561123" at="35,52,36,19" concept="11" />
+      <node id="4364752499491561123" at="40,36,41,46" concept="4" />
+      <node id="4364752499491561155" at="44,72,45,22" concept="4" />
+      <node id="4364752499491561155" at="45,22,46,306" concept="4" />
+      <node id="4364752499491561123" at="21,0,23,0" concept="10" trace="ourParametersCacheExtension" />
+      <node id="4364752499491561123" at="24,0,27,0" concept="3" trace="AnnotationMembers_Test#()V" />
+      <node id="4364752499491561123" at="35,0,38,0" concept="3" trace="TestBody#(Ljetbrains/mps/lang/test/runtime/TransformationTest;)V" />
+      <node id="4364752499491561155" at="28,0,32,0" concept="7" trace="test_annotationMethodsAreListedOnce#()V" />
+      <node id="4364752499491561123" at="39,0,43,0" concept="7" trace="initTestNodes#()V" />
+      <node id="4364752499491561155" at="44,0,48,0" concept="7" trace="test_annotationMethodsAreListedOnce#()V" />
+      <scope id="4364752499491561123" at="24,35,25,60" />
+      <scope id="4364752499491561155" at="29,70,30,61" />
+      <scope id="4364752499491561123" at="35,52,36,19" />
+      <scope id="4364752499491561123" at="40,36,41,46" />
+      <scope id="4364752499491561155" at="44,72,46,306" />
+      <scope id="4364752499491561123" at="24,0,27,0" />
+      <scope id="4364752499491561123" at="35,0,38,0">
+        <var name="owner" id="4364752499491561123" />
+      </scope>
+      <scope id="4364752499491561155" at="28,0,32,0" />
+      <scope id="4364752499491561123" at="39,0,43,0" />
+      <scope id="4364752499491561155" at="44,0,48,0" />
+      <unit id="4364752499491561123" at="33,0,50,0" name="jetbrains.mps.baseLanguage.test.AnnotationMembers_Test$TestBody" />
+      <unit id="4364752499491561123" at="19,0,51,0" name="jetbrains.mps.baseLanguage.test.AnnotationMembers_Test" />
+    </file>
+  </root>
   <root nodeRef="r:00000000-0000-4000-0000-011c895902c7(jetbrains.mps.baseLanguage.test@tests)/4395293866213195826">
     <file name="TestExpectedType_Test.java">
       <node id="4395293866213195826" at="24,34,25,60" concept="11" />

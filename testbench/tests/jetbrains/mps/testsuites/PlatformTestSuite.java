@@ -72,6 +72,7 @@ import org.junit.runners.model.RunnerBuilder;
     jetbrains.mps.ide.GoToRootNodeShortcutTest.class,
     jetbrains.mps.ide.FileStructurePopupTest.class,
     jetbrains.mps.ide.StructureViewTargetFileTest.class,
+    jetbrains.mps.ide.AnnotationStructureViewTest.class,
     jetbrains.mps.ide.UnresolvedNodeFileAdoptionTest.class,
     jetbrains.mps.migration.MigrationsTest.class,
     jetbrains.mps.workbench.ProjectCreationTest.class,

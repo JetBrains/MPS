@@ -131,7 +131,14 @@
       <keyboard-shortcut keymap="Mac OS X 10.5+" remove="true" first-keystroke="meta O"/>
     </action>
 
-    <group id="GoToCodeGroup" class="com.intellij.openapi.actionSystem.EmptyActionGroup" overrides="true"/>
+    <!-- MPS-40604: drop the platform's code navigation actions (Go to Declaration, Implementation, Test, ...), which do
+         not apply to MPS, but keep the group visible: bundled plugins add their own actions to it, such as File
+         Structure (structureView plugin) and Jump to Navigation Bar (navbar plugin). An EmptyActionGroup would hide
+         them from the Navigate menu while Presentation Assistant still names Navigate as their location.
+         Contributed actions anchor to children dropped here, so they are appended after the separator. -->
+    <group id="GoToCodeGroup" overrides="true">
+      <separator/>
+    </group>
 
     <action id="TypeHierarchy" class="com.intellij.openapi.actionSystem.EmptyAction" overrides="true"/>
 

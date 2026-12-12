@@ -18,7 +18,6 @@ public final class Default_KeymapChanges extends BaseKeymapChanges {
     add("jetbrains.mps.ide.devkit.actions.OverrideBehaviorMethod_Action", "ctrl O");
     add("jetbrains.mps.ide.devkit.actions.ShowEditorMenuItemTrace_Action", "ctrl alt B");
     add("jetbrains.mps.ide.devkit.actions.ShowNodeInExplorer_Action", "alt X");
-    add("jetbrains.mps.ide.devkit.actions.ShowStructure_Action", "ctrl F10");
   }
   @Override
   public String getScheme() {
