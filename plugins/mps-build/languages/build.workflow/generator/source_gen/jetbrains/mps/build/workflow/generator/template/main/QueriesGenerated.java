@@ -97,7 +97,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return (SPropertyOperations.getBoolean(SLinkOperations.getTarget(_context.getNode(), LINKS.condition$gGYd), PROPS.inverted$jaB2) ? "unless" : _context.getTemplateValue());
   }
   public static Object propertyMacro_GetValue_0_4(final PropertyMacroContext _context) {
-    return "" + SPropertyOperations.getInteger(_context.getNode(), PROPS.threadCount$80pJ);
+    return SPropertyOperations.getString(_context.getNode(), PROPS.threadCount$80pJ);
   }
   public static Object propertyMacro_GetValue_0_5(final PropertyMacroContext _context) {
     return SPropertyOperations.getString(_context.getNode(), PROPS.propertiesFile$ti99);
@@ -235,7 +235,7 @@ public class QueriesGenerated extends QueryProviderBase {
     return ListSequence.fromList(SLinkOperations.getChildren(_context.getNode(), LINKS.branches$gufD)).count() > 1;
   }
   public static boolean ifMacro_Condition_0_3(final IfMacroContext _context) {
-    return SPropertyOperations.getInteger(_context.getNode(), PROPS.threadCount$80pJ) > 0;
+    return SPropertyOperations.getString(_context.getNode(), PROPS.threadCount$80pJ) != null && !(SPropertyOperations.getString(_context.getNode(), PROPS.threadCount$80pJ).isEmpty()) && !("0".equals(SPropertyOperations.getString(_context.getNode(), PROPS.threadCount$80pJ)));
   }
   public static boolean ifMacro_Condition_0_4(final IfMacroContext _context) {
     return !(SNodeOperations.isInstanceOf(SNodeOperations.getParent(_context.getNode()), CONCEPTS.BwfStatement$Vs));

@@ -13,17 +13,18 @@
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1070462154015:jetbrains.mps.baseLanguage.structure.StaticFieldDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1081236700938:jetbrains.mps.baseLanguage.structure.StaticMethodDeclaration" />
   <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/1070475587102:jetbrains.mps.baseLanguage.structure.SuperConstructorInvocation" />
+  <concept fqn="c:f3061a53-9226-4cc5-a443-f952ceaf5816/5351203823916750322:jetbrains.mps.baseLanguage.structure.TryUniversalStatement" />
   <root>
     <file name="TypesystemDescriptor.java">
-      <unit at="8,0,68,0" name="jetbrains.mps.build.typesystem.TypesystemDescriptor" />
+      <unit at="8,0,72,0" name="jetbrains.mps.build.typesystem.TypesystemDescriptor" />
     </file>
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/1258644073389049735">
     <file name="TypesystemDescriptor.java">
-      <node id="1258644073389049735" at="54,5,55,109" concept="6" />
-      <node id="1258644073389049735" at="55,109,56,55" concept="2" />
-      <node id="1258644073389049735" at="53,5,57,5" concept="0" />
-      <scope id="1258644073389049735" at="54,5,56,55">
+      <node id="1258644073389049735" at="58,5,59,109" concept="6" />
+      <node id="1258644073389049735" at="59,109,60,55" concept="2" />
+      <node id="1258644073389049735" at="57,5,61,5" concept="0" />
+      <scope id="1258644073389049735" at="58,5,60,55">
         <var name="nonTypesystemRule" id="1258644073389049735" />
       </scope>
     </file>
@@ -73,10 +74,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/1979010778009323041">
     <file name="TypesystemDescriptor.java">
-      <node id="1979010778009323041" at="30,5,31,98" concept="6" />
-      <node id="1979010778009323041" at="31,98,32,55" concept="2" />
-      <node id="1979010778009323041" at="29,5,33,5" concept="0" />
-      <scope id="1979010778009323041" at="30,5,32,55">
+      <node id="1979010778009323041" at="34,5,35,98" concept="6" />
+      <node id="1979010778009323041" at="35,98,36,55" concept="2" />
+      <node id="1979010778009323041" at="33,5,37,5" concept="0" />
+      <scope id="1979010778009323041" at="34,5,36,55">
         <var name="nonTypesystemRule" id="1979010778009323041" />
       </scope>
     </file>
@@ -195,10 +196,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/1979010778009332526">
     <file name="TypesystemDescriptor.java">
-      <node id="1979010778009332526" at="34,5,35,98" concept="6" />
-      <node id="1979010778009332526" at="35,98,36,55" concept="2" />
-      <node id="1979010778009332526" at="33,5,37,5" concept="0" />
-      <scope id="1979010778009332526" at="34,5,36,55">
+      <node id="1979010778009332526" at="38,5,39,98" concept="6" />
+      <node id="1979010778009332526" at="39,98,40,55" concept="2" />
+      <node id="1979010778009332526" at="37,5,41,5" concept="0" />
+      <scope id="1979010778009332526" at="38,5,40,55">
         <var name="nonTypesystemRule" id="1979010778009332526" />
       </scope>
     </file>
@@ -255,10 +256,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/1979010778009333627">
     <file name="TypesystemDescriptor.java">
-      <node id="1979010778009333627" at="22,5,23,98" concept="6" />
-      <node id="1979010778009333627" at="23,98,24,55" concept="2" />
-      <node id="1979010778009333627" at="21,5,25,5" concept="0" />
-      <scope id="1979010778009333627" at="22,5,24,55">
+      <node id="1979010778009333627" at="26,5,27,98" concept="6" />
+      <node id="1979010778009333627" at="27,98,28,55" concept="2" />
+      <node id="1979010778009333627" at="25,5,29,5" concept="0" />
+      <scope id="1979010778009333627" at="26,5,28,55">
         <var name="nonTypesystemRule" id="1979010778009333627" />
       </scope>
     </file>
@@ -315,10 +316,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/295480548694091730">
     <file name="TypesystemDescriptor.java">
-      <node id="295480548694091730" at="46,5,47,124" concept="6" />
-      <node id="295480548694091730" at="47,124,48,55" concept="2" />
-      <node id="295480548694091730" at="45,5,49,5" concept="0" />
-      <scope id="295480548694091730" at="46,5,48,55">
+      <node id="295480548694091730" at="50,5,51,124" concept="6" />
+      <node id="295480548694091730" at="51,124,52,55" concept="2" />
+      <node id="295480548694091730" at="49,5,53,5" concept="0" />
+      <scope id="295480548694091730" at="50,5,52,55">
         <var name="nonTypesystemRule" id="295480548694091730" />
       </scope>
     </file>
@@ -470,6 +471,76 @@
       <unit id="295480548694375070" at="14,0,34,0" name="jetbrains.mps.build.typesystem.removeKotlinCompilation_QuickFix" />
     </file>
   </root>
+  <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/3753348351247705189">
+    <file name="TypesystemDescriptor.java">
+      <node id="3753348351247705189" at="22,5,23,105" concept="6" />
+      <node id="3753348351247705189" at="23,105,24,55" concept="2" />
+      <node id="3753348351247705189" at="21,5,25,5" concept="0" />
+      <scope id="3753348351247705189" at="22,5,24,55">
+        <var name="nonTypesystemRule" id="3753348351247705189" />
+      </scope>
+    </file>
+    <file name="check_BuildLayoutThreadCount_NonTypesystemRule.java">
+      <node id="3753348351247705192" at="26,119,27,88" concept="6" />
+      <node id="3753348351247705212" at="28,184,29,13" concept="7" />
+      <node id="3753348351247705213" at="30,5,31,95" concept="6" />
+      <node id="3753348351248692677" at="31,95,32,20" concept="6" />
+      <node id="3753348351248692681" at="33,9,34,68" concept="2" />
+      <node id="3753348351248692694" at="35,45,36,23" concept="2" />
+      <node id="3753348351247705232" at="39,7,40,66" concept="6" />
+      <node id="3753348351247705232" at="40,66,41,254" concept="6" />
+      <node id="3753348351247705189" at="45,50,46,45" concept="7" />
+      <node id="3753348351247705189" at="48,68,49,102" concept="7" />
+      <node id="3753348351247705189" at="51,30,52,17" concept="7" />
+      <node id="3753348351247705189" at="56,0,57,0" concept="10" trace="threadCountExpression$HrdX" />
+      <node id="3753348351247705189" at="57,0,58,0" concept="10" trace="parts$uJA0" />
+      <node id="3753348351247705189" at="61,0,62,0" concept="10" trace="BuildVarRefStringPart$2T" />
+      <node id="3753348351247705189" at="62,0,63,0" concept="10" trace="BuildLayout_Container$vv" />
+      <node id="3753348351247705189" at="24,0,26,0" concept="1" trace="check_BuildLayoutThreadCount_NonTypesystemRule#()V" />
+      <node id="3753348351247705198" at="27,88,30,5" concept="4" />
+      <node id="3753348351247705189" at="45,0,48,0" concept="5" trace="getApplicableConcept#()Lorg/jetbrains/mps/openapi/language/SAbstractConcept;" />
+      <node id="3753348351247705189" at="48,0,51,0" concept="5" trace="isApplicableAndPattern#(Lorg/jetbrains/mps/openapi/model/SNode;)Ljetbrains/mps/lang/typesystem/runtime/IsApplicableStatus;" />
+      <node id="3753348351247705189" at="51,0,54,0" concept="5" trace="overrides#()Z" />
+      <node id="3753348351247705232" at="38,26,42,7" concept="0" />
+      <node id="3753348351248692699" at="32,20,37,5" concept="13" />
+      <node id="3753348351247705220" at="37,5,43,5" concept="4" />
+      <node id="3753348351247705189" at="26,0,45,0" concept="5" trace="applyRule#(Lorg/jetbrains/mps/openapi/model/SNode;Ljetbrains/mps/typesystem/inference/TypeCheckingContext;Ljetbrains/mps/lang/typesystem/runtime/IsApplicableStatus;)V" />
+      <scope id="3753348351247705189" at="24,59,24,59" />
+      <scope id="3753348351247705211" at="28,184,29,13" />
+      <scope id="3753348351248692680" at="33,9,34,68" />
+      <scope id="3753348351248692693" at="35,45,36,23" />
+      <scope id="3753348351247705189" at="45,50,46,45" />
+      <scope id="3753348351247705189" at="48,68,49,102" />
+      <scope id="3753348351247705189" at="51,30,52,17" />
+      <scope id="3753348351247705189" at="24,0,26,0" />
+      <scope id="3753348351248692700" at="35,5,37,5">
+        <var name="ignored" id="3753348351248692689" />
+      </scope>
+      <scope id="3753348351247705232" at="39,7,41,254">
+        <var name="_reporter_2309309498" id="3753348351247705232" />
+        <var name="errorTarget" id="3753348351247705232" />
+      </scope>
+      <scope id="3753348351247705189" at="45,0,48,0" />
+      <scope id="3753348351247705189" at="48,0,51,0">
+        <var name="argument" id="3753348351247705189" />
+      </scope>
+      <scope id="3753348351247705189" at="51,0,54,0" />
+      <scope id="3753348351247705231" at="38,26,42,7" />
+      <scope id="3753348351247705191" at="26,119,43,5">
+        <var name="threadCount" id="3753348351248692676" />
+        <var name="threads" id="3753348351247705193" />
+        <var name="value" id="3753348351247705214" />
+      </scope>
+      <scope id="3753348351247705189" at="26,0,45,0">
+        <var name="layout" id="3753348351247705189" />
+        <var name="status" id="3753348351247705189" />
+        <var name="typeCheckingContext" id="3753348351247705189" />
+      </scope>
+      <unit id="3753348351247705189" at="55,0,59,0" name="jetbrains.mps.build.typesystem.check_BuildLayoutThreadCount_NonTypesystemRule$LINKS" />
+      <unit id="3753348351247705189" at="60,0,64,0" name="jetbrains.mps.build.typesystem.check_BuildLayoutThreadCount_NonTypesystemRule$CONCEPTS" />
+      <unit id="3753348351247705189" at="23,0,65,0" name="jetbrains.mps.build.typesystem.check_BuildLayoutThreadCount_NonTypesystemRule" />
+    </file>
+  </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/4427790052271506383">
     <file name="declareKotlincHomeFromMpsHome_QuickFix.java">
       <node id="4427790052271506383" at="21,51,22,125" concept="12" />
@@ -554,10 +625,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/4915877860351621513">
     <file name="TypesystemDescriptor.java">
-      <node id="4915877860351621513" at="38,5,39,95" concept="6" />
-      <node id="4915877860351621513" at="39,95,40,55" concept="2" />
-      <node id="4915877860351621513" at="37,5,41,5" concept="0" />
-      <scope id="4915877860351621513" at="38,5,40,55">
+      <node id="4915877860351621513" at="42,5,43,95" concept="6" />
+      <node id="4915877860351621513" at="43,95,44,55" concept="2" />
+      <node id="4915877860351621513" at="41,5,45,5" concept="0" />
+      <scope id="4915877860351621513" at="42,5,44,55">
         <var name="nonTypesystemRule" id="4915877860351621513" />
       </scope>
     </file>
@@ -780,10 +851,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/6647099934206891046">
     <file name="TypesystemDescriptor.java">
-      <node id="6647099934206891046" at="42,5,43,109" concept="6" />
-      <node id="6647099934206891046" at="43,109,44,55" concept="2" />
-      <node id="6647099934206891046" at="41,5,45,5" concept="0" />
-      <scope id="6647099934206891046" at="42,5,44,55">
+      <node id="6647099934206891046" at="46,5,47,109" concept="6" />
+      <node id="6647099934206891046" at="47,109,48,55" concept="2" />
+      <node id="6647099934206891046" at="45,5,49,5" concept="0" />
+      <scope id="6647099934206891046" at="46,5,48,55">
         <var name="nonTypesystemRule" id="6647099934206891046" />
       </scope>
     </file>
@@ -865,10 +936,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/6647099934206924815">
     <file name="TypesystemDescriptor.java">
-      <node id="6647099934206924815" at="50,5,51,106" concept="6" />
-      <node id="6647099934206924815" at="51,106,52,55" concept="2" />
-      <node id="6647099934206924815" at="49,5,53,5" concept="0" />
-      <scope id="6647099934206924815" at="50,5,52,55">
+      <node id="6647099934206924815" at="54,5,55,106" concept="6" />
+      <node id="6647099934206924815" at="55,106,56,55" concept="2" />
+      <node id="6647099934206924815" at="53,5,57,5" concept="0" />
+      <scope id="6647099934206924815" at="54,5,56,55">
         <var name="nonTypesystemRule" id="6647099934206924815" />
       </scope>
     </file>
@@ -920,10 +991,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/703815700952140865">
     <file name="TypesystemDescriptor.java">
-      <node id="703815700952140865" at="58,5,59,106" concept="6" />
-      <node id="703815700952140865" at="59,106,60,55" concept="2" />
-      <node id="703815700952140865" at="57,5,61,5" concept="0" />
-      <scope id="703815700952140865" at="58,5,60,55">
+      <node id="703815700952140865" at="62,5,63,106" concept="6" />
+      <node id="703815700952140865" at="63,106,64,55" concept="2" />
+      <node id="703815700952140865" at="61,5,65,5" concept="0" />
+      <scope id="703815700952140865" at="62,5,64,55">
         <var name="nonTypesystemRule" id="703815700952140865" />
       </scope>
     </file>
@@ -985,10 +1056,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/841011766566102181">
     <file name="TypesystemDescriptor.java">
-      <node id="841011766566102181" at="62,5,63,102" concept="6" />
-      <node id="841011766566102181" at="63,102,64,55" concept="2" />
-      <node id="841011766566102181" at="61,5,65,5" concept="0" />
-      <scope id="841011766566102181" at="62,5,64,55">
+      <node id="841011766566102181" at="66,5,67,102" concept="6" />
+      <node id="841011766566102181" at="67,102,68,55" concept="2" />
+      <node id="841011766566102181" at="65,5,69,5" concept="0" />
+      <scope id="841011766566102181" at="66,5,68,55">
         <var name="nonTypesystemRule" id="841011766566102181" />
       </scope>
     </file>
@@ -1039,10 +1110,10 @@
   </root>
   <root nodeRef="r:2349e4dd-6518-4a4c-9022-c7887bed8b52(jetbrains.mps.build.typesystem)/8990969321156011284">
     <file name="TypesystemDescriptor.java">
-      <node id="8990969321156011284" at="26,5,27,106" concept="6" />
-      <node id="8990969321156011284" at="27,106,28,55" concept="2" />
-      <node id="8990969321156011284" at="25,5,29,5" concept="0" />
-      <scope id="8990969321156011284" at="26,5,28,55">
+      <node id="8990969321156011284" at="30,5,31,106" concept="6" />
+      <node id="8990969321156011284" at="31,106,32,55" concept="2" />
+      <node id="8990969321156011284" at="29,5,33,5" concept="0" />
+      <scope id="8990969321156011284" at="30,5,32,55">
         <var name="nonTypesystemRule" id="8990969321156011284" />
       </scope>
     </file>

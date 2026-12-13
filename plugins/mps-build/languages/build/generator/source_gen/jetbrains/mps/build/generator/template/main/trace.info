@@ -17,14 +17,14 @@
       <unit at="2149,0,2165,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$SCB" />
       <unit at="2046,0,2073,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$RRC" />
       <unit at="3445,0,3472,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$ISCC" />
-      <unit at="3881,0,3920,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$CONCEPTS" />
+      <unit at="3882,0,3921,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$CONCEPTS" />
       <unit at="2097,0,2138,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$WRQ" />
-      <unit at="3921,0,3964,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$PROPS" />
+      <unit at="3922,0,3964,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$PROPS" />
       <unit at="2197,0,2254,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$SNQ" />
       <unit at="3725,0,3782,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$CAQ" />
       <unit at="3631,0,3694,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$VVQ" />
       <unit at="3515,0,3597,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$RTQ" />
-      <unit at="3795,0,3880,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$LINKS" />
+      <unit at="3795,0,3881,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$LINKS" />
       <unit at="2334,0,2487,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$SNsQ" />
       <unit at="3221,0,3428,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$IfMC" />
       <unit at="2698,0,3114,0" name="jetbrains.mps.build.generator.template.main.QueriesGenerated$PVQ" />
@@ -4722,7 +4722,7 @@
   <root nodeRef="r:fdebfc98-bbd7-4c50-8a8d-eda16da9406e(jetbrains.mps.build.generator.template.main@generator)/6188575748351270116">
     <file name="QueriesGenerated.java">
       <node id="6188575748351270124" at="965,89,966,124" concept="6" />
-      <node id="2597035710106934697" at="968,89,969,86" concept="6" />
+      <node id="2597035710106934697" at="968,89,969,316" concept="6" />
       <node id="6188575748351270140" at="1067,94,1068,123" concept="6" />
       <node id="6188575748351270148" at="1070,94,1071,124" concept="6" />
       <node id="6188575748351270131" at="1421,79,1422,122" concept="6" />
@@ -4762,7 +4762,7 @@
       <node id="6188575748351270164" at="1824,0,1827,0" concept="9" trace="sourceNodesQuery_18_2#(Ljetbrains/mps/generator/template/SourceSubstituteMacroNodesContext;)Ljava/lang/Iterable;" />
       <node id="4034704809141189064" at="1827,0,1830,0" concept="9" trace="sourceNodesQuery_18_3#(Ljetbrains/mps/generator/template/SourceSubstituteMacroNodesContext;)Ljava/lang/Iterable;" />
       <scope id="6188575748351270123" at="965,89,966,124" />
-      <scope id="2597035710106934696" at="968,89,969,86" />
+      <scope id="2597035710106934696" at="968,89,969,316" />
       <scope id="6188575748351270139" at="1067,94,1068,123" />
       <scope id="6188575748351270147" at="1070,94,1071,124" />
       <scope id="6188575748351270130" at="1421,79,1422,122" />

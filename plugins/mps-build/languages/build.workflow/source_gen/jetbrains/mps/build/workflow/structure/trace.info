@@ -600,8 +600,8 @@
       <node id="3296459734824440496" at="347,67,348,76" concept="0" />
       <node id="3296459734824440496" at="348,76,349,115" concept="0" />
       <node id="3296459734824440496" at="349,115,350,17" concept="0" />
-      <node id="2597035710105605276" at="350,17,351,118" concept="0" />
-      <node id="3296459734824440498" at="351,118,352,199" concept="0" />
+      <node id="2597035710105605276" at="350,17,351,117" concept="0" />
+      <node id="3296459734824440498" at="351,117,352,199" concept="0" />
       <node id="3296459734824440496" at="352,199,353,22" concept="4" />
       <node id="3296459734824440496" at="344,0,355,0" concept="7" trace="createDescriptorForBwfParallel#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />
       <scope id="3296459734824440496" at="106,45,107,36" />

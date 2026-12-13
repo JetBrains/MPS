@@ -3,10 +3,11 @@
   <property name="build.dir" location="build" />
   <property name="build.tmp" location="${build.dir}/tmp/parallelLayout" />
   <property name="build.layout" location="${build.dir}/artifacts/parallelLayout" />
+  <property name="parallel.layout.threads" value="2" />
   
   <target name="assemble" depends="declare-mps-tasks">
     <mkdir dir="${build.layout}" />
-    <parallel threadCount="2">
+    <parallel threadCount="${parallel.layout.threads}">
       <sequential>
         <mkdir dir="${build.layout}/folder-a" />
         <parallel threadCount="1">
@@ -115,6 +116,7 @@
       </sequential>
     </parallel>
     <echo file="${build.layout}/root.txt" encoding="UTF-8">root remainder</echo>
+    <echo file="${build.layout}/build.properties">parallelLayout.parallel.layout.threads=${parallel.layout.threads}</echo>
   </target>
   
   <target name="buildDependents" />

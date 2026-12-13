@@ -11352,10 +11352,9 @@
         <node concept="3F0ifn" id="2gaxzvTVGRC" role="3EZMnx">
           <property role="3F0ifm" value="threads:" />
         </node>
-        <node concept="3F0A7n" id="2gaxzvTVGRV" role="3EZMnx">
-          <property role="1O74Pk" value="true" />
+        <node concept="3F1sOY" id="3gm$B1UpL8V" role="3EZMnx">
           <property role="1$x2rV" value="auto" />
-          <ref role="1NtTu8" to="3ior:2gaxzvTQli9" resolve="threadCount" />
+          <ref role="1NtTu8" to="3ior:3gm$B1UpL8J" resolve="threadCountExpression" />
         </node>
       </node>
       <node concept="3F0ifn" id="2gaxzvTVGSe" role="3EZMnx">

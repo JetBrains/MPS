@@ -1718,9 +1718,9 @@
       <node id="4701820937132344003" at="760,19,761,106" concept="1" />
       <node id="4701820937132344003" at="761,106,762,17" concept="1" />
       <node id="202713605712149018" at="762,17,763,113" concept="1" />
-      <node id="2597035710105605257" at="763,113,764,118" concept="1" />
-      <node id="7389400916848037006" at="764,118,765,200" concept="1" />
-      <node id="4701820937132344003" at="765,200,766,22" concept="6" />
+      <node id="7389400916848037006" at="763,113,764,200" concept="1" />
+      <node id="3753348351247454767" at="764,200,765,214" concept="1" />
+      <node id="4701820937132344003" at="765,214,766,22" concept="6" />
       <node id="4701820937132344003" at="770,19,771,76" concept="1" />
       <node id="4701820937132344003" at="1261,71,1262,76" concept="1" />
       <node id="4701820937132344003" at="758,0,768,0" concept="9" trace="createDescriptorForBuildLayout_Container#()Ljetbrains/mps/smodel/runtime/ConceptDescriptor;" />

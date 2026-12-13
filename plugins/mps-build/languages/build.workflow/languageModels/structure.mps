@@ -759,7 +759,7 @@
     <node concept="1TJgyi" id="2gaxzvTQlis" role="1TKVEl">
       <property role="IQ2nx" value="2597035710105605276" />
       <property role="TrG5h" value="threadCount" />
-      <ref role="AX2Wp" to="tpck:fKAQMTA" resolve="integer" />
+      <ref role="AX2Wp" to="tpck:fKAOsGN" resolve="string" />
     </node>
   </node>
 </model>
