@@ -523,32 +523,6 @@
       <zipfileset file="${basedir}/testbench/modules/testBehavior/languages/L7/BHL7.mpl" prefix="module" />
       <zipfileset dir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-languages-L7-models" prefix="module/models" />
     </jar>
-    <mkdir dir="${build.tmp}/default/UtilSolution.jar" />
-    <mkdir dir="${build.tmp}/default/UtilSolution.jar/META-INF" />
-    <echoxml file="${build.tmp}/default/UtilSolution.jar/META-INF/module.xml">
-      <module namespace="UtilSolution" type="solution" uuid="6be63454-b482-4f5d-b8b7-d3f627e961a7">
-        <dependencies>
-          <module ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065(JDK)" kind="rt" />
-          <module ref="52b81ac7-93fd-4e9e-b972-4995882da6d4(jetbrains.mps.baseLanguage.references.runtime)" kind="rt" />
-        </dependencies>
-        <uses>
-          <language id="l:f3061a53-9226-4cc5-a443-f952ceaf5816:jetbrains.mps.baseLanguage" />
-        </uses>
-        <classpath>
-          <entry path="../lib/UtilSolution.jar" />
-        </classpath>
-        <sources jar="." descriptor="UtilSolution.msd" />
-      </module>
-    </echoxml>
-    <copyModels todir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-UtilSolution-models">
-      <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/UtilSolution/models" includes="**/*.mps, **/*.mpsr, **/.model" />
-    </copyModels>
-    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/UtilSolution.jar" duplicate="preserve">
-      <zipfileset file="${basedir}/testbench/modules/testBehavior/solutions/UtilSolution/UtilSolution.msd" prefix="module" />
-      <zipfileset dir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-UtilSolution-models" prefix="module/models" />
-      <fileset dir="${build.tmp}/default/UtilSolution.jar" />
-    </jar>
-    <mkdir dir="${build.layout}/behavior-tests/test.behavior.plugin/languages/nonReflectiveTest" />
     <mkdir dir="${build.tmp}/default/TestBehavior.jar" />
     <mkdir dir="${build.tmp}/default/TestBehavior.jar/META-INF" />
     <echoxml file="${build.tmp}/default/TestBehavior.jar/META-INF/module.xml">
@@ -575,8 +549,6 @@
           <module ref="424c173a-ee73-4dc9-bc43-d0051c9b1e8f(BHL6)" kind="cl" />
           <module ref="4239359f-6457-4d2a-b1e0-14d3f948db39(BHL7)" kind="cl" />
           <module ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065(JDK)" kind="cl" />
-          <module ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea(MPS.Core)" kind="cl" />
-          <module ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34(MPS.OpenAPI)" kind="cl" />
           <module ref="920eaa0e-ecca-46bc-bee7-4e5c59213dd6(Testbench)" kind="cl" />
           <module ref="6be63454-b482-4f5d-b8b7-d3f627e961a7(UtilSolution)" kind="cl" />
           <module ref="c72da2b9-7cce-4447-8389-f407dc1158b7(jetbrains.mps.lang.structure)" kind="cl" />
@@ -596,7 +568,7 @@
         <sources jar="TestBehavior-src.jar" descriptor="TestBehavior.msd" />
       </module>
     </echoxml>
-    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/nonReflectiveTest/TestBehavior.jar" duplicate="preserve">
+    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/TestBehavior.jar" duplicate="preserve">
       <fileset dir="${build.tmp}/java/out/TestBehavior" />
       <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/TestBehavior" includes="icons/**, resources/**" />
       <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/TestBehavior/source_gen" includes="**/trace.info, **/exports, **/*.mps, **/checkpoints" />
@@ -605,7 +577,7 @@
     <copyModels todir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-TestBehavior-models">
       <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/TestBehavior/models" includes="**/*.mps, **/*.mpsr, **/.model" />
     </copyModels>
-    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/nonReflectiveTest/TestBehavior-src.jar" duplicate="preserve">
+    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/TestBehavior-src.jar" duplicate="preserve">
       <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/TestBehavior/source_gen">
         <exclude name="**/trace.info" />
         <exclude name="**/exports" />
@@ -615,57 +587,17 @@
       <zipfileset file="${basedir}/testbench/modules/testBehavior/solutions/TestBehavior/TestBehavior.msd" prefix="module" />
       <zipfileset dir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-TestBehavior-models" prefix="module/models" />
     </jar>
-    <mkdir dir="${build.layout}/behavior-tests/test.behavior.plugin/languages/reflectiveTest" />
-    <mkdir dir="${build.tmp}/default/TestBehaviorReflective.jar" />
-    <mkdir dir="${build.tmp}/default/TestBehaviorReflective.jar/META-INF" />
-    <echoxml file="${build.tmp}/default/TestBehaviorReflective.jar/META-INF/module.xml">
-      <module namespace="TestBehaviorReflective" type="solution" uuid="beff1186-d062-491c-bb4e-4c63c5bc07f4">
-        <dependencies>
-          <module ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065(JDK)" kind="rt" />
-          <module ref="49808fad-9d41-4b96-83fa-9231640f6b2b(JUnit)" kind="rt" />
-          <module ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea(MPS.Core)" kind="rt" />
-          <module ref="1ed103c3-3aa6-49b7-9c21-6765ee11f224(MPS.Editor)" kind="rt" />
-          <module ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34(MPS.OpenAPI)" kind="rt" />
-          <module ref="4c6a28d1-2c60-478d-b36e-db9b3cbb21fb(closures.runtime)" kind="rt" />
-          <module ref="9b80526e-f0bf-4992-bdf5-cee39c1833f3(collections.runtime)" kind="rt" />
-          <module ref="52b81ac7-93fd-4e9e-b972-4995882da6d4(jetbrains.mps.baseLanguage.references.runtime)" kind="rt" />
-          <module ref="6ef0db41-d3b2-47fe-82ac-d55a42cb6b13(jetbrains.mps.baseLanguage.unitTest.runtime)" kind="rt" />
-          <module ref="d936855b-48da-4812-a8a0-2bfddd633ac5(jetbrains.mps.lang.behavior.api)" kind="rt" />
-          <module ref="d936855b-48da-4812-a8a0-2bfddd633ac4(jetbrains.mps.lang.behavior.runtime)" kind="rt" />
-          <module ref="9a4afe51-f114-4595-b5df-048ce3c596be(jetbrains.mps.runtime)" kind="rt" />
-          <module ref="63b449db-0918-4a4a-a891-2c430ab133e4(org.junit.junit5)" kind="rt" />
-          <module ref="43359135-f67c-4a3d-9fdd-a3d7dba50995(BHL1)" kind="cl" />
-          <module ref="d9c7536e-76b5-498f-8064-0955dd8aebcb(BHL2)" kind="cl" />
-          <module ref="9dabd0d4-b67a-4eef-b645-d5534ca67594(BHL3)" kind="cl" />
-          <module ref="2b679aa1-c9e8-4a47-84b9-ce94c2202df5(BHL4)" kind="cl" />
-          <module ref="b4fa1e36-714a-4c77-8e95-3eae9632decb(BHL5)" kind="cl" />
-          <module ref="424c173a-ee73-4dc9-bc43-d0051c9b1e8f(BHL6)" kind="cl" />
-          <module ref="4239359f-6457-4d2a-b1e0-14d3f948db39(BHL7)" kind="cl" />
-          <module ref="6354ebe7-c22a-4a0f-ac54-50b52ab9b065(JDK)" kind="cl" />
-          <module ref="6ed54515-acc8-4d1e-a16c-9fd6cfe951ea(MPS.Core)" kind="cl" />
-          <module ref="8865b7a8-5271-43d3-884c-6fd1d9cfdd34(MPS.OpenAPI)" kind="cl" />
-          <module ref="920eaa0e-ecca-46bc-bee7-4e5c59213dd6(Testbench)" kind="cl" />
-          <module ref="6be63454-b482-4f5d-b8b7-d3f627e961a7(UtilSolution)" kind="cl" />
-          <module ref="c72da2b9-7cce-4447-8389-f407dc1158b7(jetbrains.mps.lang.structure)" kind="cl" />
-        </dependencies>
-        <uses>
-          <language id="l:f3061a53-9226-4cc5-a443-f952ceaf5816:jetbrains.mps.baseLanguage" />
-          <language id="l:fd392034-7849-419d-9071-12563d152375:jetbrains.mps.baseLanguage.closures" />
-          <language id="l:f61473f9-130f-42f6-b98d-6c438812c2f6:jetbrains.mps.baseLanguage.unitTest" />
-          <language id="l:aee9cad2-acd4-4608-aef2-0004f6a1cdbd:jetbrains.mps.lang.actions" />
-          <language id="l:3a13115c-633c-4c5c-bbcc-75c4219e9555:jetbrains.mps.lang.quotation" />
-          <language id="l:7866978e-a0f0-4cc7-81bc-4d213d9375e1:jetbrains.mps.lang.smodel" />
-        </uses>
-        <sources jar="." descriptor="TestBehaviorReflective.msd" />
-      </module>
-    </echoxml>
+    <copyModels todir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-UtilSolution-models">
+      <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/UtilSolution/models" includes="**/*.mps, **/*.mpsr, **/.model" />
+    </copyModels>
     <copyModels todir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-TestBehaviorReflective-models">
       <fileset dir="${basedir}/testbench/modules/testBehavior/solutions/TestBehaviorReflective/models" includes="**/*.mps, **/*.mpsr, **/.model" />
     </copyModels>
-    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/reflectiveTest/TestBehaviorReflective.jar" duplicate="preserve">
-      <zipfileset file="${basedir}/testbench/modules/testBehavior/solutions/TestBehaviorReflective/TestBehaviorReflective.msd" prefix="module" />
-      <zipfileset dir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-TestBehaviorReflective-models" prefix="module/models" />
-      <fileset dir="${build.tmp}/default/TestBehaviorReflective.jar" />
+    <jar destfile="${build.layout}/behavior-tests/test.behavior.plugin/languages/exposed-modules.jar" duplicate="preserve">
+      <zipfileset file="${basedir}/testbench/modules/testBehavior/solutions/UtilSolution/UtilSolution.msd" prefix="modules/UtilSolution" />
+      <zipfileset dir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-UtilSolution-models" prefix="modules/UtilSolution/models" />
+      <zipfileset file="${basedir}/testbench/modules/testBehavior/solutions/TestBehaviorReflective/TestBehaviorReflective.msd" prefix="modules/TestBehaviorReflective" />
+      <zipfileset dir="${build.tmp}/customProcessors/copyModels/testbench-modules-testBehavior-solutions-TestBehaviorReflective-models" prefix="modules/TestBehaviorReflective/models" />
     </jar>
     <echo file="${build.layout}/build.properties">mps.build.number=${mps.build.number}${line.separator}mps.date=${mps.date}${line.separator}mps.build.vcs.number=${mps.build.vcs.number}${line.separator}mps.teamcity.buildConfName=${mps.teamcity.buildConfName}${line.separator}mps.idea.platform.build.number=${mps.idea.platform.build.number}${line.separator}mps.mps.build.counter=${mps.mps.build.counter}${line.separator}mps.runtimeBuild=${mps.runtimeBuild}${line.separator}mpsBootstrapCore.version.major=${mpsBootstrapCore.version.major}${line.separator}mpsBootstrapCore.version.minor=${mpsBootstrapCore.version.minor}${line.separator}mpsBootstrapCore.version.bugfixNr=${mpsBootstrapCore.version.bugfixNr}${line.separator}mpsBootstrapCore.version.eap=${mpsBootstrapCore.version.eap}${line.separator}mpsBootstrapCore.version=${mpsBootstrapCore.version}</echo>
   </target>
@@ -1685,8 +1617,8 @@
   
   <target name="test.mpsTestModules" depends="assemble">
     <path id="mps.tests.path">
-      <pathelement location="${build.layout}/behavior-tests/test.behavior.plugin/languages/nonReflectiveTest/TestBehavior.jar" />
-      <pathelement location="${build.layout}/behavior-tests/test.behavior.plugin/languages/reflectiveTest/TestBehaviorReflective.jar" />
+      <pathelement location="${build.layout}/behavior-tests/test.behavior.plugin/languages/TestBehavior.jar" />
+      <pathelement location="${build.layout}/behavior-tests/test.behavior.plugin/languages/exposed-modules.jar" />
     </path>
     <pathconvert property="mps.tests.path.string" refid="mps.tests.path" />
     <property name="build.jna.library.path" location="${artifacts.mps}/lib/jna" />

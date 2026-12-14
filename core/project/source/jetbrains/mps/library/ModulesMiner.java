@@ -562,18 +562,48 @@ public final class ModulesMiner {
         // DescriptorIOFacade uses same approach to construct its macro helper.
         // FIXME with no macro expansion on MD persistence, no need to shink anything here
         String contentPath = macroHelper.shrinkPath(rootDescriptor.getMemento().get(FileBasedModelRoot.CONTENT_PATH));
-        if (contentPath == null || !contentPath.startsWith(MacrosFactory.MODULE)) {
-          continue;
-        }
-        contentPath = contentPath.substring(MacrosFactory.MODULE.length());
+        // part of contentPath past ${module}, for relative source roots; null if contentPath is not module-relative.
+        // A model root with absolute source roots only (sourceRoot@path, MPS-40474) may come without a usable contentPath.
+        final String contentPathSuffix = contentPath != null && contentPath.startsWith(MacrosFactory.MODULE)
+            ? contentPath.substring(MacrosFactory.MODULE.length())
+            : null;
         boolean update = false;
         Memento newMemento = new MementoImpl();
         IFile moduleHomeDir = IFileUtil.isJarFile(moduleHome) ? moduleHome.getParent() : moduleHome;
         newMemento.put(FileBasedModelRoot.CONTENT_PATH, moduleHomeDir.getPath());
         for (Memento sourceRoot : rootDescriptor.getMemento().getChildren(FileBasedModelRoot.SOURCE_ROOTS)) {
-          Memento newMementoChild = newMemento.createChild(FileBasedModelRoot.SOURCE_ROOTS);
           // bear in mind that FileBasedModelRoot.LOCATION could be "." or ""
-          final String normalizedSuffix = FileUtil.normalize(contentPath + File.separator + sourceRoot.get(FileBasedModelRoot.LOCATION));
+          final String location = sourceRoot.get(FileBasedModelRoot.LOCATION);
+          final String absolutePath = location == null ? macroHelper.shrinkPath(sourceRoot.get(FileBasedModelRoot.PATH)) : null;
+          final String moduleRelativePath;
+          if (location != null) {
+            if (contentPathSuffix == null) {
+              // relative to a content root not related to deployed module layout. Keep it pointing to the same location,
+              // as an absolute path, since contentPath of the new memento is that of the deployed module.
+              // With no contentPath at all, the root is broken anyway (FileBasedModelRoot#load reports it), copy as is.
+              final Memento keep = newMemento.createChild(FileBasedModelRoot.SOURCE_ROOTS);
+              if (contentPath == null) {
+                keep.put(FileBasedModelRoot.LOCATION, location);
+              } else {
+                keep.put(FileBasedModelRoot.PATH, macroHelper.expandPath(contentPath + Path.UNIX_SEPARATOR + location));
+              }
+              continue;
+            }
+            moduleRelativePath = contentPathSuffix + File.separator + location;
+          } else if (absolutePath != null) {
+            if (!absolutePath.startsWith(MacrosFactory.MODULE)) {
+              // e.g. ${mps_home}/lib/some.jar or a path without macro, not related to deployed module layout, keep as is
+              newMemento.createChild(FileBasedModelRoot.SOURCE_ROOTS).put(FileBasedModelRoot.PATH, sourceRoot.get(FileBasedModelRoot.PATH));
+              continue;
+            }
+            // <sourceRoot path="${module}/lib/some.jar"/>, what model root persistence writes for absolute source roots (MPS-40474)
+            moduleRelativePath = absolutePath.substring(MacrosFactory.MODULE.length());
+          } else {
+            // neither location nor path, FileBasedModelRoot#load ignores such a root, too
+            continue;
+          }
+          Memento newMementoChild = newMemento.createChild(FileBasedModelRoot.SOURCE_ROOTS);
+          final String normalizedSuffix = FileUtil.normalize(moduleRelativePath);
           final String pastModuleMacroSuffix;
           final String beforeTrailingSeparator = normalizedSuffix.endsWith(Path.ARCHIVE_SEPARATOR)
               ? normalizedSuffix.substring(0, normalizedSuffix.length() - Path.ARCHIVE_SEPARATOR.length())
@@ -621,6 +651,14 @@ public final class ModulesMiner {
             newMementoChild.put(FileBasedModelRoot.LOCATION, pastModuleMacroSuffix);
             // there's intentionally no `update = true`. In case there are no other converted values, just ignore the root descriptor altogether
             // If, however, there are other location changed, we would preserve this one from the original memento.
+            final String relativeLocation = pastModuleMacroSuffix.replaceFirst("^/+", "");
+            if (!relativeLocation.isEmpty() && !moduleHomeDir.getDescendant(relativeLocation).exists()) {
+              // e.g. a folder root (<sourceRoot location="."/> under contentPath="${module}/lib"), we don't map these to deployed jars.
+              // An unchanged root resolves into module-src.jar and gives no stub models, don't let it go unnoticed (MPS-40474)
+              LOG.warning(String.format("Stub model root %s of deployed module %s doesn't match any deployed library and doesn't exist under %s; " +
+                                        "use one relative source root per jar (<sourceRoot location=\"<jar>\"/>) to get stub models of a packaged module",
+                                        pastModuleMacroSuffix, sourceModuleDescriptor.getNamespace(), moduleHomeDir.getPath()));
+            }
           }
         }
         if (update) {
