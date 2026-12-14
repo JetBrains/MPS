@@ -83,7 +83,8 @@ public abstract class FileBasedModelRoot extends ModelRootBase implements FileEv
   public static final String CONTENT_PATH = "contentPath"; // TODO: 12/20/16 lower visibility
   @Internal
   public static final String LOCATION = "location"; // TODO: 12/20/16 lower visibility
-  private static final String PATH = "path";
+  @Internal
+  public static final String PATH = "path"; // TODO lower visibility, exposed for ModulesMiner#fixJavaStubModelRoots
 
   /**
    * Ancestor for all relatinve source paths.
