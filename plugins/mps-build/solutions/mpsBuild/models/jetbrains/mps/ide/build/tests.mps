@@ -216,6 +216,7 @@
         <reference id="3189788309731922643" name="language" index="1E1Vl2" />
       </concept>
       <concept id="868032131020265945" name="jetbrains.mps.build.mps.structure.BuildMPSPlugin" flags="ng" index="3b7kt6" />
+      <concept id="2105528055260548241" name="jetbrains.mps.build.mps.structure.BuildMpsLayout_FolderWithSources" flags="ng" index="1bldCd" />
       <concept id="5253498789149381388" name="jetbrains.mps.build.mps.structure.BuildMps_Module" flags="ng" index="3bQrTs">
         <property id="2928402740576877067" name="javaCode" index="3vZFNd" />
         <child id="5253498789149547825" name="sources" index="3bR31x" />
@@ -224,15 +225,6 @@
       <concept id="5253498789149585690" name="jetbrains.mps.build.mps.structure.BuildMps_ModuleDependencyOnModule" flags="ng" index="3bR9La">
         <property id="5253498789149547713" name="reexport" index="3bR36h" />
         <reference id="5253498789149547705" name="module" index="3bR37D" />
-      </concept>
-      <concept id="978600701690054692" name="jetbrains.mps.build.mps.structure.GeneratorInternal_String" flags="ng" index="1cIVw3">
-        <property id="978600701690054695" name="path" index="1cIVw0" />
-      </concept>
-      <concept id="7655580649838764660" name="jetbrains.mps.build.mps.structure.BuildMpsLayout_ModuleXml" flags="ng" index="1kK7hY">
-        <reference id="7655580649838764661" name="module" index="1kK7hZ" />
-        <child id="7477562766051177430" name="sourceDescriptorFile" index="2JVP1x" />
-        <child id="8488591998064324395" name="classpathEntries" index="3E5mpp" />
-        <child id="506537499308757750" name="sourcesJarLocation" index="3SGgvt" />
       </concept>
       <concept id="763829979718664966" name="jetbrains.mps.build.mps.structure.BuildMps_ModuleResources" flags="ng" index="3rtmxn">
         <child id="763829979718664967" name="files" index="3rtmxm" />
@@ -8617,89 +8609,26 @@
             <node concept="L2wRC" id="5peYeZGo8Wf" role="39821P">
               <ref role="L2wRA" node="6sT62Z6SkiW" resolve="BHL7" />
             </node>
+            <node concept="L2wRC" id="6sT62Z6Skh$" role="39821P">
+              <ref role="L2wRA" node="6sT62Z6Skji" resolve="TestBehavior" />
+            </node>
             <node concept="3981dx" id="7zJ_LB7c6kL" role="39821P">
-              <node concept="398223" id="7zJ_LB7c6kN" role="39821P">
-                <node concept="3_J27D" id="7zJ_LB7c6kO" role="Nbhlr">
-                  <node concept="3Mxwew" id="7zJ_LB7c6kP" role="3MwsjC">
-                    <property role="3MwjfP" value="META-INF" />
+              <node concept="398223" id="51ZKh6SX1wS" role="39821P">
+                <node concept="3_J27D" id="51ZKh6SX1wU" role="Nbhlr">
+                  <node concept="3Mxwew" id="51ZKh6SX1yV" role="3MwsjC">
+                    <property role="3MwjfP" value="modules" />
                   </node>
                 </node>
-                <node concept="1kK7hY" id="7zJ_LB7c6kQ" role="39821P">
-                  <ref role="1kK7hZ" node="6sT62Z6Skja" resolve="UtilSolution" />
-                  <node concept="1cIVw3" id="7zJ_LB7c6kR" role="3E5mpp">
-                    <property role="1cIVw0" value="../lib/UtilSolution.jar" />
-                  </node>
-                  <node concept="1cIVw3" id="7zJ_LB7c6kS" role="3SGgvt">
-                    <property role="1cIVw0" value="." />
-                  </node>
-                  <node concept="1cIVw3" id="7zJ_LB7c6kT" role="2JVP1x">
-                    <property role="1cIVw0" value="UtilSolution.msd" />
-                  </node>
-                </node>
-              </node>
-              <node concept="398223" id="7zJ_LB7c6kU" role="39821P">
-                <node concept="3_J27D" id="7zJ_LB7c6kV" role="Nbhlr">
-                  <node concept="3Mxwew" id="7zJ_LB7c6kW" role="3MwsjC">
-                    <property role="3MwjfP" value="module" />
-                  </node>
-                </node>
-                <node concept="3$exzU" id="7zJ_LB7c6kX" role="39821P">
+                <node concept="1bldCd" id="51ZKh6SX1c5" role="39821P">
                   <ref role="3$exzV" node="6sT62Z6Skja" resolve="UtilSolution" />
+                </node>
+                <node concept="1bldCd" id="51ZKh6SX1g4" role="39821P">
+                  <ref role="3$exzV" node="6sT62Z6SkjQ" resolve="TestBehaviorReflective" />
                 </node>
               </node>
               <node concept="3_J27D" id="7zJ_LB7c6kY" role="Nbhlr">
-                <node concept="3Mxwew" id="7zJ_LB7c6kZ" role="3MwsjC">
-                  <property role="3MwjfP" value="UtilSolution.jar" />
-                </node>
-              </node>
-            </node>
-            <node concept="398223" id="6sT62Z6Skhx" role="39821P">
-              <node concept="3_J27D" id="6sT62Z6Skhy" role="Nbhlr">
-                <node concept="3Mxwew" id="6sT62Z6Skhz" role="3MwsjC">
-                  <property role="3MwjfP" value="nonReflectiveTest" />
-                </node>
-              </node>
-              <node concept="L2wRC" id="6sT62Z6Skh$" role="39821P">
-                <ref role="L2wRA" node="6sT62Z6Skji" resolve="TestBehavior" />
-              </node>
-            </node>
-            <node concept="398223" id="42$9Ot098r1" role="39821P">
-              <node concept="3_J27D" id="42$9Ot098r3" role="Nbhlr">
-                <node concept="3Mxwew" id="42$9Ot098rE" role="3MwsjC">
-                  <property role="3MwjfP" value="reflectiveTest" />
-                </node>
-              </node>
-              <node concept="3981dx" id="42$9Ot098tM" role="39821P">
-                <node concept="398223" id="42$9Ot098tN" role="39821P">
-                  <node concept="3_J27D" id="42$9Ot098tO" role="Nbhlr">
-                    <node concept="3Mxwew" id="42$9Ot098tP" role="3MwsjC">
-                      <property role="3MwjfP" value="META-INF" />
-                    </node>
-                  </node>
-                  <node concept="1kK7hY" id="42$9Ot098tQ" role="39821P">
-                    <ref role="1kK7hZ" node="6sT62Z6SkjQ" resolve="TestBehaviorReflective" />
-                    <node concept="1cIVw3" id="42$9Ot098tR" role="3SGgvt">
-                      <property role="1cIVw0" value="." />
-                    </node>
-                    <node concept="1cIVw3" id="42$9Ot098tS" role="2JVP1x">
-                      <property role="1cIVw0" value="TestBehaviorReflective.msd" />
-                    </node>
-                  </node>
-                </node>
-                <node concept="398223" id="42$9Ot098tT" role="39821P">
-                  <node concept="3_J27D" id="42$9Ot098tU" role="Nbhlr">
-                    <node concept="3Mxwew" id="42$9Ot098tV" role="3MwsjC">
-                      <property role="3MwjfP" value="module" />
-                    </node>
-                  </node>
-                  <node concept="3$exzU" id="42$9Ot098tW" role="39821P">
-                    <ref role="3$exzV" node="6sT62Z6SkjQ" resolve="TestBehaviorReflective" />
-                  </node>
-                </node>
-                <node concept="3_J27D" id="42$9Ot098tX" role="Nbhlr">
-                  <node concept="3Mxwew" id="42$9Ot098tY" role="3MwsjC">
-                    <property role="3MwjfP" value="TestBehaviorReflective.jar" />
-                  </node>
+                <node concept="3Mxwew" id="51ZKh6SX1uS" role="3MwsjC">
+                  <property role="3MwjfP" value="exposed-modules.jar" />
                 </node>
               </node>
             </node>
@@ -9537,11 +9466,6 @@
             <ref role="3bR37D" node="6sT62Z6SkiW" resolve="BHL7" />
           </node>
         </node>
-        <node concept="1SiIV0" id="6sT62Z6SkjC" role="3bR37C">
-          <node concept="3bR9La" id="6sT62Z6SkjD" role="1SiIV1">
-            <ref role="3bR37D" to="ffeo:1H905DlDUSw" resolve="MPS.OpenAPI" />
-          </node>
-        </node>
         <node concept="1SiIV0" id="6sT62Z6SkjE" role="3bR37C">
           <node concept="3bR9La" id="6sT62Z6SkjF" role="1SiIV1">
             <ref role="3bR37D" node="6sT62Z6SkhV" resolve="BHL2" />
@@ -9555,11 +9479,6 @@
         <node concept="1SiIV0" id="6sT62Z6SkjI" role="3bR37C">
           <node concept="3bR9La" id="6sT62Z6SkjJ" role="1SiIV1">
             <ref role="3bR37D" node="6sT62Z6Ski8" resolve="BHL3" />
-          </node>
-        </node>
-        <node concept="1SiIV0" id="6sT62Z6SkjK" role="3bR37C">
-          <node concept="3bR9La" id="6sT62Z6SkjL" role="1SiIV1">
-            <ref role="3bR37D" to="ffeo:1TaHNgiIbIQ" resolve="MPS.Core" />
           </node>
         </node>
         <node concept="1SiIV0" id="6sT62Z6SkjO" role="3bR37C">
@@ -9663,11 +9582,6 @@
             </node>
           </node>
         </node>
-        <node concept="1SiIV0" id="6sT62Z6SkjY" role="3bR37C">
-          <node concept="3bR9La" id="6sT62Z6SkjZ" role="1SiIV1">
-            <ref role="3bR37D" to="ffeo:1H905DlDUSw" resolve="MPS.OpenAPI" />
-          </node>
-        </node>
         <node concept="1SiIV0" id="6sT62Z6Skk0" role="3bR37C">
           <node concept="3bR9La" id="6sT62Z6Skk1" role="1SiIV1">
             <ref role="3bR37D" node="6sT62Z6SkhI" resolve="BHL1" />
@@ -9696,11 +9610,6 @@
         <node concept="1SiIV0" id="6sT62Z6Skkc" role="3bR37C">
           <node concept="3bR9La" id="6sT62Z6Skkd" role="1SiIV1">
             <ref role="3bR37D" node="6sT62Z6Ski8" resolve="BHL3" />
-          </node>
-        </node>
-        <node concept="1SiIV0" id="6sT62Z6Skke" role="3bR37C">
-          <node concept="3bR9La" id="6sT62Z6Skkf" role="1SiIV1">
-            <ref role="3bR37D" to="ffeo:1TaHNgiIbIQ" resolve="MPS.Core" />
           </node>
         </node>
         <node concept="1SiIV0" id="6sT62Z6Skkg" role="3bR37C">
