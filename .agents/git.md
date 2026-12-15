@@ -1,5 +1,7 @@
 # Git conventions
 
+The default remote is `origin` (`git@github.com:JetBrains/MPS-development.git`).
+
 ## Protected branch
 
 `master` is the protected branch. Never push directly to `master`.

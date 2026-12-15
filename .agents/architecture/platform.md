@@ -2,6 +2,8 @@
 
 [Architecture index](README.md) · [Domain vocabulary](ontology.md) · [Storage](storage.md)
 
+MPS bundles the IntelliJ Platform as JAR files. In a stack trace, `com.intellij.*` usually identifies IntelliJ Platform code and `jetbrains.mps.*` identifies MPS code.
+
 ## From launch to an open project
 
 1. The source launcher in [startup](../../startup/src/) prepares paths and plugin settings, then delegates to IntelliJ's `Main`. The IntelliJ Platform provides the application, project lifecycle, services, actions, file editors and UI event loop. The MPS platform supplies modeling services. The [platform build](build.md) is a third use of the word “platform”.
