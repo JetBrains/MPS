@@ -24,6 +24,19 @@
   * There is no dedicated API field for the mandatory `Co-Authored-By` trailer (see above) — append it as the last line of the `description` text itself.
   * After creation, `get_issue` the new ID once to confirm the fields actually landed as intended (custom field updates can silently partially fail; check `failedToUpdateFields` in the `create_issue` response too).
 
+### Issue closure
+
+When an issue is ready to close, use `get_issue` to check its current fields.
+
+1. **For every issue type**, preserve all existing `Fix versions`. If the field is empty, ask the user which version or versions to save on the issue. Wait for their answer, save the supplied values in YouTrack, and read the issue back to verify them before proceeding.
+
+Continue with steps 2 and 3 only if `Type` is `Feature` and the feature has been implemented.
+
+2. Draft a documentation issue title and description. Explain what changed for users and how to use the feature. Describe the desired documentation section in general terms, without a direct link or source path. Show the draft, the feature ID, and the verified fix versions. Ask for explicit approval to create the issue with `Subsystem` set to `Documentation` and link it to the feature.
+3. Only after approval, follow the issue creation rules above. Copy the complete `Fix versions` list from the feature and link the new issue to it in YouTrack. Verify the subsystem, versions, and link, then report the new issue URL. If linking fails, report the existing issue ID and retry the link without creating a duplicate.
+
+Approval to create and link the documentation issue does not authorize closing the feature. The usual YouTrack state change rules still apply.
+
 ## JetBrains IntelliJ IDEA
 
 - Use 'IDEA' tools for diagnostics, inspecting currently open files, and symbol renames.

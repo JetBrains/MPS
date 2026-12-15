@@ -56,6 +56,10 @@ One checkout can expose several projects to the same MCP server — this reposit
 
 Match validation to the kind of change, and prefer focused validation before broad suites. [`.agents/quality-gates.md`](.agents/quality-gates.md) is the single source of truth: it covers the JDK, build and test commands, run-configuration timeouts and monitoring, starting MPS from source, and the MPS-side checks.
 
+## YouTrack issue closure
+
+When any YouTrack issue is ready to close, follow the [issue closure checklist](.agents/tools.md#issue-closure) to verify fix versions. Only for an implemented `Feature`, also draft a linked documentation issue and ask for approval to create it.
+
 ## Git Configuration
 
 Current environment uses:
