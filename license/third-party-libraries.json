@@ -259,7 +259,7 @@
 }, {
   "name" : "JCEF",
   "url" : "https://bitbucket.org/chromiumembedded/java-cef",
-  "version" : "150.0.14-g7c1aa68-chromium-150.0.7871.129-api-1.21-263-b18",
+  "version" : "150.0.14-g7c1aa68-chromium-150.0.7871.129-api-1.21-263-b21",
   "license" : "BSD 3-Clause",
   "licenseUrl" : "https://bitbucket.org/chromiumembedded/java-cef/src/master/LICENSE.txt"
 }, {
@@ -763,9 +763,9 @@
 }, {
   "name" : "dbus-java",
   "url" : "https://github.com/hypfvieh/dbus-java",
-  "version" : "4.2.1",
+  "version" : "5.2.2",
   "license" : "MIT",
-  "licenseUrl" : "https://github.com/hypfvieh/dbus-java/blob/dbus-java-parent-4.2.1/LICENSE"
+  "licenseUrl" : "https://github.com/hypfvieh/dbus-java/blob/dbus-java-parent-5.2.2/LICENSE"
 }, {
   "name" : "eclipse.lsp4j",
   "url" : "https://github.com/eclipse/lsp4j",
@@ -871,7 +871,7 @@
 }, {
   "name" : "intellij-markdown",
   "url" : "https://github.com/JetBrains/markdown",
-  "version" : "0.7.16",
+  "version" : "0.7.18.2",
   "license" : "Apache 2.0",
   "licenseUrl" : "https://github.com/JetBrains/markdown/blob/master/LICENSE"
 }, {
