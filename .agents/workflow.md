@@ -5,6 +5,13 @@
 - Follow `.agents/conventions.md` for style, naming, module boundaries, and source of truth.
 - When changing public behavior, update the nearest relevant documentation.
 
+## Implementation plans
+
+- When you make an explicit plan, prefer saving it as a Markdown file in [agents/plans/](../agents/plans/) at the repository root. Update the existing plan when resuming work.
+- Keep the plan's state and associated YouTrack issues current. Use the [plan template](../agents/plans/README.md). Include issue IDs whenever possible. Work can proceed without an issue.
+- Once implemented, mark the plan `fixed` and ask the user whether to delete the file or attach it to YouTrack for documentation. If there are multiple issues, confirm which should receive the attachment. If there are none, ask whether to delete the plan or which issue to use.
+- Keep the file until the user chooses. Delete it only on request. For attachments, follow the [YouTrack permissions](tools.md#youtrack) and verify the upload.
+
 ## Merge conflicts
 
 - Before resolving conflicts, inspect both versions and identify which side owns the behavior.

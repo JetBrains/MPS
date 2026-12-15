@@ -14,7 +14,7 @@ Use the [architecture index](.agents/architecture/README.md) to trace a symptom 
 These rules apply to every task, even outside a skill. Follow the relevant sections as you work.
 
 - [Tools and permissions](.agents/tools.md) covers IDE access, YouTrack (including [issue closure](.agents/tools.md#issue-closure)), GitHub and TeamCity.
-- [Editing and review](.agents/workflow.md) covers scope, conflicts and reviews.
+- [Editing and review](.agents/workflow.md) covers scope, conflicts and reviews. Prefer saving explicit plans in [agents/plans/](agents/plans/) and ask the user how to handle each completed plan.
 - [Conventions](.agents/conventions.md) covers APIs, generated sources and communication.
 - [Quality gates](.agents/quality-gates.md) defines local checks and how to run them.
 - [Git](.agents/git.md) covers branches, commits, merges and publishing.
