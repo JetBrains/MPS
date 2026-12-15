@@ -18,3 +18,12 @@ These rules apply to every task, even outside a skill. Follow the relevant secti
 - [Conventions](.agents/conventions.md) covers APIs, generated sources and communication.
 - [Quality gates](.agents/quality-gates.md) defines local checks and how to run them.
 - [Git](.agents/git.md) covers branches, commits, merges and publishing.
+
+## Request changes to agent guidance
+
+Report any inconsistent, missing, misleading, confusing, incomplete or needlessly repeated instructions you encounter in `AGENTS.md`, `CLAUDE.md`, project skills, files under `.agents/` and `.claude/` or other project agent resources. Edit these resources only when the user explicitly asks you to do so.
+
+1. Tell the user what you found, how it affects the task and what you suggest changing. Ask for explicit approval to file a new YouTrack issue. Approval to file does not authorize editing the guidance.
+2. If approved, draft the issue. Cite the relevant files and sections or identify where guidance is missing. Give a concrete example, explain the expected and observed outcomes, and suggest specific wording, additions or removals. Describe how to verify that the change resolves the problem.
+3. Follow the [YouTrack rules](.agents/tools.md#youtrack) to create the issue in `MPS`. Set `Subsystem` to `Documentation` and `Affected versions` to the MPS version of the current checkout. Use [build.txt](build.txt) to identify the release line (for example, `261` means `2026.1`).
+4. Verify the saved fields and share the issue link with the user.
