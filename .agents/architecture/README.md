@@ -11,6 +11,7 @@ If you have an issue, look up its [YouTrack subsystem](#youtrack-terminology). O
 | Question or symptom | Read |
 | --- | --- |
 | What is a role, root, reference, aspect, module, facet or DevKit? | [Domain vocabulary and relationships](ontology.md) |
+| What should I check before changing or reviewing dependencies of an IDEA module, project library, IntelliJ Platform plugin, MPS module or build script? | [Dependency guidelines](dependencies.md) |
 | How does the application start? Which repository sees my module? Why is a runtime stale? | [Platform, projects and class loading](platform.md) |
 | Where do nodes live? What handles files, stubs, conflicts and merges? | [Models, persistence and version control](storage.md) |
 | Which language defines a feature? Where do BaseLanguage, Kotlin and other DSLs live? | [Language definitions and composition](languages.md) |
@@ -60,7 +61,7 @@ In [financialCalculations](../../samples/financialCalculations/), use `jetbrains
 * If one instance is wrong, inspect its node, context and references. If many instances of one concept are wrong, inspect the relevant aspect, including inherited definitions. If unrelated languages fail alike, follow the shared runtime or IDE integration.
 * For a file under `source_gen` or `tests_gen`, work back from the package, class and enclosing module to the model. Generated code is useful evidence. Change the definition and regenerate affected output. Some directories contain both hand-written JVM code and generated implementations.
 * For an IDE feature, distinguish the model that declares it, the runtime that executes it, the plugin descriptor that registers it and the build project that ships it. A checkout can contain downloaded plugins alongside tracked sources.
-* Use `mps_mcp_get_project_structure` to confirm the module, model and stereotype. `mps_mcp_get_compact_project_structure` with `nodeDepth=0` lists roots. For concept-specific definitions use `mps_mcp_query_structure` with `LIST_CONCEPT_ASPECTS`. Never inspect serialized MPS files as text.
+* Use `mps_mcp_get_project_structure` to confirm the module, model and stereotype. `mps_mcp_get_compact_project_structure` with `nodeDepth=0` lists roots. For concept-specific definitions use `mps_mcp_query_structure` with `LIST_CONCEPT_ASPECTS`. Never read serialized MPS files as text to learn their current content.
 
 This map describes the 2026.1 source tree. When a boundary moves, update the owner, an example and its test together. Confirm model names in the live project and registrations against the tracked source. For authoring procedures use the [MPS workflow](../skills/mps-mcp-workflow/SKILL.md), and for local verification use the [quality gates](../quality-gates.md).
 

@@ -24,5 +24,6 @@
 - Start with the change itself: which line changes the behavior that was reported, and which test would have failed without it. A clean, minimal diff that does not address the report is still a defect.
 - For review requests, lead with concrete findings ordered by severity.
 - Cite file and line references for each finding.
-- Focus on bugs, regressions, missing tests, API compatibility, generated-source drift, and validation gaps.
+- Focus on bugs, regressions, missing tests, API compatibility, dependency boundaries, generated-source drift, and validation gaps.
+- If the change touches `.iml` files, project libraries, plugin descriptors, MPS module or model dependencies or build scripts, apply [Review the change](architecture/dependencies.md#review-the-change).
 - If no issues are found, say so and list any residual validation risk.
