@@ -6,6 +6,8 @@ This project is a mixed JetBrains MPS + plain Java/Kotlin codebase. Developers u
 
 Use IDEA tools for JVM work and the full MPS MCP toolset for model work. Use this file as the cross-environment entry point.
 
+Use the [architecture and terminology guide](.agents/architecture/README.md) to locate the model, runtime, plugin and tests behind a feature.
+
 For any MPS work, load the `mps-mcp-workflow` skill; it holds the MPS critical directives, project resolution, validation, and the index of companion skills. If your agent runtime does not explicitly confirm that project skills are auto-loaded, read `.agents/skills/mps-mcp-workflow/SKILL.md` before changing MPS artifacts.
 
 ## ⚠️ WARNING: Never Read Raw MPS Model Files

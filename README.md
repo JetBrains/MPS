@@ -11,6 +11,7 @@ Useful links
 
 - [Home page](http://www.jetbrains.com/mps/)
 - [Documentation](https://www.jetbrains.com/mps/learn/)
+- [Project architecture and terminology](.agents/architecture/README.md) — a guide for contributors and coding agents to MPS subsystems, source code and tests.
 - [JetBrains MPS wiki space](http://confluence.jetbrains.com/display/MPS/Welcome+to+JetBrains+MPS+Space)
 - [Issue tracker](http://www.jetbrains.net/tracker/issues/MPS)
 - [Forum](https://platform.jetbrains.com/c/mps)
