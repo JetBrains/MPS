@@ -15,7 +15,7 @@ public final class FileSystemRepoBridge implements AutoCloseable{
   private RepositoryVirtualFiles myRepoFiles;
 
   public FileSystemRepoBridge(@NotNull SRepository repository) {
-    myRepoFiles = new RepositoryVirtualFiles(NodeVirtualFileSystem.getInstance(), repository);
+    myRepoFiles = RepositoryVirtualFiles.isolated(NodeVirtualFileSystem.getInstance(), repository);
     myRepoFiles.register();
   }
 

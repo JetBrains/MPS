@@ -55,9 +55,9 @@ public class EditorTabTitleProviderImpl implements EditorTabTitleProvider {
     // with the same name are open at once, prepend enough path elements (module/model) to make
     // each tab title unique. The IDEA platform handles this for regular files, but since we
     // return a non-null tab title here for `MPSNodeVirtualFile`, its `UniqueNameEditorTabTitleProvider`
-    // never runs. Furthermore, MPS virtual files use the "node://" pseudo-path that isn't suitable
+    // never runs. Furthermore, path of MPS virtual files is made of persistent references and isn't suitable
     // for the platform's path-based disambiguation, so we replicate the logic here using the
-    // human-readable "<module>/<model>/<node>" path computed by `NiceReferenceSerializer`.
+    // human-readable "<module>/<model>/<node>" path, see MPSNodeVirtualFile.getReadablePath().
     UISettings uiSettings = UISettings.getInstanceOrNull();
     if (uiSettings == null || !uiSettings.getShowDirectoryForNonUniqueFilenames()) {
       return title;
@@ -81,7 +81,7 @@ public class EditorTabTitleProviderImpl implements EditorTabTitleProvider {
       }
       @SuppressWarnings("UseVirtualFileEquals")
       MPSNodeVirtualFile otherAspect = (otherMainFile == mainFile) ? aspectFile : findFileForCurrentAspectTab(project, otherMainFile);
-      if (otherAspect.getPath().equals(aspectFile.getPath())) {
+      if (otherAspect.getReadablePath().equals(aspectFile.getReadablePath())) {
         // do not try to disambiguate identical names (may happen for generator aspects)
         return title;
       }
@@ -94,9 +94,9 @@ public class EditorTabTitleProviderImpl implements EditorTabTitleProvider {
       return title;
     }
     UniqueNameBuilder<MPSNodeVirtualFile> builder = new UniqueNameBuilder<>("", "/");
-    builder.addPath(mainFile, stripNodePrefix(aspectFile.getPath()));
+    builder.addPath(mainFile, aspectFile.getReadablePath());
     for (int i = 0; i < tabStructureFiles.size(); i++) {
-      builder.addPath(tabStructureFiles.get(i), stripNodePrefix(tabAspectFiles.get(i).getPath()));
+      builder.addPath(tabStructureFiles.get(i), tabAspectFiles.get(i).getReadablePath());
     }
     return builder.getShortPath(mainFile);
   }
@@ -108,10 +108,5 @@ public class EditorTabTitleProviderImpl implements EditorTabTitleProvider {
                  .map(MPSFileNodeEditor::getNodeEditor).filter(Objects::nonNull)
                  .map(Editor::getCurrentEditorComponent).filter(NodeEditorComponent.class::isInstance).map(NodeEditorComponent.class::cast)
                  .map(NodeEditorComponent::getVirtualFile).filter(Objects::nonNull).findFirst().orElse(file);
-  }
-
-  @NotNull
-  private String stripNodePrefix(@NotNull String path) {
-    return path.startsWith(MPSNodeVirtualFile.NODE_PREFIX) ? path.substring(MPSNodeVirtualFile.NODE_PREFIX.length()) : path;
   }
 }

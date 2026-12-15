@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicMarkableReference;
 
 /**
@@ -53,18 +54,28 @@ final class RepositoryVirtualFiles {
   private final FileSystemBridge myFileBridge;
   private final boolean myForUnknownFiles;
   private final boolean myForProject;
+  // key of the repository in file paths, null for the global one, see NodeFilePaths
+  @Nullable
+  private final String myKey;
+  // project's startup is over, its modules are in the repository. A path with a node not found here is not a file any longer.
+  private volatile boolean myStartupPassed;
+  private static final AtomicInteger ourIsolatedCounter = new AtomicInteger();
 
+  /**
+   * Container for the global repository
+   */
   /*package*/ RepositoryVirtualFiles(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull SRepository repository) {
-    this(mpsFileSystem, repository, false);
+    this(mpsFileSystem, repository, false, null);
   }
 
-  /*package*/ RepositoryVirtualFiles(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull SRepository repository, boolean forUnknownFiles) {
+  /*package*/ RepositoryVirtualFiles(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull SRepository repository, boolean forUnknownFiles, @Nullable String key) {
     myFileSystem = mpsFileSystem;
     myRepository = repository;
     myPathFacility = new NiceReferenceSerializer(repository);
     myFileBridge = new LocalFSOnly();
     myForUnknownFiles = forUnknownFiles;
     myForProject = false;
+    myKey = key;
   }
 
   /*package*/ RepositoryVirtualFiles(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull MPSProject mpsProject) {
@@ -74,6 +85,14 @@ final class RepositoryVirtualFiles {
     myFileBridge = mpsProject.getFileSystem();
     myForUnknownFiles = false;
     myForProject = true;
+    myKey = mpsProject.getProject().getLocationHash();
+  }
+
+  /**
+   * Container for a repository with own nodes (e.g. VCS diff), its files are never found by a persisted path
+   */
+  /*package*/ static RepositoryVirtualFiles isolated(@NotNull NodeVirtualFileSystem mpsFileSystem, @NotNull SRepository repository) {
+    return new RepositoryVirtualFiles(mpsFileSystem, repository, false, NodeFilePaths.isolatedKey(ourIsolatedCounter.incrementAndGet()));
   }
 
   /**
@@ -93,6 +112,7 @@ final class RepositoryVirtualFiles {
   public void clear() {
     myVirtualFiles.clear();
     myModelVirtualFiles.clear();
+    myAwaitingByKey.clear();
   }
 
   @NotNull
@@ -120,6 +140,22 @@ final class RepositoryVirtualFiles {
     return myForProject;
   }
 
+  /**
+   * @return key of the repository in paths of its files, {@code null} for the global repository
+   */
+  @Nullable
+  /*package*/ String getKey() {
+    return myKey;
+  }
+
+  /*package*/ boolean isStartupPassed() {
+    return myStartupPassed;
+  }
+
+  /*package*/ void setStartupPassed() {
+    myStartupPassed = true;
+  }
+
   public Optional<MPSNodeVirtualFile> lookupFileFor(@NotNull final SNodeReference nodePointer) {
     return Optional.ofNullable(getVirtualFile(nodePointer));
   }
@@ -145,6 +181,66 @@ final class RepositoryVirtualFiles {
     final MPSModelVirtualFile vf = new MPSModelVirtualFile(modelReference, this);
     MPSModelVirtualFile mapped = myModelVirtualFiles.putIfAbsent(modelReference, vf);
     return mapped != null ? mapped : vf;
+  }
+
+  /**
+   * @return file for the node that is not found in the repository (yet), it {@linkplain MPSNodeVirtualFile#isAwaitingNode() waits} for the node.
+   * Existing file of the node, if any. Needs no model access.
+   */
+  @NotNull
+  /*package*/ MPSNodeVirtualFile getOrCreateAwaiting(@NotNull SNodeReference nodePointer, @Nullable String name) {
+    // the constructor needs no model access, fine to run inside the map's lock
+    return myVirtualFiles.computeIfAbsent(nodePointer, ref -> new MPSNodeVirtualFile(ref, name, this));
+  }
+
+  /**
+   * Files {@linkplain #getOrCreateAwaiting(SNodeReference, String) created} in the container of unknown files for paths with the given key,
+   * for a repository with this key to {@linkplain #takeOver(Collection) take over}. They leave this container.
+   */
+  @NotNull
+  /*package*/ List<MPSNodeVirtualFile> releaseAwaiting(@NotNull String key) {
+    assert myForUnknownFiles : "method intended solely for specific scenario";
+    final Map<SNodeReference, MPSNodeVirtualFile> files = myAwaitingByKey.remove(key);
+    return files == null ? List.of() : new ArrayList<>(files.values());
+  }
+
+  /**
+   * Container of unknown files only: file waiting for the repository with the key to show up, one per key and node.
+   */
+  @NotNull
+  /*package*/ MPSNodeVirtualFile getOrCreateAwaiting(@NotNull String key, @NotNull SNodeReference nodePointer, @Nullable String name) {
+    assert myForUnknownFiles : "method intended solely for specific scenario";
+    return myAwaitingByKey.computeIfAbsent(key, k -> new ConcurrentHashMap<>()).computeIfAbsent(nodePointer, ref -> new MPSNodeVirtualFile(ref, name, this));
+  }
+
+  /**
+   * Files that waited for this repository to show up become its files, before anyone else could get a file of the node from this container.
+   * Needs no model access, the files keep waiting for their nodes.
+   */
+  /*package*/ void takeOver(@NotNull Collection<MPSNodeVirtualFile> awaiting) {
+    for (MPSNodeVirtualFile vf : awaiting) {
+      final MPSNodeVirtualFile existing = myVirtualFiles.putIfAbsent(vf.getSNodePointer(), vf);
+      if (existing == null) {
+        vf.takenOver(this);
+      } else {
+        // not expected, the container is taking over files the moment it gets known
+        LOG.warning("There's a file for the node already, can't take over another one: " + vf.getSNodePointer());
+      }
+    }
+  }
+
+  /**
+   * @return files that {@linkplain MPSNodeVirtualFile#isAwaitingNode() wait} for their nodes
+   */
+  @NotNull
+  /*package*/ List<MPSNodeVirtualFile> getAwaitingFiles() {
+    ArrayList<MPSNodeVirtualFile> rv = new ArrayList<>();
+    for (MPSNodeVirtualFile vf : myVirtualFiles.values()) {
+      if (vf.isAwaitingNode()) {
+        rv.add(vf);
+      }
+    }
+    return rv;
   }
 
   /*package*/ boolean hasVirtualFileFor(SNodeReference nodePointer) {
@@ -182,12 +278,14 @@ final class RepositoryVirtualFiles {
 
   // not sure has to be concurrent, doesn't hurt for now, shall revisit
   private final Map<String, VirtualFile> myUnresolvedFiles = new ConcurrentHashMap<>();
+  // files for paths with a key of a repository that is not there yet, by key
+  private final Map<String, Map<SNodeReference, MPSNodeVirtualFile>> myAwaitingByKey = new ConcurrentHashMap<>();
   /*package*/ VirtualFile findFileByPath(final @NotNull String path, boolean createIfAbsent) {
     assert myForUnknownFiles : "method intended solely for specific scenario";
     if (createIfAbsent) {
-      if (path.startsWith(MPSNodeVirtualFile.NODE_PREFIX)) {
+      if (path.startsWith(MPSNodeVirtualFile.LEGACY_NODE_PREFIX)) {
         return myUnresolvedFiles.computeIfAbsent(path, p -> new MPSNodeVirtualFile(p, this));
-      } else if (path.startsWith(MPSModelVirtualFile.MODEL_PREFIX)) {
+      } else if (path.startsWith(MPSModelVirtualFile.LEGACY_MODEL_PREFIX)) {
         return myUnresolvedFiles.computeIfAbsent(path, p -> new MPSModelVirtualFile(p, this));
       }
     }
@@ -227,8 +325,8 @@ final class RepositoryVirtualFiles {
   /*package*/ VirtualFile findFileByPath(final @NotNull String path, final @Nullable VirtualFile instanceToAdopt, @NotNull Adoption adoption) {
     assert !forUnknownFiles();
     try {
-      if (path.startsWith(MPSNodeVirtualFile.NODE_PREFIX)) {
-        SNode node = getPathFacility().deserializeNode(path.substring(MPSNodeVirtualFile.NODE_PREFIX.length()));
+      if (path.startsWith(MPSNodeVirtualFile.LEGACY_NODE_PREFIX)) {
+        SNode node = getPathFacility().deserializeNode(path.substring(MPSNodeVirtualFile.LEGACY_NODE_PREFIX.length()));
         if (node == null) {
           return null;
         }
@@ -250,8 +348,8 @@ final class RepositoryVirtualFiles {
           return nvf;
         }
         return getFileFor(nodeRef);
-      } else if (path.startsWith(MPSModelVirtualFile.MODEL_PREFIX)) {
-        SModel model = getPathFacility().deserializeModel(path.substring(MPSModelVirtualFile.MODEL_PREFIX.length()));
+      } else if (path.startsWith(MPSModelVirtualFile.LEGACY_MODEL_PREFIX)) {
+        SModel model = getPathFacility().deserializeModel(path.substring(MPSModelVirtualFile.LEGACY_MODEL_PREFIX.length()));
         if (model == null) {
           return null;
         }
