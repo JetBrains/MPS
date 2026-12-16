@@ -91,6 +91,9 @@ internal val PARAM_MODEL_REFERENCE = BlobKey("modelReference", "modelRef")
  * position"; honouring it is impossible from inside the tool, because a call that omits the
  * top-level parameter is rejected before dispatch (see
  * `docs/projectpath-pre-dispatch-rejection-upstream.md`).
+ *
+ * A `--projectPath` inside the `command` of a call routed through `execute_tool` is not applied by the platform;
+ * `AbstractOps.rejectUnknownTopLevelParameters` compares it with the router's own `projectPath` (MPS-40628).
  */
 internal val TOLERATED_PARAMETER_KEYS: Set<String> = setOf("projectPath")
 

@@ -510,6 +510,252 @@ class AbstractOpsPropertyProblemsTest {
         )
     }
 
+    private fun mcpCallInfo(
+        toolName: String,
+        rawArgs: Map<String, kotlinx.serialization.json.JsonElement>,
+    ): com.intellij.mcpserver.McpCallInfo {
+        val dummyProject = Proxy.newProxyInstance(
+            com.intellij.openapi.project.Project::class.java.classLoader,
+            arrayOf(com.intellij.openapi.project.Project::class.java),
+        ) { _, method, _ ->
+            when (method.name) {
+                "getName" -> "dummy"
+                "isDisposed" -> false
+                "hashCode" -> 0
+                "equals" -> false
+                "toString" -> "dummyProject"
+                else -> null
+            }
+        } as com.intellij.openapi.project.Project
+        val emptySchema = com.intellij.mcpserver.McpToolSchema(
+            kotlinx.serialization.json.JsonObject(emptyMap()),
+            emptySet(),
+            emptyMap(),
+            com.intellij.mcpserver.McpToolSchema.DEFAULT_DEFINITIONS_PATH,
+        )
+        val descriptor = com.intellij.mcpserver.McpToolDescriptor(
+            name = toolName,
+            description = "",
+            category = com.intellij.mcpserver.McpToolCategory("test", "test"),
+            fullyQualifiedName = toolName,
+            inputSchema = emptySchema,
+            outputSchema = emptySchema,
+        )
+        return com.intellij.mcpserver.McpCallInfo(
+            0,
+            com.intellij.mcpserver.ClientInfo("diag", "0"),
+            dummyProject,
+            descriptor,
+            kotlinx.serialization.json.JsonObject(rawArgs),
+            kotlinx.serialization.json.JsonObject(emptyMap()),
+            com.intellij.mcpserver.impl.McpServerService.McpSessionOptions(
+                com.intellij.mcpserver.impl.McpServerService.AskCommandExecutionMode.DONT_ASK,
+                com.intellij.mcpserver.McpToolFilter.AllowAll,
+            ),
+        )
+    }
+
+    private fun jsonString(value: String) = kotlinx.serialization.json.JsonPrimitive(value)
+
+    private fun unknownParametersOf(rejection: String?): List<String> {
+        assertNotNull("expected a rejection", rejection)
+        return JsonParser.parseString(rejection!!).asJsonObject
+            .getAsJsonObject("details").getAsJsonArray("unknownParameters").map { it.asString }
+    }
+
+    @Test
+    fun rejectUnknownTopLevelParametersChecksTheRoutedCommand_MPS40628() {
+        val runMigrationsAllowed = setOf("operation", "modules", "haltOnPrecheckFailure", "haltOnDependencyError")
+        // a call that the platform router dispatches: the context still holds the router's own call
+        fun routed(
+            tool: String,
+            allowed: Set<String>,
+            rawArgs: Map<String, kotlinx.serialization.json.JsonElement>,
+        ): String? = runBlocking(com.intellij.mcpserver.McpCallAdditionalDataElement(mcpCallInfo("execute_tool", rawArgs))) {
+            nodeOps.rejectUnknownTopLevelParametersForTest(tool, allowed)
+        }
+
+        assertNull(
+            "the reported case: a routed zero-parameter tool must not see the router's 'command' as its argument",
+            routed(
+                "mps_mcp_list_open_projects",
+                emptySet(),
+                mapOf("command" to jsonString("mps_mcp_list_open_projects"), "projectPath" to jsonString("/tmp/p")),
+            ),
+        )
+        assertNull(
+            "routed known flags must be accepted",
+            routed(
+                "mps_mcp_run_migrations",
+                runMigrationsAllowed,
+                mapOf("command" to jsonString("mps_mcp_run_migrations --operation CHECK"), "projectPath" to jsonString("/tmp/p")),
+            ),
+        )
+        assertEquals(
+            "an unknown routed flag must still be rejected, once even when repeated",
+            listOf("bogus"),
+            unknownParametersOf(
+                routed(
+                    "mps_mcp_run_migrations",
+                    runMigrationsAllowed,
+                    mapOf("command" to jsonString("mps_mcp_run_migrations --operation CHECK --bogus x --bogus y")),
+                )
+            ),
+        )
+
+        val notForwarded = routed(
+            "mps_mcp_run_migrations",
+            runMigrationsAllowed,
+            mapOf("command" to jsonString("mps_mcp_run_migrations --operation CHECK"), "modules" to jsonString("my.mod")),
+        )
+        assertEquals(
+            "a router argument matching a parameter name never reaches the tool and must be reported",
+            listOf("modules"),
+            unknownParametersOf(notForwarded),
+        )
+        val notForwardedError = JsonParser.parseString(notForwarded!!).asJsonObject.get("error").asString
+        assertTrue(
+            "expected the hint to move the argument into 'command': $notForwardedError",
+            notForwardedError.contains("'modules' (not forwarded by 'execute_tool'; pass it inside 'command' as '--modules <value>')"),
+        )
+        assertFalse(
+            "an allowed name must not be suggested as a near miss of itself: $notForwardedError",
+            notForwardedError.contains("did you mean 'modules'"),
+        )
+
+        val nearMissError = JsonParser.parseString(
+            routed(
+                "mps_mcp_run_migrations",
+                runMigrationsAllowed,
+                mapOf("command" to jsonString("mps_mcp_run_migrations --operation CHECK"), "module" to jsonString("my.mod")),
+            )!!
+        ).asJsonObject.get("error").asString
+        assertTrue(
+            "expected the near miss of a router argument to point inside 'command': $nearMissError",
+            nearMissError.contains("'module' (not forwarded by 'execute_tool'; did you mean '--modules' inside 'command'?)"),
+        )
+
+        val duplicatedError = JsonParser.parseString(
+            routed(
+                "mps_mcp_run_migrations",
+                runMigrationsAllowed,
+                mapOf("command" to jsonString("mps_mcp_run_migrations --operation CHECK"), "operation" to jsonString("CHECK")),
+            )!!
+        ).asJsonObject.get("error").asString
+        assertTrue(
+            "a router argument that is also inside 'command' must be named as redundant: $duplicatedError",
+            duplicatedError.contains("'operation' (already passed inside 'command'; remove the 'execute_tool' argument)"),
+        )
+
+        val routedNearMissError = JsonParser.parseString(
+            routed(
+                "mps_mcp_run_migrations",
+                runMigrationsAllowed,
+                mapOf("command" to jsonString("mps_mcp_run_migrations --operation CHECK --module my.mod")),
+            )!!
+        ).asJsonObject.get("error").asString
+        assertTrue(
+            "the near miss of a routed flag must be suggested as a flag: $routedNearMissError",
+            routedNearMissError.contains("'module' (did you mean '--modules'?)"),
+        )
+
+        assertEquals(
+            "routed and router-argument problems must be reported together",
+            listOf("bogus", "modules"),
+            unknownParametersOf(
+                routed(
+                    "mps_mcp_run_migrations",
+                    runMigrationsAllowed,
+                    mapOf(
+                        "command" to jsonString("mps_mcp_run_migrations --operation CHECK --bogus x"),
+                        "modules" to jsonString("my.mod"),
+                        "bogus" to jsonString("y"),
+                        "echoedUnsetKey" to kotlinx.serialization.json.JsonNull,
+                    ),
+                )
+            ),
+        )
+
+        val withInnerProjectPath = "mps_mcp_run_migrations --operation CHECK --projectPath /a"
+        assertNull(
+            "the same project path inside and next to 'command' must be accepted",
+            routed(
+                "mps_mcp_run_migrations",
+                runMigrationsAllowed,
+                mapOf("command" to jsonString(withInnerProjectPath), "projectPath" to jsonString("/a")),
+            ),
+        )
+        val otherProject = routed(
+            "mps_mcp_run_migrations",
+            runMigrationsAllowed,
+            mapOf("command" to jsonString(withInnerProjectPath), "projectPath" to jsonString("/b")),
+        )
+        assertEquals("an inner project path that is not applied must be reported", listOf("projectPath"), unknownParametersOf(otherProject))
+        assertTrue(
+            "expected the hint to name the applied project path",
+            JsonParser.parseString(otherProject!!).asJsonObject.get("error").asString
+                .contains(
+                    "'projectPath' (inside 'command' it is not applied; the project comes from '/b' next to 'command': " +
+                        "remove '--projectPath' or pass the same value)"
+                ),
+        )
+        val innerOnly = routed("mps_mcp_run_migrations", runMigrationsAllowed, mapOf("command" to jsonString(withInnerProjectPath)))
+        assertEquals("an inner project path without an outer one is not applied either", listOf("projectPath"), unknownParametersOf(innerOnly))
+        assertTrue(
+            "expected the hint to pass projectPath next to 'command'",
+            JsonParser.parseString(innerOnly!!).asJsonObject.get("error").asString
+                .contains("'projectPath' (inside 'command' it is not applied; pass it to 'execute_tool' next to 'command')"),
+        )
+
+        val direct = runBlocking(
+            com.intellij.mcpserver.McpCallAdditionalDataElement(
+                mcpCallInfo("mps_mcp_list_open_projects", mapOf("command" to jsonString("mps_mcp_list_open_projects")))
+            )
+        ) {
+            nodeOps.rejectUnknownTopLevelParametersForTest("mps_mcp_list_open_projects", emptySet())
+        }
+        assertEquals("a direct call is still checked against its own arguments", listOf("command"), unknownParametersOf(direct))
+    }
+
+    @Test
+    fun parseRoutedCommandMirrorsTheRouter_MPS40628() {
+        val quoted = parseRoutedCommand("mps_mcp_print_node --nodeReference 'r:abc(x)/123' --format \"AGENTIC VIEW\"")
+        assertNotNull(quoted)
+        assertEquals("mps_mcp_print_node", quoted!!.toolName)
+        assertEquals(mapOf("nodeReference" to "r:abc(x)/123", "format" to "AGENTIC VIEW"), quoted.arguments)
+        assertEquals(listOf("format", "nodeReference"), quoted.argumentKeys)
+
+        assertEquals(
+            "a value that starts with '--' is a value, not a flag",
+            mapOf("text" to "--foo"),
+            parseRoutedCommand("tool --text --foo")!!.arguments,
+        )
+        assertEquals(
+            "a JSON value is kept verbatim",
+            mapOf("findings" to "[{\"a\":1}]"),
+            parseRoutedCommand("tool --findings '[{\"a\":1}]'")!!.arguments,
+        )
+        assertEquals("a repeated flag keeps its last value", mapOf("a" to "2"), parseRoutedCommand("tool --a 1 --a 2")!!.arguments)
+        assertEquals("parsing stops at a stray token", emptyMap<String, String>(), parseRoutedCommand("tool stray --a 1")!!.arguments)
+        assertEquals("a flag without a value is not an argument", emptyMap<String, String>(), parseRoutedCommand("tool --a")!!.arguments)
+        assertNull(parseRoutedCommand(""))
+        assertNull(parseRoutedCommand("   "))
+
+        assertEquals(
+            "mps_mcp_list_open_projects",
+            routedToolCall(mcpCallInfo("execute_tool", mapOf("command" to jsonString("mps_mcp_list_open_projects"))))?.toolName,
+        )
+        assertNull(
+            "only the router's call is a routed call",
+            routedToolCall(mcpCallInfo("mps_mcp_list_open_projects", mapOf("command" to jsonString("mps_mcp_list_open_projects")))),
+        )
+        assertNull("a router call without 'command'", routedToolCall(mcpCallInfo("execute_tool", emptyMap())))
+        assertNull(
+            "a router call whose 'command' is not a string",
+            routedToolCall(mcpCallInfo("execute_tool", mapOf("command" to kotlinx.serialization.json.JsonPrimitive(5)))),
+        )
+    }
+
     @Test
     fun printoutReportsAnEnumDefaultWithAFlag() {
         // D5/D12: a property holding its enumeration's default stores nothing, so the printout used

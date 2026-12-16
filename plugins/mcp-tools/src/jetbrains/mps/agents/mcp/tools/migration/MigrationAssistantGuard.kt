@@ -3,6 +3,7 @@ package jetbrains.mps.agents.mcp.tools.migration
 import com.intellij.mcpserver.McpCallInfo
 import com.intellij.mcpserver.McpToolDescriptor
 import com.intellij.mcpserver.ToolCallListener
+import jetbrains.mps.agents.mcp.tools.common.routedToolCall
 import jetbrains.mps.ide.migration.MigrationTrigger
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -66,6 +67,14 @@ class MigrationAssistantGuard : ToolCallListener {
     }
 
     override fun beforeMcpToolCall(mcpToolDescriptor: McpToolDescriptor, additionalData: McpCallInfo) {
-        if (mcpToolDescriptor.name.startsWith(MPS_TOOL_PREFIX)) bump()
+        if (mcpToolDescriptor.name.startsWith(MPS_TOOL_PREFIX) || routesToMpsTool(additionalData)) bump()
     }
+
+    /**
+     * A call routed through `execute_tool` reaches listeners only as the router call, because the router dispatches
+     * the tool without the platform's listener-firing wrapper (MPS-40628). A listener that throws fails the whole
+     * call, so this never throws.
+     */
+    private fun routesToMpsTool(callInfo: McpCallInfo): Boolean =
+        runCatching { routedToolCall(callInfo)?.toolName?.startsWith(MPS_TOOL_PREFIX) == true }.getOrDefault(false)
 }
