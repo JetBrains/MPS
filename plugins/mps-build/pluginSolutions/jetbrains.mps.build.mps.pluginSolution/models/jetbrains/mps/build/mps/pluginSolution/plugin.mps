@@ -13441,6 +13441,9 @@
                           <node concept="3_I8Xc" id="73fHb9hpuxm" role="39821P">
                             <ref role="3_I8Xa" to="ffeo:I6XuqH2zYV" resolve="vcs-git" />
                           </node>
+                          <node concept="3_I8Xc" id="3nYS$FUvKtN" role="39821P">
+                            <ref role="3_I8Xa" to="ffeo:7dOUAS9Gb_o" resolve="platform-vcs-plugin" />
+                          </node>
                           <node concept="3_I8Xc" id="1SFIfQkx0Yw" role="39821P">
                             <ref role="3_I8Xa" to="ffeo:4EdAnGErOtx" resolve="mps-core" />
                           </node>
