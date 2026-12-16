@@ -12,8 +12,8 @@ import java.nio.file.Path
  * `plugins/mcp-tools/resources/…/skills` is the source of truth for every `mps-*` skill; agents
  * working in this repository read the hand-made copies under `.agents/skills` and `.claude/skills`
  * instead (this checkout must not run `mps_mcp_initialize_project_for_agents`, which is what
- * installs them elsewhere — see its CLAUDE.md). Copying is manual, so a skill edit that reaches
- * only one of the three trees leaves agents following stale instructions with nothing to say so.
+ * installs them elsewhere — see `.agents/tools.md`). Copying is manual, so a change to just one
+ * of the three trees can leave agents following stale instructions without warning.
  *
  * Two invariants, both byte-exact:
  *

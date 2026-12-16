@@ -3,7 +3,7 @@
 After `get_issue`, display:
 
 - **Summary** and **Description**
-- **Type**, **State**, and **Priority** (when available)
+- **Type**, **State**, **Priority**, and **Subsystem** (when available)
 - **Current Fix Version(s)** and **Affected Version(s)** (when present)
 - **Assignee** and **Reporter**
 - **Linked issues**: `get_issue` reports only `linkedIssueCounts` per link type; list the issues with `search_issues` (`links: <ID>`, or one type such as `relates to: <ID>`)
