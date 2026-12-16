@@ -36835,6 +36835,9 @@
             <node concept="3LWZYq" id="3gm$B1TOr5F" role="1juEy9">
               <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
             </node>
+            <node concept="3LWZYq" id="1AGO3S808sQ" role="1juEy9">
+              <property role="3LWZYl" value="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
+            </node>
             <node concept="3LWZYq" id="3gm$B1TOr5G" role="1juEy9">
               <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
             </node>
@@ -38048,6 +38051,9 @@
             <node concept="3LWZYq" id="3gm$B1TOr5I" role="1juEy9">
               <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
             </node>
+            <node concept="3LWZYq" id="1AGO3S808sR" role="1juEy9">
+              <property role="3LWZYl" value="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
+            </node>
             <node concept="3LWZYq" id="3gm$B1TOr5J" role="1juEy9">
               <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
             </node>
@@ -38519,6 +38525,9 @@
             <node concept="3LWZYq" id="3gm$B1TOr5L" role="1juEy9">
               <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
             </node>
+            <node concept="3LWZYq" id="1AGO3S808sS" role="1juEy9">
+              <property role="3LWZYl" value="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
+            </node>
             <node concept="3LWZYq" id="3gm$B1TOr5M" role="1juEy9">
               <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
             </node>
@@ -38988,6 +38997,9 @@
             </node>
             <node concept="3LWZYq" id="3gm$B1TOr5O" role="1juEy9">
               <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            </node>
+            <node concept="3LWZYq" id="1AGO3S808sT" role="1juEy9">
+              <property role="3LWZYl" value="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
             </node>
             <node concept="3LWZYq" id="3gm$B1TOr5P" role="1juEy9">
               <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
@@ -39493,6 +39505,9 @@
               </node>
               <node concept="3LWZYq" id="3gm$B1TOr5R" role="1juEy9">
                 <property role="3LWZYl" value="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+              </node>
+              <node concept="3LWZYq" id="1AGO3S808sU" role="1juEy9">
+                <property role="3LWZYl" value="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
               </node>
               <node concept="3LWZYq" id="3gm$B1TOr5S" role="1juEy9">
                 <property role="3LWZYl" value="plugins/pty4j-plugin/lib/pty4j/win/" />
@@ -56819,6 +56834,23 @@
                 <property role="2Ry0Am" value="plugins" />
                 <node concept="2Ry0Ak" id="6EyFT7bdZIQ" role="2Ry0An">
                   <property role="2Ry0Am" value="platform-bookmarks-plugin" />
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="398223" id="2YZSwnMhBid" role="39821P">
+          <node concept="3_J27D" id="2YZSwnMhBie" role="Nbhlr">
+            <node concept="3Mxwew" id="2YZSwnMhBif" role="3MwsjC">
+              <property role="3MwjfP" value="platform-compose-plugin" />
+            </node>
+          </node>
+          <node concept="2HvfSZ" id="2YZSwnMhBig" role="39821P">
+            <node concept="55IIr" id="2YZSwnMhBih" role="2HvfZ0">
+              <node concept="2Ry0Ak" id="2YZSwnMhBii" role="iGT6I">
+                <property role="2Ry0Am" value="plugins" />
+                <node concept="2Ry0Ak" id="2YZSwnMhBik" role="2Ry0An">
+                  <property role="2Ry0Am" value="platform-compose-plugin" />
                 </node>
               </node>
             </node>
