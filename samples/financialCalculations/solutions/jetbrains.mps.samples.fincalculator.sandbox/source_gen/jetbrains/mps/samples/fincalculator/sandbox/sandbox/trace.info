@@ -153,6 +153,281 @@
       <unit id="1241366278147" at="16,0,125,0" name="jetbrains.mps.samples.fincalculator.sandbox.sandbox.Salary" />
     </file>
   </root>
+  <root nodeRef="r:1ce92b75-a0c5-43f1-a14e-cfe3b58c497c(jetbrains.mps.samples.fincalculator.sandbox.sandbox)/2764963994223351118">
+    <file name="Pension_Plan.java">
+      <node id="2764963994223351118" at="17,48,18,15" concept="3" />
+      <node id="2764963994223351118" at="20,48,21,15" concept="3" />
+      <node id="2764963994223351118" at="23,49,24,15" concept="3" />
+      <node id="2764963994223351118" at="29,49,30,15" concept="3" />
+      <node id="2764963994223351119" at="34,0,35,0" concept="4" trace="inputField_47jwd_a" />
+      <node id="2764963994223351120" at="35,0,36,0" concept="4" trace="inputField_47jwd_b" />
+      <node id="2764963994223351121" at="36,0,37,0" concept="4" trace="inputField_47jwd_c" />
+      <node id="2764963994223351123" at="37,0,38,0" concept="4" trace="inputField_47jwd_e" />
+      <node id="2764963994223351124" at="38,0,39,0" concept="4" trace="inputField_47jwd_f" />
+      <node id="2764963994223351125" at="39,0,40,0" concept="4" trace="inputField_47jwd_g" />
+      <node id="2764963994223351126" at="40,0,41,0" concept="4" trace="inputField_47jwd_h" />
+      <node id="2764963994223351128" at="41,0,42,0" concept="4" trace="inputField_47jwd_j" />
+      <node id="2764963994223351129" at="42,0,43,0" concept="4" trace="inputField_47jwd_k" />
+      <node id="2764963994223351130" at="43,0,44,0" concept="4" trace="inputField_47jwd_l" />
+      <node id="2764963994223351296" at="44,0,45,0" concept="4" trace="outputField_47jwd_z" />
+      <node id="2764963994223351299" at="45,0,46,0" concept="4" trace="outputField_47jwd_ab" />
+      <node id="2764963994223351302" at="46,0,47,0" concept="4" trace="outputField_47jwd_bb" />
+      <node id="2764963994223351305" at="47,0,48,0" concept="4" trace="outputField_47jwd_cb" />
+      <node id="2764963994223351308" at="48,0,49,0" concept="4" trace="outputField_47jwd_db" />
+      <node id="2764963994223351315" at="49,0,50,0" concept="4" trace="outputField_47jwd_eb" />
+      <node id="2764963994223351119" at="51,0,52,0" concept="4" trace="Current_age" />
+      <node id="2764963994223351120" at="52,0,53,0" concept="4" trace="Retirement_age" />
+      <node id="2764963994223351121" at="53,0,54,0" concept="4" trace="Years_in_retirement" />
+      <node id="2764963994223351123" at="54,0,55,0" concept="4" trace="Already_saved" />
+      <node id="2764963994223351124" at="55,0,56,0" concept="4" trace="Monthly_contribution" />
+      <node id="2764963994223351125" at="56,0,57,0" concept="4" trace="Current_net_salary" />
+      <node id="2764963994223351126" at="57,0,58,0" concept="4" trace="Desired_monthly_pension" />
+      <node id="2764963994223351128" at="58,0,59,0" concept="4" trace="Return_before_retirement" />
+      <node id="2764963994223351129" at="59,0,60,0" concept="4" trace="Return_after_retirement" />
+      <node id="2764963994223351130" at="60,0,61,0" concept="4" trace="Inflation" />
+      <node id="1079626427193316070" at="62,39,63,24" concept="8" />
+      <node id="2764963994223351133" at="64,5,65,47" concept="8" />
+      <node id="2764963994223351143" at="67,0,68,0" concept="4" trace="Monthly_return_before_retirement" />
+      <node id="2764963994223351147" at="68,0,69,0" concept="4" trace="Growth_factor" />
+      <node id="2764963994223351155" at="69,39,70,48" concept="7" />
+      <node id="2764963994223351165" at="71,39,72,78" concept="8" />
+      <node id="2764963994223351171" at="73,5,74,90" concept="8" />
+      <node id="2764963994223351185" at="76,0,77,0" concept="4" trace="Principal_paid_in" />
+      <node id="2764963994223351191" at="77,0,78,0" concept="4" trace="Interest_earned" />
+      <node id="2764963994223351197" at="78,41,79,36" concept="8" />
+      <node id="2764963994223351204" at="81,0,82,0" concept="4" trace="Monthly_return_after_retirement" />
+      <node id="1079626427193289840" at="83,35,84,24" concept="8" />
+      <node id="1079626427193289842" at="85,5,86,51" concept="8" />
+      <node id="2764963994223351210" at="88,49,89,43" concept="7" />
+      <node id="2764963994223351219" at="90,22,91,24" concept="8" />
+      <node id="2764963994223351221" at="92,5,93,93" concept="7" />
+      <node id="2764963994223351231" at="94,46,95,43" concept="8" />
+      <node id="2764963994223351235" at="96,5,97,83" concept="8" />
+      <node id="2764963994223351252" at="99,37,100,38" concept="7" />
+      <node id="2764963994223351265" at="100,38,101,91" concept="8" />
+      <node id="2764963994223351281" at="104,34,105,24" concept="8" />
+      <node id="2764963994223351283" at="106,5,107,57" concept="8" />
+      <node id="2764963994223351290" at="109,0,110,0" concept="4" trace="Shortfall_amount" />
+      <node id="2764963994223351296" at="110,0,111,0" concept="4" trace="Projected_fund" />
+      <node id="2764963994223351299" at="111,0,112,0" concept="4" trace="Interest_component" />
+      <node id="2764963994223351302" at="112,0,113,0" concept="4" trace="Monthly_pension" />
+      <node id="2764963994223351305" at="113,0,114,0" concept="4" trace="Real_pension" />
+      <node id="2764963994223351308" at="114,0,115,0" concept="4" trace="Replacement_rate" />
+      <node id="2764963994223351315" at="115,0,116,0" concept="4" trace="Monthly_shortfall" />
+      <node id="2764963994223351118" at="117,25,118,29" concept="3" />
+      <node id="2764963994223351118" at="118,29,119,37" concept="3" />
+      <node id="2764963994223351118" at="119,37,120,59" concept="3" />
+      <node id="2764963994223351118" at="120,59,121,72" concept="3" />
+      <node id="2764963994223351118" at="121,72,122,37" concept="3" />
+      <node id="2764963994223351118" at="122,37,123,62" concept="3" />
+      <node id="2764963994223351118" at="123,62,124,72" concept="3" />
+      <node id="2764963994223351118" at="124,72,125,37" concept="3" />
+      <node id="2764963994223351118" at="125,37,126,67" concept="3" />
+      <node id="2764963994223351118" at="126,67,127,44" concept="3" />
+      <node id="2764963994223351118" at="127,44,128,72" concept="3" />
+      <node id="2764963994223351122" at="128,72,129,0" concept="9" />
+      <node id="2764963994223351118" at="129,0,130,62" concept="3" />
+      <node id="2764963994223351118" at="130,62,131,72" concept="3" />
+      <node id="2764963994223351118" at="131,72,132,69" concept="3" />
+      <node id="2764963994223351118" at="132,69,133,72" concept="3" />
+      <node id="2764963994223351118" at="133,72,134,67" concept="3" />
+      <node id="2764963994223351118" at="134,67,135,72" concept="3" />
+      <node id="2764963994223351118" at="135,72,136,72" concept="3" />
+      <node id="2764963994223351118" at="136,72,137,44" concept="3" />
+      <node id="2764963994223351118" at="137,44,138,72" concept="3" />
+      <node id="2764963994223351127" at="138,72,139,0" concept="9" />
+      <node id="2764963994223351118" at="139,0,140,36" concept="3" />
+      <node id="2764963994223351118" at="140,36,141,73" concept="3" />
+      <node id="2764963994223351118" at="141,73,142,72" concept="3" />
+      <node id="2764963994223351118" at="142,72,143,36" concept="3" />
+      <node id="2764963994223351118" at="143,36,144,72" concept="3" />
+      <node id="2764963994223351118" at="144,72,145,72" concept="3" />
+      <node id="2764963994223351118" at="145,72,146,36" concept="3" />
+      <node id="2764963994223351118" at="146,36,147,58" concept="3" />
+      <node id="2764963994223351118" at="147,58,148,72" concept="3" />
+      <node id="2764963994223351118" at="148,72,149,69" concept="3" />
+      <node id="2764963994223351118" at="149,69,150,47" concept="3" />
+      <node id="2764963994223351118" at="150,47,151,74" concept="3" />
+      <node id="2764963994223351118" at="151,74,152,48" concept="3" />
+      <node id="2764963994223351118" at="152,48,153,71" concept="3" />
+      <node id="2764963994223351118" at="153,71,154,48" concept="3" />
+      <node id="2764963994223351118" at="154,48,155,68" concept="3" />
+      <node id="2764963994223351118" at="155,68,156,48" concept="3" />
+      <node id="2764963994223351118" at="156,48,157,72" concept="3" />
+      <node id="2764963994223351118" at="157,72,158,48" concept="3" />
+      <node id="2764963994223351118" at="158,48,159,73" concept="3" />
+      <node id="2764963994223351118" at="159,73,160,48" concept="3" />
+      <node id="2764963994223351118" at="160,48,161,13" concept="3" />
+      <node id="2764963994223351118" at="161,13,162,54" concept="3" />
+      <node id="2764963994223351118" at="162,54,163,11" concept="3" />
+      <node id="2764963994223351118" at="163,11,164,21" concept="3" />
+      <node id="2764963994223351119" at="168,9,169,69" concept="3" />
+      <node id="2764963994223351120" at="172,9,173,72" concept="3" />
+      <node id="2764963994223351121" at="176,9,177,77" concept="3" />
+      <node id="2764963994223351123" at="180,9,181,71" concept="3" />
+      <node id="2764963994223351124" at="184,9,185,78" concept="3" />
+      <node id="2764963994223351125" at="188,9,189,76" concept="3" />
+      <node id="2764963994223351126" at="192,9,193,81" concept="3" />
+      <node id="2764963994223351128" at="196,9,197,82" concept="3" />
+      <node id="2764963994223351129" at="200,9,201,81" concept="3" />
+      <node id="2764963994223351130" at="204,9,205,67" concept="3" />
+      <node id="2764963994223351143" at="207,5,208,75" concept="3" />
+      <node id="2764963994223351147" at="208,75,209,94" concept="3" />
+      <node id="2764963994223351185" at="209,94,210,89" concept="3" />
+      <node id="2764963994223351191" at="210,89,211,63" concept="3" />
+      <node id="2764963994223351204" at="211,63,212,73" concept="3" />
+      <node id="2764963994223351290" at="212,73,213,81" concept="3" />
+      <node id="2764963994223351118" at="213,81,214,60" concept="3" />
+      <node id="2764963994223351118" at="214,60,215,55" concept="3" />
+      <node id="2764963994223351118" at="215,55,216,59" concept="3" />
+      <node id="2764963994223351118" at="216,59,217,60" concept="3" />
+      <node id="2764963994223351118" at="217,60,218,100" concept="3" />
+      <node id="2764963994223351118" at="218,100,219,57" concept="3" />
+      <node id="2764963994223351118" at="219,57,220,56" concept="3" />
+      <node id="2764963994223351118" at="220,56,221,54" concept="3" />
+      <node id="2764963994223351118" at="221,54,222,73" concept="3" />
+      <node id="2764963994223351118" at="222,73,223,58" concept="3" />
+      <node id="2764963994223351118" at="223,58,224,59" concept="3" />
+      <node id="2764963994223351118" at="224,59,225,59" concept="3" />
+      <node id="2764963994223351118" at="228,42,229,50" concept="3" />
+      <node id="2764963994223351118" at="17,0,20,0" concept="6" trace="insertUpdate#(Ljavax/swing/event/DocumentEvent;)V" />
+      <node id="2764963994223351118" at="20,0,23,0" concept="6" trace="removeUpdate#(Ljavax/swing/event/DocumentEvent;)V" />
+      <node id="2764963994223351118" at="23,0,26,0" concept="6" trace="changedUpdate#(Ljavax/swing/event/DocumentEvent;)V" />
+      <node id="1079626427193316065" at="61,44,64,5" concept="5" />
+      <node id="2764963994223351159" at="70,48,73,5" concept="5" />
+      <node id="2764963994223351195" at="78,0,81,0" concept="6" trace="Months_in_retirement#()D" />
+      <node id="1079626427193289833" at="82,45,85,5" concept="5" />
+      <node id="2764963994223351214" at="89,43,92,5" concept="5" />
+      <node id="2764963994223351225" at="93,93,96,5" concept="5" />
+      <node id="2764963994223351276" at="103,38,106,5" concept="5" />
+      <node id="2764963994223351118" at="228,0,231,0" concept="10" trace="main#([Ljava/lang/String;)V" />
+      <node id="2764963994223351118" at="28,0,32,0" concept="6" trace="actionPerformed#(Ljava/awt/event/ActionEvent;)V" />
+      <node id="2764963994223351250" at="99,0,103,0" concept="6" trace="Deflated_pension#()D" />
+      <node id="2764963994223351119" at="167,24,171,5" concept="11" />
+      <node id="2764963994223351120" at="171,5,175,5" concept="11" />
+      <node id="2764963994223351121" at="175,5,179,5" concept="11" />
+      <node id="2764963994223351123" at="179,5,183,5" concept="11" />
+      <node id="2764963994223351124" at="183,5,187,5" concept="11" />
+      <node id="2764963994223351125" at="187,5,191,5" concept="11" />
+      <node id="2764963994223351126" at="191,5,195,5" concept="11" />
+      <node id="2764963994223351128" at="195,5,199,5" concept="11" />
+      <node id="2764963994223351129" at="199,5,203,5" concept="11" />
+      <node id="2764963994223351130" at="203,5,207,5" concept="11" />
+      <node id="2764963994223351118" at="27,0,33,0" concept="4" trace="actionListener" />
+      <node id="2764963994223351131" at="61,0,67,0" concept="6" trace="Months_until_retirement#()D" />
+      <node id="1079626427193289830" at="82,0,88,0" concept="6" trace="Monthly_inflation_factor#()D" />
+      <node id="2764963994223351274" at="103,0,109,0" concept="6" trace="Replacement_ratio#()D" />
+      <node id="2764963994223351153" at="69,0,76,0" concept="6" trace="Fund_at_retirement#()D" />
+      <node id="2764963994223351118" at="16,0,27,0" concept="4" trace="listener" />
+      <node id="2764963994223351208" at="88,0,99,0" concept="6" trace="Pension_at_retirement_prices#()D" />
+      <node id="2764963994223351118" at="117,0,166,0" concept="2" trace="Pension_Plan#()V" />
+      <node id="2764963994223351118" at="167,0,227,0" concept="6" trace="update#()V" />
+      <scope id="2764963994223351119" at="170,39,170,39" />
+      <scope id="2764963994223351120" at="174,39,174,39" />
+      <scope id="2764963994223351121" at="178,39,178,39" />
+      <scope id="2764963994223351123" at="182,39,182,39" />
+      <scope id="2764963994223351124" at="186,39,186,39" />
+      <scope id="2764963994223351125" at="190,39,190,39" />
+      <scope id="2764963994223351126" at="194,39,194,39" />
+      <scope id="2764963994223351128" at="198,39,198,39" />
+      <scope id="2764963994223351129" at="202,39,202,39" />
+      <scope id="2764963994223351130" at="206,39,206,39" />
+      <scope id="2764963994223351118" at="17,48,18,15" />
+      <scope id="2764963994223351118" at="20,48,21,15" />
+      <scope id="2764963994223351118" at="23,49,24,15" />
+      <scope id="2764963994223351118" at="29,49,30,15" />
+      <scope id="1079626427193316069" at="62,39,63,24" />
+      <scope id="2764963994223351164" at="71,39,72,78" />
+      <scope id="2764963994223351195" at="78,41,79,36" />
+      <scope id="1079626427193289839" at="83,35,84,24" />
+      <scope id="2764963994223351218" at="90,22,91,24" />
+      <scope id="2764963994223351230" at="94,46,95,43" />
+      <scope id="2764963994223351280" at="104,34,105,24" />
+      <scope id="2764963994223351119" at="168,9,169,69" />
+      <scope id="2764963994223351119" at="170,5,171,5">
+        <var name="e" id="2764963994223351119" />
+      </scope>
+      <scope id="2764963994223351120" at="172,9,173,72" />
+      <scope id="2764963994223351120" at="174,5,175,5">
+        <var name="e" id="2764963994223351120" />
+      </scope>
+      <scope id="2764963994223351121" at="176,9,177,77" />
+      <scope id="2764963994223351121" at="178,5,179,5">
+        <var name="e" id="2764963994223351121" />
+      </scope>
+      <scope id="2764963994223351123" at="180,9,181,71" />
+      <scope id="2764963994223351123" at="182,5,183,5">
+        <var name="e" id="2764963994223351123" />
+      </scope>
+      <scope id="2764963994223351124" at="184,9,185,78" />
+      <scope id="2764963994223351124" at="186,5,187,5">
+        <var name="e" id="2764963994223351124" />
+      </scope>
+      <scope id="2764963994223351125" at="188,9,189,76" />
+      <scope id="2764963994223351125" at="190,5,191,5">
+        <var name="e" id="2764963994223351125" />
+      </scope>
+      <scope id="2764963994223351126" at="192,9,193,81" />
+      <scope id="2764963994223351126" at="194,5,195,5">
+        <var name="e" id="2764963994223351126" />
+      </scope>
+      <scope id="2764963994223351128" at="196,9,197,82" />
+      <scope id="2764963994223351128" at="198,5,199,5">
+        <var name="e" id="2764963994223351128" />
+      </scope>
+      <scope id="2764963994223351129" at="200,9,201,81" />
+      <scope id="2764963994223351129" at="202,5,203,5">
+        <var name="e" id="2764963994223351129" />
+      </scope>
+      <scope id="2764963994223351130" at="204,9,205,67" />
+      <scope id="2764963994223351130" at="206,5,207,5">
+        <var name="e" id="2764963994223351130" />
+      </scope>
+      <scope id="2764963994223351118" at="228,42,229,50" />
+      <scope id="2764963994223351250" at="99,37,101,91">
+        <var name="base" id="2764963994223351253" />
+      </scope>
+      <scope id="2764963994223351118" at="17,0,20,0">
+        <var name="p0" id="2764963994223351118" />
+      </scope>
+      <scope id="2764963994223351118" at="20,0,23,0">
+        <var name="p0" id="2764963994223351118" />
+      </scope>
+      <scope id="2764963994223351118" at="23,0,26,0">
+        <var name="p0" id="2764963994223351118" />
+      </scope>
+      <scope id="2764963994223351195" at="78,0,81,0" />
+      <scope id="2764963994223351118" at="228,0,231,0">
+        <var name="args" id="2764963994223351118" />
+      </scope>
+      <scope id="2764963994223351118" at="28,0,32,0">
+        <var name="p1" id="2764963994223351118" />
+      </scope>
+      <scope id="2764963994223351131" at="61,44,65,47" />
+      <scope id="1079626427193289830" at="82,45,86,51" />
+      <scope id="2764963994223351250" at="99,0,103,0" />
+      <scope id="2764963994223351274" at="103,38,107,57" />
+      <scope id="2764963994223351153" at="69,39,74,90">
+        <var name="i" id="2764963994223351156" />
+      </scope>
+      <scope id="2764963994223351131" at="61,0,67,0" />
+      <scope id="1079626427193289830" at="82,0,88,0" />
+      <scope id="2764963994223351274" at="103,0,109,0" />
+      <scope id="2764963994223351153" at="69,0,76,0" />
+      <scope id="2764963994223351208" at="88,49,97,83">
+        <var name="months" id="2764963994223351211" />
+        <var name="realRate" id="2764963994223351222" />
+      </scope>
+      <scope id="2764963994223351208" at="88,0,99,0" />
+      <scope id="2764963994223351118" at="117,25,164,21" />
+      <scope id="2764963994223351118" at="117,0,166,0" />
+      <scope id="2764963994223351118" at="167,24,225,59" />
+      <scope id="2764963994223351118" at="167,0,227,0" />
+      <unit id="2764963994223351118" at="27,46,32,3" name="jetbrains.mps.samples.fincalculator.sandbox.sandbox.Pension_Plan$2" />
+      <unit id="2764963994223351118" at="16,42,26,3" name="jetbrains.mps.samples.fincalculator.sandbox.sandbox.Pension_Plan$1" />
+      <unit id="2764963994223351118" at="15,0,232,0" name="jetbrains.mps.samples.fincalculator.sandbox.sandbox.Pension_Plan" />
+    </file>
+  </root>
   <root nodeRef="r:1ce92b75-a0c5-43f1-a14e-cfe3b58c497c(jetbrains.mps.samples.fincalculator.sandbox.sandbox)/5087448708488150029">
     <file name="Mortgage_Evaluation.java">
       <node id="5087448708488150029" at="28,48,29,15" concept="3" />
