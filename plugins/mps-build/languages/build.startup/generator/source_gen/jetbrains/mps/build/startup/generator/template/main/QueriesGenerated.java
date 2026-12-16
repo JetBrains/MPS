@@ -451,6 +451,25 @@ public class QueriesGenerated extends QueryProviderBase {
   public static Object propertyMacro_GetValue_6_18(final PropertyMacroContext _context) {
     return SPropertyOperations.getString(_context.getNode(), PROPS.text$DMB3);
   }
+  public static Object propertyMacro_GetValue_6_19(final PropertyMacroContext _context) {
+    String filepath = "mcp-server";
+    filepath = (("macOS".equals(((String) _context.getVariable("os"))) ? "../bin/" : "bin/")) + filepath + ".vmoptions";
+    return String.format(_context.getTemplateValue(), filepath);
+  }
+  public static Object propertyMacro_GetValue_6_20(final PropertyMacroContext _context) {
+    String library = SPropertyOperations.getString(_context.getNode(), PROPS.path$jtyZ);
+    if (library.startsWith("lib/")) {
+      library = library.replaceFirst("lib/", "");
+    }
+    return String.format("            \"%s\",", library);
+  }
+  public static Object propertyMacro_GetValue_6_21(final PropertyMacroContext _context) {
+    String library = SPropertyOperations.getString(_context.getNode(), PROPS.path$jtyZ);
+    if (library.startsWith("lib/")) {
+      library = library.replaceFirst("lib/", "");
+    }
+    return String.format("            \"%s\",", library);
+  }
   public static boolean ifMacro_Condition_6_0(final IfMacroContext _context) {
     return "macOS".equals(((String) _context.getVariable("os")));
   }
@@ -505,6 +524,12 @@ public class QueriesGenerated extends QueryProviderBase {
     SPropertyOperations.assign(lastTextLine, PROPS.text$DMB3, SPropertyOperations.getString(lastTextLine, PROPS.text$DMB3).substring(0, SPropertyOperations.getString(lastTextLine, PROPS.text$DMB3).length() - 1));
     return lines;
   }
+  public static Iterable<SNode> sourceNodesQuery_6_4(final SourceSubstituteMacroNodesContext _context) {
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.bootClasspath$_ysz);
+  }
+  public static Iterable<SNode> sourceNodesQuery_6_5(final SourceSubstituteMacroNodesContext _context) {
+    return SLinkOperations.getChildren(_context.getNode(), LINKS.extBootClasspath$1tL0);
+  }
   private final Map<String, SourceNodesQuery> snsqMethods = new HashMap<String, SourceNodesQuery>();
   {
     int i = 0;
@@ -516,6 +541,8 @@ public class QueriesGenerated extends QueryProviderBase {
     snsqMethods.put("8481880751316231817", new SNsQ(i++));
     snsqMethods.put("8481880751319476746", new SNsQ(i++));
     snsqMethods.put("7717100174560616467", new SNsQ(i++));
+    snsqMethods.put("4017120626097812918", new SNsQ(i++));
+    snsqMethods.put("4017120626097812954", new SNsQ(i++));
   }
   @NotNull
   @Override
@@ -547,6 +574,10 @@ public class QueriesGenerated extends QueryProviderBase {
           return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_6_2(ctx));
         case 7:
           return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_6_3(ctx));
+        case 8:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_6_4(ctx));
+        case 9:
+          return IterableUtil.asCollection(QueriesGenerated.sourceNodesQuery_6_5(ctx));
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
@@ -626,6 +657,9 @@ public class QueriesGenerated extends QueryProviderBase {
     pvqMethods.put("4782412228687941343", new PVQ(i++, MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x180805c7b1d668a2L, 0x180805c7b1df77d9L, "text"), "        \"-Dpty4j.preferred.native.folder=%s\","));
     pvqMethods.put("8481880751319476737", new PVQ(i++, MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x180805c7b1d668a2L, 0x180805c7b1df77d9L, "text"), "        \"%s\","));
     pvqMethods.put("7717100174560616493", new PVQ(i++, MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x180805c7b1d668a2L, 0x180805c7b1df77d9L, "text"), "        \"--add-opens=%s=ALL-UNNAMED\","));
+    pvqMethods.put("4017120626097812804", new PVQ(i++, MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x180805c7b1d668a2L, 0x180805c7b1df77d9L, "text"), "          \"vmOptionsFilePath\": \"%s\","));
+    pvqMethods.put("4017120626097812889", new PVQ(i++, MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x180805c7b1d668a2L, 0x180805c7b1df77d9L, "text"), "            \"annotations.jar\","));
+    pvqMethods.put("4017120626097812925", new PVQ(i++, MetaAdapterFactory.getProperty(0xd5033ceef63244b6L, 0xb30889d4fbde34ffL, 0x180805c7b1d668a2L, 0x180805c7b1df77d9L, "text"), "            \"annotations.jar\","));
   }
   @NotNull
   @Override
@@ -784,6 +818,12 @@ public class QueriesGenerated extends QueryProviderBase {
           return QueriesGenerated.propertyMacro_GetValue_6_17(ctx);
         case 70:
           return QueriesGenerated.propertyMacro_GetValue_6_18(ctx);
+        case 71:
+          return QueriesGenerated.propertyMacro_GetValue_6_19(ctx);
+        case 72:
+          return QueriesGenerated.propertyMacro_GetValue_6_20(ctx);
+        case 73:
+          return QueriesGenerated.propertyMacro_GetValue_6_21(ctx);
         default:
           throw new GenerationFailureException(String.format("Inconsistent QueriesGenerated: there's no method for query %s (key: #%d)", ctx.getTemplateReference(), methodKey));
       }
