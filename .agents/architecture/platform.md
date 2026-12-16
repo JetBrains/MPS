@@ -23,6 +23,8 @@ The YouTrack **IDEA integration** subsystem covers how MPS runs on the IntelliJ 
 * **Slow operations.** A `SlowOperations` report identifies work in a context where the platform prohibits blocking. Find the initiating action or callback in the stack. Keep disk access, index queries that may block and expensive model traversal off the EDT. For [BaseAction](../../workbench/mps-platform/source/jetbrains/mps/workbench/action/BaseAction.java), check `getActionUpdateThread()` before accessing UI or model data. Use the appropriate [read access](storage.md#model-access-and-the-smodel-implementation) for background model work and return to the EDT for UI changes.
 * **Project initialization.** If a failure occurs only at startup or after reopening, check whether the callback requires project services, loaded models or ready indexes. The platform can request editor state before MPS finishes loading the project.
 
+To trace a `com.intellij.*` call beyond the bundled platform JARs, [check whether IDEA MCP can access a separate platform checkout](../tools.md#jetbrains-intellij-idea). Before relying on those sources, [verify that the revision matches the target MPS build](../skills/bugfix-workflow/references/platform-sources.md#check-version-alignment). Outside the bugfix workflow, take the base branch of the change as the target.
+
 The [IDEA–MPS bridge](services.md#run-inspect-and-connect) connects two running applications. Its similar name can lead searches away from platform compatibility issues.
 
 ## API boundaries
