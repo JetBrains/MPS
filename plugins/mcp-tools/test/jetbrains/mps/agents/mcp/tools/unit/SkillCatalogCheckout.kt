@@ -13,9 +13,8 @@ import kotlin.io.path.name
  *
  * The blueprint under `plugins/mcp-tools/resources` is the source of truth; `.agents/skills` and
  * `.claude/skills` are hand-propagated copies (this checkout must not run
- * `mps_mcp_initialize_project_for_agents`, see its CLAUDE.md). Tests that compare those copies, or
- * that re-derive documented content from the sources next to them, need the working tree rather
- * than the classpath.
+ * `mps_mcp_initialize_project_for_agents`, see `.agents/tools.md`). Tests need the working tree
+ * to compare those copies or derive documented content from adjacent sources.
  *
  * Every accessor makes the test an assumption failure instead of an error when the working tree is
  * not around — a packaged run has no `resources/` directory to compare against.
