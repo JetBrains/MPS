@@ -6,7 +6,7 @@
   <description>VCS features in MPS</description>
   <version>2026.3</version>
   <vendor url="http://www.jetbrains.com/mps/">JetBrains</vendor>
-  <idea-version since-build="262.1" />
+  <idea-version since-build="263.1" />
   
   
   <extensions defaultExtensionNs="com.intellij">

@@ -2951,7 +2951,7 @@
     <property role="9BnSL" value="VCS features in MPS" />
     <property role="9BnSM" value="JetBrains" />
     <property role="TrG5h" value="VCS Integration for MPS" />
-    <property role="9BnSO" value="262.1" />
+    <property role="9BnSO" value="263.1" />
     <property role="9BnSK" value="2026.3" />
   </node>
   <node concept="1ESbSp" id="10cWl49AXwe">

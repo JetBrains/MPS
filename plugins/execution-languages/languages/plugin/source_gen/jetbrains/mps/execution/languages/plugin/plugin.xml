@@ -6,7 +6,7 @@
   <description>Languages and libraries for implementing execution configurations for MPS</description>
   <version>2026.3</version>
   <vendor url="http://www.jetbrains.com/mps/">JetBrains</vendor>
-  <idea-version since-build="262.1" />
+  <idea-version since-build="263.1" />
   
   <depends>jetbrains.mps.debugger.java</depends>
   <depends>jetbrains.mps.debugger.api</depends>
