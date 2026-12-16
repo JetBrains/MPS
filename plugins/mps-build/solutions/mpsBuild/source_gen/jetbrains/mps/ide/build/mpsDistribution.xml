@@ -179,6 +179,7 @@
           <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
             <exclude name="plugins/terminal/libghostty-vt/" />
             <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
             <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
           </zipfileset>
           <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin/win">
@@ -293,6 +294,7 @@
           <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
             <exclude name="plugins/terminal/libghostty-vt/" />
             <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
             <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
           </tarfileset>
           <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-x64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
@@ -377,6 +379,7 @@
           <tarfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
             <exclude name="plugins/terminal/libghostty-vt/" />
             <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
             <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
           </tarfileset>
           <tarfileset src="${artifacts.resources}/openJDK/jbr-linux-aarch64.tar" prefix="MPS ${mpsBootstrapCore.version}" />
@@ -463,6 +466,7 @@
           <zipfileset dir="${artifacts.mps}" prefix="MPS ${mpsBootstrapCore.version}">
             <exclude name="plugins/terminal/libghostty-vt/" />
             <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
             <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
           </zipfileset>
           <zipfileset dir="${basedir}/bin/win" prefix="MPS ${mpsBootstrapCore.version}/bin">
@@ -551,6 +555,7 @@
             <exclude name="build.txt" />
             <exclude name="plugins/terminal/libghostty-vt/" />
             <exclude name="plugins/jna-plugin/lib/jna/*/jnidispatch.dll" />
+            <exclude name="plugins/platform-compose-plugin/lib/skiko-awt-runtime-all/" />
             <exclude name="plugins/pty4j-plugin/lib/pty4j/win/" />
           </tarfileset>
           <tarfileset src="${artifacts.resources}/openJDK/jbr-osx-aarch64.tar" prefix="MPS.app/Contents" />
