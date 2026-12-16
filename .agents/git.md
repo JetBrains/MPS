@@ -11,17 +11,22 @@ Release branches (e.g. `2025.1`, `2025.3`, etc.) - branches named with full rele
 
 * `<MPS_VERSION>/<user_name>/<topic>`, for example `261/vaclav/MPS-39848-short-topic`.
 * `user_name` is the current Git user name in lower case. Use the OS user name if the Git user name is not suitable.
-* `MPS_VERSION` is derived from the MPS version number: `2026.1` -> `261`, `2026.2` -> `262`, `2026.3` -> `263`. The last digit is only allowed to be `1`, `2`, or `3`.
-* - When branching off `master`, use the MPS version that follows the greatest numbered release branch, which represents the upcoming release. `master` represents the release after that. For example, with upcoming release branch `2026.3`, use `271` for work off `master`. Confirm the prefix against TeamCity `mps.idea.platform.number` when the `teamcity` CLI is available (see `.agents/tools.md`); do not assume which version `master` currently holds.
-* When branching off a feature branch that already follows `<MPS_VERSION>/<user_name>/<topic>`, use the same `MPS_VERSION`.
+* `MPS_VERSION` is derived from the MPS version number of the base: `2026.1` -> `261`, `2026.2` -> `262`, `2026.3` -> `263`. The last digit is only allowed to be `1`, `2`, or `3`.
+  * Off a release branch, use that release's version.
+  * Off `master`, use the version that [`master` represents](#branching).
+  * Off a feature branch that already follows `<MPS_VERSION>/<user_name>/<topic>`, use the same `MPS_VERSION`.
 
 ## Branching
 
-Branches named with a full release version, such as `2024.3`, represent release branches of past or upcoming releases. The greatest numbered release branch represents the upcoming release; `master` represents the release after it. For example, if `2026.2` is the latest released version (`262/...`), `2026.3` is the upcoming release (`263/...`) and `master` is the follow-up version (`271/...`).
+Branches named with a full release version, such as `2024.3`, are release branches of past or upcoming releases. The greatest numbered release branch represents the upcoming release. `master` represents the release after it. For example, if `2026.3` is the greatest numbered release branch, it is the upcoming release (`263/...`) and `master` is the follow-up version (`271/...`).
 
-Derive a new branch of the current `master` or the current release branch in order to make changes.
+Do not derive the version of `master` from `build.txt`: the file on `master` can lag behind and still hold the number of the upcoming release. Confirm the `MPS_VERSION` prefix for `master` against TeamCity `mps.idea.platform.number` when the `teamcity` CLI is available (see [TeamCity](tools.md#teamcity)).
 
-Create it without checking the base out: `git fetch origin <base>` then
+**Choose the base.** Before deriving a branch, check the current branch and recent local and remote release branches. If the task is tied to a YouTrack fix version or a user-named release branch, use that release as the base. Otherwise use the greatest numbered release branch (the upcoming release) unless the user says otherwise.
+
+**Stay or branch.** If the current branch already follows `<MPS_VERSION>/<user_name>/<topic>` and the task is a continuation of that work, stay on it. Create a new branch only when the user asks or when the task clearly requires isolating a new change.
+
+**Create the branch** without checking the base out: `git fetch origin <base>` then
 `git checkout -b <MPS_VERSION>/<user_name>/<topic> origin/<base>`. A plain `git checkout <base>`
 fails whenever a sibling worktree already holds that branch (`git worktree list`), which is the
 normal state of this repository.
@@ -29,10 +34,6 @@ normal state of this repository.
 If the current HEAD already carries commits you must build on (a topic branch ahead of the
 release), branch off HEAD instead — `git checkout -b <name>` with no base — and record the actual
 base commit, because fetching or checking the release branch out would discard that work.
-
-Before deriving a branch, check the current branch and recent local and remote release branches. If the task is tied to a YouTrack fix version or a user-named release branch, use that release as the base. Otherwise use the greatest numbered release branch (the upcoming release) unless the user says otherwise.
-
-If the current branch already follows `<MPS_VERSION>/<user_name>/<topic>` and the task is a continuation of that work, stay on it. Create a new branch only when the user asks or when the task clearly requires isolating a new change.
 
 ## Git worktrees
 
@@ -43,8 +44,10 @@ Use Git worktrees for new branches only when asked explicitly.
 * **Subject line:** `<Area> - <summary>`, where `<Area>` is a short component/topic tag and `<summary>`
   briefly describes the change. Examples: `MPSCLI - create build script`, `MPSCLI - Switch to Gson`,
   `MPSCLI - fix tests`. Keep the subject to a single concise line.
+  The form `<area>: <summary>` is also accepted where recent history for the path uses it, for
+  example `mcp-tools: defect D129`. Use one separator per subject, never both.
 * **Issue-driven commits:** when the commit fixes a ticket, put the ID in the subject after the
-  area — `<Area> - <MPS-NNNNN> <summary>`; the branch name is not preserved after a squash/merge.
+  area — `<Area> - <MPS-NNNNN> <summary>` (or `<area>: <MPS-NNNNN> <summary>`); the branch name is not preserved after a squash/merge.
   Only commits that actually implement the fix carry the ID; leave it off refactorings, cleanups,
   and unrelated drive-by changes that happen to sit on the same branch.
   Pick `<Area>` from recent history for the path you touched (`git log --oneline -20 -- <path>`);
@@ -63,7 +66,8 @@ Every commit produced with AI assistance must include this trailer:
 
 Use the identity of the agent that produced the commit, e.g. `Co-Authored-By: Codex
 <codex@openai.com>`, `Co-Authored-By: Junie <junie@jetbrains.com>`, or `Co-Authored-By: Claude
-<noreply@anthropic.com>`. Do not invent an address for an agent already listed here.
+<noreply@anthropic.com>`. Do not invent an address for an agent already listed here. The name may
+include the model, for example `Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Pushing
 

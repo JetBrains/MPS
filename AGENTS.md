@@ -11,10 +11,10 @@ Use the [architecture index](.agents/architecture/README.md) to trace a symptom 
 
 ## Repository rules
 
-These rules apply to every task, even outside a skill. Follow the relevant sections as you work.
+These rules apply to every task, even outside a skill. Follow the relevant sections as you work. When a skill disagrees with this file or with a guidance file under `.agents/` (outside `.agents/skills/` and `.agents/plans/`), these files take precedence unless they name the skill as the authority.
 
 - [Tools and permissions](.agents/tools.md) covers IDE access, YouTrack (including [issue closure](.agents/tools.md#issue-closure)), GitHub and TeamCity.
-- [Editing and review](.agents/workflow.md) covers scope, conflicts and reviews. Prefer saving explicit plans in [agents/plans/](agents/plans/) and ask the user how to handle each completed plan.
+- [Editing and review](.agents/workflow.md) covers scope, [implementation plans](.agents/workflow.md#implementation-plans), conflicts and reviews.
 - [Conventions](.agents/conventions.md) covers APIs, generated sources and communication.
 - Read the [dependency guidelines](.agents/architecture/dependencies.md) before adding, removing or changing any dependency, including its scope, export or optional status, and when reviewing such a change.
 - [Quality gates](.agents/quality-gates.md) defines local checks and how to run them.
@@ -24,7 +24,11 @@ These rules apply to every task, even outside a skill. Follow the relevant secti
 
 Report any inconsistent, missing, misleading, confusing, incomplete or needlessly repeated instructions you encounter in `AGENTS.md`, `CLAUDE.md`, project skills, files under `.agents/` and `.claude/` or other project agent resources. Edit these resources only when the user explicitly asks you to do so.
 
+- Continue the task and report the defect at the end, unless the defect blocks the task. If it blocks the task, report it immediately.
+- For a trivial defect, such as a broken link or a typo, offer to fix it directly instead of filing an issue. Fix it only after the user agrees.
+- When two guidance files disagree, ask the user which one to follow.
+
 1. Tell the user what you found, how it affects the task and what you suggest changing. Ask for explicit approval to file a new YouTrack issue. Approval to file does not authorize editing the guidance.
 2. If approved, draft the issue. Cite the relevant files and sections or identify where guidance is missing. Give a concrete example, explain the expected and observed outcomes, and suggest specific wording, additions or removals. Describe how to verify that the change resolves the problem.
-3. Follow the [YouTrack rules](.agents/tools.md#youtrack) to create the issue in `MPS`. Set `Subsystem` to `Documentation` and `Affected versions` to the MPS version of the current checkout. Use [build.txt](build.txt) to identify the release line (for example, `261` means `2026.1`).
+3. Follow the [YouTrack rules](.agents/tools.md#youtrack) to create the issue in `MPS`. Set `Subsystem` to `Agent Infrastructure` and `Affected versions` to the MPS version of the current checkout. Use [build.txt](build.txt) to identify the release line (for example, `261` means `2026.1`). If the branch is `master` or was created from it, follow the [branching rules](.agents/git.md#branching) instead, because `build.txt` there can lag behind.
 4. Verify the saved fields and share the issue link with the user.

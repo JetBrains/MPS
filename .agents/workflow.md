@@ -1,4 +1,6 @@
-# Editing strategy
+# Editing and review
+
+## Editing strategy
 
 - Keep changes minimal — only touch what the task requires.
 - Don't introduce new abstractions when existing patterns already solve the problem.
@@ -7,8 +9,9 @@
 
 ## Implementation plans
 
-- When you make an explicit plan, prefer saving it as a Markdown file in [agents/plans/](../agents/plans/) at the repository root. Update the existing plan when resuming work.
-- Keep the plan's state and associated YouTrack issues current. Use the [plan template](../agents/plans/README.md). Include issue IDs whenever possible. Work can proceed without an issue.
+- When you make an explicit plan, prefer saving it as a Markdown file in [.agents/plans/](plans/). Update the existing plan when resuming work.
+- Use the [plan template](plans/README.md). Keep the plan's state (`active`, `delayed` or `fixed`) and associated YouTrack issues current. Include issue IDs whenever possible. Work can proceed without an issue.
+- Leave plan files out of commits unless the user asks to commit them. They are not ignored by Git, so stage files by path.
 - Once implemented, mark the plan `fixed` and ask the user whether to delete the file or attach it to YouTrack for documentation. If there are multiple issues, confirm which should receive the attachment. If there are none, ask whether to delete the plan or which issue to use.
 - Keep the file until the user chooses. Delete it only on request. For attachments, follow the [YouTrack permissions](tools.md#youtrack) and verify the upload.
 

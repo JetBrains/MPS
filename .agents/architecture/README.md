@@ -63,7 +63,7 @@ In [financialCalculations](../../samples/financialCalculations/), use `jetbrains
 * For an IDE feature, distinguish the model that declares it, the runtime that executes it, the plugin descriptor that registers it and the build project that ships it. A checkout can contain downloaded plugins alongside tracked sources.
 * Use `mps_mcp_get_project_structure` to confirm the module, model and stereotype. `mps_mcp_get_compact_project_structure` with `nodeDepth=0` lists roots. For concept-specific definitions use `mps_mcp_query_structure` with `LIST_CONCEPT_ASPECTS`. Never read serialized MPS files as text to learn their current content.
 
-This map describes the 2026.1 source tree. When a boundary moves, update the owner, an example and its test together. Confirm model names in the live project and registrations against the tracked source. For authoring procedures use the [MPS workflow](../skills/mps-mcp-workflow/SKILL.md), and for local verification use the [quality gates](../quality-gates.md).
+This map describes the 2026.1 source tree. If your change moves a boundary or you find a stale entry, report the entry and propose new wording as [AGENTS.md](../../AGENTS.md#request-changes-to-agent-guidance) describes. Edit the map only when the user asks. Confirm model names in the live project and registrations against the tracked source. For authoring procedures use the [MPS workflow](../skills/mps-mcp-workflow/SKILL.md), and for local verification use the [quality gates](../quality-gates.md).
 
 ## YouTrack terminology
 
