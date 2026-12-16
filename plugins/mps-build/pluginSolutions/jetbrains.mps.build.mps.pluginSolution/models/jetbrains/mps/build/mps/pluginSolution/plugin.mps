@@ -13399,6 +13399,9 @@
                             <node concept="3LWZYq" id="6DuhW0rs4n8" role="1juEy9">
                               <property role="3LWZYl" value="pty4j/" />
                             </node>
+                            <node concept="3LWZYq" id="30k1X7mOr_h" role="1juEy9">
+                              <property role="3LWZYl" value="skiko-awt-runtime-all/" />
+                            </node>
                             <node concept="3LWZYq" id="2OJWaFGOVpE" role="1juEy9">
                               <property role="3LWZYl" value="MPS-src.zip" />
                             </node>
@@ -14708,6 +14711,63 @@
                       <property role="3MwjfP" value="lib" />
                     </node>
                   </node>
+                  <node concept="398223" id="30k1X7mSZU1" role="39821P">
+                    <node concept="28jJK3" id="30k1X7mSZU2" role="39821P">
+                      <node concept="55IIr" id="30k1X7mSZU3" role="28jJRO">
+                        <node concept="2c44te" id="30k1X7mSZU4" role="lGtFl">
+                          <node concept="1rXfSq" id="30k1X7mSZU5" role="2c44t1">
+                            <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+                            <node concept="2c44tf" id="30k1X7mSZU6" role="37wK5m">
+                              <node concept="55IIr" id="30k1X7mSZU7" role="2c44tc">
+                                <node concept="2Ry0Ak" id="30k1X7mSZU8" role="iGT6I">
+                                  <property role="2Ry0Am" value="lib" />
+                                  <node concept="2Ry0Ak" id="30k1X7mSZU9" role="2Ry0An">
+                                    <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                                    <node concept="2Ry0Ak" id="30k1X7mSZUa" role="2Ry0An">
+                                      <property role="2Ry0Am" value="icudtl.dat" />
+                                    </node>
+                                  </node>
+                                </node>
+                              </node>
+                            </node>
+                            <node concept="37vLTw" id="30k1X7mSZUc" role="37wK5m">
+                              <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="28jJK3" id="30k1X7mTI5h" role="39821P">
+                      <node concept="55IIr" id="30k1X7mTI5i" role="28jJRO">
+                        <node concept="2c44te" id="30k1X7mTI5j" role="lGtFl">
+                          <node concept="1rXfSq" id="30k1X7mTI5k" role="2c44t1">
+                            <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+                            <node concept="2c44tf" id="30k1X7mTI5l" role="37wK5m">
+                              <node concept="55IIr" id="30k1X7mTI5m" role="2c44tc">
+                                <node concept="2Ry0Ak" id="30k1X7mTI5n" role="iGT6I">
+                                  <property role="2Ry0Am" value="lib" />
+                                  <node concept="2Ry0Ak" id="30k1X7mTI5o" role="2Ry0An">
+                                    <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                                    <node concept="2Ry0Ak" id="30k1X7mTI5p" role="2Ry0An">
+                                      <property role="2Ry0Am" value="libskiko-linux-x64.so" />
+                                    </node>
+                                  </node>
+                                </node>
+                              </node>
+                            </node>
+                            <node concept="37vLTw" id="30k1X7mTI5q" role="37wK5m">
+                              <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="3_J27D" id="30k1X7mSZUd" role="Nbhlr">
+                      <node concept="3Mxwew" id="30k1X7mSZUe" role="3MwsjC">
+                        <property role="3MwjfP" value="skiko-awt-runtime-all" />
+                      </node>
+                    </node>
+                  </node>
                 </node>
                 <node concept="398223" id="3f6C5dcXto4" role="39821P">
                   <node concept="3_J27D" id="3f6C5dcXtoI" role="Nbhlr">
@@ -15232,6 +15292,84 @@
                 </node>
               </node>
               <node concept="37vLTw" id="6IglGcL6X4U" role="37wK5m">
+                <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="3clFbF" id="30k1X7mV_if" role="3cqZAp">
+          <node concept="37vLTI" id="30k1X7mV_ig" role="3clFbG">
+            <node concept="2OqwBi" id="30k1X7mV_ih" role="37vLTJ">
+              <node concept="2OqwBi" id="30k1X7mV_ii" role="2Oq$k0">
+                <node concept="2OqwBi" id="30k1X7mV_ij" role="2Oq$k0">
+                  <node concept="2OqwBi" id="30k1X7mV_ik" role="2Oq$k0">
+                    <node concept="37vLTw" id="30k1X7mV_il" role="2Oq$k0">
+                      <ref role="3cqZAo" node="6IglGcL6X3x" resolve="linuxAarch64Tar" />
+                    </node>
+                    <node concept="2Rf3mk" id="30k1X7mV_im" role="2OqNvi">
+                      <node concept="1xMEDy" id="30k1X7mV_in" role="1xVPHs">
+                        <node concept="chp4Y" id="30k1X7mV_io" role="ri$Ld">
+                          <ref role="cht4Q" to="3ior:7UAfeVQUc3H" resolve="BuildLayout_File" />
+                        </node>
+                      </node>
+                    </node>
+                  </node>
+                  <node concept="3zZkjj" id="30k1X7mV_ip" role="2OqNvi">
+                    <node concept="1bVj0M" id="30k1X7mV_iq" role="23t8la">
+                      <node concept="3clFbS" id="30k1X7mV_ir" role="1bW5cS">
+                        <node concept="3clFbF" id="30k1X7mV_is" role="3cqZAp">
+                          <node concept="2OqwBi" id="30k1X7mV_it" role="3clFbG">
+                            <node concept="2OqwBi" id="30k1X7mV_iu" role="2Oq$k0">
+                              <node concept="2OqwBi" id="30k1X7mV_iv" role="2Oq$k0">
+                                <node concept="37vLTw" id="30k1X7mV_iw" role="2Oq$k0">
+                                  <ref role="3cqZAo" node="30k1X7mV_i_" resolve="it" />
+                                </node>
+                                <node concept="3TrEf2" id="30k1X7mV_ix" role="2OqNvi">
+                                  <ref role="3Tt5mk" to="3ior:7UAfeVQUc4q" resolve="path" />
+                                </node>
+                              </node>
+                              <node concept="3zqWPK" id="30k1X7mV_iy" role="2OqNvi">
+                                <ref role="37wK5l" to="vbkb:4Kip2_918YF" resolve="getRelativePath" />
+                              </node>
+                            </node>
+                            <node concept="liA8E" id="30k1X7mV_iz" role="2OqNvi">
+                              <ref role="37wK5l" to="wyt6:~String.contains(java.lang.CharSequence)" resolve="contains" />
+                              <node concept="Xl_RD" id="30k1X7mV_i$" role="37wK5m">
+                                <property role="Xl_RC" value="skiko-awt-runtime-all/libskiko-linux-x64.so" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="gl6BB" id="30k1X7mV_i_" role="1bW2Oz">
+                        <property role="TrG5h" value="it" />
+                        <node concept="2jxLKc" id="30k1X7mV_iA" role="1tU5fm" />
+                      </node>
+                    </node>
+                  </node>
+                </node>
+                <node concept="1uHKPH" id="30k1X7mV_iB" role="2OqNvi" />
+              </node>
+              <node concept="3TrEf2" id="30k1X7mV_iC" role="2OqNvi">
+                <ref role="3Tt5mk" to="3ior:7UAfeVQUc4q" resolve="path" />
+              </node>
+            </node>
+            <node concept="1rXfSq" id="30k1X7mV_iD" role="37vLTx">
+              <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+              <node concept="2c44tf" id="30k1X7mV_iE" role="37wK5m">
+                <node concept="55IIr" id="30k1X7mV_iF" role="2c44tc">
+                  <node concept="2Ry0Ak" id="30k1X7mV_iG" role="iGT6I">
+                    <property role="2Ry0Am" value="lib" />
+                    <node concept="2Ry0Ak" id="30k1X7mV_iH" role="2Ry0An">
+                      <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                      <node concept="2Ry0Ak" id="30k1X7mV_iI" role="2Ry0An">
+                        <property role="2Ry0Am" value="libskiko-linux-arm64.so" />
+                      </node>
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="37vLTw" id="30k1X7mV_iK" role="37wK5m">
                 <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
               </node>
             </node>
@@ -15959,6 +16097,63 @@
                   <node concept="3_J27D" id="9EkhGyV0r1" role="Nbhlr">
                     <node concept="3Mxwew" id="9EkhGyVbp3" role="3MwsjC">
                       <property role="3MwjfP" value="lib" />
+                    </node>
+                  </node>
+                  <node concept="398223" id="30k1X7mU6nC" role="39821P">
+                    <node concept="28jJK3" id="30k1X7mU6nD" role="39821P">
+                      <node concept="55IIr" id="30k1X7mU6nE" role="28jJRO">
+                        <node concept="2c44te" id="30k1X7mU6nF" role="lGtFl">
+                          <node concept="1rXfSq" id="30k1X7mU6nG" role="2c44t1">
+                            <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+                            <node concept="2c44tf" id="30k1X7mU6nH" role="37wK5m">
+                              <node concept="55IIr" id="30k1X7mU6nI" role="2c44tc">
+                                <node concept="2Ry0Ak" id="30k1X7mU6nJ" role="iGT6I">
+                                  <property role="2Ry0Am" value="lib" />
+                                  <node concept="2Ry0Ak" id="30k1X7mU6nK" role="2Ry0An">
+                                    <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                                    <node concept="2Ry0Ak" id="30k1X7mU6nL" role="2Ry0An">
+                                      <property role="2Ry0Am" value="icudtl.dat" />
+                                    </node>
+                                  </node>
+                                </node>
+                              </node>
+                            </node>
+                            <node concept="37vLTw" id="30k1X7mU6nM" role="37wK5m">
+                              <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="28jJK3" id="30k1X7mU6nN" role="39821P">
+                      <node concept="55IIr" id="30k1X7mU6nO" role="28jJRO">
+                        <node concept="2c44te" id="30k1X7mU6nP" role="lGtFl">
+                          <node concept="1rXfSq" id="30k1X7mU6nQ" role="2c44t1">
+                            <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+                            <node concept="2c44tf" id="30k1X7mU6nR" role="37wK5m">
+                              <node concept="55IIr" id="30k1X7mU6nS" role="2c44tc">
+                                <node concept="2Ry0Ak" id="30k1X7mU6nT" role="iGT6I">
+                                  <property role="2Ry0Am" value="lib" />
+                                  <node concept="2Ry0Ak" id="30k1X7mU6nU" role="2Ry0An">
+                                    <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                                    <node concept="2Ry0Ak" id="30k1X7mU6nV" role="2Ry0An">
+                                      <property role="2Ry0Am" value="skiko-windows-x64.dll" />
+                                    </node>
+                                  </node>
+                                </node>
+                              </node>
+                            </node>
+                            <node concept="37vLTw" id="30k1X7mU6nW" role="37wK5m">
+                              <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                    </node>
+                    <node concept="3_J27D" id="30k1X7mU6nX" role="Nbhlr">
+                      <node concept="3Mxwew" id="30k1X7mU6nY" role="3MwsjC">
+                        <property role="3MwjfP" value="skiko-awt-runtime-all" />
+                      </node>
                     </node>
                   </node>
                 </node>
@@ -16760,6 +16955,63 @@
                       <node concept="3_J27D" id="3wRozBgeTxK" role="Nbhlr">
                         <node concept="3Mxwew" id="3wRozBgeTxL" role="3MwsjC">
                           <property role="3MwjfP" value="lib" />
+                        </node>
+                      </node>
+                      <node concept="398223" id="30k1X7mUtuV" role="39821P">
+                        <node concept="28jJK3" id="30k1X7mUtuW" role="39821P">
+                          <node concept="55IIr" id="30k1X7mUtuX" role="28jJRO">
+                            <node concept="2c44te" id="30k1X7mUtuY" role="lGtFl">
+                              <node concept="1rXfSq" id="30k1X7mUtuZ" role="2c44t1">
+                                <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+                                <node concept="2c44tf" id="30k1X7mUtv0" role="37wK5m">
+                                  <node concept="55IIr" id="30k1X7mUtv1" role="2c44tc">
+                                    <node concept="2Ry0Ak" id="30k1X7mUtv2" role="iGT6I">
+                                      <property role="2Ry0Am" value="lib" />
+                                      <node concept="2Ry0Ak" id="30k1X7mUtv3" role="2Ry0An">
+                                        <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                                        <node concept="2Ry0Ak" id="30k1X7mUtv4" role="2Ry0An">
+                                          <property role="2Ry0Am" value="icudtl.dat" />
+                                        </node>
+                                      </node>
+                                    </node>
+                                  </node>
+                                </node>
+                                <node concept="37vLTw" id="30k1X7mUtv5" role="37wK5m">
+                                  <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+                                </node>
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                        <node concept="28jJK3" id="30k1X7mUtv6" role="39821P">
+                          <node concept="55IIr" id="30k1X7mUtv7" role="28jJRO">
+                            <node concept="2c44te" id="30k1X7mUtv8" role="lGtFl">
+                              <node concept="1rXfSq" id="30k1X7mUtv9" role="2c44t1">
+                                <ref role="37wK5l" node="3f6C5dcXlgg" resolve="convertToMacroRelative" />
+                                <node concept="2c44tf" id="30k1X7mUtva" role="37wK5m">
+                                  <node concept="55IIr" id="30k1X7mUtvb" role="2c44tc">
+                                    <node concept="2Ry0Ak" id="30k1X7mUtvc" role="iGT6I">
+                                      <property role="2Ry0Am" value="lib" />
+                                      <node concept="2Ry0Ak" id="30k1X7mUtvd" role="2Ry0An">
+                                        <property role="2Ry0Am" value="skiko-awt-runtime-all" />
+                                        <node concept="2Ry0Ak" id="30k1X7mUtve" role="2Ry0An">
+                                          <property role="2Ry0Am" value="libskiko-macos-arm64.dylib" />
+                                        </node>
+                                      </node>
+                                    </node>
+                                  </node>
+                                </node>
+                                <node concept="37vLTw" id="30k1X7mUtvf" role="37wK5m">
+                                  <ref role="3cqZAo" node="3f6C5dcXlfs" resolve="mpsHomeMacro" />
+                                </node>
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                        <node concept="3_J27D" id="30k1X7mUtvg" role="Nbhlr">
+                          <node concept="3Mxwew" id="30k1X7mUtvh" role="3MwsjC">
+                            <property role="3MwjfP" value="skiko-awt-runtime-all" />
+                          </node>
                         </node>
                       </node>
                     </node>
