@@ -5990,23 +5990,25 @@
       <node id="4687694427459994658" at="95,11,96,67" concept="6" />
       <node id="4687694427460014695" at="97,29,98,38" concept="21" />
       <node id="4687694427460265100" at="100,5,101,45" concept="13" />
-      <node id="313501912000877923" at="103,36,104,90" concept="12" />
-      <node id="313501912000889116" at="105,28,106,51" concept="6" />
-      <node id="313501912000895716" at="107,5,108,58" concept="13" />
+      <node id="8655488510298596769" at="104,50,105,16" concept="13" />
+      <node id="313501912000877923" at="107,36,108,90" concept="12" />
+      <node id="313501912000889116" at="109,28,110,51" concept="6" />
+      <node id="313501912000895716" at="111,5,112,58" concept="13" />
       <node id="3105693458873676787" at="48,0,51,0" concept="3" trace="Inspector_Tool#(Lcom/intellij/openapi/project/Project;)V" />
       <node id="4687694427459939017" at="83,73,86,5" concept="10" />
       <node id="4687694427459950173" at="87,0,90,5" concept="10" />
-      <node id="313501912000867581" at="104,90,107,5" concept="10" />
+      <node id="313501912000867581" at="108,90,111,5" concept="10" />
       <node id="3675669256581613050" at="28,0,32,0" concept="11" trace="openToolLater#(Z)V" />
       <node id="3675669256581613063" at="33,0,37,0" concept="11" trace="getInspector#()Ljetbrains/mps/nodeEditor/EditorComponent;" />
       <node id="3675669256581613076" at="38,0,42,0" concept="11" trace="inspect#(Lorg/jetbrains/mps/openapi/model/SNode;Lcom/intellij/openapi/fileEditor/FileEditor;[Ljava/lang/String;Z)V" />
       <node id="3675669256581613102" at="43,0,47,0" concept="11" trace="isAvailable#()Z" />
       <node id="3105693458873676787" at="68,0,72,0" concept="11" trace="isInitiallyAvailable#()Z" />
+      <node id="8655488510298596765" at="103,0,107,0" concept="11" trace="claimsShortcutsExclusively#()Z" />
       <node id="4687694427460009067" at="94,12,99,7" concept="22" />
       <node id="3675669256582160770" at="59,25,65,5" concept="22" />
       <node id="7481427614914912793" at="73,73,79,5" concept="10" />
       <node id="4687694427459989913" at="94,10,100,5" concept="1" />
-      <node id="3105693458873676787" at="103,0,110,0" concept="11" trace="getComponent#()Ljavax/swing/JComponent;" />
+      <node id="3105693458873676787" at="107,0,114,0" concept="11" trace="getComponent#()Ljavax/swing/JComponent;" />
       <node id="3105693458873676787" at="51,0,59,0" concept="11" trace="init#(Lcom/intellij/openapi/project/Project;)V" />
       <node id="3105693458873676787" at="59,0,68,0" concept="11" trace="dispose#()V" />
       <node id="4687694427459978572" at="91,0,100,5" concept="10" />
@@ -6025,7 +6027,8 @@
       <scope id="4687694427459978574" at="92,32,93,29" />
       <scope id="4687694427460009068" at="95,11,96,67" />
       <scope id="4687694427460009073" at="97,29,98,38" />
-      <scope id="313501912000867583" at="105,28,106,51" />
+      <scope id="8655488510298596768" at="104,50,105,16" />
+      <scope id="313501912000867583" at="109,28,110,51" />
       <scope id="3675669256582160773" at="62,15,64,45" />
       <scope id="4687694427460009070" at="97,7,99,7">
         <var name="e" id="4687694427460009074" />
@@ -6046,15 +6049,16 @@
       <scope id="3675669256581613102" at="43,0,47,0" />
       <scope id="3105693458873676787" at="68,0,72,0" />
       <scope id="7481427614914912803" at="74,86,78,18" />
+      <scope id="8655488510298596765" at="103,0,107,0" />
       <scope id="4687694427459989914" at="94,12,99,7" />
-      <scope id="3105693458873676789" at="103,36,108,58">
+      <scope id="3105693458873676789" at="107,36,112,58">
         <var name="component" id="313501912000877924" />
       </scope>
       <scope id="3105693458873676787" at="51,37,57,86">
         <var name="mpsProject" id="884591062868788039" />
       </scope>
       <scope id="3105693458873676787" at="59,25,66,20" />
-      <scope id="3105693458873676787" at="103,0,110,0" />
+      <scope id="3105693458873676787" at="107,0,114,0" />
       <scope id="3105693458873676787" at="51,0,59,0">
         <var name="project" id="3105693458873676787" />
       </scope>
@@ -6073,7 +6077,7 @@
       </scope>
       <scope id="7481427614915436593" at="82,0,103,0" />
       <unit id="3675669256581613048" at="27,57,47,3" name="jetbrains.mps.ide.actions.Inspector_Tool$1" />
-      <unit id="3105693458873676787" at="23,0,111,0" name="jetbrains.mps.ide.actions.Inspector_Tool" />
+      <unit id="3105693458873676787" at="23,0,115,0" name="jetbrains.mps.ide.actions.Inspector_Tool" />
     </file>
   </root>
   <root nodeRef="r:00000000-0000-4000-0000-011c895904a4(jetbrains.mps.ide.actions)/3121818631993911011">

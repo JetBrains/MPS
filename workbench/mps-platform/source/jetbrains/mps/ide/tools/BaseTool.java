@@ -1,5 +1,5 @@
 /*
- * Copyright 2003-2024 JetBrains s.r.o.
+ * Copyright 2003-2026 JetBrains s.r.o.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,9 +43,9 @@ import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -252,6 +252,8 @@ public abstract class BaseTool {
     }
 
     myIsRegistered = true;
+    // count before installing, so that a failure there still leaves the count in step with myIsRegistered
+    ToolShortcutClaims.getInstance().registered(myId);
     installShortcuts();
 
     // The tool window itself is owned by the platform (declared via the com.intellij.toolWindow EP); we drive
@@ -398,15 +400,57 @@ public abstract class BaseTool {
   }
 
   /**
-   * Installs the tool window activation shortcuts (Alt+number, ...) into the relevant keymaps.
-   * Invoked once when the owning project plugin registers the tool.
+   * Installs the tool window activation shortcuts (Alt+number, ...) into the relevant keymaps and, for a tool that
+   * {@linkplain #claimsShortcutsExclusively() claims them exclusively}, takes them away from other tool windows.
+   * Invoked whenever an instance of this tool (one per open project) is registered.
    */
   private void installShortcuts() {
     if (myShortcutsByKeymap == null) {
       return;
     }
-    String actionId = ActivateToolWindowAction.Manager.getActionIdForToolWindow(myId);
+    String actionId = getActivationActionId();
+    List<Keymap> keymaps = getShortcutKeymaps();
 
+    for (Keymap keymap : keymaps) {
+      KeyboardShortcut defShortcut = new KeyboardShortcut(myShortcutsByKeymap.get(keymap.getName()), null);
+      keymap.removeAllActionShortcuts(actionId);
+      keymap.addShortcut(actionId, defShortcut);
+    }
+
+    if (claimsShortcutsExclusively()) {
+      Map<Keymap, KeyStroke> strokes = new LinkedHashMap<>();
+      for (Keymap keymap : keymaps) {
+        strokes.put(keymap, myShortcutsByKeymap.get(keymap.getName()));
+      }
+      ToolShortcutClaims.getInstance().claim(myId, actionId, strokes);
+    }
+  }
+
+  /**
+   * Removes the shortcuts {@link #installShortcuts()} added and gives back what it claimed. Invoked when the last
+   * registered instance of this tool unregisters.
+   */
+  private void uninstallShortcuts() {
+    try {
+      ToolShortcutClaims.getInstance().release(myId);
+    } finally {
+      if (myShortcutsByKeymap != null) {
+        String actionId = getActivationActionId();
+        for (Keymap keymap : getShortcutKeymaps()) {
+          keymap.removeAllActionShortcuts(actionId);
+        }
+      }
+    }
+  }
+
+  private String getActivationActionId() {
+    return ActivateToolWindowAction.Manager.getActionIdForToolWindow(myId);
+  }
+
+  /**
+   * The existing keymaps this tool has shortcuts for, parents before the keymaps derived from them.
+   */
+  private List<Keymap> getShortcutKeymaps() {
     List<Keymap> keymaps = new ArrayList<>(myShortcutsByKeymap.size());
     for (Entry<String, KeyStroke> keymapItem : myShortcutsByKeymap.entrySet()) {
       Keymap keymap = KeymapManager.getInstance().getKeymap(keymapItem.getKey());
@@ -428,12 +472,7 @@ public abstract class BaseTool {
       }
       return 0;
     });
-
-    for (Keymap keymap : keymaps) {
-      KeyboardShortcut defShortcut = new KeyboardShortcut(myShortcutsByKeymap.get(keymap.getName()), null);
-      keymap.removeAllActionShortcuts(actionId);
-      keymap.addShortcut(actionId, defShortcut);
-    }
+    return keymaps;
   }
 
   /**
@@ -515,15 +554,31 @@ public abstract class BaseTool {
     return false;
   }
 
+  /**
+   * Override to make this tool's activation shortcuts (see {@link #shortcutsFromNumber(int)}) its own: when the tool
+   * registers, every other tool window's activation action loses them in the keymaps this tool has shortcuts for.
+   * They get them back when the last instance of this tool unregisters.
+   * <p>
+   * Meant for a tool whose number must not be taken over by a tool window of another plugin, as the Inspector's
+   * Alt/Cmd+2 by Air's Agent Sessions (MPS-40483). Shortcuts the user set in a keymap of their own stay untouched,
+   * as do actions that are not tool-window activations. Off by default, since tools such as Typesystem Trace share
+   * their number with a platform tool window that must keep it.
+   */
+  protected boolean claimsShortcutsExclusively() {
+    return false;
+  }
 
   /**
-   * Unregisters the tool and removes its shortcuts in case of reload.
-   * Need to be called in EDT.
+   * Unregisters the tool. Need to be called in EDT.
    * <p>
-   * Shortcuts are global (registered by action id), so if this project is closing while other projects are still
-   * open, the shortcuts must not be removed - a BaseTool instance still exists for those projects. On a reload
-   * (unregister on an open project) we do remove them, because {@link #register()} will re-install the (possibly
-   * changed) shortcuts on load.
+   * Shortcuts are global (registered by action id) and shared by all instances of this tool, one per open project,
+   * so they are removed, and whatever {@linkplain #claimsShortcutsExclusively() was claimed} is given back, only when
+   * the last registered instance unregisters. That covers a reload too: all instances unregister, and
+   * {@link #register()} installs the (possibly changed) shortcuts anew. While other instances remain registered, a
+   * reloaded instance re-installs its shortcuts over the existing ones.
+   * <p>
+   * Note that a project's tools unregister while the platform still lists the project as open, so whether other
+   * projects remain open cannot be told from {@link ProjectManager#getOpenProjects()}.
    */
   public final void unregister() {
     if (!isRegistered()) {
@@ -531,20 +586,16 @@ public abstract class BaseTool {
     }
     ThreadUtils.assertEDT();
 
-    doUnregister();
-
-    // see Javadoc for if condition explanation
-    final List<Project> openedProjects = Arrays.asList(ProjectManager.getInstance().getOpenProjects());
-    if (myShortcutsByKeymap != null && (openedProjects.contains(getProject()) || openedProjects.isEmpty())) {
-      for (Entry<String, KeyStroke> keymapItem : myShortcutsByKeymap.entrySet()) {
-        Keymap keymap = KeymapManager.getInstance().getKeymap(keymapItem.getKey());
-        if (keymap != null) {
-          keymap.removeAllActionShortcuts(ActivateToolWindowAction.Manager.getActionIdForToolWindow(myId));
-        }
+    try {
+      doUnregister();
+    } finally {
+      // a failing subclass must not leave the registration counted, or the shortcuts would never be given up
+      myIsRegistered = false;
+      if (ToolShortcutClaims.getInstance().unregistered(myId)) {
+        uninstallShortcuts();
       }
     }
 
-    myIsRegistered = false;
     myComponent = null;
 
     try {
