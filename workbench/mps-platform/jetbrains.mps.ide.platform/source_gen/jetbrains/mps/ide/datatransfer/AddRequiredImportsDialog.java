@@ -22,6 +22,7 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import javax.swing.JTextArea;
+import java.awt.Dimension;
 import com.intellij.util.ui.StartupUiUtil;
 import com.intellij.util.ui.JBUI;
 import javax.swing.JCheckBox;
@@ -104,7 +105,16 @@ public class AddRequiredImportsDialog extends DialogWrapper {
   @Override
   protected JComponent createCenterPanel() {
     final JPanel panel = new JPanel(new BorderLayout());
-    JTextArea message = new JTextArea("The pasted fragment requires model imports and languages that are not accessible in the new context.");
+    JTextArea message = new JTextArea("The pasted fragment requires model imports and languages that are not accessible in the new context.") {
+      @Override
+      public Dimension getMinimumSize() {
+        // A wrapped text area computes its minimum height at the width it was last laid out with, which is ~0 before
+        // the first layout, so one word per row. DialogWrapper opens a dialog no smaller than its minimum size, so an
+        // uncapped minimum stretched this dialog to the full screen height (MPS-40428).
+        Dimension minimum = super.getMinimumSize();
+        return new Dimension(minimum.width, getPreferredSize().height);
+      }
+    };
     message.setEditable(false);
     message.setFocusable(false);
     message.setOpaque(false);
@@ -164,7 +174,8 @@ public class AddRequiredImportsDialog extends DialogWrapper {
   }
   @Override
   protected String getDimensionServiceKey() {
-    return getClass().getName();
+    // A new key, so that the sizes saved while the dialog opened at the full screen height are ignored (MPS-40428).
+    return getClass().getName() + ".v2";
   }
   @NotNull
   public SModelReference[] getSelectedImports() {
