@@ -20,7 +20,6 @@ import com.intellij.openapi.vfs.VirtualFileSystem;
 import com.intellij.openapi.vfs.VirtualFileWithoutContent;
 import jetbrains.mps.extapi.persistence.FileDataSource;
 import jetbrains.mps.extapi.persistence.FolderDataSource;
-import jetbrains.mps.logging.Logger;
 import jetbrains.mps.smodel.ModelAccessHelper;
 import jetbrains.mps.smodel.SModelId;
 import org.jetbrains.annotations.NotNull;
@@ -33,13 +32,14 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * User: fyodor
- * Date: 3/6/13
+ * File for a model. Like {@link MPSNodeVirtualFile}, its {@linkplain #getPath() path} is made of a persistent model reference, see {@link NodeFilePaths}.
  */
 public final class MPSModelVirtualFile extends VirtualFile implements VirtualFileWithoutContent {
-  private static final Logger LOG = Logger.getLogger(MPSModelVirtualFile.class);
   private static final byte[] ZERO_BYTES = new byte[0];
-  public static final String MODEL_PREFIX = "model://";
+  /**
+   * Prefix of model file paths persisted by MPS prior to 2026.3, followed by names of module and model.
+   */
+  public static final String LEGACY_MODEL_PREFIX = "model://";
 
   private SModelReference myModelReference;
   private RepositoryVirtualFiles myRepoFiles;
@@ -47,31 +47,24 @@ public final class MPSModelVirtualFile extends VirtualFile implements VirtualFil
   private String myName;
   private String myPath;
 
+  /**
+   * Needs no model access, presentation comes from the reference.
+   */
   MPSModelVirtualFile(@NotNull SModelReference modelReference, @NotNull RepositoryVirtualFiles vfs) {
     myModelReference = modelReference;
     myRepoFiles = vfs;
-    updateFields();
+    myName = modelReference.getName().getSimpleName();
+    myPath = NodeFilePaths.modelPath(modelReference, vfs.getKey(), myName);
   }
 
+  /**
+   * Placeholder for a legacy path
+   */
   MPSModelVirtualFile(@NotNull String path, @NotNull RepositoryVirtualFiles vfs) {
     myRepoFiles = vfs;
     myPath = path;
     myName = vfs.getPathFacility().tail(path);
     myModelReference = new jetbrains.mps.smodel.SModelReference(null, new SModelId.ModelNameSModelId(myName), myName);
-  }
-
-  private void updateFields() {
-    myRepoFiles.getRepository().getModelAccess().runReadAction(() -> {
-      SModel model = myModelReference.resolve(myRepoFiles.getRepository());
-      if (model == null) {
-        LOG.error("Model resolve failed for SModelReference: " + myModelReference, new Throwable());
-        myName = "";
-        myPath = "";
-      } else {
-        myName = model.getName().getSimpleName();
-        myPath = MODEL_PREFIX + myRepoFiles.getPathFacility().serializeModel(model);
-      }
-    });
   }
 
   /**
@@ -87,6 +80,7 @@ public final class MPSModelVirtualFile extends VirtualFile implements VirtualFil
     myModelReference = model.getReference();
     myRepoFiles = properOwner;
     myName = model.getName().getSimpleName();
+    myPath = NodeFilePaths.modelPath(myModelReference, properOwner.getKey(), myName);
   }
 
   public SModelReference getModelReference() {

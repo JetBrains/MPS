@@ -168,7 +168,7 @@ public class StandaloneMPSProject extends MPSProject implements PersistentStateC
       new RepoListenerRegistrar(getRepository(), myProblemsListener).attach();
       //noinspection UnstableApiUsage
       FutureKt.asCompletableFuture(StartupManager.getInstance(getProject()).getAllActivitiesPassedFuture()).thenRunAsync(() -> {
-        NodeVirtualFileSystem.getInstance().internalHandleUnresolvedFiles();
+        NodeVirtualFileSystem.getInstance().internalHandleUnresolvedFiles(getRepository());
       }).whenComplete((r, ex) -> {
         if (ex != null) {
           // otherwise lost with the future, leaving editors restored for project nodes at "Loading..." (MPS-40600)

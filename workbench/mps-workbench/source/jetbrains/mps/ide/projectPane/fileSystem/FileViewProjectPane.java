@@ -355,7 +355,7 @@ public class FileViewProjectPane extends AbstractProjectViewPane implements Data
       VirtualFile nodeFile = ((AbstractFileTreeNode) rootTreeNode).getFile();
 
       if (nodeFile != null) {
-        if (nodeFile.getUrl().equals(file.getUrl())) {
+        if (nodeFile.equals(file)) {
           return rootTreeNode;
         }
 
@@ -399,6 +399,9 @@ public class FileViewProjectPane extends AbstractProjectViewPane implements Data
 
         final MPSNodeVirtualFile nodeVirtualFile = (MPSNodeVirtualFile) virtualFile;
         SModelReference modelReference = nodeVirtualFile.getSNodePointer().getModelReference();
+        if (modelReference == null) {
+          return false;
+        }
 
         SRepository projectRepo = ProjectHelper.getProjectRepository(myProject);
         if (projectRepo == null) {

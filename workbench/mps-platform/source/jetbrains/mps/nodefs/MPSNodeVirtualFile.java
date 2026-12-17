@@ -54,7 +54,11 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
                                                                      EditorHistoryManager.OptionallyIncluded {
   private static final byte[] CONTENTS = new byte[0];
   private static final Logger LOG = Logger.getLogger(MPSNodeVirtualFile.class);
-  public static final String NODE_PREFIX = "node://";
+  /**
+   * Prefix of node file paths persisted by MPS prior to 2026.3, followed by names of module, model and root node.
+   * Nowadays, paths are made of persistent references, see {@link NodeFilePaths}.
+   */
+  public static final String LEGACY_NODE_PREFIX = "node://";
 
   @NotNull
   private SNodeReference myNode;
@@ -63,11 +67,15 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
   private String myPath;
   private String myName;
   private String myPresentationName;
+  // module/model/node, to tell apart files with the same name
+  private String myReadablePath;
   private long myModificationStamp = LocalTimeCounter.currentTime();
   private long myTimeStamp = -1;
   private boolean myValid = true;
   // true if this file is for a node from a transient model or module
   private boolean myForTransientNode = true;
+  // true for a file obtained by path, which node is not known yet, see #nodeResolved()
+  private volatile boolean myAwaitingNode;
   // guarded by this, together with the switch of myRepoFiles from the container of unknown files in adopted()
   private final List<Runnable> myWhenReady = new ArrayList<>();
 
@@ -77,11 +85,32 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
     updateFields();
   }
 
+  /**
+   * File for a path with node reference, which node is not known yet (e.g. an editor restored before project modules are loaded). Needs no model access.
+   * The file waits for its node, see {@link #isPending()} and {@link #nodeResolved()}.
+   *
+   * @param name name from the path, to present the file until the node is known
+   */
+  MPSNodeVirtualFile(@NotNull SNodeReference nodePointer, @Nullable String name, @NotNull RepositoryVirtualFiles vfs) {
+    myNode = nodePointer;
+    myRepoFiles = vfs;
+    myName = myPresentationName = name == null ? String.valueOf(nodePointer.getNodeId()) : name;
+    myReadablePath = NodeFilePaths.readablePath(nodePointer, name);
+    // we've got the reference from a persisted path, i.e. the file is not transient. If the node never shows up, the file gets reported deleted.
+    myForTransientNode = false;
+    myAwaitingNode = true;
+    myPath = NodeFilePaths.nodePath(nodePointer, vfs.getKey(), name);
+  }
+
+  /**
+   * Placeholder for a legacy name-based path, see {@link #LEGACY_NODE_PREFIX}
+   */
   MPSNodeVirtualFile(@NotNull String path, @NotNull RepositoryVirtualFiles vfs) {
     myNode = new SNodePointer(null);
     myRepoFiles = vfs;
     myPath = path;
     myName = myPresentationName = myRepoFiles.getPathFacility().tail(path);
+    myReadablePath = path.substring(LEGACY_NODE_PREFIX.length());
     // despite the fact this isn't a real file, we can't answer isValid() == false as IDEA doesn't re-open editors for such files.
     myValid = true;
     myForTransientNode = true;
@@ -96,26 +125,79 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
     myRepoFiles.getRepository().getModelAccess().runReadAction(() -> {
       SNode node = myNode.resolve(myRepoFiles.getRepository());
       if (node == null) {
+        if (myAwaitingNode) {
+          // keep presentation from the path until the node shows up
+          return;
+        }
         LOG.warning("Cannot find node for passed SNodeReference: " + myNode);
         myName = myPresentationName = "";
-        myPath = "";
+        myReadablePath = NodeFilePaths.readablePath(myNode, null);
+        myPath = NodeFilePaths.nodePath(myNode, myRepoFiles.getKey(), null);
         myForTransientNode = true;
       } else {
-        myName = myPresentationName = String.valueOf(node.getPresentation());
-        final SModel model = node.getModel();
-        if (model != null && model.getModule() instanceof TransientSModule) {
-          // it's common to open same node from different generation steps (transient models)
-          // and to tell nodes from different steps we append model's identification
-          final String s = model.getName().getStereotype();
-          if (!s.isEmpty()) {
-            myPresentationName = myName + '@' + s;
-          }
-        }
-        myPath = NODE_PREFIX + myRepoFiles.getPathFacility().serializeNode(node);
-        myTimeStamp = model.getSource().getTimestamp();
-        myForTransientNode = model == null || TemporaryModels.isTemporary(model) || model instanceof TransientSModel || model.getModule() instanceof TransientSModule;
+        applyNode(node);
       }
     });
+  }
+
+  // with model read
+  private void applyNode(@NotNull SNode node) {
+    myName = myPresentationName = String.valueOf(node.getPresentation());
+    final SModel model = node.getModel();
+    if (model != null && model.getModule() instanceof TransientSModule) {
+      // it's common to open same node from different generation steps (transient models)
+      // and to tell nodes from different steps we append model's identification
+      final String s = model.getName().getStereotype();
+      if (!s.isEmpty()) {
+        myPresentationName = myName + '@' + s;
+      }
+    }
+    myReadablePath = model == null ? myName : myRepoFiles.getPathFacility().serializeNode(node);
+    myPath = NodeFilePaths.nodePath(myNode, myRepoFiles.getKey(), myName);
+    myTimeStamp = model == null ? -1 : model.getSource().getTimestamp();
+    myForTransientNode = model == null || TemporaryModels.isTemporary(model) || model instanceof TransientSModel || model.getModule() instanceof TransientSModule;
+  }
+
+  /**
+   * Attempt to find the node of a file {@linkplain #MPSNodeVirtualFile(SNodeReference, String, RepositoryVirtualFiles) waiting} for it. Requires model read.
+   *
+   * @return {@code null} if the file doesn't wait for its node or the node is not there (yet), otherwise {@linkplain #internalAddReadyCallbackIfPending(Runnable)
+   * callbacks} to run after releasing model access and locks
+   */
+  @Nullable
+  /*package*/ List<Runnable> nodeResolved() {
+    if (!myAwaitingNode) {
+      return null;
+    }
+    final SNode node = myNode.resolve(myRepoFiles.getRepository());
+    if (node == null) {
+      return null;
+    }
+    synchronized (this) {
+      applyNode(node);
+      myAwaitingNode = false;
+      List<Runnable> callbacks = new ArrayList<>(myWhenReady);
+      myWhenReady.clear();
+      return callbacks;
+    }
+  }
+
+  /**
+   * @return {@code true} if the file waits for its node, see {@link #nodeResolved()}
+   */
+  /*package*/ boolean isAwaitingNode() {
+    return myAwaitingNode;
+  }
+
+  /**
+   * A file waiting for its node in the container of unknown files moves to the container of the repository it's been asked for, once it's there.
+   * Needs no model access, the file keeps waiting for its node.
+   */
+  /*package*/ void takenOver(@NotNull RepositoryVirtualFiles properOwner) {
+    synchronized (this) {
+      assert myAwaitingNode;
+      myRepoFiles = properOwner;
+    }
   }
 
   /**
@@ -149,10 +231,10 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
   }
 
   /**
-   * @return {@code true} if this file was created for a path that did not resolve and no repository adopted it yet
+   * @return {@code true} if this file was created for a path that did not resolve and no repository adopted it yet, or waits for its node
    */
   /*package*/ boolean isPending() {
-    return myRepoFiles.forUnknownFiles();
+    return myRepoFiles.forUnknownFiles() || myAwaitingNode;
   }
 
   /**
@@ -164,6 +246,7 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
     final SNodeReference nodeRef = node.getReference();
     final String name = String.valueOf(node.getPresentation());
     final long timeStamp = node.getModel().getSource().getTimestamp();
+    final String readablePath = properOwner.getPathFacility().serializeNode(node);
     synchronized (this) {
       myRepoFiles.forgetMe(this);
       myRepoFiles = properOwner;
@@ -171,6 +254,8 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
       // here I assume we never adopt a node from transient module, and don't care to update presentation name
       myForTransientNode = false;
       myName = myPresentationName = name;
+      myReadablePath = readablePath;
+      myPath = NodeFilePaths.nodePath(nodeRef, properOwner.getKey(), name);
       myTimeStamp = timeStamp;
       myValid = true;
       List<Runnable> callbacks = new ArrayList<>(myWhenReady);
@@ -203,6 +288,15 @@ public final class MPSNodeVirtualFile extends VirtualFile implements ProjectAwar
   @Override
   public String getPath() {
     return myPath;
+  }
+
+  /**
+   * Human-readable {@code module/model/node} path, to tell apart files with the same name. Unlike {@link #getPath()}, not an identity of the file.
+   * Doesn't require model access.
+   */
+  @NotNull
+  public String getReadablePath() {
+    return myReadablePath;
   }
 
   @Override

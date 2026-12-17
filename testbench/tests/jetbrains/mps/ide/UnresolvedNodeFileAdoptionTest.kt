@@ -271,7 +271,7 @@ class UnresolvedNodeFileAdoptionTest : ModuleInProjectTest() {
     val moduleName = getNewModuleName()
     val modelName = "$moduleName.restored"
     val rootName = "RestoredRoot"
-    val file = NodeVirtualFileSystem.getInstance().findFileByPath("${MPSNodeVirtualFile.NODE_PREFIX}$moduleName/$modelName/$rootName")
+    val file = NodeVirtualFileSystem.getInstance().findFileByPath("${MPSNodeVirtualFile.LEGACY_NODE_PREFIX}$moduleName/$modelName/$rootName")
     assertTrue("Expected a node file for a root that does not exist yet, got $file", file is MPSNodeVirtualFile)
     file as MPSNodeVirtualFile
     assertNull("Precondition: the placeholder must not resolve to a node yet", file.sNodePointer.modelReference)
@@ -337,7 +337,7 @@ class UnresolvedNodeFileAdoptionTest : ModuleInProjectTest() {
    */
   private fun handleUnresolvedFilesAsProjectDoes(): Throwable? {
     var failure: Throwable? = null
-    CompletableFuture.runAsync { NodeVirtualFileSystem.getInstance().internalHandleUnresolvedFiles() }
+    CompletableFuture.runAsync { NodeVirtualFileSystem.getInstance().internalHandleUnresolvedFiles(myProject.repository) }
       .handle { _, t -> failure = t?.cause ?: t }
       .get(10, TimeUnit.SECONDS)
     return failure

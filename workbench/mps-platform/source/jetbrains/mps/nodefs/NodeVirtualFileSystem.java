@@ -129,7 +129,7 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
 
     // use a separate blank repository where nothing could ever get resolved
     RepositoryFacade repo = RepositoryFacade.createPlainRegistrationRepo();
-    myUnresolvedFiles = new RepositoryVirtualFiles(this, repo.get(), true);
+    myUnresolvedFiles = new RepositoryVirtualFiles(this, repo.get(), true, null);
   }
 
   /**
@@ -165,6 +165,11 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
       if (existing != null) {
         throw new IllegalArgumentException("Attempt to register another VirtualFile container for the same repository");
       }
+      // files obtained by path before the repository got here become its files before anyone may get a file of a node from it
+      final String key = repoFiles.getKey();
+      if (key != null) {
+        repoFiles.takeOver(myUnresolvedFiles.releaseAwaiting(key));
+      }
       // sort of stack, most recent first. just for fun, no hidden assumptions.
       myPerRepositoryFiles.add(0, repoFiles);
       listener = new MyRepositoryListener(repoFiles);
@@ -184,9 +189,75 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
     }
   }
 
+  /**
+   * Invoked once project's startup is over, i.e. its modules are in the repository. Files obtained by path before (e.g. for editors restored on startup)
+   * get their nodes; those of the project that don't are reported deleted, which closes their editors.
+   *
+   * @param projectRepository repository of the project that got through its startup
+   */
   @Hack
   @Internal
-  public void internalHandleUnresolvedFiles() {
+  public void internalHandleUnresolvedFiles(@NotNull SRepository projectRepository) {
+    final RepositoryVirtualFiles projectRepoFiles = findForRepository(projectRepository);
+    if (projectRepoFiles != null) {
+      resolveAwaitingFiles(projectRepoFiles, true);
+      projectRepoFiles.setStartupPassed();
+    }
+    // nodes of project modules are in the global repository as well, and that's where MPSEditorOpener gets files from
+    resolveAwaitingFiles(myGlobalRepoFiles, allProjectsPassedStartup());
+    handleLegacyFiles();
+  }
+
+  private boolean allProjectsPassedStartup() {
+    synchronized (myRepoVFLock) {
+      return myPerRepositoryFiles.stream().filter(RepositoryVirtualFiles::forProject).allMatch(RepositoryVirtualFiles::isStartupPassed);
+    }
+  }
+
+  /**
+   * Files of the container that wait for their nodes get them, if the nodes are there. The rest is reported deleted if {@code dropUnresolved}.
+   */
+  private void resolveAwaitingFiles(@NotNull RepositoryVirtualFiles repoFiles, boolean dropUnresolved) {
+    final ArrayList<Runnable> callbacks = new ArrayList<>();
+    final VFSNotifier[] notifier = new VFSNotifier[1];
+    // Keep lock ordering: always ReadAccess => myRepoVFLock to avoid deadlocks
+    repoFiles.getRepository().getModelAccess().runReadAction(() -> {
+      synchronized (myRepoVFLock) {
+        final ArrayList<MPSNodeVirtualFile> resolved = new ArrayList<>();
+        final ArrayList<MPSNodeVirtualFile> unresolved = new ArrayList<>();
+        for (MPSNodeVirtualFile vf : repoFiles.getAwaitingFiles()) {
+          try {
+            final List<Runnable> fileCallbacks = vf.nodeResolved();
+            if (fileCallbacks != null) {
+              resolved.add(vf);
+              callbacks.addAll(fileCallbacks);
+            } else if (dropUnresolved) {
+              unresolved.add(vf);
+            }
+          } catch (VirtualMachineError e) {
+            throw e;
+          } catch (Throwable t) {
+            // one file shall not keep the other ones from getting their nodes
+            LOG.error("Failed to resolve node of file " + vf.getPath(), t);
+          }
+        }
+        if (!resolved.isEmpty() || !unresolved.isEmpty()) {
+          notifier[0] = repoFiles.getNotifier(new VFSNotifier(repoFiles));
+          notifier[0].changed(resolved);
+          notifier[0].deleted(unresolved);
+        }
+      }
+    });
+    if (notifier[0] != null) {
+      notifier[0].execute();
+    }
+    runCallbacks(callbacks);
+  }
+
+  /**
+   * Placeholders for paths of MPS prior to 2026.3, see {@link NodeFilePaths#isLegacy(String)}
+   */
+  private void handleLegacyFiles() {
     List<RepositoryVirtualFiles> projectFiles;
     synchronized (myRepoVFLock) {
       // only project repositories adopt files of editors restored before the project was up; e.g. a repository of a VCS diff dialog shall not
@@ -241,7 +312,7 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
       } catch (VirtualMachineError e) {
         throw e;
       } catch (Throwable t) {
-        LOG.error("Failed to notify that an adopted file is ready", t);
+        LOG.error("Failed to notify that a file is ready", t);
       }
     }
   }
@@ -307,13 +378,84 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
     return PROTOCOL;
   }
 
+  /**
+   * Gives the file for a path, the same file instance for the same path at any moment, even if the node is not known yet (e.g. editors restored
+   * before project modules are in the repository); such a file {@linkplain MPSNodeVirtualFile#isPending() waits} for its node.
+   * See {@link NodeFilePaths} for the paths.
+   */
   @Override
   @Nullable
   public VirtualFile findFileByPath(final @NotNull @NonNls String path) {
+    final NodeFilePaths.Parsed parsed = NodeFilePaths.parse(path);
+    if (parsed != null) {
+      return parsed.node() != null ? findNodeFile(parsed.node(), parsed.key(), parsed.name()) : findModelFile(parsed.model(), parsed.key());
+    }
+    if (NodeFilePaths.isLegacy(path)) {
+      return findLegacyFile(path);
+    }
+    return null;
+  }
+
+  @Nullable
+  private MPSNodeVirtualFile findNodeFile(@NotNull SNodeReference nodeRef, @Nullable String key, @Nullable String name) {
+    final RepositoryVirtualFiles repoFiles;
+    synchronized (myRepoVFLock) {
+      repoFiles = key == null ? myGlobalRepoFiles : findForKey(key);
+      if (repoFiles == null) {
+        if (NodeFilePaths.isIsolatedKey(key)) {
+          // files of a repository with own nodes are not persisted, and the repository is gone
+          return null;
+        }
+        // project is not open (yet), its container takes the file over once it's there, see #register()
+        return myUnresolvedFiles.getOrCreateAwaiting(key, nodeRef, name);
+      }
+    }
+    final MPSNodeVirtualFile existing = repoFiles.getVirtualFile(nodeRef);
+    if (existing != null) {
+      return existing;
+    }
+    final boolean[] found = new boolean[1];
+    repoFiles.getRepository().getModelAccess().runReadAction(() -> found[0] = nodeRef.resolve(repoFiles.getRepository()) != null);
+    if (found[0]) {
+      return repoFiles.getFileFor(nodeRef);
+    }
+    if (repoFiles.isStartupPassed()) {
+      // modules of the project are there, and the node is not, there's no such file any longer
+      return null;
+    }
+    return repoFiles.getOrCreateAwaiting(nodeRef, name);
+  }
+
+  @Nullable
+  private MPSModelVirtualFile findModelFile(@NotNull SModelReference modelRef, @Nullable String key) {
+    final RepositoryVirtualFiles repoFiles;
+    synchronized (myRepoVFLock) {
+      repoFiles = key == null ? myGlobalRepoFiles : findForKey(key);
+    }
+    // model files are not restored in editors, there's no reason to keep a file for a repository that is not there
+    return repoFiles == null ? null : repoFiles.getFileFor(modelRef);
+  }
+
+  // under myRepoVFLock
+  @Nullable
+  private RepositoryVirtualFiles findForKey(@NotNull String key) {
+    for (RepositoryVirtualFiles rvf : myPerRepositoryFiles) {
+      if (key.equals(rvf.getKey())) {
+        return rvf;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Name-based paths of MPS prior to 2026.3. Shall cease to exist in a release or two.
+   */
+  @Nullable
+  private VirtualFile findLegacyFile(final @NotNull String path) {
     final VirtualFile vf = myUnresolvedFiles.findFileByPath(path, false);
     for (RepositoryVirtualFiles rvf : myPerRepositoryFiles) { // going by snapshot here and checking all persisted repositories
       if (vf != null && !rvf.forProject()) {
-        // a file waiting for its path to resolve is for a project repository (or the global one, below) to adopt, see internalHandleUnresolvedFiles()
+        // a file waiting for its path to resolve is for a project repository (or the global one, below) to adopt, see handleLegacyFiles()
         continue;
       }
       VirtualFile file = findFileByPath(rvf, path, vf, true);
@@ -355,18 +497,23 @@ public final class NodeVirtualFileSystem extends VirtualFileSystem implements Di
   @NotNull
   @Override
   public String extractPresentableUrl(@NotNull String path) {
-    // Paths in our filesystem start with a colon-separated prefix, which is not against the rules (there's not documentation in VirtualFile to
-    // stipulate a contract on file path), however, IDEA does expect it to be much like a local path, e.g. by converting *final* VirtualFile.getPresentableUrl()
-    // to java.nio.file.Path (see com.intellij.openapi.fileEditor.impl.EditorsSplitters#updateFileName(), MPS-31691)
-    final int idx;
-    if (path.startsWith(MPSModelVirtualFile.MODEL_PREFIX)) {
-      idx = MPSModelVirtualFile.MODEL_PREFIX.length();
-    } else if (path.startsWith(MPSNodeVirtualFile.NODE_PREFIX)) {
-      idx = MPSNodeVirtualFile.NODE_PREFIX.length();
-    } else {
-      idx = 0;
+    // IDEA expects presentable URL to be much like a local path, e.g. by converting *final* VirtualFile.getPresentableUrl()
+    // to java.nio.file.Path (see com.intellij.openapi.fileEditor.impl.EditorsSplitters#updateFileName(), MPS-31691).
+    // Besides, our paths are made of persistent references, nothing to show to a user, hence readable module/model/node path.
+    final NodeFilePaths.Parsed parsed = NodeFilePaths.parse(path);
+    if (parsed != null) {
+      if (parsed.node() != null) {
+        return super.extractPresentableUrl(NodeFilePaths.readablePath(parsed.node(), parsed.name()));
+      }
+      return super.extractPresentableUrl(NodeFilePaths.readablePath(parsed.model()));
     }
-    return super.extractPresentableUrl(idx == 0 ? path : path.substring(idx));
+    if (path.startsWith(MPSModelVirtualFile.LEGACY_MODEL_PREFIX)) {
+      return super.extractPresentableUrl(path.substring(MPSModelVirtualFile.LEGACY_MODEL_PREFIX.length()));
+    }
+    if (path.startsWith(MPSNodeVirtualFile.LEGACY_NODE_PREFIX)) {
+      return super.extractPresentableUrl(path.substring(MPSNodeVirtualFile.LEGACY_NODE_PREFIX.length()));
+    }
+    return super.extractPresentableUrl(path);
   }
 
   @Override

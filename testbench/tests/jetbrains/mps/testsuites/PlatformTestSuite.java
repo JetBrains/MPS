@@ -75,6 +75,7 @@ import org.junit.runners.model.RunnerBuilder;
     jetbrains.mps.ide.StructureViewTargetFileTest.class,
     jetbrains.mps.ide.AnnotationStructureViewTest.class,
     jetbrains.mps.ide.UnresolvedNodeFileAdoptionTest.class,
+    jetbrains.mps.ide.NodeFilePathTest.class,
     jetbrains.mps.migration.MigrationsTest.class,
     jetbrains.mps.workbench.ProjectCreationTest.class,
     // Needs a live ConceptRegistry to read a node's virtual-package property; see its javadoc.
