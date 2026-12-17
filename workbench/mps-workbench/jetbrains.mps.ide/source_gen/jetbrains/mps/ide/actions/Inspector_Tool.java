@@ -100,6 +100,10 @@ public class Inspector_Tool extends GeneratedTool {
     }
     return container.getInspectorComponent();
   }
+  @Override
+  protected boolean claimsShortcutsExclusively() {
+    return true;
+  }
   public JComponent getComponent() {
     InspectorContainer.MyPanel component = Inspector_Tool.this.myContainer.getComponent();
     if (component == null) {

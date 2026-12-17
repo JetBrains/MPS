@@ -504,20 +504,54 @@ abstract class AbstractOps : McpToolset {
      * Rejects unrecognized top-level arguments recorded in the MCP call's `rawArguments` (study defects D138, D158).
      * The platform's parameter binder silently ignores keys that do not match a `@McpTool` method's Kotlin
      * parameters, which otherwise turns a mistyped filter or action key into an unfiltered default run.
+     *
+     * A call dispatched by the platform router (`execute_tool`, see [RoutedToolCall]) still carries the router's
+     * `rawArguments`, so its arguments are taken from the router's `command` instead (MPS-40628). The router's other
+     * arguments never reach the tool: each of them except `projectPath` and JSON-null values is reported, even one
+     * that matches a parameter name. So is a `--projectPath` inside `command` when the router has no `projectPath`
+     * or a different one, because the platform resolves the project from the router's arguments only.
      */
     protected suspend fun rejectUnknownTopLevelParameters(
         tool: String,
         allowed: Set<String>,
     ): String? {
-        val raw = currentCoroutineContext()[McpCallAdditionalDataElement.Key]?.additionalData?.rawArguments
+        val callInfo = currentCoroutineContext()[McpCallAdditionalDataElement.Key]?.additionalData
             ?: return null
+        val raw = callInfo.rawArguments
         val sortedAllowed = allowed.sorted()
-        val unknown = raw.entries
-            .filterNot { (key, value) ->
-                key in allowed || key in TOLERATED_PARAMETER_KEYS || value is kotlinx.serialization.json.JsonNull
+        val routed = routedToolCall(callInfo)?.takeIf { it.toolName == tool }
+        // router arguments other than `command`: reported with a routing-specific hint
+        val notForwarded: Set<String>
+        val misplacedProjectPath: Boolean
+        var outerProjectPath: String? = null
+        val unknown: List<String>
+        if (routed == null) {
+            notForwarded = emptySet()
+            misplacedProjectPath = false
+            unknown = raw.entries
+                .filterNot { (key, value) ->
+                    key in allowed || key in TOLERATED_PARAMETER_KEYS || value is kotlinx.serialization.json.JsonNull
+                }
+                .map { it.key }
+                .sorted()
+        } else {
+            val innerProjectPath = routed.arguments[PROJECT_PATH_PARAMETER]
+            outerProjectPath = (raw[PROJECT_PATH_PARAMETER] as? kotlinx.serialization.json.JsonPrimitive)
+                ?.takeIf { it.isString }
+                ?.content
+            misplacedProjectPath = innerProjectPath != null && innerProjectPath != outerProjectPath
+            val routedUnknown = routed.argumentKeys.filter { key ->
+                if (key == PROJECT_PATH_PARAMETER) misplacedProjectPath else key !in allowed
             }
-            .map { it.key }
-            .sorted()
+            val outerUnknown = raw.entries
+                .filterNot { (key, value) ->
+                    key == ROUTER_COMMAND_PARAMETER || key in TOLERATED_PARAMETER_KEYS ||
+                        value is kotlinx.serialization.json.JsonNull
+                }
+                .map { it.key }
+            notForwarded = outerUnknown.toSet() - routedUnknown.toSet()
+            unknown = (routedUnknown + outerUnknown).distinct().sorted()
+        }
         if (unknown.isEmpty()) return null
         val nearMissTargets = buildMap<String, String> {
             for (param in sortedAllowed) {
@@ -527,8 +561,31 @@ abstract class AbstractOps : McpToolset {
             }
         }
         val named = unknown.joinToString(", ") { key ->
-            val suggestion = nearMissTargets[key.lowercase()] ?: suggestParameterName(key, sortedAllowed)
-            if (suggestion != null) "'$key' (did you mean '$suggestion'?)" else "'$key'"
+            when {
+                key == PROJECT_PATH_PARAMETER && misplacedProjectPath && outerProjectPath == null ->
+                    "'$key' (inside '$ROUTER_COMMAND_PARAMETER' it is not applied; pass it to " +
+                        "'$ROUTER_TOOL_NAME' next to '$ROUTER_COMMAND_PARAMETER', where an MCP session reads it even when " +
+                        "the schema does not list it, or omit it to use the session's project)"
+                key == PROJECT_PATH_PARAMETER && misplacedProjectPath ->
+                    "'$key' (inside '$ROUTER_COMMAND_PARAMETER' it is not applied; the project comes from " +
+                        "'$outerProjectPath' next to '$ROUTER_COMMAND_PARAMETER': remove '--$key' or pass the same value)"
+                key in notForwarded && routed?.arguments?.containsKey(key) == true ->
+                    "'$key' (already passed inside '$ROUTER_COMMAND_PARAMETER'; remove the '$ROUTER_TOOL_NAME' argument)"
+                key in notForwarded && key in allowed ->
+                    "'$key' (not forwarded by '$ROUTER_TOOL_NAME'; pass it inside '$ROUTER_COMMAND_PARAMETER' " +
+                        "as '--$key <value>')"
+                else -> {
+                    val suggestion = nearMissTargets[key.lowercase()] ?: suggestParameterName(key, sortedAllowed)
+                    when {
+                        suggestion == null -> "'$key'"
+                        key in notForwarded ->
+                            "'$key' (not forwarded by '$ROUTER_TOOL_NAME'; did you mean '--$suggestion' inside " +
+                                "'$ROUTER_COMMAND_PARAMETER'?)"
+                        routed != null -> "'$key' (did you mean '--$suggestion'?)"
+                        else -> "'$key' (did you mean '$suggestion'?)"
+                    }
+                }
+            }
         }
         val allowedClause = if (sortedAllowed.isEmpty()) {
             "This tool takes no parameters (other than 'projectPath')."

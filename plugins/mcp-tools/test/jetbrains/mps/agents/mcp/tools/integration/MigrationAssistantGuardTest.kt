@@ -39,7 +39,7 @@ class MigrationAssistantGuardTest : McpIntegrationTestBase() {
         MigrationTrigger.clearAutoAssistantSuppression()
     }
 
-    private fun callInfo(toolName: String): McpCallInfo {
+    private fun callInfo(toolName: String, rawArguments: kotlinx.serialization.json.JsonObject? = null): McpCallInfo {
         val base = stubMcpCallInfo(myProject)
         val descriptor = McpToolDescriptor(
             name = toolName,
@@ -54,7 +54,7 @@ class MigrationAssistantGuardTest : McpIntegrationTestBase() {
             base.clientInfo,
             base.project,
             descriptor,
-            base.rawArguments,
+            rawArguments ?: base.rawArguments,
             base.meta,
             base.mcpSessionOptions,
             base.headers,
@@ -81,6 +81,28 @@ class MigrationAssistantGuardTest : McpIntegrationTestBase() {
         val mps = callInfo("mps_mcp_print_node")
         guard.beforeMcpToolCall(mps.mcpToolDescriptor, mps)
         assertTrue("an mps_mcp_ call must suppress the assistant", MigrationTrigger.isAutoAssistantSuppressed())
+    }
+
+    private fun routerCall(rawArguments: Map<String, kotlinx.serialization.json.JsonElement>): McpCallInfo =
+        callInfo("execute_tool", kotlinx.serialization.json.JsonObject(rawArguments))
+
+    @Test
+    fun `an mps tool call routed through execute_tool suppresses the assistant and a routed other tool does not`() {
+        // MPS-40628: listeners see a routed call only as the router call
+        assertFalse("nothing is suppressed before any call", MigrationTrigger.isAutoAssistantSuppressed())
+        val guard = MigrationAssistantGuard()
+
+        val routedOther = routerCall(mapOf("command" to kotlinx.serialization.json.JsonPrimitive("idea_read_file --path x")))
+        guard.beforeMcpToolCall(routedOther.mcpToolDescriptor, routedOther)
+        assertFalse("a routed non-mps_mcp_ tool must not touch the deadline", MigrationTrigger.isAutoAssistantSuppressed())
+
+        val noCommand = routerCall(emptyMap())
+        guard.beforeMcpToolCall(noCommand.mcpToolDescriptor, noCommand)
+        assertFalse("a router call without 'command' must not touch the deadline", MigrationTrigger.isAutoAssistantSuppressed())
+
+        val routedMps = routerCall(mapOf("command" to kotlinx.serialization.json.JsonPrimitive("mps_mcp_list_open_projects")))
+        guard.beforeMcpToolCall(routedMps.mcpToolDescriptor, routedMps)
+        assertTrue("a routed mps_mcp_ call must suppress the assistant", MigrationTrigger.isAutoAssistantSuppressed())
     }
 
     @Test

@@ -36,6 +36,8 @@
     <mcpServer.mcpToolset implementation="jetbrains.mps.agents.mcp.tools.MPSMigrationMcpToolset" />
     <mcpServer.mcpToolset implementation="jetbrains.mps.agents.mcp.tools.MPSGenerationMcpToolset" />
     <mcpServer.mcpToolset implementation="jetbrains.mps.agents.mcp.tools.MPSInitMcpToolset" />
+    <!-- alwaysIncluded: listed directly also in router-mode sessions such as JetBrains Air, so agents find MPS (MPS-40632) -->
+    <mcpServer.mcpToolset implementation="jetbrains.mps.agents.mcp.tools.MPSToolGuideMcpToolset" />
   </extensions>
   <applicationListeners>
     <!-- Optional per-call JSON-lines log; active only with -Dmps.mcp.calllog=<file>. -->

@@ -6930,8 +6930,305 @@
         <node concept="raruj" id="6GoDrz8MKbF" role="lGtFl" />
       </node>
       <node concept="2DRAP_" id="6GoDrz8MA1p" role="2DRAPQ">
-        <property role="2DPR8u" value="      &quot;mainClass&quot;: &quot;jetbrains.mps.Launcher&quot;" />
+        <property role="2DPR8u" value="      &quot;mainClass&quot;: &quot;jetbrains.mps.Launcher&quot;," />
         <node concept="raruj" id="6GoDrz8MKbG" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kB" role="2DRAPQ">
+        <property role="2DPR8u" value="      &quot;customCommands&quot;: [" />
+        <node concept="raruj" id="3uZFuO2t7kC" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kD" role="2DRAPQ">
+        <property role="2DPR8u" value="        {" />
+        <node concept="raruj" id="3uZFuO2t7kE" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kF" role="2DRAPQ">
+        <property role="2DPR8u" value="          &quot;commands&quot;: [" />
+        <node concept="raruj" id="3uZFuO2t7kG" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kH" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;stdioMcpServer&quot;" />
+        <node concept="raruj" id="3uZFuO2t7kI" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kJ" role="2DRAPQ">
+        <property role="2DPR8u" value="          ]," />
+        <node concept="raruj" id="3uZFuO2t7kK" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7l3" role="2DRAPQ">
+        <property role="2DPR8u" value="          &quot;vmOptionsFilePath&quot;: &quot;%s&quot;," />
+        <node concept="17Uvod" id="3uZFuO2t7l4" role="lGtFl">
+          <property role="2qtEX9" value="text" />
+          <property role="P4ACc" value="d5033cee-f632-44b6-b308-89d4fbde34ff/1731640411964205218/1731640411964798937" />
+          <node concept="3zFVjK" id="3uZFuO2t7l5" role="3zH0cK">
+            <node concept="3clFbS" id="3uZFuO2t7l6" role="2VODD2">
+              <node concept="3cpWs8" id="3uZFuO2t7l7" role="3cqZAp">
+                <node concept="3cpWsn" id="3uZFuO2t7l8" role="3cpWs9">
+                  <property role="TrG5h" value="filepath" />
+                  <node concept="17QB3L" id="3uZFuO2t7l9" role="1tU5fm" />
+                  <node concept="Xl_RD" id="3uZFuO2t7nw" role="33vP2m">
+                    <property role="Xl_RC" value="mcp-server" />
+                  </node>
+                </node>
+              </node>
+              <node concept="3clFbF" id="3uZFuO2t7m3" role="3cqZAp">
+                <node concept="37vLTI" id="3uZFuO2t7m4" role="3clFbG">
+                  <node concept="37vLTw" id="3uZFuO2t7m5" role="37vLTJ">
+                    <ref role="3cqZAo" node="3uZFuO2t7l8" resolve="filepath" />
+                  </node>
+                  <node concept="3cpWs3" id="3uZFuO2t7m6" role="37vLTx">
+                    <node concept="Xl_RD" id="3uZFuO2t7m7" role="3uHU7w">
+                      <property role="Xl_RC" value=".vmoptions" />
+                    </node>
+                    <node concept="3cpWs3" id="3uZFuO2t7m8" role="3uHU7B">
+                      <node concept="1eOMI4" id="3uZFuO2t7m9" role="3uHU7B">
+                        <node concept="3K4zz7" id="3uZFuO2t7ma" role="1eOMHV">
+                          <node concept="Xl_RD" id="3uZFuO2t7mb" role="3K4E3e">
+                            <property role="Xl_RC" value="../bin/" />
+                          </node>
+                          <node concept="Xl_RD" id="3uZFuO2t7mc" role="3K4GZi">
+                            <property role="Xl_RC" value="bin/" />
+                          </node>
+                          <node concept="2OqwBi" id="3uZFuO2t7md" role="3K4Cdx">
+                            <node concept="Xl_RD" id="3uZFuO2t7me" role="2Oq$k0">
+                              <property role="Xl_RC" value="macOS" />
+                            </node>
+                            <node concept="liA8E" id="3uZFuO2t7mf" role="2OqNvi">
+                              <ref role="37wK5l" to="wyt6:~String.equals(java.lang.Object)" resolve="equals" />
+                              <node concept="v3LJS" id="3uZFuO2t7mg" role="37wK5m">
+                                <ref role="v3LJV" node="6GoDrz8Lya0" resolve="os" />
+                              </node>
+                            </node>
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="37vLTw" id="3uZFuO2t7mh" role="3uHU7w">
+                        <ref role="3cqZAo" node="3uZFuO2t7l8" resolve="filepath" />
+                      </node>
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="3clFbF" id="3uZFuO2t7mj" role="3cqZAp">
+                <node concept="2YIFZM" id="3uZFuO2t7mk" role="3clFbG">
+                  <ref role="37wK5l" to="wyt6:~String.format(java.lang.String,java.lang.Object...)" resolve="format" />
+                  <ref role="1Pybhc" to="wyt6:~String" resolve="String" />
+                  <node concept="3zGtF$" id="3uZFuO2t7ml" role="37wK5m" />
+                  <node concept="37vLTw" id="3uZFuO2t7mm" role="37wK5m">
+                    <ref role="3cqZAo" node="3uZFuO2t7l8" resolve="filepath" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="raruj" id="3uZFuO2t7mn" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kL" role="2DRAPQ">
+        <property role="2DPR8u" value="          &quot;bootClassPathJarNames&quot;: [" />
+        <node concept="raruj" id="3uZFuO2t7kM" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7mo" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;annotations.jar&quot;," />
+        <node concept="17Uvod" id="3uZFuO2t7mp" role="lGtFl">
+          <property role="2qtEX9" value="text" />
+          <property role="P4ACc" value="d5033cee-f632-44b6-b308-89d4fbde34ff/1731640411964205218/1731640411964798937" />
+          <node concept="3zFVjK" id="3uZFuO2t7mq" role="3zH0cK">
+            <node concept="3clFbS" id="3uZFuO2t7mr" role="2VODD2">
+              <node concept="3cpWs8" id="3uZFuO2t7ms" role="3cqZAp">
+                <node concept="3cpWsn" id="3uZFuO2t7mt" role="3cpWs9">
+                  <property role="TrG5h" value="library" />
+                  <node concept="17QB3L" id="3uZFuO2t7mu" role="1tU5fm" />
+                  <node concept="2OqwBi" id="3uZFuO2t7mv" role="33vP2m">
+                    <node concept="30H73N" id="3uZFuO2t7mw" role="2Oq$k0" />
+                    <node concept="3TrcHB" id="3uZFuO2t7mx" role="2OqNvi">
+                      <ref role="3TsBF5" to="s7om:3nFPImNgRka" resolve="path" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="3clFbJ" id="3uZFuO2t7my" role="3cqZAp">
+                <node concept="3clFbS" id="3uZFuO2t7mz" role="3clFbx">
+                  <node concept="3clFbF" id="3uZFuO2t7m$" role="3cqZAp">
+                    <node concept="37vLTI" id="3uZFuO2t7m_" role="3clFbG">
+                      <node concept="2OqwBi" id="3uZFuO2t7mA" role="37vLTx">
+                        <node concept="37vLTw" id="3uZFuO2t7mB" role="2Oq$k0">
+                          <ref role="3cqZAo" node="3uZFuO2t7mt" resolve="library" />
+                        </node>
+                        <node concept="liA8E" id="3uZFuO2t7mC" role="2OqNvi">
+                          <ref role="37wK5l" to="wyt6:~String.replaceFirst(java.lang.String,java.lang.String)" resolve="replaceFirst" />
+                          <node concept="Xl_RD" id="3uZFuO2t7mD" role="37wK5m">
+                            <property role="Xl_RC" value="lib/" />
+                          </node>
+                          <node concept="Xl_RD" id="3uZFuO2t7mE" role="37wK5m">
+                            <property role="Xl_RC" value="" />
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="37vLTw" id="3uZFuO2t7mF" role="37vLTJ">
+                        <ref role="3cqZAo" node="3uZFuO2t7mt" resolve="library" />
+                      </node>
+                    </node>
+                  </node>
+                </node>
+                <node concept="2OqwBi" id="3uZFuO2t7mG" role="3clFbw">
+                  <node concept="37vLTw" id="3uZFuO2t7mH" role="2Oq$k0">
+                    <ref role="3cqZAo" node="3uZFuO2t7mt" resolve="library" />
+                  </node>
+                  <node concept="liA8E" id="3uZFuO2t7mI" role="2OqNvi">
+                    <ref role="37wK5l" to="wyt6:~String.startsWith(java.lang.String)" resolve="startsWith" />
+                    <node concept="Xl_RD" id="3uZFuO2t7mJ" role="37wK5m">
+                      <property role="Xl_RC" value="lib/" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="3clFbF" id="3uZFuO2t7mK" role="3cqZAp">
+                <node concept="2YIFZM" id="3uZFuO2t7mL" role="3clFbG">
+                  <ref role="37wK5l" to="wyt6:~String.format(java.lang.String,java.lang.Object...)" resolve="format" />
+                  <ref role="1Pybhc" to="wyt6:~String" resolve="String" />
+                  <node concept="Xl_RD" id="3uZFuO2t7mM" role="37wK5m">
+                    <property role="Xl_RC" value="            \&quot;%s\&quot;," />
+                  </node>
+                  <node concept="37vLTw" id="3uZFuO2t7mN" role="37wK5m">
+                    <ref role="3cqZAo" node="3uZFuO2t7mt" resolve="library" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="raruj" id="3uZFuO2t7mO" role="lGtFl" />
+        <node concept="1WS0z7" id="3uZFuO2t7mP" role="lGtFl">
+          <node concept="3JmXsc" id="3uZFuO2t7mQ" role="3Jn$fo">
+            <node concept="3clFbS" id="3uZFuO2t7mR" role="2VODD2">
+              <node concept="3clFbF" id="3uZFuO2t7mS" role="3cqZAp">
+                <node concept="2OqwBi" id="3uZFuO2t7mT" role="3clFbG">
+                  <node concept="30H73N" id="3uZFuO2t7mU" role="2Oq$k0" />
+                  <node concept="3Tsc0h" id="3uZFuO2t7mV" role="2OqNvi">
+                    <ref role="3TtcxE" to="s7om:3nFPImNgRsC" resolve="bootClasspath" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7mW" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;annotations.jar&quot;," />
+        <node concept="17Uvod" id="3uZFuO2t7mX" role="lGtFl">
+          <property role="2qtEX9" value="text" />
+          <property role="P4ACc" value="d5033cee-f632-44b6-b308-89d4fbde34ff/1731640411964205218/1731640411964798937" />
+          <node concept="3zFVjK" id="3uZFuO2t7mY" role="3zH0cK">
+            <node concept="3clFbS" id="3uZFuO2t7mZ" role="2VODD2">
+              <node concept="3cpWs8" id="3uZFuO2t7n0" role="3cqZAp">
+                <node concept="3cpWsn" id="3uZFuO2t7n1" role="3cpWs9">
+                  <property role="TrG5h" value="library" />
+                  <node concept="17QB3L" id="3uZFuO2t7n2" role="1tU5fm" />
+                  <node concept="2OqwBi" id="3uZFuO2t7n3" role="33vP2m">
+                    <node concept="30H73N" id="3uZFuO2t7n4" role="2Oq$k0" />
+                    <node concept="3TrcHB" id="3uZFuO2t7n5" role="2OqNvi">
+                      <ref role="3TsBF5" to="s7om:3nFPImNgRka" resolve="path" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="3clFbJ" id="3uZFuO2t7n6" role="3cqZAp">
+                <node concept="3clFbS" id="3uZFuO2t7n7" role="3clFbx">
+                  <node concept="3clFbF" id="3uZFuO2t7n8" role="3cqZAp">
+                    <node concept="37vLTI" id="3uZFuO2t7n9" role="3clFbG">
+                      <node concept="2OqwBi" id="3uZFuO2t7na" role="37vLTx">
+                        <node concept="37vLTw" id="3uZFuO2t7nb" role="2Oq$k0">
+                          <ref role="3cqZAo" node="3uZFuO2t7n1" resolve="library" />
+                        </node>
+                        <node concept="liA8E" id="3uZFuO2t7nc" role="2OqNvi">
+                          <ref role="37wK5l" to="wyt6:~String.replaceFirst(java.lang.String,java.lang.String)" resolve="replaceFirst" />
+                          <node concept="Xl_RD" id="3uZFuO2t7nd" role="37wK5m">
+                            <property role="Xl_RC" value="lib/" />
+                          </node>
+                          <node concept="Xl_RD" id="3uZFuO2t7ne" role="37wK5m">
+                            <property role="Xl_RC" value="" />
+                          </node>
+                        </node>
+                      </node>
+                      <node concept="37vLTw" id="3uZFuO2t7nf" role="37vLTJ">
+                        <ref role="3cqZAo" node="3uZFuO2t7n1" resolve="library" />
+                      </node>
+                    </node>
+                  </node>
+                </node>
+                <node concept="2OqwBi" id="3uZFuO2t7ng" role="3clFbw">
+                  <node concept="37vLTw" id="3uZFuO2t7nh" role="2Oq$k0">
+                    <ref role="3cqZAo" node="3uZFuO2t7n1" resolve="library" />
+                  </node>
+                  <node concept="liA8E" id="3uZFuO2t7ni" role="2OqNvi">
+                    <ref role="37wK5l" to="wyt6:~String.startsWith(java.lang.String)" resolve="startsWith" />
+                    <node concept="Xl_RD" id="3uZFuO2t7nj" role="37wK5m">
+                      <property role="Xl_RC" value="lib/" />
+                    </node>
+                  </node>
+                </node>
+              </node>
+              <node concept="3clFbF" id="3uZFuO2t7nk" role="3cqZAp">
+                <node concept="2YIFZM" id="3uZFuO2t7nl" role="3clFbG">
+                  <ref role="37wK5l" to="wyt6:~String.format(java.lang.String,java.lang.Object...)" resolve="format" />
+                  <ref role="1Pybhc" to="wyt6:~String" resolve="String" />
+                  <node concept="Xl_RD" id="3uZFuO2t7nm" role="37wK5m">
+                    <property role="Xl_RC" value="            \&quot;%s\&quot;," />
+                  </node>
+                  <node concept="37vLTw" id="3uZFuO2t7nn" role="37wK5m">
+                    <ref role="3cqZAo" node="3uZFuO2t7n1" resolve="library" />
+                  </node>
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+        <node concept="raruj" id="3uZFuO2t7no" role="lGtFl" />
+        <node concept="1WS0z7" id="3uZFuO2t7np" role="lGtFl">
+          <node concept="3JmXsc" id="3uZFuO2t7nq" role="3Jn$fo">
+            <node concept="3clFbS" id="3uZFuO2t7nr" role="2VODD2">
+              <node concept="3clFbF" id="3uZFuO2t7ns" role="3cqZAp">
+                <node concept="2OqwBi" id="3uZFuO2t7nt" role="3clFbG">
+                  <node concept="3Tsc0h" id="3uZFuO2t7nu" role="2OqNvi">
+                    <ref role="3TtcxE" to="s7om:7mPGpETqNW1" resolve="extBootClasspath" />
+                  </node>
+                  <node concept="30H73N" id="3uZFuO2t7nv" role="2Oq$k0" />
+                </node>
+              </node>
+            </node>
+          </node>
+        </node>
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kN" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;../plugins/mcpserver-plugin/lib/intellij.mcpserver.stdio.jar&quot;," />
+        <node concept="raruj" id="3uZFuO2t7kO" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kP" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;../plugins/mcpserver-plugin/lib/intellij.libraries.kotlin.logging.jar&quot;," />
+        <node concept="raruj" id="3uZFuO2t7kQ" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kR" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;../plugins/mcpserver-plugin/lib/intellij.libraries.ktor.server.sse.jar&quot;," />
+        <node concept="raruj" id="3uZFuO2t7kS" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kT" role="2DRAPQ">
+        <property role="2DPR8u" value="            &quot;../plugins/mcpserver-plugin/lib/intellij.libraries.mcp.kotlin.sdk.jar&quot;" />
+        <node concept="raruj" id="3uZFuO2t7kU" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kV" role="2DRAPQ">
+        <property role="2DPR8u" value="          ]," />
+        <node concept="raruj" id="3uZFuO2t7kW" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kX" role="2DRAPQ">
+        <property role="2DPR8u" value="          &quot;mainClass&quot;: &quot;com.intellij.mcpserver.stdio.McpStdioRunnerKt&quot;" />
+        <node concept="raruj" id="3uZFuO2t7kY" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7kZ" role="2DRAPQ">
+        <property role="2DPR8u" value="        }" />
+        <node concept="raruj" id="3uZFuO2t7l0" role="lGtFl" />
+      </node>
+      <node concept="2DRAP_" id="3uZFuO2t7l1" role="2DRAPQ">
+        <property role="2DPR8u" value="      ]" />
+        <node concept="raruj" id="3uZFuO2t7l2" role="lGtFl" />
       </node>
       <node concept="2DRAP_" id="6GoDrz8MA1q" role="2DRAPQ">
         <property role="2DPR8u" value="    }" />

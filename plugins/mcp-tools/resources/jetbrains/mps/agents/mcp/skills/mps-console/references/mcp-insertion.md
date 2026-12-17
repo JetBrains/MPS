@@ -143,6 +143,6 @@ What to expect, verified against a live MPS:
 1. **Dry-run (`dryRun: true`) if unsure.** It checks the JSON, console availability, and command-concept assignability without inserting anything. Returns `{"dryRun":true,"message":"Dry run successful…"}`.
 2. **Insert for real** (omit `dryRun`). Success returns the inserted command's node-info envelope (its node lives in a temporary `ConsoleModel_*` model). The Console window is focused with the node selected.
 3. **Tell the user it is not executed** — they run it with Ctrl+Enter. Offer to insert a different command if they want to iterate.
-4. **Pass `projectPath`** whenever you know it, to avoid ambiguous-project errors. If the console plugin is disabled, ask the user to enable it.
+4. **Pass `projectPath`** when the schema offers it, to avoid ambiguous-project errors. If the console plugin is disabled, ask the user to enable it.
 
 For a query with closures, start from the generator script in "A query with closures" above. Other expressions that go *inside* these blueprints (e.g. a `.forEach(…)` / `.refactor(…)` chain, or statements in a closure body) are the job of `mps-model-manipulation`, `mps-collections-and-closures` and `mps-node-editing`.

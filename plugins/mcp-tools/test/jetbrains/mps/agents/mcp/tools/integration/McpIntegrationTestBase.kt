@@ -179,12 +179,16 @@ abstract class McpIntegrationTestBase : ModuleInProjectTest() {
      * test application does not load that plugin, so the extension point is registered here, empty,
      * which yields the schema the host publishes when no customizer is installed.
      */
-    protected fun publishedInputSchema(toolset: McpToolset, toolName: String): McpToolSchema {
+    protected fun publishedInputSchema(toolset: McpToolset, toolName: String): McpToolSchema =
+        publishedTools(toolset).single { it.descriptor.name == toolName }.descriptor.inputSchema
+
+    /** The tools of [toolset] with the descriptors the MCP host publishes; see [publishedInputSchema]. */
+    protected fun publishedTools(toolset: McpToolset): List<com.intellij.mcpserver.McpTool> {
         val area = ApplicationManager.getApplication().extensionArea
         if (!area.hasExtensionPoint(McpProjectPathCustomizer.EP)) {
             area.registerExtensionPoint(McpProjectPathCustomizer.EP.name, McpProjectPathCustomizer::class.java.name, ExtensionPoint.Kind.INTERFACE, true)
         }
-        return toolset.asTools().single { it.descriptor.name == toolName }.descriptor.inputSchema
+        return toolset.asTools()
     }
 
     protected fun structureRoots(): List<SNode> =

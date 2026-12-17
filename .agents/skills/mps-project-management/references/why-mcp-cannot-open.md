@@ -28,7 +28,7 @@ All of this lives in the IntelliJ `mcp-server` plugin, not in MPS `mcp-tools`.
 
 1. `McpSessionHandler` resolves a `Project` before `mcpTool.call(...)`. There is no per-tool opt-out.
 2. Resolution only walks `ProjectManager.openProjects`. A path that exists on disk but is not open is never imported.
-3. Every tool schema gets an implicit `projectPath` argument even when the Kotlin method does not declare it.
+3. Every tool schema gets an implicit `projectPath` argument even when the Kotlin method does not declare it, unless the session already knows its project; then the platform hides it and uses that project.
 
 So an "open project" MCP tool added in `plugins/mcp-tools` would be **listed** (`tools/list` works with zero projects) and **never executed** on the welcome screen.
 
@@ -46,5 +46,5 @@ After that, `findMostRelevantProject` can match the path and MCP dispatch succee
 ## What this skill does not do
 
 - It does not start the MCP server. If `mps_mcp_*` tools are missing entirely, MPS is not running or the MCP plugin is disabled — start MPS (with a project, using this skill) and enable the server.
-- It does not replace `projectPath` once a project *is* open. After activation, pass the opened project's base directory on every call.
+- It does not replace `projectPath` once a project *is* open. After activation, pass the opened project's base directory whenever a tool's schema offers `projectPath`.
 - Headless `McpServerHeadlessStarter.loadProject()` opens a project *before* the server starts. That is not available as a GUI-instance tool.

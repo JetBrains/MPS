@@ -9,7 +9,7 @@ the MPS project directory when the project sits in a subdirectory (e.g. `tools/B
 
 - Leave `targetDirectory` empty: the tool derives the root from the open project's enclosing VCS
   folder.
-- Still pass the project's base directory as `projectPath`, like every other `mps_mcp_*` call.
+- Still pass the project's base directory as `projectPath` when the tool's schema offers it, as for every other `mps_mcp_*` call.
   `targetDirectory` and `projectPath` are different arguments — an ancestor is valid for the first
   and rejected for the second.
 - Existing `AGENTS.md`/`CLAUDE.md` are never overwritten; the tool reports them in

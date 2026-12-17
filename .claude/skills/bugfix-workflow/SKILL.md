@@ -1,6 +1,6 @@
 ---
 name: bugfix-workflow
-description: Structured MPS bugfix workflow driven by a YouTrack issue ID — preflight checks, version and branch derivation, optional reproduction tests written before analysis, parallel problem analysis, independently reviewed solution and implementation cycles with test coverage of the fix, build-script synchronization, TeamCity feature-branch validation, and YouTrack updates.
+description: Structured MPS bugfix workflow driven by a YouTrack issue ID — preflight checks, version and branch derivation, optional reproduction tests written before analysis, parallel problem analysis, independently reviewed solution and implementation cycles with test coverage of the fix, build-script synchronization, TeamCity feature-branch validation, and YouTrack updates. An investigation Task can instead end with findings only.
 ---
 
 # MPS Bugfix Workflow
@@ -12,11 +12,11 @@ The issue is the YouTrack ID (`MPS-NNNNN`) in the request text (`$ARGUMENTS` whe
 ## Critical Directives
 
 - **No implementation without explicit user authorization.** Complete analysis, solution design, and the selected solution-review cycle first. Ask for authorization only after presenting the settled plan and review history. The only project files written earlier are the reproduction tests of Phase 2, and only when the user asked for them in Phase 0.5; that answer never covers production code. The only other file written earlier is the Phase 4 implementation plan (`planFile`).
-- **Tests are the user's choice, made up front.** Phase 0.5 asks two separate questions: reproduction tests before analysis (Phase 2) and test cases covering the code changes (Phase 6). Do not create either kind without a “yes”, and never skip a requested kind silently: say what was left out and why.
+- **Tests are the user's choice, made up front.** Phase 0.5 asks two separate questions: reproduction tests before analysis (Phase 2) and test cases covering the code changes (Phase 6). When a findings-only run switches to a fix, these questions are asked at the switch instead. Do not create either kind without a “yes”, and never skip a requested kind silently: say what was left out and why.
 - **Review by default for non-trivial bugs.** Ask the user at the beginning whether they want independent review. Recommend no review only for a clearly trivial issue; otherwise recommend review. Respect the user's choice and record it. Review cycles and reporting are in `references/review-cycles.md`.
 - **Never skip Phase 0 preflight.** Surface each missing or filtered capability before relying on it; restore filtered MCP servers before declaring them unavailable.
 - **Pass the local validation gate before review and before CI.** Complete diagnostics, regeneration, reproduction/fix tests (with fail-before-fix and TeamCity suite registration checks), focused neighboring local suites, and the `Local Validation Report` in `worktreePath` before entering Phase 7 review or requesting Phase 8 push (`references/local-tests.md`).
-- **A fix is not done until TeamCity is green**, or every remaining failure is proven pre-existing on the base branch. Local validation is necessary before review and push, not sufficient to close the issue. The only other legal ending is an explicit `not validated — <reason>` verdict that includes the local validation summary and names what was and was not run. See Phase 8 and `references/teamcity-validation.md`.
+- **A fix is not done until TeamCity is green**, or every remaining failure is proven pre-existing on the base branch. Local validation is necessary before review and push, not sufficient to close the issue. There are two other legal endings. A fix can end with an explicit `not validated — <reason>` verdict that includes the local validation summary and names what was and was not run (see Phase 8 and `references/teamcity-validation.md`). A findings-only run (Phase 0.3) ends with `investigation only — no change`, together with the RCA and the list of unverified points (see [Findings-only ending](#findings-only-ending)).
 
 ## Phase 0 — Pre-flight Checks
 
@@ -56,6 +56,8 @@ Use `get_issue` and follow [issue fields](references/issue-fields.md) for the re
 
 Use the [architecture index](../../../.agents/architecture/README.md) to find a candidate owner by [YouTrack subsystem](../../../.agents/architecture/README.md#youtrack-terminology) or reported symptom. Resolve ambiguous terms with the [domain vocabulary](../../../.agents/architecture/ontology.md). Use these leads for test placement and tool checks. Defer root cause analysis to Phase 3.
 
+**Scope.** Some issues ask for an investigation, not a fix, for example a `Type: Task` that asks to investigate or evaluate something. Some requests ask only for findings. In either case, ask whether this run should deliver findings only or a fix. A clear answer in the request text counts as the answer. Record `scope: findings-only` or `scope: fix`; every other issue is `scope: fix`. A findings-only run follows [Findings-only ending](#findings-only-ending) for the phases it runs and how it ends.
+
 ### 0.4 — Ask about independent review
 
 Before investigation, make a preliminary triviality assessment from the issue and ask whether the user wants independent review of both the proposed solution and implementation. A clearly trivial case is narrowly localized, has an obvious cause and low-risk correction, and needs no meaningful design or edge-case analysis (for example, a typo or an unambiguous one-line mistake). For such a case, recommend no review. For every other case, recommend review. If uncertain, recommend review.
@@ -70,6 +72,8 @@ Ask two separate yes/no questions now, together with the review question, so tha
 2. **Test cases for the fix (Phase 6).** “Should the implementation include test cases covering the code changes?” Explain that, even after a “yes”, you may leave tests out when the fix is trivial or when a test would be complicated to create, run, or integrate, and that you will report any such decision.
 
 Recommend “yes” to both unless the issue is clearly trivial in the sense of 0.4 or evidently cannot be reproduced in a test (for example, it depends on a specific machine or external service); state the recommendation and its reason.
+
+**Scope changes.** For `scope: findings-only`, skip 0.4 and 0.5, because no solution or code exists to review or test. If the scope later changes from investigation to fix, ask the review question and both test questions again before going past Phase 3. Answers given for the findings-only run, including any in the request text, do not carry over.
 
 ### 0.6 — IDEA MCP (MPS project)
 
@@ -99,7 +103,7 @@ Run `~/.local/bin/teamcity auth status` to check availability and authentication
 
 ## Phase 1 — Version Clarification and Target Checkout Resolution
 
-Determine the target MPS release, base branch, TeamCity coordinates, prior art, target checkout (`worktreePath`), and platform revision used by that MPS source branch.
+Determine the target MPS release, base branch, TeamCity coordinates, prior art, target checkout (`worktreePath`), and platform revision used by that MPS source branch. A findings-only run does only part of this phase, as listed in [Findings-only ending](#findings-only-ending).
 
 1. List release branches with `git branch -r --list 'origin/20[0-9][0-9].[0-9]'`. To identify the in-development version, run `teamcity project tree MPS --depth 1` and inspect the numeric `MPS_<ver>` release projects from highest to lowest using `teamcity project param list MPS_<ver>`. Use the highest versioned project whose `mps.git.branch=master`; do not confuse it with the separate non-versioned `MPS_Master` project. Do not infer master from a same-numbered release branch or trust `mps.version`. Read `git show origin/master:build.txt` and compare the first three digits of its build number with that TeamCity project's `mps.idea.platform.number`. TeamCity is authoritative: `build.txt` on `master` can lag behind and still hold the number of the upcoming release ([branching rules](../../../.agents/git.md#branching)). On a mismatch, report both values and continue with the TeamCity number. On TeamCity this parameter is the three-digit branch prefix (`263`); the property of the same name in the repository's `build/version.properties` is the full platform build (`263.8311`) and serves only platform-source alignment (`references/platform-sources.md`).
 2. Ask the user to select a target using [version prompt](references/version-prompt.md). Use Affected/Fix versions and the current base as evidence. If several distinct Fix versions are listed, ask which to target first and explain that the others are separate backports. Recommend only when evidence clearly supports it; otherwise say there is no clear recommendation. Wait for an explicit answer. A target release named in the request is that answer when it is unambiguous; in the transitional state of step 3, ask only for the base.
@@ -134,6 +138,24 @@ Understand the failure using the issue, MPS sources at the pinned `analysisCommi
 3. **Use or plan the reproduction.** If Phase 2 produced reproduction tests, use their failure output as evidence and trace the cause from the failing path; adjust those tests only when the analysis shows that they assert the wrong thing, and say so. If Phase 2 was declined or did not reproduce the problem, identify an existing failing test or describe how the problem can be observed, and state plainly when it has not been reproduced. Apart from the Phase 2 tests, do not add or change tests or other project files during analysis.
 4. **Inspect platform behavior only when needed and version-aligned.** Use the bundled zip first ([platform sources](references/platform-sources.md#bundled-sources-first)). If the platform is unavailable or mismatched, follow the single wait-or-proceed question in that reference; do not ask it again. A read-only remote-ref lookup may support only the narrow textual evidence described in that reference. Use a separate Explore agent for platform sources when accessible and matched, then read the files it identifies.
 5. Present the structured RCA using [root cause template](references/root-cause-template.md), with evidence, pinned `baseCommit` and `analysisCommit`, code-path file/line references, affected versions, prior art, and any target-checkout or platform-source limitation.
+
+## Findings-only Ending
+
+This section applies when Phase 0.3 recorded `scope: findings-only`. The deliverable is findings, not a change.
+
+1. **Phases.** Run Phase 0 without 0.4 and 0.5. Then run Phase 1 in part:
+   - Run steps 1 and 2, and take only the base branch from step 3.
+   - Run step 4 only if the investigation needs TeamCity data.
+   - Run step 6 if platform sources are needed. Skip step 7.
+   - In step 5, run the prior-art checks and report the prior art as a finding. Do not ask the verify, continue, cherry-pick or re-implement question.
+   - Pin `baseCommit = analysisCommit = origin/<base-branch>`. If the user wants a prior-art branch or a branch they name investigated, pin `analysisCommit` to its tip and `baseCommit` to its merge base with `origin/<base-branch>`.
+   - Select no target checkout, and create no branch or worktree.
+
+   Then run Phase 3. Skip Phase 2 and Phases 4–9. Write no `planFile` and no other project file, and do not ask for TeamCity validation.
+2. **Where Phase 3 reads.** `worktreePath` is `startCheckout` only when two conditions hold: its `HEAD` equals `analysisCommit`, and `git status --short` shows no changes under the paths being analysed. Otherwise read the target sources only from `<analysisCommit>`, as Phase 3 describes for a deferred `temporary-worktree`, and state that limitation. That fallback does not work for models, languages or generators. MPS MCP sees only the working tree, and serialized models must not be read as text. For such an investigation, ask whether to analyse `startCheckout` at its own revision or in a checkout the user names that is already at `analysisCommit`. For `startCheckout`, re-pin `analysisCommit` to its `HEAD` and `baseCommit` to the merge base with `origin/<base-branch>`, and list its local changes as a limitation. For a checkout the user names, re-bind `projectPath` to it and apply `references/worktrees.md` §3 before any `mps_mcp_*` call.
+3. **Report.** Give the RCA (Phase 3 step 5). If the issue asks a question rather than reports a defect, title the Root Cause section `Findings` and drop sections that do not apply. Then list what was verified and how, and what was not verified and why. Close with the verdict `investigation only — no change`.
+4. **Follow-up options.** Offer to post the findings as a YouTrack comment, to file follow-up issues, or to continue with a fix. Each YouTrack write needs its own approval under the [YouTrack rules](../../../.agents/tools.md#youtrack). Change the issue state only on explicit request.
+5. **Switching to a fix.** If the user asks for a fix, record `scope: fix` and ask the 0.4 and 0.5 questions (see “Scope changes” under 0.5). Base the preliminary test location on the RCA. Then complete the Phase 1 steps the findings-only run skipped or shortened: steps 3 and 4, step 5 (checkout selection and confirmation), and step 7. Run Phase 2 if the user asked for reproduction tests. They still assert the reported symptom, not the cause the RCA found. Revise the RCA if the tests contradict it. Continue with Phase 4. If the selected checkout's `analysisCommit` differs from the revision the RCA used, re-check the RCA's code-path references on the new revision and say what changed.
 
 ## Phase 4 — Solution Design and Review
 
