@@ -704,7 +704,10 @@ class AbstractOpsPropertyProblemsTest {
         assertTrue(
             "expected the hint to pass projectPath next to 'command'",
             JsonParser.parseString(innerOnly!!).asJsonObject.get("error").asString
-                .contains("'projectPath' (inside 'command' it is not applied; pass it to 'execute_tool' next to 'command')"),
+                .contains(
+                    "'projectPath' (inside 'command' it is not applied; pass it to 'execute_tool' next to 'command', " +
+                        "where an MCP session reads it even when the schema does not list it, or omit it to use the session's project)"
+                ),
         )
 
         val direct = runBlocking(

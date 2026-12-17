@@ -28,7 +28,7 @@ There is **no MCP tool that can open a project**. The IntelliJ MCP server reject
 2. Find the running MPS process and classify it (**from sources** vs **standalone**). Open `references/detect-source-vs-standalone.md`. If nothing is running, start MPS with the project path instead of activating.
 3. Open the project with the matching recipe in `references/open-via-cli.md`, then the OS file: `references/examples-macos.md`, `references/examples-linux.md`, or `references/examples-windows.md`.
 4. The second process must **exit**. A few seconds is normal; if it stays up, you started a new IDE — stop and re-check the selector.
-5. Retry `mps_mcp_list_open_projects` with `projectPath` set to the directory you opened. Then use that path on every later `mps_mcp_*` call.
+5. Retry `mps_mcp_list_open_projects` with `projectPath` set to the directory you opened. Then pass that path on every later `mps_mcp_*` call whose schema offers `projectPath`.
 
 ## Closing a project
 

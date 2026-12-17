@@ -717,6 +717,7 @@ class SkillScriptsDriftTest : McpIntegrationTestBase() {
             MPSMigrationMcpToolset::class,
             MPSGenerationMcpToolset::class,
             MPSInitMcpToolset::class,
+            MPSToolGuideMcpToolset::class,
         )
     }
 }

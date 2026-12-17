@@ -564,7 +564,8 @@ abstract class AbstractOps : McpToolset {
             when {
                 key == PROJECT_PATH_PARAMETER && misplacedProjectPath && outerProjectPath == null ->
                     "'$key' (inside '$ROUTER_COMMAND_PARAMETER' it is not applied; pass it to " +
-                        "'$ROUTER_TOOL_NAME' next to '$ROUTER_COMMAND_PARAMETER')"
+                        "'$ROUTER_TOOL_NAME' next to '$ROUTER_COMMAND_PARAMETER', where an MCP session reads it even when " +
+                        "the schema does not list it, or omit it to use the session's project)"
                 key == PROJECT_PATH_PARAMETER && misplacedProjectPath ->
                     "'$key' (inside '$ROUTER_COMMAND_PARAMETER' it is not applied; the project comes from " +
                         "'$outerProjectPath' next to '$ROUTER_COMMAND_PARAMETER': remove '--$key' or pass the same value)"

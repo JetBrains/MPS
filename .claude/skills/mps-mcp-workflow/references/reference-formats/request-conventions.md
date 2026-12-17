@@ -122,8 +122,8 @@ Two consequences worth knowing:
   model while the caller believed it had only validated. `mps_mcp_parse_java_and_insert` rejects it
   the same way.
 - **`projectPath` is tolerated inside `parameters`.** It is the platform's own *top-level* tool
-  parameter and must still be passed there — the platform resolves the project before the tool runs
-  — but repeating it inside the blob is accepted rather than failed, because the value it carries
+  parameter and belongs there whenever the tool schema offers it — the platform resolves the project
+  before the tool runs — but repeating it inside the blob is accepted rather than failed, because the value it carries
   has already been applied.
 
 A field-level JSON `null` counts as absent for this check too: `{"cardinality": null}` carries no

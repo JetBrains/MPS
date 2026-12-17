@@ -13,6 +13,7 @@ import jetbrains.mps.agents.mcp.tools.unit.GenerationOpsStepsTest;
 import jetbrains.mps.agents.mcp.tools.unit.GenerationTraceRoleTest;
 import jetbrains.mps.agents.mcp.tools.unit.IdeLogReaderTest;
 import jetbrains.mps.agents.mcp.tools.unit.MPSInitMcpToolsetTest;
+import jetbrains.mps.agents.mcp.tools.unit.MPSToolGuideMcpToolsetTest;
 import jetbrains.mps.agents.mcp.tools.unit.McpTestSelectionTest;
 import jetbrains.mps.agents.mcp.tools.unit.McpToolInputSchemasTest;
 import jetbrains.mps.agents.mcp.tools.unit.McpToolParameterOptionalityTest;
@@ -46,6 +47,8 @@ import org.junit.runners.Suite;
     AbstractOpsModalTimeoutTest.class,
     MPSInitMcpToolsetTest.class,
     MPSInitMcpToolsetIntegrationTest.class,
+    MPSToolGuideMcpToolsetTest.class,
+    RoutedToolReferencesIntegrationTest.class,
     McpToolInputSchemasTest.class,
     McpToolParameterOptionalityTest.class,
     McpCallLogTest.class,
