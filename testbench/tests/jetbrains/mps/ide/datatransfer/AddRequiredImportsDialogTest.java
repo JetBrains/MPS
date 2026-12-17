@@ -47,6 +47,7 @@ import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.lang.reflect.Field;
@@ -62,6 +63,7 @@ import java.util.List;
  *       selection, so de-selected entries were still silently imported.</li>
  *   <li>MPS-39189 — the per-list header checkbox drives and reflects the selection of its list, and the list
  *       renderer wraps the list's own checkbox instead of a look-alike copy.</li>
+ *   <li>MPS-40428 — a dialog listing a few models must not open at the full height of the screen.</li>
  * </ul>
  * {@link AddRequiredImportsDialog} is a {@link com.intellij.openapi.ui.DialogWrapper}, and these tests never show it,
  * so they build it with its UI-building {@code init()} suppressed — the constructor still records the suggested
@@ -177,6 +179,34 @@ public class AddRequiredImportsDialogTest implements EnvironmentAware {
           Assert.assertFalse(list.isItemSelected(0));
           Assert.assertTrue(list.isItemSelected(1));
           Assert.assertEquals(ThreeStateCheckBox.State.DONT_CARE, header.getState());
+        });
+      } finally {
+        dispose(dialog);
+      }
+    } finally {
+      myEnvironment.closeProject(project);
+    }
+  }
+
+  @Test
+  public void fewModelsDoNotMakeTheDialogTallerThanItsPreferredSize() {
+    Project project = myEnvironment.createEmptyProject();
+    try {
+      // the "Select Models to Import" dialog of the report: three models, no languages
+      AddRequiredImportsDialog dialog = createDialogWithoutUi(project,
+          new SModelReference[]{modelRef("java.io@java_stub"), modelRef("org.sample.solution.M1"), modelRef("Util.util")},
+          new SLanguage[0]);
+      try {
+        UIUtil.invokeAndWaitIfNeeded(() -> {
+          JComponent center = dialog.createCenterPanel();
+          // The dialog's root pane copies the minimum size of the contents to the window, and DialogWrapper opens a
+          // dialog at no less than that minimum (then cuts it to the screen), so a minimum above the preferred size
+          // decides how tall a first-time dialog is. The minimum is read before anything lays the contents out.
+          Dimension minimum = center.getMinimumSize();
+          Dimension preferred = center.getPreferredSize();
+          Assert.assertTrue("the minimum height of the dialog contents (" + minimum.height + ") must not exceed their "
+                  + "preferred height (" + preferred.height + "), or the dialog opens taller than needed (MPS-40428)",
+              minimum.height <= preferred.height);
         });
       } finally {
         dispose(dialog);
