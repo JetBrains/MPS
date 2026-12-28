@@ -19,11 +19,13 @@ import com.intellij.ide.dnd.aware.DnDAwareTree;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.ActionGroup;
 import com.intellij.openapi.actionSystem.ActionManager;
+import com.intellij.openapi.application.AccessToken;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.wm.IdeFocusManager;
 import com.intellij.ui.DoubleClickListener;
 import com.intellij.ui.TreeUIHelper;
 import com.intellij.ui.tree.AsyncTreeModel;
+import com.intellij.util.SlowOperations;
 import com.intellij.util.ui.tree.WideSelectionTreeUI;
 import com.intellij.util.ui.update.MergingUpdateQueue;
 import com.intellij.util.ui.update.Update;
@@ -542,7 +544,10 @@ public abstract class MPSTree extends DnDAwareTree implements Disposable {
     // Only expand if not a leaf!
     TreeModel model = getDFTreeModel();
     if(path != null && model != null && !model.isLeaf(path.getLastPathComponent())) {
-      setExpandedState(path, true);
+      // MPSTree accesses VFS
+      try(AccessToken ignore = SlowOperations.knownIssue("MPS-40592")) {
+        setExpandedState(path, true);
+      }
     }
   }
 
