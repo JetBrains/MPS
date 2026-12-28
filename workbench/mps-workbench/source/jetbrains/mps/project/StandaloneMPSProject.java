@@ -15,6 +15,7 @@
  */
 package jetbrains.mps.project;
 
+import com.intellij.openapi.application.AccessToken;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.PersistentStateComponent;
 import com.intellij.openapi.components.State;
@@ -28,6 +29,7 @@ import com.intellij.openapi.startup.InitProjectActivityJavaShim;
 import com.intellij.openapi.startup.StartupManager;
 import com.intellij.openapi.util.InvalidDataException;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.util.SlowOperations;
 import jetbrains.mps.ide.MPSCoreComponents;
 import jetbrains.mps.logging.Logger;
 import jetbrains.mps.nodefs.MPSNodeVirtualFile;
@@ -225,6 +227,14 @@ public class StandaloneMPSProject extends MPSProject implements PersistentStateC
       }
     } finally {
       LOG.info(String.format("Updating %s took %.3f s", getName(), (System.nanoTime() - beginTime) / 1e9));
+    }
+  }
+
+  @Override
+  protected Runnable reloadProject(@NotNull ProjectDescriptor projectDescriptor) {
+    // ModuleMiner accesses VFS
+    try(AccessToken ignore = SlowOperations.knownIssue("MPS-40585")) {
+      return super.reloadProject(projectDescriptor);
     }
   }
 
