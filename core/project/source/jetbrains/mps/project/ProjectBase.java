@@ -15,6 +15,8 @@
  */
 package jetbrains.mps.project;
 
+import com.intellij.openapi.application.AccessToken;
+import com.intellij.util.SlowOperations;
 import jetbrains.mps.components.ComponentHost;
 import jetbrains.mps.components.CoreComponent;
 import jetbrains.mps.extapi.module.SRepositoryExt;
@@ -316,7 +318,10 @@ public abstract class ProjectBase extends Project {
    * @return runnable object that does (re-)loading of project modules.
    */
   protected final Runnable reloadProject(@NotNull ProjectDescriptor projectDescriptor) {
-    return myModuleLoader.reloadProjectModules(this, projectDescriptor);
+    // ModuleMiner accesses VFS
+    try(AccessToken ignore = SlowOperations.knownIssue("MPS-40585")) {
+      return myModuleLoader.reloadProjectModules(this, projectDescriptor);
+    }
   }
 
   /**
