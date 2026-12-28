@@ -15,10 +15,12 @@
  */
 package jetbrains.mps.nodeEditor.cellMenu;
 
+import com.intellij.openapi.application.AccessToken;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.ui.SimpleColoredComponent;
 import com.intellij.ui.SimpleTextAttributes;
 import com.intellij.ui.speedSearch.SpeedSearchUtil;
+import com.intellij.util.SlowOperations;
 import com.intellij.util.ui.UIUtil;
 import jetbrains.mps.ide.icons.GlobalIconManager;
 import jetbrains.mps.ide.icons.IdeIcons;
@@ -85,8 +87,11 @@ class NodeItemCellRenderer extends JPanel implements ListCellRenderer<Substitute
     myRight.clear();
     String pattern = mySubstituteChooser.getPatternEditor().getPattern();
     try {
-      Icon icon = getIcon(action, pattern);
-      myLeft.setIcon(icon);
+      // getIcon accesses VFS
+      try(AccessToken ignore = SlowOperations.knownIssue("MPS-40601")) {
+        Icon icon = getIcon(action, pattern);
+        myLeft.setIcon(icon);
+      }
     } catch (Throwable t) {
       LOG.error(t);
     }
