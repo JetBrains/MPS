@@ -16,6 +16,8 @@ import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.vfs.VFileProperty;
 import jetbrains.mps.smodel.ModuleRepositoryFacade;
+import com.intellij.openapi.application.AccessToken;
+import com.intellij.util.SlowOperations;
 
 @GeneratedClass(nodeId = "1145680814041648654", model = "r:7e5abd68-4144-4e78-a2a2-1346b70af9c3(jetbrains.mps.project.modules)")
 public class NewModuleCheck {
@@ -146,7 +148,10 @@ public class NewModuleCheck {
     if (s.isError()) {
       return s;
     }
-    s = checkHome();
+    // checkHome accesses VFS
+    try (AccessToken ignore = SlowOperations.knownIssue("MPS-40581")) {
+      s = checkHome();
+    }
     if (s.isError()) {
       return s;
     }

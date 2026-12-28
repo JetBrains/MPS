@@ -7,6 +7,7 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.ActionGroup;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
+import com.intellij.openapi.application.AccessToken;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.PersistentStateComponent;
 import com.intellij.openapi.components.State;
@@ -22,6 +23,7 @@ import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.ui.content.Content;
 import com.intellij.ui.content.ContentManager;
 import com.intellij.ui.content.MessageView;
+import com.intellij.util.SlowOperations;
 import jetbrains.mps.RuntimeFlags;
 import jetbrains.mps.ide.ThreadUtils;
 import jetbrains.mps.ide.messages.MessageList.MessageListState;
@@ -371,7 +373,10 @@ public class MessagesViewTool implements PersistentStateComponent<MessageViewToo
       // could show a balloon with explanation (it's better to do it here rather than in Navigatable itself as here we've
       // got tool window to anchor.
       final NavigationManager navigationManager = myProject.getService(NavigationManager.class);
-      navigationManager.navigateTo(message.getHintObject(), focus);
+      // NavigationManager accesses VFS
+      try(AccessToken ignore = SlowOperations.knownIssue("MPS-40620")) {
+        navigationManager.navigateTo(message.getHintObject(), focus);
+      }
     }
 
     @Override
