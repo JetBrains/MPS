@@ -613,8 +613,8 @@
              url="https://www.jetbrains.com/mps/nextversion"
              feedback="http://youtrack.jetbrains.net/issues/MPS"
              majorVersion="2026" minorVersoin="3">
-      <build number="263.8311.528" version="2026.3 EAP1">
-        <message>JetBrains MPS 2026.3 EAP1 is now available.</message>
+      <build number="263.9005.644" version="2026.3 RC1">
+        <message>JetBrains MPS 2026.3 RC1 is now available.</message>
         <button name="Download" url="https://www.jetbrains.com/mps/nextversion" download="true"/>
       </build>
     </channel>
